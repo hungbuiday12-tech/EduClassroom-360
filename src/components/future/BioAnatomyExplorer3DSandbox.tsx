@@ -5,8 +5,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import {
   Activity,
   Bone,
+  BookOpen,
   Brain,
   Camera,
+  Compass,
   Crosshair,
   Dna,
   Download,
@@ -14,6 +16,7 @@ import {
   EyeOff,
   FolderUp,
   HeartPulse,
+  Keyboard,
   Layers,
   Maximize2,
   Microscope,
@@ -22,6 +25,7 @@ import {
   Play,
   RotateCcw,
   RotateCw,
+  Search,
   Sparkles,
   Tag,
   Wind,
@@ -73,6 +77,25 @@ import {
   resolveObjectWorldBox3,
   stepSmoothCameraTransition,
 } from '../biology/engine/bioCameraFocus';
+import {
+  ANATOMY_GUIDED_TOURS,
+  ANATOMY_QUIZ_DECK,
+  AnatomyGuidedTourSpec,
+  AnatomyQuizItem,
+  AnatomyStructureSpec,
+  AnatomyStudyMode,
+  AstraQuickSystemId,
+  getQuickSystemSpec,
+  getStructureSpec,
+} from '../biology/engine/humanAnatomyAtlasData';
+import {
+  AnatomyCameraView,
+  AnatomyGuidedToursPanel,
+  AnatomyOrientationCompass,
+  AnatomySearchModal,
+  AnatomyTypingQuizPanel,
+  AstraQuickSystemsBar,
+} from '../biology/AnatomyStudioPanels';
 
 type AnatomyRealm = 'human' | 'animal';
 type LayerKey = AnatomySystemKey;
@@ -1049,6 +1072,17 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     [bundledAnatomyFiles, sessionUploadedSlots]
   );
 
+  // Astra-grade Anatomy Studio Modes & Atlas Search
+  const [studyMode, setStudyMode] = useState<AnatomyStudyMode>('explore');
+  const [activeQuickSystem, setActiveQuickSystem] = useState<AstraQuickSystemId | null>('all');
+  const [showAdvancedLayerDrawer, setShowAdvancedLayerDrawer] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [activeTourId, setActiveTourId] = useState<string>(ANATOMY_GUIDED_TOURS[0].id);
+  const [activeTourStepIdx, setActiveTourStepIdx] = useState(0);
+  const [huntClickedId, setHuntClickedId] = useState<string | null>(null);
+  const [huntClickedLabelVi, setHuntClickedLabelVi] = useState<string>('');
+
   // Live animation refs
   const systemRef = useRef<AnatomySystemId>(systemId);
   const selectedOrganRef = useRef<string>(selectedOrganId);
@@ -1067,6 +1101,11 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   const skinOpacityRef = useRef<number>(skinOpacity);
   const muscleOpacityRef = useRef<number>(muscleOpacity);
   const boneOpacityRef = useRef<number>(boneOpacity);
+  const studyModeRef = useRef<AnatomyStudyMode>(studyMode);
+  const quizIndexRef = useRef<number>(quizIndex);
+  const activeTourIdRef = useRef<string>(activeTourId);
+  const activeTourStepIdxRef = useRef<number>(activeTourStepIdx);
+  const huntClickedIdRef = useRef<string | null>(huntClickedId);
 
   systemRef.current = systemId;
   selectedOrganRef.current = selectedOrganId;
@@ -1085,26 +1124,64 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   skinOpacityRef.current = skinOpacity;
   muscleOpacityRef.current = muscleOpacity;
   boneOpacityRef.current = boneOpacity;
+  studyModeRef.current = studyMode;
+  quizIndexRef.current = quizIndex;
+  activeTourIdRef.current = activeTourId;
+  activeTourStepIdxRef.current = activeTourStepIdx;
+  huntClickedIdRef.current = huntClickedId;
 
-  const selectedOrgan = useMemo(
-    () => activeSystem.organs.find((o) => o.id === selectedOrganId) || activeSystem.organs[0],
-    [activeSystem, selectedOrganId]
+  const selectedStructureSpec = useMemo(
+    () => (systemId === 'human_full_layered' ? getStructureSpec(selectedOrganId) : undefined),
+    [systemId, selectedOrganId]
   );
 
-  const focusOrganById = (organId: string) => {
+  const selectedOrgan = useMemo(() => {
+    const exact = activeSystem.organs.find((o) => o.id === selectedOrganId);
+    if (exact) return exact;
+    if (selectedStructureSpec) {
+      return {
+        id: selectedStructureSpec.id,
+        nameVi: selectedStructureSpec.nameVi,
+        latinName: selectedStructureSpec.latinName,
+        colorHex: selectedStructureSpec.colorHex,
+        roleVi: selectedStructureSpec.functionVi,
+        histologyVi: `${selectedStructureSpec.structureVi} — ${selectedStructureSpec.histologyVi}`,
+        evolutionNoteVi: selectedStructureSpec.clinicalNoteVi,
+        explodeDir: [0, 0, 0] as [number, number, number],
+        anchorPos: [0, 0, 0] as [number, number, number],
+        labelPos: [0, 0, 0] as [number, number, number],
+        layerKey: selectedStructureSpec.systemKey,
+      };
+    }
+    return activeSystem.organs[0];
+  }, [activeSystem, selectedOrganId, selectedStructureSpec]);
+
+  const applyQuickSystem = (quickId: AstraQuickSystemId) => {
+    const spec = getQuickSystemSpec(quickId);
+    setActiveQuickSystem(quickId);
+    setLayerVis({ ...spec.enabledSystems });
+    setSkinOpacity(spec.skinOpacity);
+    setMuscleOpacity(spec.muscleOpacity);
+    setBoneOpacity(spec.boneOpacity);
+    setIsolateSelected(false);
+  };
+
+  const focusOrganById = (organId: string, revealInternalLayers = true) => {
     const root = specimenRootRef.current;
     const camera = cameraRef.current;
     const controls = controlsRef.current;
     if (!root || !camera || !controls || !organId) return;
-    if (systemRef.current === 'human_full_layered') {
-      if (organId === 'skeletal_frame') {
-        setBoneOpacity((v) => Math.max(v, 0.92));
-      } else if (organId === 'muscular_system') {
-        setMuscleOpacity((v) => Math.max(v, 0.72));
+    if (systemRef.current === 'human_full_layered' && revealInternalLayers) {
+      const structSpec = getStructureSpec(organId);
+      const sysKey = structSpec?.systemKey;
+      if (organId === 'skeletal_frame' || sysKey === 'skeletal') {
+        setBoneOpacity((v) => Math.max(v, 0.94));
+      } else if (organId === 'muscular_system' || sysKey === 'muscular') {
+        setMuscleOpacity((v) => Math.max(v, 0.78));
       } else {
-        setSkinOpacity((v) => Math.min(v, 0.1));
-        setMuscleOpacity((v) => Math.min(v, 0.12));
-        setBoneOpacity((v) => Math.min(v, 0.25));
+        setSkinOpacity((v) => Math.min(v, 0.08));
+        setMuscleOpacity((v) => Math.min(v, 0.06));
+        setBoneOpacity((v) => Math.min(v, 0.2));
       }
     }
     const found = resolveFocusBoxForPart(root, organId);
@@ -1113,7 +1190,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
       fovDeg: camera.fov,
       aspect: camera.aspect,
       padding: 1.68,
-      minDistance: systemRef.current === 'human_full_layered' ? 1.65 : 2.15,
+      minDistance: systemRef.current === 'human_full_layered' ? 1.35 : 2.15,
       maxDistance: 12,
       currentCameraPos: camera.position,
       currentTarget: controls.target,
@@ -1187,7 +1264,90 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     setRateValue(spec.defaultRateVal);
     setIsolateSelected(false);
     setHiddenOrganIds([]);
+    if (nextId !== 'human_full_layered') {
+      setStudyMode('explore');
+    }
     onEarnXP?.(4);
+  };
+
+  const applyStudioTargetView = (
+    structureId: string,
+    quickFilter: AstraQuickSystemId,
+    cameraHint: AnatomyCameraView,
+    explodeOverride?: number,
+    skipFocusZoom = false
+  ) => {
+    const quick = getQuickSystemSpec(quickFilter);
+    const structSpec = getStructureSpec(structureId);
+    setActiveQuickSystem(quickFilter);
+    setLayerVis({
+      ...quick.enabledSystems,
+      ...(structSpec ? { [structSpec.systemKey]: true } : {}),
+    });
+    setSkinOpacity(quick.skinOpacity);
+    setMuscleOpacity(quick.muscleOpacity);
+    setBoneOpacity(quick.boneOpacity);
+    setHiddenOrganIds((prev) => prev.filter((id) => id !== structureId));
+    setIsolateSelected(false);
+    if (typeof explodeOverride === 'number') {
+      setExplodePct(explodeOverride);
+    }
+    if (!skipFocusZoom) {
+      setSelectedOrganId(structureId);
+      window.setTimeout(() => {
+        focusOrganById(structureId, true);
+      }, 40);
+    } else {
+      window.setTimeout(() => {
+        setCameraPreset(cameraHint);
+      }, 40);
+    }
+  };
+
+  const handleSelectAtlasStructure = (spec: AnatomyStructureSpec) => {
+    setStudyMode('explore');
+    setSearchModalOpen(false);
+    applyStudioTargetView(spec.id, spec.quickFilter, 'front');
+    onEarnXP?.(2);
+  };
+
+  const handleFocusQuizTarget = (item: AnatomyQuizItem) => {
+    applyStudioTargetView(item.structureId, item.quickFilter, item.cameraHint);
+  };
+
+  const handleSelectTour = (tour: AnatomyGuidedTourSpec) => {
+    setActiveTourId(tour.id);
+    setActiveTourStepIdx(0);
+    setHuntClickedId(null);
+    setHuntClickedLabelVi('');
+    const step = tour.steps[0];
+    if (step) {
+      applyStudioTargetView(
+        step.targetStructureId,
+        step.quickFilter,
+        step.cameraHint,
+        step.explodePct ?? 0,
+        tour.kind === 'scavenger_hunt'
+      );
+    }
+  };
+
+  const handleTourStepChange = (nextIdx: number) => {
+    const tour = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourId) || ANATOMY_GUIDED_TOURS[0];
+    const clamped = Math.max(0, Math.min(tour.steps.length - 1, nextIdx));
+    setActiveTourStepIdx(clamped);
+    setHuntClickedId(null);
+    setHuntClickedLabelVi('');
+    const step = tour.steps[clamped];
+    if (step) {
+      applyStudioTargetView(
+        step.targetStructureId,
+        step.quickFilter,
+        step.cameraHint,
+        step.explodePct ?? 0,
+        tour.kind === 'scavenger_hunt'
+      );
+    }
   };
 
   // Telemetry waveform sampler
@@ -1350,16 +1510,29 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
           cur = cur.parent;
         }
         if (hitOrganId) {
+          const hitSpec = getStructureSpec(hitOrganId);
           setSelectedOrganId(hitOrganId);
+          if (studyModeRef.current === 'learn') {
+            const activeTour = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourIdRef.current);
+            if (activeTour?.kind === 'scavenger_hunt') {
+              setHuntClickedId(hitOrganId);
+              setHuntClickedLabelVi(hitSpec?.nameVi || hitOrganId);
+              const curStep = activeTour.steps[activeTourStepIdxRef.current];
+              if (curStep && curStep.targetStructureId === hitOrganId) {
+                onEarnXP?.(10);
+              }
+            }
+          }
           if (systemRef.current === 'human_full_layered') {
-            if (hitOrganId === 'skeletal_frame') {
-              setBoneOpacity((v) => Math.max(v, 0.92));
-            } else if (hitOrganId === 'muscular_system') {
-              setMuscleOpacity((v) => Math.max(v, 0.72));
+            const sysKey = hitSpec?.systemKey;
+            if (hitOrganId === 'skeletal_frame' || sysKey === 'skeletal') {
+              setBoneOpacity((v) => Math.max(v, 0.94));
+            } else if (hitOrganId === 'muscular_system' || sysKey === 'muscular') {
+              setMuscleOpacity((v) => Math.max(v, 0.78));
             } else {
-              setSkinOpacity((v) => Math.min(v, 0.1));
-              setMuscleOpacity((v) => Math.min(v, 0.12));
-              setBoneOpacity((v) => Math.min(v, 0.25));
+              setSkinOpacity((v) => Math.min(v, 0.08));
+              setMuscleOpacity((v) => Math.min(v, 0.06));
+              setBoneOpacity((v) => Math.min(v, 0.2));
             }
           }
           const found = resolveFocusBoxForPart(specimenRoot, hitOrganId);
@@ -1367,8 +1540,8 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
             const pose = computeFocusPoseFromBox3(found.box, {
               fovDeg: camera.fov,
               aspect: camera.aspect,
-              padding: 1.52,
-              minDistance: 0.9,
+              padding: 1.56,
+              minDistance: 0.95,
               maxDistance: 12,
               currentCameraPos: camera.position,
               currentTarget: controls.target,
@@ -1411,6 +1584,21 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
       const isLayeredMap = systemRef.current === 'human_full_layered';
 
       if (isLayeredMap && fullAnatomyRef.current) {
+        let activeHighlight: string | null = selId;
+        if (studyModeRef.current === 'quiz') {
+          activeHighlight = ANATOMY_QUIZ_DECK[quizIndexRef.current]?.structureId || selId;
+        } else if (studyModeRef.current === 'learn') {
+          const tSpec = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourIdRef.current);
+          const sSpec = tSpec?.steps[activeTourStepIdxRef.current];
+          if (tSpec?.kind === 'scavenger_hunt') {
+            activeHighlight =
+              huntClickedIdRef.current && sSpec && huntClickedIdRef.current === sSpec.targetStructureId
+                ? sSpec.targetStructureId
+                : null;
+          } else if (sSpec) {
+            activeHighlight = sSpec.targetStructureId;
+          }
+        }
         fullAnatomyRef.current.applyState(
           {
             enabledSystems: lv,
@@ -1421,17 +1609,25 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
             xray: xrayRef.current,
             hiddenPartIds: hiddenSet,
             isolatedPartId: iso ? selId : null,
+            highlightedPartId: activeHighlight,
           },
           elapsed,
           rateRef.current
         );
         const camDist = camera.position.distanceTo(controls.target);
-        const closeZoom = camDist < 2.65;
-        const zoomedOrIso = camDist < 3.6 || iso;
+        const activeTourObj = ANATOMY_GUIDED_TOURS.find((tr) => tr.id === activeTourIdRef.current);
+        const isChallengeMode =
+          studyModeRef.current === 'quiz' ||
+          (studyModeRef.current === 'learn' && activeTourObj?.kind === 'scavenger_hunt');
+        const closeZoom = camDist < 3.05;
+        const zoomedOrIso = camDist < 3.85 || iso || Boolean(cameraLerpRef.current);
+        const activeParentGrp = activeHighlight ? getStructureSpec(activeHighlight)?.parentGroupId : undefined;
         entriesRef.current.forEach((entry) => {
           const organGrp = fullAnatomyRef.current?.organGroups.get(entry.meta.id);
           const orgVis = organGrp ? organGrp.visible : true;
-          const hideOnFocus = closeZoom || (zoomedOrIso && Boolean(selId) && entry.meta.id !== selId);
+          const matchesSel = Boolean(activeHighlight) && (entry.meta.id === activeHighlight || entry.meta.id === activeParentGrp);
+          const hideOnFocus =
+            isChallengeMode || closeZoom || (zoomedOrIso && Boolean(activeHighlight) && !matchesSel);
           entry.labelObj.visible = orgVis && lblVisible && !hideOnFocus;
           const [lx, ly, lz] = entry.meta.labelPos;
           const [ax, ay, az] = entry.meta.anchorPos;
@@ -1863,7 +2059,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     }
   }, [systemId, activeSystem, isSoftwareGl]);
 
-  const setCameraPreset = (preset: QuickCamPreset) => {
+  const setCameraPreset = (preset: QuickCamPreset | AnatomyCameraView) => {
     const root = specimenRootRef.current;
     const camera = cameraRef.current;
     let center = new THREE.Vector3(0, 0.1, 0);
@@ -1890,6 +2086,16 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     } else if (preset === 'top') {
       cameraLerpRef.current = {
         position: center.clone().add(new THREE.Vector3(0, radius * 2.55, radius * 0.32)),
+        target: center,
+      };
+    } else if (preset === 'back') {
+      cameraLerpRef.current = {
+        position: center.clone().add(new THREE.Vector3(0, radius * 0.1, -radius * 2.35)),
+        target: center,
+      };
+    } else if (preset === 'side') {
+      cameraLerpRef.current = {
+        position: center.clone().add(new THREE.Vector3(radius * 2.3, radius * 0.12, radius * 0.35)),
         target: center,
       };
     } else {
@@ -2082,88 +2288,186 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
         })}
       </div>
 
-      {/* Interactive 11-System Layer Toggle Bar & Skin/Muscle/Bone Opacity for Full Human Map */}
+      {/* Astra-Grade Study Modes & Quick 6-System Toggle Bar for Full Human Map */}
       {systemId === 'human_full_layered' && (
-        <div className="rounded-xl border border-teal-500/35 bg-slate-950/95 px-3.5 py-2.5 space-y-2.5 text-xs text-white">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-teal-300 inline-flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5" />
-              11 Hệ Cơ Quan (Bật/tắt độc lập):
-            </span>
+        <div className="rounded-2xl border border-teal-500/35 bg-slate-950/95 p-3 space-y-2.5 text-xs text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+            {/* 3 Interactive Learning Modes */}
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  { id: 'skeletal', label: 'Hệ Xương', color: 'border-slate-300 bg-slate-200/20 text-slate-100' },
-                  { id: 'muscular', label: 'Hệ Cơ', color: 'border-rose-400 bg-rose-500/20 text-rose-200' },
-                  { id: 'circulatory', label: 'Tuần Hoàn', color: 'border-red-400 bg-red-500/20 text-red-200' },
-                  { id: 'respiratory', label: 'Hô Hấp', color: 'border-sky-400 bg-sky-500/20 text-sky-200' },
-                  { id: 'digestive', label: 'Tiêu Hóa', color: 'border-orange-400 bg-orange-500/20 text-orange-200' },
-                  { id: 'nervous', label: 'Thần Kinh', color: 'border-amber-400 bg-amber-500/20 text-amber-200' },
-                  { id: 'urinary', label: 'Tiết Niệu', color: 'border-pink-400 bg-pink-500/20 text-pink-200' },
-                  { id: 'endocrine', label: 'Nội Tiết', color: 'border-emerald-400 bg-emerald-500/20 text-emerald-200' },
-                  { id: 'lymphatic', label: 'Miễn Dịch', color: 'border-teal-400 bg-teal-500/20 text-teal-200' },
-                  { id: 'reproductive', label: 'Sinh Sản', color: 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200' },
-                  { id: 'sensory', label: 'Giác Quan', color: 'border-cyan-400 bg-cyan-500/20 text-cyan-200' },
+                  { id: 'explore', label: 'Khám phá', icon: Compass },
+                  { id: 'quiz', label: 'Gõ tên', icon: Keyboard },
+                  { id: 'learn', label: 'Tìm hiểu', icon: BookOpen },
                 ] as const
-              ).map((layer) => {
-                const on = layerVis[layer.id];
+              ).map((m) => {
+                const Icon = m.icon;
+                const on = studyMode === m.id;
                 return (
                   <button
-                    key={layer.id}
+                    key={m.id}
                     type="button"
-                    onClick={() => setLayerVis((prev) => ({ ...prev, [layer.id]: !prev[layer.id] }))}
-                    className={`px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
-                      on ? layer.color : 'border-slate-700 bg-slate-900 text-slate-500'
+                    data-testid={`astra-mode-${m.id}`}
+                    onClick={() => {
+                      setStudyMode(m.id);
+                      if (m.id === 'quiz') {
+                        handleFocusQuizTarget(ANATOMY_QUIZ_DECK[quizIndex] || ANATOMY_QUIZ_DECK[0]);
+                      } else if (m.id === 'learn') {
+                        const tour = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourId) || ANATOMY_GUIDED_TOURS[0];
+                        const step = tour.steps[activeTourStepIdx] || tour.steps[0];
+                        if (step) {
+                          applyStudioTargetView(
+                            step.targetStructureId,
+                            step.quickFilter,
+                            step.cameraHint,
+                            step.explodePct ?? 0,
+                            tour.kind === 'scavenger_hunt'
+                          );
+                        }
+                      }
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-extrabold cursor-pointer transition-colors whitespace-nowrap ${
+                      on
+                        ? 'bg-teal-600 border-teal-400 text-white'
+                        : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-teal-500/60 hover:text-white'
                     }`}
                   >
-                    {on ? '✓ ' : '○ '}
-                    {layer.label}
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{m.label}</span>
                   </button>
                 );
               })}
             </div>
+
+            {/* Camera Views */}
+            <div className="flex flex-wrap items-center gap-1">
+              {(
+                [
+                  { id: 'front', label: 'Mặt trước' },
+                  { id: 'back', label: 'Mặt sau' },
+                  { id: 'side', label: 'Mặt bên' },
+                  { id: 'iso', label: 'Tổng quan' },
+                ] as const
+              ).map((cv) => (
+                <button
+                  key={cv.id}
+                  type="button"
+                  data-testid={`astra-cam-${cv.id}`}
+                  onClick={() => setCameraPreset(cv.id)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 hover:text-teal-300 cursor-pointer whitespace-nowrap"
+                >
+                  {cv.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
-              <span className="font-bold text-amber-300 shrink-0">Độ rõ Da:</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={skinOpacity}
-                onChange={(e) => setSkinOpacity(Number(e.target.value))}
-                className="w-full accent-amber-400 cursor-pointer"
-              />
-              <span className="font-mono text-amber-200 w-9 text-right">{Math.round(skinOpacity * 100)}%</span>
-            </label>
-            <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
-              <span className="font-bold text-rose-300 shrink-0">Độ rõ Cơ:</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={muscleOpacity}
-                onChange={(e) => setMuscleOpacity(Number(e.target.value))}
-                className="w-full accent-rose-400 cursor-pointer"
-              />
-              <span className="font-mono text-rose-200 w-9 text-right">{Math.round(muscleOpacity * 100)}%</span>
-            </label>
-            <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
-              <span className="font-bold text-slate-200 shrink-0">Độ rõ Xương:</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={boneOpacity}
-                onChange={(e) => setBoneOpacity(Number(e.target.value))}
-                className="w-full accent-slate-300 cursor-pointer"
-              />
-              <span className="font-mono text-slate-200 w-9 text-right">{Math.round(boneOpacity * 100)}%</span>
-            </label>
-          </div>
+
+          <AstraQuickSystemsBar
+            activeQuickId={activeQuickSystem}
+            onSelectQuick={applyQuickSystem}
+            showAdvancedDrawer={showAdvancedLayerDrawer}
+            onToggleAdvancedDrawer={() => setShowAdvancedLayerDrawer((v) => !v)}
+            onOpenSearch={() => setSearchModalOpen(true)}
+          />
+
+          {showAdvancedLayerDrawer && (
+            <div
+              data-testid="astra-advanced-layers-drawer"
+              className="pt-2.5 border-t border-slate-800 space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-teal-300 inline-flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5" />
+                  11 Hệ Cơ Quan Chi Tiết (Bật/tắt độc lập):
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'skeletal', label: 'Hệ Xương', color: 'border-slate-300 bg-slate-200/20 text-slate-100' },
+                      { id: 'muscular', label: 'Hệ Cơ', color: 'border-rose-400 bg-rose-500/20 text-rose-200' },
+                      { id: 'circulatory', label: 'Tuần Hoàn', color: 'border-red-400 bg-red-500/20 text-red-200' },
+                      { id: 'respiratory', label: 'Hô Hấp', color: 'border-sky-400 bg-sky-500/20 text-sky-200' },
+                      { id: 'digestive', label: 'Tiêu Hóa', color: 'border-orange-400 bg-orange-500/20 text-orange-200' },
+                      { id: 'nervous', label: 'Thần Kinh', color: 'border-amber-400 bg-amber-500/20 text-amber-200' },
+                      { id: 'urinary', label: 'Tiết Niệu', color: 'border-pink-400 bg-pink-500/20 text-pink-200' },
+                      { id: 'endocrine', label: 'Nội Tiết', color: 'border-emerald-400 bg-emerald-500/20 text-emerald-200' },
+                      { id: 'lymphatic', label: 'Miễn Dịch', color: 'border-teal-400 bg-teal-500/20 text-teal-200' },
+                      { id: 'reproductive', label: 'Sinh Sản', color: 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200' },
+                      { id: 'sensory', label: 'Giác Quan', color: 'border-cyan-400 bg-cyan-500/20 text-cyan-200' },
+                    ] as const
+                  ).map((layer) => {
+                    const on = layerVis[layer.id];
+                    return (
+                      <button
+                        key={layer.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveQuickSystem(null);
+                          setLayerVis((prev) => ({ ...prev, [layer.id]: !prev[layer.id] }));
+                        }}
+                        className={`px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
+                          on ? layer.color : 'border-slate-700 bg-slate-900 text-slate-500'
+                        }`}
+                      >
+                        {on ? '✓ ' : '○ '}
+                        {layer.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
+                  <span className="font-bold text-amber-300 shrink-0">Độ rõ Da:</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={skinOpacity}
+                    onChange={(e) => {
+                      setActiveQuickSystem(null);
+                      setSkinOpacity(Number(e.target.value));
+                    }}
+                    className="w-full accent-amber-400 cursor-pointer"
+                  />
+                  <span className="font-mono text-amber-200 w-9 text-right">{Math.round(skinOpacity * 100)}%</span>
+                </label>
+                <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
+                  <span className="font-bold text-rose-300 shrink-0">Độ rõ Cơ:</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={muscleOpacity}
+                    onChange={(e) => {
+                      setActiveQuickSystem(null);
+                      setMuscleOpacity(Number(e.target.value));
+                    }}
+                    className="w-full accent-rose-400 cursor-pointer"
+                  />
+                  <span className="font-mono text-rose-200 w-9 text-right">{Math.round(muscleOpacity * 100)}%</span>
+                </label>
+                <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
+                  <span className="font-bold text-slate-200 shrink-0">Độ rõ Xương:</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={boneOpacity}
+                    onChange={(e) => {
+                      setActiveQuickSystem(null);
+                      setBoneOpacity(Number(e.target.value));
+                    }}
+                    className="w-full accent-slate-300 cursor-pointer"
+                  />
+                  <span className="font-mono text-slate-200 w-9 text-right">{Math.round(boneOpacity * 100)}%</span>
+                </label>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -2209,19 +2513,23 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
             }`}
           >
             <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
+            {systemId === 'human_full_layered' && (
+              <AnatomyOrientationCompass onCameraView={setCameraPreset} />
+            )}
           </div>
 
           {/* Interactive Dissection Controls */}
           <div className="p-3.5 border-t border-slate-800 bg-slate-900/95 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-white">
             <label className="space-y-1 rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
-              <div className="flex justify-between font-bold">
-                <span className="inline-flex items-center gap-1 text-teal-300">
-                  <Layers className="w-3.5 h-3.5" /> Tách lớp Giải phẫu
+              <div className="flex justify-between font-bold gap-2">
+                <span className="inline-flex items-center gap-1 text-teal-300 truncate">
+                  <Layers className="w-3.5 h-3.5 shrink-0" /> Tách các cấu trúc ra xa nhau
                 </span>
-                <span className="font-mono tabular-nums text-teal-300">{explodePct}%</span>
+                <span className="font-mono tabular-nums text-teal-300 shrink-0">{explodePct}%</span>
               </div>
               <input
                 type="range"
+                data-testid="astra-explode-slider"
                 min={0}
                 max={100}
                 step={5}
@@ -2289,190 +2597,222 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
           </div>
         </div>
 
-        {/* Right Panel: Organ Selector + Deep Histology & Evolution Inspector */}
+        {/* Right Panel: Study Mode Panel (Quiz / Tours) or Organ Inspector */}
         <div className="xl:col-span-4 space-y-4">
-          {/* Organ Chips */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 text-white space-y-2.5">
-            <div className="flex items-center justify-between text-xs gap-2">
-              <span className="font-extrabold uppercase tracking-wider text-teal-300 flex items-center gap-1.5">
-                {realm === 'human' ? <Brain className="w-4 h-4" /> : <Wind className="w-4 h-4" />}
-                <span>Bộ phận trong Hệ ({activeSystem.organs.length})</span>
-              </span>
-              <div className="flex items-center gap-2">
-                {hiddenOrganIds.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setHiddenOrganIds([])}
-                    className="text-[10px] font-semibold text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Eye className="w-3 h-3" /> Hiện tất cả ({hiddenOrganIds.length})
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExplodePct(0);
-                    setIsolateSelected(false);
-                  }}
-                  className="text-[10px] font-semibold text-slate-400 hover:text-white inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" /> Hợp nhất
-                </button>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-1.5">
-              {activeSystem.organs.map((org) => {
-                const isSel = org.id === selectedOrgan.id;
-                const isHid = hiddenOrganIds.includes(org.id);
-                return (
-                  <div key={org.id} className="flex items-center gap-1.5">
+          {systemId === 'human_full_layered' && studyMode === 'quiz' ? (
+            <AnatomyTypingQuizPanel
+              activeIndex={quizIndex}
+              onChangeIndex={setQuizIndex}
+              onFocusQuizTarget={handleFocusQuizTarget}
+            />
+          ) : systemId === 'human_full_layered' && studyMode === 'learn' ? (
+            <AnatomyGuidedToursPanel
+              activeTourId={activeTourId}
+              activeStepIndex={activeTourStepIdx}
+              lastClickedOrganId={huntClickedId}
+              lastClickedLabelVi={huntClickedLabelVi}
+              onSelectTour={handleSelectTour}
+              onStepChange={handleTourStepChange}
+            />
+          ) : (
+            <>
+              {/* Organ Chips */}
+              <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 text-white space-y-2.5">
+                <div className="flex items-center justify-between text-xs gap-2">
+                  <span className="font-extrabold uppercase tracking-wider text-teal-300 flex items-center gap-1.5">
+                    {realm === 'human' ? <Brain className="w-4 h-4" /> : <Wind className="w-4 h-4" />}
+                    <span>Bộ phận trong Hệ ({activeSystem.organs.length})</span>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {hiddenOrganIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setHiddenOrganIds([])}
+                        className="text-[10px] font-semibold text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Eye className="w-3 h-3" /> Hiện tất cả ({hiddenOrganIds.length})
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
-                        setSelectedOrganId(org.id);
-                        focusOrganById(org.id);
+                        setExplodePct(0);
+                        setIsolateSelected(false);
                       }}
-                      className={`flex-1 min-w-0 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer flex items-center gap-2.5 ${
-                        isSel
-                          ? 'border-teal-400 bg-teal-500/15 text-white'
-                          : isHid
-                          ? 'border-slate-800 bg-slate-900/40 text-slate-500 line-through'
-                          : 'border-slate-800 bg-slate-900/75 text-slate-300 hover:border-slate-700'
-                      }`}
+                      className="text-[10px] font-semibold text-slate-400 hover:text-white inline-flex items-center gap-1 cursor-pointer"
                     >
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: org.colorHex }}
-                      />
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold truncate">{org.nameVi}</div>
-                        <div className="text-[10px] italic text-slate-400 truncate">{org.latinName}</div>
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setHiddenOrganIds((prev) =>
-                          prev.includes(org.id) ? prev.filter((x) => x !== org.id) : [...prev, org.id]
-                        )
-                      }
-                      className={`p-2 rounded-xl border cursor-pointer shrink-0 ${
-                        isHid
-                          ? 'border-amber-500/60 bg-amber-500/20 text-amber-200'
-                          : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
-                      }`}
-                      title={isHid ? 'Hiện bộ phận' : 'Ẩn bộ phận'}
-                    >
-                      {isHid ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                      <RotateCcw className="w-3 h-3" /> Hợp nhất
                     </button>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Deep Organ Detail Card */}
-          <div className="rounded-2xl border border-teal-500/35 bg-slate-950 p-4 text-white space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-teal-400">
-                  Hồ sơ Bộ phận Đang Chọn
                 </div>
-                <h3 className="text-base font-extrabold text-white mt-0.5">{selectedOrgan.nameVi}</h3>
-                <div className="text-xs italic text-slate-400">{selectedOrgan.latinName}</div>
-              </div>
-              <div className="flex flex-col items-end gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => focusOrganById(selectedOrgan.id)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold cursor-pointer"
-                  title="Tập trung camera vào bộ phận này"
-                >
-                  <Crosshair className="w-3 h-3" />
-                  <span>Tập trung</span>
-                </button>
-                {systemId === 'human_full_layered' && ORGAN_TO_DETAILED_SYSTEM[selectedOrgan.id] && (
-                  <button
-                    type="button"
-                    data-testid="sandbox-open-detailed-organ"
-                    onClick={() => handleSelectSystem(ORGAN_TO_DETAILED_SYSTEM[selectedOrgan.id]!)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer"
-                    title="Chuyển sang mô hình giải phẫu đơn chi tiết của cơ quan này"
-                  >
-                    <Microscope className="w-3 h-3" />
-                    <span>Mở mô hình đơn chi tiết</span>
-                  </button>
-                )}
-                {(systemId === 'human_heart_circulatory' ||
-                  systemId === 'human_respiratory' ||
-                  systemId === 'human_nervous' ||
-                  systemId === 'human_digestive_renal') && (
-                  <button
-                    type="button"
-                    data-testid="sandbox-back-full-body"
-                    onClick={() => handleSelectSystem('human_full_layered')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-teal-500/40 text-teal-200 text-[11px] font-bold cursor-pointer"
-                    title="Quay lại bản đồ toàn thân 11 hệ"
-                  >
-                    <span>← Về Toàn thân 11 Hệ</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2 text-xs">
-              <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
-                <div className="text-[10px] font-bold uppercase text-rose-300 mb-0.5">
-                  Chức năng Sinh lí
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-1.5 max-h-[340px] overflow-y-auto pr-0.5">
+                  {activeSystem.organs.map((org) => {
+                    const isSel = org.id === selectedOrgan.id || selectedStructureSpec?.parentGroupId === org.id;
+                    const isHid = hiddenOrganIds.includes(org.id);
+                    return (
+                      <div key={org.id} className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedOrganId(org.id);
+                            focusOrganById(org.id);
+                          }}
+                          className={`flex-1 min-w-0 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer flex items-center gap-2.5 ${
+                            isSel
+                              ? 'border-teal-400 bg-teal-500/15 text-white'
+                              : isHid
+                              ? 'border-slate-800 bg-slate-900/40 text-slate-500 line-through'
+                              : 'border-slate-800 bg-slate-900/75 text-slate-300 hover:border-slate-700'
+                          }`}
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: org.colorHex }}
+                          />
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold truncate">{org.nameVi}</div>
+                            <div className="text-[10px] italic text-slate-400 truncate">{org.latinName}</div>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHiddenOrganIds((prev) =>
+                              prev.includes(org.id) ? prev.filter((x) => x !== org.id) : [...prev, org.id]
+                            )
+                          }
+                          className={`p-2 rounded-xl border cursor-pointer shrink-0 ${
+                            isHid
+                              ? 'border-amber-500/60 bg-amber-500/20 text-amber-200'
+                              : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
+                          }`}
+                          title={isHid ? 'Hiện bộ phận' : 'Ẩn bộ phận'}
+                        >
+                          {isHid ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
-                <p className="text-slate-200 leading-relaxed">{selectedOrgan.roleVi}</p>
               </div>
-              <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
-                <div className="text-[10px] font-bold uppercase text-sky-300 mb-0.5">
-                  Cấu tạo Mô học &amp; Vi thể
-                </div>
-                <p className="text-slate-200 leading-relaxed">{selectedOrgan.histologyVi}</p>
-              </div>
-              <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
-                <div className="text-[10px] font-bold uppercase text-amber-300 mb-0.5">
-                  So sánh Tiến hóa Động vật
-                </div>
-                <p className="text-slate-200 leading-relaxed">{selectedOrgan.evolutionNoteVi}</p>
-              </div>
-            </div>
 
-            {showTelemetry && (
-              <MiniTelemetryChart
-                title={activeSystem.telemetryLabel}
-                series={[
-                  {
-                    id: systemId,
-                    label: activeSystem.defaultRateLabel,
-                    color: activeSystem.telemetryColor,
-                    unit: activeSystem.telemetryUnit,
-                    values: telemetryHistory,
-                  },
-                ]}
-              />
-            )}
+              {/* Deep Organ Detail Card */}
+              <div
+                data-testid="sandbox-selected-organ-card"
+                className="rounded-2xl border border-teal-500/35 bg-slate-950 p-4 text-white space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-teal-400">
+                      {selectedStructureSpec ? selectedStructureSpec.regionVi : 'Hồ sơ Bộ phận Đang Chọn'}
+                    </div>
+                    <h3 className="text-base font-extrabold text-white mt-0.5">{selectedOrgan.nameVi}</h3>
+                    <div className="text-xs italic text-slate-400">{selectedOrgan.latinName}</div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => focusOrganById(selectedOrgan.id)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold cursor-pointer"
+                      title="Tập trung camera vào bộ phận này"
+                    >
+                      <Crosshair className="w-3 h-3" />
+                      <span>Tập trung</span>
+                    </button>
+                    {systemId === 'human_full_layered' &&
+                      ORGAN_TO_DETAILED_SYSTEM[selectedStructureSpec?.parentGroupId || selectedOrgan.id] && (
+                        <button
+                          type="button"
+                          data-testid="sandbox-open-detailed-organ"
+                          onClick={() =>
+                            handleSelectSystem(
+                              ORGAN_TO_DETAILED_SYSTEM[selectedStructureSpec?.parentGroupId || selectedOrgan.id]!
+                            )
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer"
+                          title="Chuyển sang mô hình giải phẫu đơn chi tiết của cơ quan này"
+                        >
+                          <Microscope className="w-3 h-3" />
+                          <span>Mở mô hình đơn chi tiết</span>
+                        </button>
+                      )}
+                    {(systemId === 'human_heart_circulatory' ||
+                      systemId === 'human_respiratory' ||
+                      systemId === 'human_nervous' ||
+                      systemId === 'human_digestive_renal') && (
+                      <button
+                        type="button"
+                        data-testid="sandbox-back-full-body"
+                        onClick={() => handleSelectSystem('human_full_layered')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-teal-500/40 text-teal-200 text-[11px] font-bold cursor-pointer"
+                        title="Quay lại bản đồ toàn thân 11 hệ"
+                      >
+                        <span>← Về Toàn thân 11 Hệ</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
 
-            <div className="rounded-xl bg-teal-500/10 border border-teal-500/30 p-3 space-y-1.5">
-              <div className="text-[11px] font-extrabold text-teal-300 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Tổng hợp Giải phẫu Hệ</span>
+                <div className="space-y-2 text-xs">
+                  <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+                    <div className="text-[10px] font-bold uppercase text-rose-300 mb-0.5">
+                      Chức năng Sinh lí
+                    </div>
+                    <p className="text-slate-200 leading-relaxed">{selectedOrgan.roleVi}</p>
+                  </div>
+                  <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+                    <div className="text-[10px] font-bold uppercase text-sky-300 mb-0.5">
+                      Cấu tạo Mô học &amp; Vi thể
+                    </div>
+                    <p className="text-slate-200 leading-relaxed">{selectedOrgan.histologyVi}</p>
+                  </div>
+                  <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+                    <div className="text-[10px] font-bold uppercase text-amber-300 mb-0.5">
+                      {selectedStructureSpec ? 'Liên hệ Lâm sàng' : 'So sánh Tiến hóa Động vật'}
+                    </div>
+                    <p className="text-slate-200 leading-relaxed">{selectedOrgan.evolutionNoteVi}</p>
+                  </div>
+                </div>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed">{activeSystem.summaryVi}</p>
-              <ul className="space-y-1 pt-1">
-                {activeSystem.keyFactsVi.map((f, idx) => (
-                  <li key={idx} className="text-[11px] text-slate-300 leading-snug">
-                    • {f}
-                  </li>
-                ))}
-              </ul>
+            </>
+          )}
+
+          {showTelemetry && (
+            <MiniTelemetryChart
+              title={activeSystem.telemetryLabel}
+              series={[
+                {
+                  id: systemId,
+                  label: activeSystem.defaultRateLabel,
+                  color: activeSystem.telemetryColor,
+                  unit: activeSystem.telemetryUnit,
+                  values: telemetryHistory,
+                },
+              ]}
+            />
+          )}
+
+          <div className="rounded-xl bg-teal-500/10 border border-teal-500/30 p-3 space-y-1.5 text-white">
+            <div className="text-[11px] font-extrabold text-teal-300 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Tổng hợp Giải phẫu Hệ</span>
             </div>
+            <p className="text-[11px] text-slate-300 leading-relaxed">{activeSystem.summaryVi}</p>
+            <ul className="space-y-1 pt-1">
+              {activeSystem.keyFactsVi.map((f, idx) => (
+                <li key={idx} className="text-[11px] text-slate-300 leading-snug">
+                  • {f}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
+      <AnatomySearchModal
+        open={searchModalOpen}
+        onClose={() => setSearchModalOpen(false)}
+        onSelectStructure={handleSelectAtlasStructure}
+      />
       <AnatomyAssetManagerModal
         open={assetModalOpen}
         onClose={() => setAssetModalOpen(false)}

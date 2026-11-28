@@ -1,6 +1,19 @@
 {
-  "version": 1,
+  "version": 2,
   "directory": "./assets/anatomy/",
-  "bundledFiles": [],
-  "notes": "Place licensed CC0/CC-BY anatomical .glb or .gltf files in public/assets/anatomy/ and list their filenames in bundledFiles, or import .glb/.gltf models directly via the in-app Human Anatomy GLB Asset Manager."
+  "atlasManifests": {
+    "male": "./assets/anatomy/atlas/atlas-male.json",
+    "female": "./assets/anatomy/atlas/atlas-female.json",
+    "attribution": "./assets/anatomy/atlas/ATTRIBUTION.md"
+  },
+  "bundledFiles": [
+    "atlas/atlas-male.json",
+    "atlas/atlas-female.json"
+  ],
+  "licenses": [
+    "BodyParts3D 4.0 (DBCLS) - CC BY 4.0",
+    "HuBMAP Human Reference Atlas 3D Reference Organs (v1.10/v1.5) - CC BY 4.0",
+    "Visible Human Female Lower Limb (Andreassen et al. 2023) - CC BY 4.0"
+  ],
+  "notes": "Scientific multi-mesh human anatomy datasets stored as compressed binary chunks with FMA concept metadata. Custom .glb/.gltf models can also be loaded via DRACOLoader + MeshoptDecoder."
 }

@@ -73,9 +73,9 @@ const makeBioCfg = (
 export const BIOLOGY_3D_CONFIGS: Record<Biology3DMode, Bio3DModeConfig> = {
   human_anatomy_3d: makeBioCfg(
     'human_anatomy_3d',
-    'Giải Phẫu Cơ Thể Người 3D Đa Hệ Cơ Quan (8 Hệ)',
-    'Bật/tắt 8 hệ cơ quan (Xương, Cơ, Tuần hoàn, Hô hấp, Tiêu hóa, Thần kinh, Tiết niệu, Nội tiết), điều chỉnh độ trong suốt Da/Cơ/Xương và chọn từng cơ quan để phóng to chính xác.',
-    '\\text{8 Hệ Cơ Quan} \\leftrightarrow \\text{Tổ chức Cơ thể Thống nhất}',
+    'Giải Phẫu Cơ Thể Người 3D Đa Hệ Cơ Quan (11 Hệ)',
+    'Bật/tắt 11 hệ cơ quan (Xương, Cơ, Tuần hoàn, Hô hấp, Tiêu hóa, Thần kinh, Tiết niệu, Nội tiết, Miễn dịch, Sinh sản, Giác quan), điều chỉnh độ trong suốt Da/Cơ/Xương và chọn từng cơ quan chi tiết.',
+    '\\text{11 Hệ Cơ Quan} \\leftrightarrow \\text{Tổ chức Cơ thể Thống nhất}',
     [
       { key: 'bpm', label: 'Nhịp tim sinh lí', unit: 'bpm', min: 50, max: 160, step: 5, defaultVal: 72, accentClass: 'accent-rose-500' },
       { key: 'skinOpacity', label: 'Độ mờ lớp Da', unit: '%', min: 0, max: 90, step: 5, defaultVal: 25, accentClass: 'accent-amber-500' }

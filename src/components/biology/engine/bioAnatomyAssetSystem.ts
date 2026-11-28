@@ -440,3 +440,74 @@ export function splitCompositeAnatomyGltf(rawRoot: THREE.Object3D): Map<string, 
 
   return result;
 }
+
+export interface IndexedGltfSubMesh {
+  id: string;
+  name: string;
+  mesh: THREE.Mesh;
+  systemKey: AnatomySystemKey | 'other';
+  parentNodeName: string | null;
+  triangleCount: number;
+  bounds: [[number, number, number], [number, number, number]];
+}
+
+/**
+ * Indexes every individual THREE.Mesh inside an imported GLB/GLTF scene WITHOUT merging meshes,
+ * preserving node hierarchy names, world bounding boxes, and unique identifiers for per-structure picking.
+ */
+export function indexGltfSubMeshes(rawRoot: THREE.Object3D): IndexedGltfSubMesh[] {
+  rawRoot.updateWorldMatrix(true, true);
+  const indexed: IndexedGltfSubMesh[] = [];
+  const box = new THREE.Box3();
+  let counter = 0;
+
+  rawRoot.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+    counter += 1;
+
+    mesh.geometry.computeBoundingBox();
+    if (mesh.geometry.boundingBox) {
+      box.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+    } else {
+      box.setFromObject(mesh);
+    }
+
+    let matchedOrganId = matchNodeNameToOrganId(mesh.name);
+    let cur: THREE.Object3D | null = mesh.parent;
+    while (!matchedOrganId && cur && cur !== rawRoot) {
+      matchedOrganId = matchNodeNameToOrganId(cur.name);
+      cur = cur.parent;
+    }
+
+    const slot = matchedOrganId ? getAnatomySlotSpec(matchedOrganId) : undefined;
+    const systemKey: AnatomySystemKey | 'other' =
+      slot && slot.systemKey !== 'full_body' ? slot.systemKey : 'other';
+
+    const idxCount = mesh.geometry.index
+      ? mesh.geometry.index.count
+      : mesh.geometry.attributes.position?.count || 0;
+
+    const cleanId = mesh.name
+      ? `${mesh.name}_${counter}`
+      : `gltf_mesh_${counter}`;
+    mesh.userData.structureId = cleanId;
+    mesh.userData.partLabel = mesh.name || `Mesh ${counter}`;
+    mesh.userData.systemKey = systemKey;
+
+    indexed.push({
+      id: cleanId,
+      name: mesh.name || `Structure ${counter}`,
+      mesh,
+      systemKey,
+      parentNodeName: mesh.parent && mesh.parent !== rawRoot ? mesh.parent.name || null : null,
+      triangleCount: Math.round(idxCount / 3),
+      bounds: [
+        [box.min.x, box.min.y, box.min.z],
+        [box.max.x, box.max.y, box.max.z]
+      ]
+    });
+  });
+
+  return indexed;
+}

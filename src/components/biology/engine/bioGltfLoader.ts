@@ -20,15 +20,19 @@ const cachedGltfRoots = new Map<string, THREE.Group>();
 
 export async function getSharedGltfLoader() {
   if (!sharedGltfLoader || !sharedDracoLoader) {
-    const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([
+    const [{ GLTFLoader }, { DRACOLoader }, meshoptMod] = await Promise.all([
       import('three/examples/jsm/loaders/GLTFLoader.js'),
-      import('three/examples/jsm/loaders/DRACOLoader.js')
+      import('three/examples/jsm/loaders/DRACOLoader.js'),
+      import('three/examples/jsm/libs/meshopt_decoder.module.js').catch(() => null)
     ]);
     sharedDracoLoader = new DRACOLoader();
     // Point to local /public/draco/ decoder directory
     sharedDracoLoader.setDecoderPath('./draco/');
     sharedGltfLoader = new GLTFLoader();
     sharedGltfLoader.setDRACOLoader(sharedDracoLoader);
+    if (meshoptMod && 'MeshoptDecoder' in meshoptMod && meshoptMod.MeshoptDecoder) {
+      sharedGltfLoader.setMeshoptDecoder(meshoptMod.MeshoptDecoder);
+    }
   }
   return sharedGltfLoader;
 }

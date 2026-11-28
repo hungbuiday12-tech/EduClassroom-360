@@ -40,13 +40,14 @@ export interface BiologyAssetSpec {
 export const BIOLOGY_ASSET_MANIFEST: Record<string, BiologyAssetSpec> = {
   human_anatomy_3d: {
     id: 'human_anatomy_3d',
-    name: 'Human Anatomy 3D Explorer',
-    nameVi: 'Giải Phẫu Cơ Thể Người 3D Đa Hệ Cơ Quan',
+    name: 'Human Anatomy Atlas 3D (BodyParts3D & HuBMAP HRA)',
+    nameVi: 'Giải Phẫu Cơ Thể Người 3D Đa Lưới Khoa học',
     topic: 'anatomy',
+    assetPath: './assets/anatomy/atlas/atlas-male.json',
     description:
-      'Mô hình giải phẫu người toàn thân với 11 hệ cơ quan (Xương, Cơ, Tuần hoàn, Hô hấp, Tiêu hóa, Thần kinh, Tiết niệu, Nội tiết, Miễn dịch, Sinh sản, Giác quan), tùy chỉnh độ trong suốt da/cơ/xương và cắt lớp giải phẫu.',
-    sourceLicense: 'EduClassroom-360 Scientific PBR Procedural Atlas (CC BY-SA 4.0 Compatible)',
-    defaultCamera: { position: [0.35, 1.35, 5.4], target: [0, 0.25, 0], fov: 42 },
+      'Atlas giải phẫu người đa lưới từ dữ liệu khoa học BodyParts3D 4.0 (2.234 mesh / 3.432 khái niệm FMA cho nam) và HuBMAP Human Reference Atlas v1.10 (1.220 mesh / 1.439 khái niệm cho nữ), hỗ trợ bật/tắt 12 lớp hệ cơ quan, cắt lớp Sagittal/Coronal/Transverse, tách lớp có thứ tự và chọn cô lập từng cấu trúc.',
+    sourceLicense: 'BodyParts3D 4.0 (DBCLS, CC BY 4.0) & HuBMAP HRA (CC BY 4.0) via Human-Atlas',
+    defaultCamera: { position: [0.75, 1.08, 2.35], target: [0, 0.88, 0], fov: 38 },
     selectableParts: [
       {
         id: 'brain_nervous',

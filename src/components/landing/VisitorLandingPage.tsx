@@ -2205,7 +2205,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                         ],
                         cs: [
                           { title: isEn ? 'Future Periodic 118 & Free Chem 3D' : 'Bảng Tuần Hoàn 118 & Hóa 3D Tự Do', desc: isEn ? 'Element reactions & 25-reagent 3D bench' : 'Animation từng nguyên tố & pha chế 25 hóa chất 3D' },
-                          { title: isEn ? '3D Human & Animal Anatomy' : 'Giải Phẫu Người & Động Vật 3D', desc: isEn ? '8 PBR systems: Heart, Brain, Bird Air Sacs' : '8 hệ PBR sắc nét: Tim, Não, Chim 9 túi khí, Cá' },
+                          { title: isEn ? '3D Human & Animal Anatomy' : 'Giải Phẫu Người & Động Vật 3D', desc: isEn ? '11 PBR systems: Heart, Brain, Bird Air Sacs' : '11 hệ giải phẫu PBR: Tim, Não, Chim 9 túi khí, Cá' },
                           { title: isEn ? 'What-If Physics, AlgoCity & 28K GPU' : 'Vũ Trụ What-If, AlgoCity & 28K GPU', desc: isEn ? 'Dual-hand GLSL, Dijkstra 3D & Math Oxyz' : '2 tay điều khiển hạt, Thành phố thuật toán & Toán' },
                         ],
                         math: [

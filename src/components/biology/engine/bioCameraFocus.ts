@@ -12,6 +12,8 @@ export interface FocusOptions {
   aspect: number;
   /** Framing padding multiplier (> 1 leaves clean margin around bounding sphere) */
   padding?: number;
+  /** Minimum bounding sphere radius floor (default 0.14; pass ~0.015 for millimeter-scale anatomy) */
+  minRadius?: number;
   /** Minimum allowed camera distance from part center */
   minDistance?: number;
   /** Maximum allowed camera distance from part center */
@@ -37,6 +39,7 @@ export function computeFocusPoseFromBox3(
     fovDeg,
     aspect,
     padding = 1.48,
+    minRadius = 0.14,
     minDistance = 0.65,
     maxDistance = 14.0,
     currentCameraPos,
@@ -55,7 +58,7 @@ export function computeFocusPoseFromBox3(
   box.getCenter(center);
   box.getBoundingSphere(sphere);
 
-  const safeRadius = Math.max(0.14, sphere.radius);
+  const safeRadius = Math.max(minRadius, sphere.radius);
   const vFovRad = THREE.MathUtils.degToRad(Math.max(15, Math.min(110, fovDeg)));
   const safeAspect = Math.max(0.35, aspect || 1.33);
   const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * safeAspect);
@@ -86,6 +89,67 @@ export function computeFocusPoseFromBox3(
   const position = center.clone().addScaledVector(dir, dist);
   return {
     position,
+    target: center
+  };
+}
+
+export type AtlasStandardCameraView =
+  | 'front'
+  | 'back'
+  | 'left'
+  | 'right'
+  | 'top'
+  | 'bottom'
+  | 'iso'
+  | 'reset';
+
+export function computeAtlasPresetCameraPose(
+  view: AtlasStandardCameraView,
+  box: THREE.Box3,
+  fovDeg: number,
+  aspect: number
+): CameraPose {
+  const dir = new THREE.Vector3(0.28, 0.14, 0.95);
+  switch (view) {
+    case 'front':
+      dir.set(0, 0.04, 1);
+      break;
+    case 'back':
+      dir.set(0, 0.04, -1);
+      break;
+    case 'left':
+      // Anatomical left is +X in Y-up, +Z-forward coordinates
+      dir.set(1, 0.04, 0.04);
+      break;
+    case 'right':
+      // Anatomical right is -X
+      dir.set(-1, 0.04, 0.04);
+      break;
+    case 'top':
+      dir.set(0, 0.98, 0.18);
+      break;
+    case 'bottom':
+      dir.set(0, -0.98, 0.18);
+      break;
+    case 'iso':
+    case 'reset':
+    default:
+      dir.set(0.32, 0.16, 0.93);
+      break;
+  }
+
+  const center = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  box.getCenter(center);
+  box.getSize(size);
+  const maxDim = Math.max(0.04, size.x, size.y, size.z);
+  const vFovRad = THREE.MathUtils.degToRad(Math.max(15, Math.min(110, fovDeg)));
+  const safeAspect = Math.max(0.35, aspect || 1.33);
+  const halfFov = Math.min(vFovRad, 2 * Math.atan(Math.tan(vFovRad / 2) * safeAspect)) * 0.5;
+  const dist = THREE.MathUtils.clamp((maxDim * 0.68) / Math.max(0.12, Math.tan(halfFov)), 0.12, 12.0);
+
+  return {
+    position: center.clone().addScaledVector(dir.normalize(), dist),
     target: center
   };
 }

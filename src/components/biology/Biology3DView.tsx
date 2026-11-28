@@ -7,9 +7,11 @@ import { StereoEffect } from 'three/examples/jsm/effects/StereoEffect.js';
 import {
   Activity,
   ArrowLeft,
+  BookOpen,
   Camera,
   ChevronDown,
   ChevronUp,
+  Compass,
   Crosshair,
   Dna,
   Download,
@@ -18,6 +20,7 @@ import {
   FolderUp,
   Grid,
   Info,
+  Keyboard,
   Layers,
   Maximize2,
   Minimize2,
@@ -93,6 +96,25 @@ import {
   resolvePartVisibilityState,
   stepSmoothCameraTransition
 } from './engine/bioCameraFocus';
+import {
+  ANATOMY_GUIDED_TOURS,
+  ANATOMY_QUIZ_DECK,
+  AnatomyGuidedTourSpec,
+  AnatomyQuizItem,
+  AnatomyStructureSpec,
+  AstraQuickSystemId,
+  getQuickSystemSpec,
+  getStructureSpec
+} from './engine/humanAnatomyAtlasData';
+import {
+  AnatomyCameraView,
+  AnatomyGuidedToursPanel,
+  AnatomyOrientationCompass,
+  AnatomySearchModal,
+  AnatomyTypingQuizPanel,
+  AstraQuickSystemsBar
+} from './AnatomyStudioPanels';
+import { HumanAnatomyAtlasStudio } from './HumanAnatomyAtlasStudio';
 
 interface Biology3DViewProps {
   mode: Biology3DMode;
@@ -259,7 +281,24 @@ function buildDefaultBioParams(mode: Biology3DMode): Record<string, number> {
   return out;
 }
 
-export const Biology3DView: React.FC<Biology3DViewProps> = ({
+export const Biology3DView: React.FC<Biology3DViewProps> = (props) => {
+  if (props.mode === 'human_anatomy_3d') {
+    return (
+      <HumanAnatomyAtlasStudio
+        title={props.title}
+        heightClass={props.heightClass || 'h-[650px]'}
+        isEn={props.isEn}
+        embedded={props.embedded}
+        embeddedBadge={props.embeddedBadge}
+        onBack={props.onBack}
+        onOpenFull3D={props.onOpenFull3D}
+      />
+    );
+  }
+  return <LegacyBiology3DView {...props} />;
+};
+
+const LegacyBiology3DView: React.FC<Biology3DViewProps> = ({
   mode,
   title,
   heightClass = 'h-[430px]',
@@ -317,6 +356,15 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
   const interactablesRef = useRef<THREE.Object3D[]>([]);
   const anatomyRef = useRef<AnatomyBuildResult | null>(null);
   const [assetModalOpen, setAssetModalOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [activeQuickSystem, setActiveQuickSystem] = useState<AstraQuickSystemId | null>('all');
+  const [showAdvancedLayers, setShowAdvancedLayers] = useState(false);
+  const [studyMode, setStudyMode] = useState<'explore' | 'quiz' | 'learn'>('explore');
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [activeTourId, setActiveTourId] = useState<string>(ANATOMY_GUIDED_TOURS[0]?.id || 'blood_circulation');
+  const [activeTourStepIdx, setActiveTourStepIdx] = useState(0);
+  const [huntClickedId, setHuntClickedId] = useState<string | null>(null);
+  const [huntClickedLabelVi, setHuntClickedLabelVi] = useState('');
   const [bundledAnatomyFiles, setBundledAnatomyFiles] = useState<string[]>([]);
   const [sessionUploadedSlots, setSessionUploadedSlots] = useState<Map<string, string>>(() => new Map());
   const sessionGltfCacheRef = useRef<Map<string, THREE.Group>>(new Map());
@@ -336,6 +384,9 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
     setIsolatedPartId(null);
     setFloorModelMoved(false);
     setShowInfoPanel(true);
+    setStudyMode('explore');
+    setHuntClickedId(null);
+    setHuntClickedLabelVi('');
   }, [mode]);
 
   useEffect(() => {
@@ -367,6 +418,11 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
   const skinOpacityRef = useRef(skinOpacity);
   const muscleOpacityRef = useRef(muscleOpacity);
   const boneOpacityRef = useRef(boneOpacity);
+  const studyModeRef = useRef(studyMode);
+  const quizIndexRef = useRef(quizIndex);
+  const activeTourIdRef = useRef(activeTourId);
+  const activeTourStepIdxRef = useRef(activeTourStepIdx);
+  const huntClickedIdRef = useRef(huntClickedId);
 
   pausedRef.current = paused;
   speedRef.current = speed;
@@ -386,15 +442,35 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
   skinOpacityRef.current = skinOpacity;
   muscleOpacityRef.current = muscleOpacity;
   boneOpacityRef.current = boneOpacity;
+  studyModeRef.current = studyMode;
+  quizIndexRef.current = quizIndex;
+  activeTourIdRef.current = activeTourId;
+  activeTourStepIdxRef.current = activeTourStepIdx;
+  huntClickedIdRef.current = huntClickedId;
 
   const selectedPartMeta = useMemo(() => {
-    if (!assetSpec) return null;
-    return (
-      assetSpec.selectableParts.find(
+    if (assetSpec) {
+      const exact = assetSpec.selectableParts.find(
         (p) => p.id === selectedPartId || p.name === selectedPart || p.id === selectedPart
-      ) || null
-    );
-  }, [assetSpec, selectedPartId, selectedPart]);
+      );
+      if (exact) return exact;
+    }
+    if (mode === 'human_anatomy_3d' && (selectedPartId || selectedPart)) {
+      const structSpec = getStructureSpec(selectedPartId || selectedPart);
+      if (structSpec) {
+        return {
+          id: structSpec.id,
+          name: structSpec.nameVi,
+          nameEn: structSpec.latinName,
+          latinName: structSpec.latinName,
+          structure: structSpec.structureVi,
+          function: structSpec.functionVi,
+          histology: `${structSpec.histologyVi} (${structSpec.clinicalNoteVi})`
+        };
+      }
+    }
+    return null;
+  }, [assetSpec, mode, selectedPartId, selectedPart]);
 
   const readout = useMemo(
     () => cfg.computeReadout(modeParams, expFlags, simClock),
@@ -702,7 +778,47 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
         return { organId: cfgLbl.organId, systemKey: cfgLbl.systemKey, obj };
       });
 
+      const syncAnatomyLabelsVisibility = () => {
+        const dist = camera.position.distanceTo(controls.target);
+        const activeSel = isolatedPartIdRef.current || selectedPartIdRef.current;
+        const activeTourObj = ANATOMY_GUIDED_TOURS.find((tr) => tr.id === activeTourIdRef.current);
+        const isChallengeMode =
+          studyModeRef.current === 'quiz' ||
+          (studyModeRef.current === 'learn' && activeTourObj?.kind === 'scavenger_hunt');
+        const closeZoom = dist < 3.15;
+        const flyingToSelection = Boolean(activeSel && cameraLerpRef.current);
+        const zoomedOrFocused = dist < 3.85 || Boolean(isolatedPartIdRef.current) || flyingToSelection;
+        const activeParentGrp = activeSel ? getStructureSpec(activeSel)?.parentGroupId : undefined;
+        for (const lbl of anatomyLeaderLabels) {
+          const sysOn = anatomyLayersRef.current[lbl.systemKey];
+          const visDec = resolvePartVisibilityState(lbl.organId, {
+            allPartIds: HUMAN_ANATOMY_LABEL_ANCHORS.map((a) => a.organId),
+            hiddenPartIds: hiddenPartIdsRef.current,
+            isolatedPartId: isolatedPartIdRef.current
+          });
+          const matchesSel = Boolean(activeSel) && (lbl.organId === activeSel || lbl.organId === activeParentGrp);
+          const hideOnFocus =
+            isChallengeMode || closeZoom || flyingToSelection || (zoomedOrFocused && Boolean(activeSel) && !matchesSel);
+          lbl.obj.visible = Boolean(sysOn && visDec.visible && !visDec.dimmed && !hideOnFocus);
+        }
+      };
+
       onLiveUpdate = (t, _dt, params) => {
+        let activeHighlight: string | null = selectedPartIdRef.current || null;
+        if (studyModeRef.current === 'quiz') {
+          activeHighlight = ANATOMY_QUIZ_DECK[quizIndexRef.current]?.structureId || activeHighlight;
+        } else if (studyModeRef.current === 'learn') {
+          const tSpec = ANATOMY_GUIDED_TOURS.find((tr) => tr.id === activeTourIdRef.current);
+          const sSpec = tSpec?.steps[activeTourStepIdxRef.current];
+          if (tSpec?.kind === 'scavenger_hunt') {
+            activeHighlight =
+              huntClickedIdRef.current && sSpec && huntClickedIdRef.current === sSpec.targetStructureId
+                ? sSpec.targetStructureId
+                : null;
+          } else if (sSpec) {
+            activeHighlight = sSpec.targetStructureId;
+          }
+        }
         anatomy.applyState(
           {
             enabledSystems: anatomyLayersRef.current,
@@ -712,24 +828,13 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
             explode: engineExplodeRef.current,
             xray: xrayRef.current,
             hiddenPartIds: hiddenPartIdsRef.current,
-            isolatedPartId: isolatedPartIdRef.current
+            isolatedPartId: isolatedPartIdRef.current,
+            highlightedPartId: activeHighlight
           },
           t,
           params.bpm ?? 72
         );
-        const dist = camera.position.distanceTo(controls.target);
-        const zoomedOrFocused = dist < 3.6 || Boolean(isolatedPartIdRef.current);
-        const activeSel = isolatedPartIdRef.current || selectedPartIdRef.current;
-        for (const lbl of anatomyLeaderLabels) {
-          const sysOn = anatomyLayersRef.current[lbl.systemKey];
-          const visDec = resolvePartVisibilityState(lbl.organId, {
-            allPartIds: HUMAN_ANATOMY_LABEL_ANCHORS.map((a) => a.organId),
-            hiddenPartIds: hiddenPartIdsRef.current,
-            isolatedPartId: isolatedPartIdRef.current
-          });
-          const hideOnFocus = zoomedOrFocused && Boolean(activeSel) && lbl.organId !== activeSel;
-          lbl.obj.visible = Boolean(sysOn && visDec.visible && !visDec.dimmed && !hideOnFocus);
-        }
+        syncAnatomyLabelsVisibility();
       };
     } else if (
       buildHumanOrganScene(mode, root, hookCtx) ||
@@ -798,18 +903,27 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
       if (!pid && !lbl) return;
       const finalId = pid || lbl;
       const meta = specForMode?.selectableParts.find((p) => p.id === finalId || p.name === lbl);
+      const structSpec = mode === 'human_anatomy_3d' ? getStructureSpec(finalId) : undefined;
       setSelectedPartId(finalId);
-      setSelectedPart(meta?.name || lbl || finalId);
+      setSelectedPart(meta?.name || structSpec?.nameVi || lbl || finalId);
       setShowInfoPanel(true);
+      if (mode === 'human_anatomy_3d' && studyModeRef.current === 'learn') {
+        const activeTour = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourIdRef.current);
+        if (activeTour?.kind === 'scavenger_hunt') {
+          setHuntClickedId(finalId);
+          setHuntClickedLabelVi(structSpec?.nameVi || meta?.name || lbl || finalId);
+        }
+      }
       if (mode === 'human_anatomy_3d') {
-        if (finalId === 'skeletal_frame') {
-          setBoneOpacity((v) => Math.max(v, 0.92));
-        } else if (finalId === 'muscular_system') {
-          setMuscleOpacity((v) => Math.max(v, 0.72));
+        const sysKey = structSpec?.systemKey;
+        if (finalId === 'skeletal_frame' || sysKey === 'skeletal') {
+          setBoneOpacity((v) => Math.max(v, 0.94));
+        } else if (finalId === 'muscular_system' || sysKey === 'muscular') {
+          setMuscleOpacity((v) => Math.max(v, 0.76));
         } else {
-          setSkinOpacity((v) => Math.min(v, 0.1));
-          setMuscleOpacity((v) => Math.min(v, 0.12));
-          setBoneOpacity((v) => Math.min(v, 0.25));
+          setSkinOpacity((v) => Math.min(v, 0.08));
+          setMuscleOpacity((v) => Math.min(v, 0.06));
+          setBoneOpacity((v) => Math.min(v, 0.2));
         }
       }
       focusWorldBoxForId(finalId);
@@ -1016,6 +1130,9 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
         applySphericalOrbitDelta(camera, controls.target, dt * 0.36, 0, 0, controls.minDistance, controls.maxDistance);
       }
       controls.update();
+      if (mode === 'human_anatomy_3d' && anatomyRef.current) {
+        onLiveUpdate?.(elapsed, 0, modeParamsRef.current, expFlagsRef.current);
+      }
 
       const curHolo = hologramModeRef.current;
       if (curHolo === 'head_cam' || curHolo === 'head_mouse') {
@@ -1081,18 +1198,20 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
     const controls = controlsRef.current;
     if (!root || !camera || !controls || !partIdOrLabel) return;
     const meta = assetSpec?.selectableParts.find((p) => p.id === partIdOrLabel || p.name === partIdOrLabel);
+    const structSpec = mode === 'human_anatomy_3d' ? getStructureSpec(partIdOrLabel) : undefined;
     setSelectedPartId(partIdOrLabel);
-    setSelectedPart(meta?.name || fallbackName || partIdOrLabel);
+    setSelectedPart(meta?.name || structSpec?.nameVi || fallbackName || partIdOrLabel);
     setShowInfoPanel(true);
     if (mode === 'human_anatomy_3d') {
-      if (partIdOrLabel === 'skeletal_frame') {
-        setBoneOpacity((v) => Math.max(v, 0.92));
-      } else if (partIdOrLabel === 'muscular_system') {
-        setMuscleOpacity((v) => Math.max(v, 0.72));
+      const sysKey = structSpec?.systemKey;
+      if (partIdOrLabel === 'skeletal_frame' || sysKey === 'skeletal') {
+        setBoneOpacity((v) => Math.max(v, 0.94));
+      } else if (partIdOrLabel === 'muscular_system' || sysKey === 'muscular') {
+        setMuscleOpacity((v) => Math.max(v, 0.76));
       } else {
-        setSkinOpacity((v) => Math.min(v, 0.1));
-        setMuscleOpacity((v) => Math.min(v, 0.12));
-        setBoneOpacity((v) => Math.min(v, 0.25));
+        setSkinOpacity((v) => Math.min(v, 0.08));
+        setMuscleOpacity((v) => Math.min(v, 0.06));
+        setBoneOpacity((v) => Math.min(v, 0.2));
       }
     }
 
@@ -1101,13 +1220,137 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
     const pose = computeFocusPoseFromBox3(found.box, {
       fovDeg: camera.fov,
       aspect: camera.aspect,
-      padding: 1.48,
-      minDistance: 0.68,
+      padding: 1.52,
+      minDistance: 0.72,
       maxDistance: 12,
       currentCameraPos: camera.position,
       currentTarget: controls.target
     });
     cameraLerpRef.current = pose;
+  };
+
+  const applyAstraQuickSystem = (quickId: AstraQuickSystemId) => {
+    const spec = getQuickSystemSpec(quickId);
+    setActiveQuickSystem(quickId);
+    setAnatomyLayers({ ...spec.enabledSystems });
+    setSkinOpacity(spec.skinOpacity);
+    setMuscleOpacity(spec.muscleOpacity);
+    setBoneOpacity(spec.boneOpacity);
+    setIsolatedPartId(null);
+  };
+
+  const handleSelectAtlasStructure = (spec: AnatomyStructureSpec) => {
+    const quick = getQuickSystemSpec(spec.quickFilter);
+    setActiveQuickSystem(spec.quickFilter);
+    setAnatomyLayers({ ...quick.enabledSystems, [spec.systemKey]: true });
+    setSkinOpacity(quick.skinOpacity);
+    setMuscleOpacity(quick.muscleOpacity);
+    setBoneOpacity(quick.boneOpacity);
+    setHiddenPartIds((prev) => prev.filter((id) => id !== spec.id));
+    setIsolatedPartId(null);
+    window.setTimeout(() => {
+      focusPartById(spec.id, spec.nameVi);
+    }, 40);
+  };
+
+  const applyStudioTargetView = (
+    targetStructureId: string,
+    quickFilter: AstraQuickSystemId,
+    cameraHint: 'front' | 'back' | 'side' | 'iso',
+    explodeVal = 0,
+    isHuntMode = false
+  ) => {
+    const quick = getQuickSystemSpec(quickFilter);
+    setActiveQuickSystem(quickFilter);
+    setAnatomyLayers({ ...quick.enabledSystems });
+    setSkinOpacity(quick.skinOpacity);
+    setMuscleOpacity(quick.muscleOpacity);
+    setBoneOpacity(quick.boneOpacity);
+    setExplode(explodeVal);
+    setIsolatedPartId(null);
+    setHiddenPartIds([]);
+    if (isHuntMode) {
+      selectedPartIdRef.current = '';
+      setSelectedPartId('');
+      setSelectedPart('');
+      setShowInfoPanel(false);
+      setCameraPreset(cameraHint, true);
+    } else {
+      window.setTimeout(() => {
+        focusPartById(targetStructureId);
+      }, 45);
+    }
+  };
+
+  const handleFocusQuizTarget = (item: AnatomyQuizItem) => {
+    const structSpec = getStructureSpec(item.structureId);
+    const quick = getQuickSystemSpec(item.quickFilter);
+    setActiveQuickSystem(item.quickFilter);
+    setAnatomyLayers({
+      ...quick.enabledSystems,
+      ...(structSpec ? { [structSpec.systemKey]: true } : {})
+    });
+    setSkinOpacity(quick.skinOpacity);
+    setMuscleOpacity(quick.muscleOpacity);
+    setBoneOpacity(quick.boneOpacity);
+    setIsolatedPartId(null);
+    setSelectedPartId(item.structureId);
+    setSelectedPart(structSpec?.nameVi || item.canonicalVi);
+    setShowInfoPanel(false);
+    window.setTimeout(() => {
+      const root = rootRef.current;
+      const camera = cameraRef.current;
+      const controls = controlsRef.current;
+      if (!root || !camera || !controls) return;
+      const found = resolveFocusBoxForPart(root, item.structureId);
+      if (!found || found.box.isEmpty()) {
+        setCameraPreset(item.cameraHint);
+        return;
+      }
+      cameraLerpRef.current = computeFocusPoseFromBox3(found.box, {
+        fovDeg: camera.fov,
+        aspect: camera.aspect,
+        padding: 1.56,
+        minDistance: 0.85,
+        maxDistance: 12,
+        currentCameraPos: camera.position,
+        currentTarget: controls.target
+      });
+    }, 45);
+  };
+
+  const handleSelectTour = (tour: AnatomyGuidedTourSpec) => {
+    setActiveTourId(tour.id);
+    setActiveTourStepIdx(0);
+    setHuntClickedId(null);
+    setHuntClickedLabelVi('');
+    const step = tour.steps[0];
+    if (step) {
+      applyStudioTargetView(
+        step.targetStructureId,
+        step.quickFilter,
+        step.cameraHint,
+        step.explodePct ?? 0,
+        tour.kind === 'scavenger_hunt'
+      );
+    }
+  };
+
+  const handleTourStepChange = (nextIdx: number) => {
+    const tour = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourId) || ANATOMY_GUIDED_TOURS[0];
+    setActiveTourStepIdx(nextIdx);
+    setHuntClickedId(null);
+    setHuntClickedLabelVi('');
+    const step = tour.steps[nextIdx];
+    if (step) {
+      applyStudioTargetView(
+        step.targetStructureId,
+        step.quickFilter,
+        step.cameraHint,
+        step.explodePct ?? 0,
+        tour.kind === 'scavenger_hunt'
+      );
+    }
   };
 
   const handleZoomStep = (zoomFactor: number) => {
@@ -1171,12 +1414,15 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
     });
   };
 
-  const setCameraPreset = (preset: 'overview' | 'front' | 'top' | 'closeup') => {
+  const setCameraPreset = (
+    preset: 'overview' | 'front' | 'back' | 'side' | 'top' | 'closeup' | AnatomyCameraView,
+    wholeBody = false
+  ) => {
     const camera = cameraRef.current;
     const root = rootRef.current;
     const specCam = assetSpec?.defaultCamera;
 
-    if (preset === 'overview' && specCam) {
+    if ((preset === 'overview' || preset === 'iso') && specCam) {
       cameraLerpRef.current = {
         position: new THREE.Vector3(...specCam.position),
         target: new THREE.Vector3(...specCam.target)
@@ -1192,7 +1438,8 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
     let boxCenter = new THREE.Vector3(0, 0, 0);
     let boxRadius = 2.6;
     if (root) {
-      const targetBox = selectedPartId ? resolveFocusBoxForPart(root, selectedPartId)?.box : null;
+      const useWholeModel = wholeBody || mode === 'human_anatomy_3d';
+      const targetBox = !useWholeModel && selectedPartId ? resolveFocusBoxForPart(root, selectedPartId)?.box : null;
       const box = targetBox && !targetBox.isEmpty() ? targetBox : resolveObjectWorldBox3(root);
       if (!box.isEmpty()) {
         const sp = new THREE.Sphere();
@@ -1202,7 +1449,7 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
       }
     }
 
-    if (preset === 'overview' && camera && root) {
+    if ((preset === 'overview' || preset === 'iso') && camera && root) {
       const box = resolveObjectWorldBox3(root);
       const pose = computeFocusPoseFromBox3(box, {
         fovDeg: camera.fov,
@@ -1216,6 +1463,16 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
     } else if (preset === 'front') {
       cameraLerpRef.current = {
         position: boxCenter.clone().add(new THREE.Vector3(0, boxRadius * 0.12, boxRadius * 2.35)),
+        target: boxCenter
+      };
+    } else if (preset === 'back') {
+      cameraLerpRef.current = {
+        position: boxCenter.clone().add(new THREE.Vector3(0, boxRadius * 0.12, -boxRadius * 2.35)),
+        target: boxCenter
+      };
+    } else if (preset === 'side') {
+      cameraLerpRef.current = {
+        position: boxCenter.clone().add(new THREE.Vector3(boxRadius * 2.3, boxRadius * 0.12, boxRadius * 0.32)),
         target: boxCenter
       };
     } else if (preset === 'top') {
@@ -1395,242 +1652,375 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
         </div>
       </div>
 
-      {/* HUMAN ANATOMY 11-SYSTEM LAYER & TISSUE OPACITY BAR */}
+      {/* HUMAN ANATOMY STUDY MODES, QUICK 6-SYSTEM BAR & COLLAPSIBLE 11-SYSTEM DRAWER */}
       {mode === 'human_anatomy_3d' && (
-        <div className="relative z-20 px-3 py-2 bg-slate-900/95 border-b border-slate-800 space-y-2 text-[11px]">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 font-bold text-teal-300 mr-1">
-              <Layers className="w-3.5 h-3.5" />
-              <span>11 Hệ Cơ Quan:</span>
-            </span>
-            {ANATOMY_SYSTEM_META.map((sys) => {
-              const on = anatomyLayers[sys.key];
-              return (
+        <div className="relative z-20 px-3 py-2.5 bg-slate-900/95 border-b border-slate-800 space-y-2 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-800/80">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'explore', label: 'Khám phá', icon: Compass },
+                  { id: 'quiz', label: 'Gõ tên', icon: Keyboard },
+                  { id: 'learn', label: 'Tìm hiểu', icon: BookOpen }
+                ] as const
+              ).map((m) => {
+                const Icon = m.icon;
+                const on = studyMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    data-testid={`bio3d-mode-${m.id}`}
+                    onClick={() => {
+                      setStudyMode(m.id);
+                      if (m.id === 'explore') {
+                        setShowInfoPanel(true);
+                      } else if (m.id === 'quiz') {
+                        handleFocusQuizTarget(ANATOMY_QUIZ_DECK[quizIndex] || ANATOMY_QUIZ_DECK[0]);
+                      } else if (m.id === 'learn') {
+                        setShowInfoPanel(false);
+                        const tour =
+                          ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourId) || ANATOMY_GUIDED_TOURS[0];
+                        const step = tour.steps[activeTourStepIdx] || tour.steps[0];
+                        if (step) {
+                          applyStudioTargetView(
+                            step.targetStructureId,
+                            step.quickFilter,
+                            step.cameraHint,
+                            step.explodePct ?? 0,
+                            tour.kind === 'scavenger_hunt'
+                          );
+                        }
+                      }
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold cursor-pointer transition-colors whitespace-nowrap ${
+                      on
+                        ? 'bg-teal-600 border-teal-400 text-white'
+                        : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-teal-500/60 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1">
+              {(
+                [
+                  { id: 'front', label: 'Mặt trước' },
+                  { id: 'back', label: 'Mặt sau' },
+                  { id: 'side', label: 'Mặt bên' },
+                  { id: 'iso', label: 'Tổng quan' }
+                ] as const
+              ).map((cv) => (
                 <button
-                  key={sys.key}
+                  key={cv.id}
                   type="button"
-                  onClick={() =>
-                    setAnatomyLayers((prev) => ({ ...prev, [sys.key]: !prev[sys.key] }))
-                  }
-                  className={`px-2 py-0.5 rounded-md border font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-                    on ? sys.tone : 'border-slate-700 bg-slate-950 text-slate-500'
-                  }`}
+                  onClick={() => setCameraPreset(cv.id)}
+                  className="px-2 py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200 hover:text-teal-300 cursor-pointer whitespace-nowrap"
                 >
-                  {on ? '✓ ' : '○ '}
-                  {sys.label}
+                  {cv.label}
                 </button>
-              );
-            })}
-            <div className="ml-auto flex items-center gap-1.5">
-              <button
-                type="button"
-                data-testid="bio-anatomy-glb-btn"
-                onClick={() => setAssetModalOpen(true)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-950/90 hover:bg-teal-900 border border-teal-500/50 text-teal-200 font-semibold cursor-pointer whitespace-nowrap"
-                title="Quản lý & nạp mô hình giải phẫu GLB/GLTF"
-              >
-                <FolderUp className="w-3 h-3" />
-                <span>
-                  Tài nguyên GLB ({anatomyAssetSummary.readyCount}/{anatomyAssetSummary.totalSlots})
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAnatomyLayers(createDefaultAnatomyLayers());
-                  setSkinOpacity(0.24);
-                  setMuscleOpacity(0.58);
-                  setBoneOpacity(0.92);
-                  setHiddenPartIds([]);
-                  setIsolatedPartId(null);
-                }}
-                className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold cursor-pointer whitespace-nowrap"
-              >
-                Hiện đủ 11 hệ
-              </button>
+              ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <label className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-md px-2.5 py-1">
-              <span className="text-slate-300 font-semibold shrink-0">Lớp Da:</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={skinOpacity}
-                onChange={(e) => setSkinOpacity(Number(e.target.value))}
-                className="w-full accent-amber-400 h-1.5 cursor-pointer"
-              />
-              <span className="font-mono text-amber-300 w-9 text-right">{Math.round(skinOpacity * 100)}%</span>
-            </label>
-            <label className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-md px-2.5 py-1">
-              <span className="text-slate-300 font-semibold shrink-0">Lớp Cơ:</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={muscleOpacity}
-                onChange={(e) => setMuscleOpacity(Number(e.target.value))}
-                className="w-full accent-rose-400 h-1.5 cursor-pointer"
-              />
-              <span className="font-mono text-rose-300 w-9 text-right">{Math.round(muscleOpacity * 100)}%</span>
-            </label>
-            <label className="flex items-center gap-2 bg-slate-950/80 border border-slate-800 rounded-md px-2.5 py-1">
-              <span className="text-slate-300 font-semibold shrink-0">Hệ Xương:</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={boneOpacity}
-                onChange={(e) => setBoneOpacity(Number(e.target.value))}
-                className="w-full accent-slate-200 h-1.5 cursor-pointer"
-              />
-              <span className="font-mono text-slate-200 w-9 text-right">{Math.round(boneOpacity * 100)}%</span>
-            </label>
-          </div>
+
+          <AstraQuickSystemsBar
+            compact
+            activeQuickId={activeQuickSystem}
+            onSelectQuick={applyAstraQuickSystem}
+            showAdvancedDrawer={showAdvancedLayers}
+            onToggleAdvancedDrawer={() => setShowAdvancedLayers((v) => !v)}
+            onOpenSearch={() => setSearchModalOpen(true)}
+          />
+
+          {showAdvancedLayers && (
+            <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5 space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 font-bold text-teal-300 mr-1">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>11 Hệ Cơ Quan:</span>
+                </span>
+                {ANATOMY_SYSTEM_META.map((sys) => {
+                  const on = anatomyLayers[sys.key];
+                  return (
+                    <button
+                      key={sys.key}
+                      type="button"
+                      onClick={() => {
+                        setActiveQuickSystem(null);
+                        setAnatomyLayers((prev) => ({ ...prev, [sys.key]: !prev[sys.key] }));
+                      }}
+                      className={`px-2 py-0.5 rounded-md border font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                        on ? sys.tone : 'border-slate-700 bg-slate-950 text-slate-500'
+                      }`}
+                    >
+                      {on ? '✓ ' : '○ '}
+                      {sys.label}
+                    </button>
+                  );
+                })}
+                <div className="ml-auto flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="bio-anatomy-glb-btn"
+                    onClick={() => setAssetModalOpen(true)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-950/90 hover:bg-teal-900 border border-teal-500/50 text-teal-200 font-semibold cursor-pointer whitespace-nowrap"
+                    title="Quản lý & nạp mô hình giải phẫu GLB/GLTF"
+                  >
+                    <FolderUp className="w-3 h-3" />
+                    <span>
+                      Tài nguyên GLB ({anatomyAssetSummary.readyCount}/{anatomyAssetSummary.totalSlots})
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveQuickSystem('all');
+                      setAnatomyLayers(createDefaultAnatomyLayers());
+                      setSkinOpacity(0.24);
+                      setMuscleOpacity(0.58);
+                      setBoneOpacity(0.92);
+                      setHiddenPartIds([]);
+                      setIsolatedPartId(null);
+                    }}
+                    className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold cursor-pointer whitespace-nowrap"
+                  >
+                    Hiện đủ 11 hệ
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label className="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-md px-2.5 py-1">
+                  <span className="text-slate-300 font-semibold shrink-0">Lớp Da:</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={skinOpacity}
+                    onChange={(e) => {
+                      setActiveQuickSystem(null);
+                      setSkinOpacity(Number(e.target.value));
+                    }}
+                    className="w-full accent-amber-400 h-1.5 cursor-pointer"
+                  />
+                  <span className="font-mono text-amber-300 w-9 text-right">{Math.round(skinOpacity * 100)}%</span>
+                </label>
+                <label className="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-md px-2.5 py-1">
+                  <span className="text-slate-300 font-semibold shrink-0">Lớp Cơ:</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={muscleOpacity}
+                    onChange={(e) => {
+                      setActiveQuickSystem(null);
+                      setMuscleOpacity(Number(e.target.value));
+                    }}
+                    className="w-full accent-rose-400 h-1.5 cursor-pointer"
+                  />
+                  <span className="font-mono text-rose-300 w-9 text-right">{Math.round(muscleOpacity * 100)}%</span>
+                </label>
+                <label className="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-md px-2.5 py-1">
+                  <span className="text-slate-300 font-semibold shrink-0">Hệ Xương:</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={boneOpacity}
+                    onChange={(e) => {
+                      setActiveQuickSystem(null);
+                      setBoneOpacity(Number(e.target.value));
+                    }}
+                    className="w-full accent-slate-200 h-1.5 cursor-pointer"
+                  />
+                  <span className="font-mono text-slate-200 w-9 text-right">{Math.round(boneOpacity * 100)}%</span>
+                </label>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {/* WEBGL CANVAS + SCIENTIFIC INSPECTOR OVERLAY */}
+      {/* WEBGL CANVAS + SCIENTIFIC INSPECTOR / STUDY STUDIO OVERLAY */}
       <div
-        data-testid="bio-3d-stage"
-        data-bio-mode={mode}
-        data-selected-part-id={selectedPartId}
-        className={`relative w-full ${isFullscreen ? 'flex-1 min-h-[260px]' : heightClass}`}
+        className={
+          mode === 'human_anatomy_3d' && studyMode !== 'explore'
+            ? 'grid grid-cols-1 xl:grid-cols-12 bg-slate-950'
+            : ''
+        }
       >
-        <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
+        <div
+          data-testid="bio-3d-stage"
+          data-bio-mode={mode}
+          data-selected-part-id={selectedPartId}
+          className={`relative w-full ${
+            mode === 'human_anatomy_3d' && studyMode !== 'explore' ? 'xl:col-span-8' : ''
+          } ${isFullscreen ? 'flex-1 min-h-[260px]' : heightClass}`}
+        >
+          <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
 
-        {gltfLoading && (
-          <div className="absolute top-3 right-3 z-20 rounded-md bg-slate-900/95 border border-teal-500/40 px-2.5 py-1 text-[11px] font-semibold text-teal-200">
-            Đang tải mô hình 3D...
-          </div>
-        )}
-
-        {/* Selected Structure Scientific Info Panel */}
-        {(selectedPart || selectedPartMeta) && showInfoPanel && (
-          <div
-            data-testid="bio-part-info-card"
-            className="absolute top-3 left-3 z-10 w-[260px] sm:w-[295px] max-h-[calc(100%-24px)] overflow-y-auto rounded-xl bg-slate-900/92 backdrop-blur-sm border border-teal-500/45 p-2.5 text-xs text-slate-100 space-y-2 shadow-lg"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-teal-400 flex items-center gap-1">
-                  <Info className="w-3 h-3" />
-                  <span>{isEn ? 'Selected Structure' : 'Bộ phận đang chọn'}</span>
-                </div>
-                <div className="text-sm font-extrabold text-white truncate mt-0.5">
-                  {selectedPartMeta?.name || selectedPart}
-                </div>
-                {selectedPartMeta && (
-                  <div className="text-[10px] italic text-slate-400 truncate">
-                    {selectedPartMeta.latinName || selectedPartMeta.nameEn}
-                  </div>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowInfoPanel(false)}
-                className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer shrink-0"
-                title="Đóng bảng thông tin"
-              >
-                <X className="w-3 h-3" />
-              </button>
+          {gltfLoading && (
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 rounded-md bg-slate-900/95 border border-teal-500/40 px-2.5 py-1 text-[11px] font-semibold text-teal-200">
+              Đang tải mô hình 3D...
             </div>
-
-            {selectedPartMeta && (
-              <div className="space-y-1.5 text-[11px] leading-snug">
-                <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2.5 py-1.5">
-                  <span className="font-bold text-sky-300">Cấu tạo: </span>
-                  <span className="text-slate-200">{selectedPartMeta.structure}</span>
-                </div>
-                <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2.5 py-1.5">
-                  <span className="font-bold text-emerald-300">Chức năng: </span>
-                  <span className="text-slate-200">{selectedPartMeta.function}</span>
-                </div>
-                {selectedPartMeta.histology && (
-                  <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2.5 py-1.5">
-                    <span className="font-bold text-amber-300">Mô học: </span>
-                    <span className="text-slate-200">{selectedPartMeta.histology}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <button
-                type="button"
-                onClick={() => focusPartById(selectedPartId || selectedPart, selectedPart)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-bold cursor-pointer"
-              >
-                <Crosshair className="w-3 h-3" />
-                <span>Tập trung</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleHidePart(selectedPartId || selectedPart)}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer ${
-                  hiddenPartIds.includes(selectedPartId || selectedPart)
-                    ? 'bg-amber-600 border-amber-400 text-white'
-                    : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                }`}
-              >
-                {hiddenPartIds.includes(selectedPartId || selectedPart) ? (
-                  <>
-                    <Eye className="w-3 h-3" />
-                    <span>Hiện lại</span>
-                  </>
-                ) : (
-                  <>
-                    <EyeOff className="w-3 h-3" />
-                    <span>Ẩn</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setIsolatedPartId((cur) =>
-                    cur === (selectedPartId || selectedPart) ? null : selectedPartId || selectedPart
-                  )
-                }
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer ${
-                  isolatedPartId === (selectedPartId || selectedPart)
-                    ? 'bg-amber-500 border-amber-300 text-slate-950'
-                    : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                }`}
-              >
-                <Layers className="w-3 h-3" />
-                <span>{isolatedPartId === (selectedPartId || selectedPart) ? 'Bỏ cô lập' : 'Cô lập'}</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div className="absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
-          {hiddenPartIds.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setHiddenPartIds([])}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/95 hover:bg-amber-600 border border-amber-400/50 text-[11px] font-semibold text-amber-200 hover:text-white cursor-pointer"
-            >
-              <Eye className="w-3 h-3" />
-              <span>Hiện lại tất cả ({hiddenPartIds.length} ẩn)</span>
-            </button>
           )}
-          {floorModelMoved && (
-            <button
-              type="button"
-              onClick={() => floorDragRef.current?.resetPosition()}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/95 hover:bg-teal-600 border border-teal-500/40 text-[11px] font-semibold text-teal-200 hover:text-white cursor-pointer"
+
+          {/* Selected Structure Scientific Info Panel */}
+          {(selectedPart || selectedPartMeta) && showInfoPanel && (
+            <div
+              data-testid="bio-part-info-card"
+              className="absolute top-3 left-3 z-10 w-[260px] sm:w-[295px] max-h-[calc(100%-24px)] overflow-y-auto rounded-xl bg-slate-900/95 border border-teal-500/45 p-2.5 text-xs text-slate-100 space-y-2 shadow-lg"
             >
-              <RotateCcw className="w-3 h-3" />
-              <span>{isEn ? 'Reset floor position' : 'Đặt lại vị trí sàn 3D'}</span>
-            </button>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-teal-400 flex items-center gap-1">
+                    <Info className="w-3 h-3" />
+                    <span>{isEn ? 'Selected Structure' : 'Bộ phận đang chọn'}</span>
+                  </div>
+                  <div className="text-sm font-extrabold text-white truncate mt-0.5">
+                    {selectedPartMeta?.name || selectedPart}
+                  </div>
+                  {selectedPartMeta && (
+                    <div className="text-[10px] italic text-slate-400 truncate">
+                      {selectedPartMeta.latinName || selectedPartMeta.nameEn}
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowInfoPanel(false)}
+                  className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer shrink-0"
+                  title="Đóng bảng thông tin"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+
+              {selectedPartMeta && (
+                <div className="space-y-1.5 text-[11px] leading-snug">
+                  <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2.5 py-1.5">
+                    <span className="font-bold text-sky-300">Cấu tạo: </span>
+                    <span className="text-slate-200">{selectedPartMeta.structure}</span>
+                  </div>
+                  <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2.5 py-1.5">
+                    <span className="font-bold text-emerald-300">Chức năng: </span>
+                    <span className="text-slate-200">{selectedPartMeta.function}</span>
+                  </div>
+                  {selectedPartMeta.histology && (
+                    <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2.5 py-1.5">
+                      <span className="font-bold text-amber-300">Mô học: </span>
+                      <span className="text-slate-200">{selectedPartMeta.histology}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => focusPartById(selectedPartId || selectedPart, selectedPart)}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-bold cursor-pointer"
+                >
+                  <Crosshair className="w-3 h-3" />
+                  <span>Tập trung</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleHidePart(selectedPartId || selectedPart)}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer ${
+                    hiddenPartIds.includes(selectedPartId || selectedPart)
+                      ? 'bg-amber-600 border-amber-400 text-white'
+                      : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                  }`}
+                >
+                  {hiddenPartIds.includes(selectedPartId || selectedPart) ? (
+                    <>
+                      <Eye className="w-3 h-3" />
+                      <span>Hiện lại</span>
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="w-3 h-3" />
+                      <span>Ẩn</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIsolatedPartId((cur) =>
+                      cur === (selectedPartId || selectedPart) ? null : selectedPartId || selectedPart
+                    )
+                  }
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer ${
+                    isolatedPartId === (selectedPartId || selectedPart)
+                      ? 'bg-amber-500 border-amber-300 text-slate-950'
+                      : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                  }`}
+                >
+                  <Layers className="w-3 h-3" />
+                  <span>{isolatedPartId === (selectedPartId || selectedPart) ? 'Bỏ cô lập' : 'Cô lập'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
+            {hiddenPartIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setHiddenPartIds([])}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/95 hover:bg-amber-600 border border-amber-400/50 text-[11px] font-semibold text-amber-200 hover:text-white cursor-pointer"
+              >
+                <Eye className="w-3 h-3" />
+                <span>Hiện lại tất cả ({hiddenPartIds.length} ẩn)</span>
+              </button>
+            )}
+            {floorModelMoved && (
+              <button
+                type="button"
+                onClick={() => floorDragRef.current?.resetPosition()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/95 hover:bg-teal-600 border border-teal-500/40 text-[11px] font-semibold text-teal-200 hover:text-white cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>{isEn ? 'Reset floor position' : 'Đặt lại vị trí sàn 3D'}</span>
+              </button>
+            )}
+          </div>
+
+          {mode === 'human_anatomy_3d' && (
+            <AnatomyOrientationCompass onCameraView={setCameraPreset} />
           )}
         </div>
+
+        {mode === 'human_anatomy_3d' && studyMode === 'quiz' && (
+          <div className="xl:col-span-4 border-t xl:border-t-0 xl:border-l border-slate-800 p-3 bg-slate-950 overflow-y-auto max-h-[540px]">
+            <AnatomyTypingQuizPanel
+              activeIndex={quizIndex}
+              onChangeIndex={setQuizIndex}
+              onFocusQuizTarget={handleFocusQuizTarget}
+            />
+          </div>
+        )}
+
+        {mode === 'human_anatomy_3d' && studyMode === 'learn' && (
+          <div className="xl:col-span-4 border-t xl:border-t-0 xl:border-l border-slate-800 p-3 bg-slate-950 overflow-y-auto max-h-[540px]">
+            <AnatomyGuidedToursPanel
+              activeTourId={activeTourId}
+              activeStepIndex={activeTourStepIdx}
+              lastClickedOrganId={huntClickedId}
+              lastClickedLabelVi={huntClickedLabelVi}
+              onSelectTour={handleSelectTour}
+              onStepChange={handleTourStepChange}
+            />
+          </div>
+        )}
       </div>
 
       {/* COLLAPSIBLE CONTROL DOCK */}
@@ -1982,6 +2372,11 @@ export const Biology3DView: React.FC<Biology3DViewProps> = ({
       >
         {stageContent}
         {telemetrySection}
+        <AnatomySearchModal
+          open={searchModalOpen}
+          onClose={() => setSearchModalOpen(false)}
+          onSelectStructure={handleSelectAtlasStructure}
+        />
         <AnatomyAssetManagerModal
           open={assetModalOpen}
           onClose={() => setAssetModalOpen(false)}

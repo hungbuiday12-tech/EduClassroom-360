@@ -13,6 +13,12 @@ interface AnatomyAssetManagerModalProps {
   sessionUploadedSlots: ReadonlyMap<string, string>;
   onUploadSlotFile: (slot: AnatomyGltfSlotSpec, file: File) => Promise<void>;
   onRestoreSlot: (slotId: string) => void;
+  activeAtlasSummary?: {
+    label: string;
+    meshCount: number;
+    conceptCount: number;
+    license: string;
+  } | null;
 }
 
 export const AnatomyAssetManagerModal: React.FC<AnatomyAssetManagerModalProps> = ({
@@ -21,7 +27,8 @@ export const AnatomyAssetManagerModal: React.FC<AnatomyAssetManagerModalProps> =
   bundledFiles,
   sessionUploadedSlots,
   onUploadSlotFile,
-  onRestoreSlot
+  onRestoreSlot,
+  activeAtlasSummary
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingSlotRef = useRef<AnatomyGltfSlotSpec | null>(null);
@@ -116,12 +123,24 @@ export const AnatomyAssetManagerModal: React.FC<AnatomyAssetManagerModalProps> =
 
           <div
             className={`rounded-xl border px-3 py-2.5 text-[11px] leading-relaxed ${
-              report.readyCount === 0
-                ? 'border-amber-500/45 bg-amber-950/40 text-amber-100'
-                : 'border-teal-500/45 bg-teal-950/40 text-teal-100'
+              activeAtlasSummary || report.readyCount > 0
+                ? 'border-teal-500/45 bg-teal-950/40 text-teal-100'
+                : 'border-amber-500/45 bg-amber-950/40 text-amber-100'
             }`}
           >
-            {report.readyCount === 0 ? (
+            {activeAtlasSummary ? (
+              <>
+                <span className="font-bold text-teal-300">Đang chạy Atlas Đa Lưới Khoa học:</span>{' '}
+                <span className="font-semibold text-white">{activeAtlasSummary.label}</span> — gồm{' '}
+                <span className="font-mono font-bold text-teal-200">
+                  {activeAtlasSummary.meshCount.toLocaleString('vi-VN')} mesh thực
+                </span>{' '}
+                / {activeAtlasSummary.conceptCount.toLocaleString('vi-VN')} khái niệm FMA ({activeAtlasSummary.license}).
+                Các ô bên dưới cho phép nạp thêm hoặc thử nghiệm file{' '}
+                <code className="px-1 py-0.5 rounded bg-slate-950">.glb/.gltf</code> tùy chỉnh (giữ nguyên mọi mesh con,
+                không gộp lưới).
+              </>
+            ) : report.readyCount === 0 ? (
               <>
                 <span className="font-bold text-amber-300">Báo cáo tài nguyên:</span> Kho{' '}
                 <code className="px-1 py-0.5 rounded bg-slate-950 text-amber-200">/public/assets/anatomy/</code>{' '}

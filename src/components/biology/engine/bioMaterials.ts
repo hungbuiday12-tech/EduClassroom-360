@@ -115,81 +115,104 @@ export class BioMaterialVault {
     rCtx.fillRect(0, 0, size, size);
 
     if (pattern === 'fibers' || pattern === 'striated') {
-      const count = pattern === 'striated' ? 68 : 48;
+      const count = pattern === 'striated' ? 84 : 52;
       for (let i = 0; i < count; i++) {
         const y = (i / count) * size;
-        const amp = 4 + hash2d(i, 1, seed) * 6;
-        const mix = 0.25 + hash2d(i, 2, seed) * 0.55;
+        const amp = pattern === 'striated' ? 2.5 + hash2d(i, 1, seed) * 4.5 : 4 + hash2d(i, 1, seed) * 6;
+        const mix = 0.22 + hash2d(i, 2, seed) * 0.58;
         const col = baseCol.clone().lerp(accCol, mix);
 
-        aCtx.strokeStyle = `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},0.55)`;
-        aCtx.lineWidth = pattern === 'striated' ? 1.8 : 2.6;
-        bCtx.strokeStyle = i % 2 === 0 ? 'rgba(215,215,215,0.45)' : 'rgba(65,65,65,0.45)';
-        bCtx.lineWidth = 2.0;
-        rCtx.strokeStyle = i % 2 === 0 ? 'rgba(110,110,110,0.45)' : 'rgba(185,185,185,0.45)';
-        rCtx.lineWidth = 2.0;
+        aCtx.strokeStyle = `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},0.62)`;
+        aCtx.lineWidth = pattern === 'striated' ? (i % 6 === 0 ? 2.4 : 1.3) : 2.4;
+        bCtx.strokeStyle = i % 2 === 0 ? 'rgba(225,225,225,0.52)' : 'rgba(52,52,52,0.52)';
+        bCtx.lineWidth = i % 6 === 0 ? 2.4 : 1.6;
+        rCtx.strokeStyle = i % 2 === 0 ? 'rgba(100,100,100,0.48)' : 'rgba(195,195,195,0.48)';
+        rCtx.lineWidth = 1.9;
 
         for (const ctx of [aCtx, bCtx, rCtx]) {
           ctx.beginPath();
           for (let x = 0; x <= size; x += 8) {
-            const wy = y + Math.sin((x / size) * Math.PI * 4 + i * 0.7) * amp;
+            const wy = y + Math.sin((x / size) * Math.PI * 4 + i * 0.65) * amp;
             if (x === 0) ctx.moveTo(x, wy);
             else ctx.lineTo(x, wy);
           }
           ctx.stroke();
         }
       }
+      // Faint perimysium connective septa cross-bands on striated muscle
+      if (pattern === 'striated') {
+        aCtx.strokeStyle = 'rgba(255,228,225,0.16)';
+        aCtx.lineWidth = 1.1;
+        for (let b = 0; b < 5; b++) {
+          const bx = (b / 5) * size + 16;
+          aCtx.beginPath();
+          aCtx.moveTo(bx, 0);
+          aCtx.lineTo(bx + 22, size);
+          aCtx.stroke();
+        }
+      }
     } else if (pattern === 'gyri') {
-      // Convoluted cortical sulci/gyri ridges
-      for (let i = 0; i < 42; i++) {
+      // Convoluted cortical sulci/gyri ridges + delicate pial micro-vessels
+      for (let i = 0; i < 52; i++) {
         const cx = hash2d(i, 3, seed) * size;
         const cy = hash2d(i, 4, seed) * size;
-        const r = 10 + hash2d(i, 5, seed) * 20;
-        const col = baseCol.clone().lerp(accCol, 0.45 + hash2d(i, 6, seed) * 0.4);
-        aCtx.strokeStyle = `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},0.7)`;
+        const r = 9 + hash2d(i, 5, seed) * 20;
+        const col = baseCol.clone().lerp(accCol, 0.48 + hash2d(i, 6, seed) * 0.42);
+        aCtx.strokeStyle = `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},0.74)`;
         aCtx.lineWidth = 4.2;
-        bCtx.strokeStyle = 'rgba(35,35,35,0.85)';
-        bCtx.lineWidth = 5.0;
-        rCtx.strokeStyle = 'rgba(205,205,205,0.6)';
-        rCtx.lineWidth = 4.5;
+        bCtx.strokeStyle = 'rgba(28,28,28,0.88)';
+        bCtx.lineWidth = 5.2;
+        rCtx.strokeStyle = 'rgba(210,210,210,0.65)';
+        rCtx.lineWidth = 4.6;
 
         for (const ctx of [aCtx, bCtx, rCtx]) {
           ctx.beginPath();
-          ctx.arc(cx, cy, r, hash2d(i, 7, seed) * Math.PI, hash2d(i, 8, seed) * Math.PI + 2.3);
+          ctx.arc(cx, cy, r, hash2d(i, 7, seed) * Math.PI, hash2d(i, 8, seed) * Math.PI + 2.35);
           ctx.stroke();
         }
       }
+      // Fine pial vessel branching hint
+      aCtx.strokeStyle = 'rgba(185, 38, 52, 0.24)';
+      aCtx.lineWidth = 0.9;
+      for (let v = 0; v < 14; v++) {
+        const vx = hash2d(v, 21, seed) * size;
+        const vy = hash2d(v, 22, seed) * size;
+        aCtx.beginPath();
+        aCtx.moveTo(vx, vy);
+        aCtx.quadraticCurveTo(vx + 18, vy - 12, vx + 32, vy + 14);
+        aCtx.stroke();
+      }
     } else if (pattern === 'alveolar' || pattern === 'cellular') {
-      const cells = pattern === 'alveolar' ? 85 : 54;
+      const cells = pattern === 'alveolar' ? 96 : 58;
       for (let i = 0; i < cells; i++) {
         const cx = hash2d(i, 9, seed) * size;
         const cy = hash2d(i, 10, seed) * size;
         const rad = (pattern === 'alveolar' ? 5 : 8) + hash2d(i, 11, seed) * 10;
-        const col = baseCol.clone().lerp(accCol, 0.25 + hash2d(i, 12, seed) * 0.5);
-        aCtx.fillStyle = `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},0.45)`;
-        aCtx.strokeStyle = `rgba(${Math.round(accCol.r * 255)},${Math.round(accCol.g * 255)},${Math.round(accCol.b * 255)},0.55)`;
+        const col = baseCol.clone().lerp(accCol, 0.25 + hash2d(i, 12, seed) * 0.52);
+        aCtx.fillStyle = `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},0.48)`;
+        aCtx.strokeStyle = `rgba(${Math.round(accCol.r * 255)},${Math.round(accCol.g * 255)},${Math.round(accCol.b * 255)},0.58)`;
         aCtx.lineWidth = 1.4;
         aCtx.beginPath();
         aCtx.arc(cx, cy, rad, 0, Math.PI * 2);
         aCtx.fill();
         aCtx.stroke();
 
-        bCtx.fillStyle = 'rgba(205,205,205,0.45)';
-        bCtx.strokeStyle = 'rgba(55,55,55,0.7)';
+        bCtx.fillStyle = 'rgba(210,210,210,0.48)';
+        bCtx.strokeStyle = 'rgba(50,50,50,0.72)';
         bCtx.lineWidth = 1.8;
         bCtx.beginPath();
         bCtx.arc(cx, cy, rad, 0, Math.PI * 2);
         bCtx.fill();
         bCtx.stroke();
 
-        rCtx.fillStyle = 'rgba(105,105,105,0.4)';
+        rCtx.fillStyle = 'rgba(105,105,105,0.42)';
         rCtx.beginPath();
         rCtx.arc(cx, cy, rad, 0, Math.PI * 2);
         rCtx.fill();
       }
     } else {
-      // bone or soil granular micro-porosity
-      const dots = pattern === 'soil' ? 220 : 140;
+      // bone or soil granular micro-porosity + faint osteon longitudinal grain on bone
+      const dots = pattern === 'soil' ? 220 : 150;
       for (let i = 0; i < dots; i++) {
         const cx = hash2d(i, 13, seed) * size;
         const cy = hash2d(i, 14, seed) * size;
@@ -206,6 +229,17 @@ export class BioMaterialVault {
         bCtx.beginPath();
         bCtx.arc(cx, cy, rad, 0, Math.PI * 2);
         bCtx.fill();
+      }
+      if (pattern === 'bone') {
+        aCtx.strokeStyle = `rgba(${Math.round(accCol.r * 255)},${Math.round(accCol.g * 255)},${Math.round(accCol.b * 255)},0.22)`;
+        aCtx.lineWidth = 1;
+        for (let s = 0; s < 24; s++) {
+          const sx = hash2d(s, 31, seed) * size;
+          aCtx.beginPath();
+          aCtx.moveTo(sx, 0);
+          aCtx.lineTo(sx + (hash2d(s, 32, seed) - 0.5) * 14, size);
+          aCtx.stroke();
+        }
       }
     }
 
@@ -457,6 +491,7 @@ export class BioMaterialVault {
     const bundle = this.getOrBuildBundle(pattern, chosenColor, derivedAccent, chosenColor & 255, repeat);
 
     const isTransparent = Boolean(opts?.transparent) || (opts?.opacity !== undefined && opts.opacity < 1);
+    const useOrganicSheen = !this.isLowEnd && kind !== 'soil_terrain' && kind !== 'compact_bone';
     const mat = new THREE.MeshPhysicalMaterial({
       // Always use white base when albedo map carries tint so color never gets double-darkened
       color: bundle?.albedo ? 0xffffff : chosenColor,
@@ -468,6 +503,9 @@ export class BioMaterialVault {
       metalness,
       clearcoat: this.isLowEnd ? 0 : clearcoat,
       clearcoatRoughness,
+      sheen: useOrganicSheen ? 0.38 : 0,
+      sheenRoughness: 0.52,
+      sheenColor: useOrganicSheen ? cObj.clone().lerp(new THREE.Color(0xfff1f2), 0.45) : new THREE.Color(0x000000),
       transparent: isTransparent,
       opacity: opts?.opacity ?? 1,
       depthWrite: !isTransparent || (opts?.opacity ?? 1) > 0.72,

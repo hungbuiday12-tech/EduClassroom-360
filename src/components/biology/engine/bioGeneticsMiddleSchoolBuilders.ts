@@ -769,12 +769,16 @@ export function buildGeneticsMiddleSchoolScene(
       [0.78, -1.25, 0],
       [0.12, -1.55, -0.05]
     ];
-    const colonGeo = makeTube(colonPts, 0.17, 40, 12);
+    const colonGeo = makeTube(colonPts, 0.17, 48, 12, (t) => 1 + Math.sin(t * Math.PI * 24) * 0.14);
     const largeInt = new THREE.Mesh(colonGeo, vault.getMaterial('gastric_mucosa', { color: 0xb45309 }));
+    const appendix = new THREE.Mesh(
+      makeTube([[-0.78, -1.32, 0], [-0.64, -1.48, 0.02], [-0.52, -1.52, -0.04]], 0.045, 10, 8, (t) => 1 - t * 0.35),
+      vault.getMaterial('gastric_mucosa', { color: 0xb45309 })
+    );
 
     // Animated bolus traveling along digestive tract
     const bolus = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), vault.getMaterial('endocrine_gland', { color: 0xfacc15 }));
-    intestineGrp.add(smallInt, largeInt, bolus);
+    intestineGrp.add(smallInt, largeInt, appendix, bolus);
 
     tagBioPart(esoStomachGrp, 'stomach_esophagus', 'Thực quản & Dạ dày (Axit HCl + Pepsin)');
     tagBioPart(liverPancreasGrp, 'liver_pancreas', 'Gan, Túi mật & Tuyến Tụy');
@@ -992,7 +996,10 @@ export function buildGeneticsMiddleSchoolScene(
     forearmGrp.add(radiusUlna);
     const biceps = new THREE.Mesh(makeSculptedBlob(0.18, 0.48, 0.18, 16, 12), muscMat);
     biceps.position.set(0.14, 0.55, 0.1);
-    armGrp.add(humerus, forearmGrp, biceps);
+    const triceps = new THREE.Mesh(makeSculptedBlob(0.15, 0.44, 0.15, 14, 12), vault.getMaterial('skeletal_muscle', { color: 0x881337 }));
+    triceps.position.set(-0.14, 0.56, -0.04);
+    const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), vault.getMaterial('cartilage'));
+    armGrp.add(humerus, forearmGrp, biceps, triceps, elbowJoint);
 
     // B. Center: Multi-layer Cutaway Eye (Sclera, Cornea, Iris, Lens, Retina, Optic Nerve)
     eyeGrp.position.set(0.25, 0.05, 0);
@@ -1025,6 +1032,13 @@ export function buildGeneticsMiddleSchoolScene(
 
     // C. Right: Outer Pinna + Ear Canal + Eardrum + Ossicles + Spiral Cochlea
     earGrp.position.set(1.85, 0.05, 0);
+    const pinna = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32, 0.075, 10, 22, Math.PI * 1.45),
+      vault.getMaterial('skin_shell', { opacity: 0.85, transparent: true })
+    );
+    pinna.position.set(-0.56, 0.04, 0.12);
+    pinna.rotation.y = 0.55;
+    pinna.rotation.z = -0.35;
     const canal = new THREE.Mesh(
       makeTube([[-0.55, 0, 0.1], [-0.15, 0.02, 0.05], [0.1, 0.05, 0]], 0.11, 14, 10),
       vault.getMaterial('skin_shell', { opacity: 0.55, transparent: true, side: THREE.DoubleSide })
@@ -1044,7 +1058,7 @@ export function buildGeneticsMiddleSchoolScene(
       cochleaPts.push([0.52 + u * 0.22, Math.sin(a) * r + 0.06, Math.cos(a) * r]);
     }
     const cochlea = new THREE.Mesh(makeTube(cochleaPts, 0.048, 24, 8, (t) => 1 - t * 0.45), vault.getMaterial('nerve_myelin', { color: 0xa855f7 }));
-    earGrp.add(canal, eardrum, ossicles, cochlea);
+    earGrp.add(pinna, canal, eardrum, ossicles, cochlea);
 
     tagBioPart(armGrp, 'arm_lever', 'Khớp khuỷu, Xương cánh–cẳng tay & Cơ nhị đầu');
     tagBioPart(eyeGrp, 'eye_cutaway', 'Cầu mắt cắt lớp (Giác mạc · Thủy tinh thể · Võng mạc)');

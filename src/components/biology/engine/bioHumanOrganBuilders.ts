@@ -86,8 +86,22 @@ export function buildHumanOrganScene(
       cardiacMat
     );
     lvMesh.position.set(0.28, -0.22, -0.05);
-    const leftAtrium = new THREE.Mesh(makeSculptedBlob(0.45, 0.42, 0.45, 18, 14), cardiacMat);
+    const leftAtrium = new THREE.Mesh(
+      makeSculptedBlob(0.45, 0.42, 0.45, 18, 14, (v) => {
+        if (v.x > 0.12 && v.z > 0.05) v.x += 0.12; // left auricle
+      }),
+      cardiacMat
+    );
     leftAtrium.position.set(0.48, 0.68, -0.18);
+    // Right & Left Pulmonary veins entering Left Atrium
+    for (const dy of [-0.1, 0.1]) {
+      lvGrp.add(
+        new THREE.Mesh(
+          makeTube([[0.48, 0.68 + dy, -0.18], [1.06, 0.72 + dy * 1.4, -0.26]], 0.075, 14, 10),
+          artMat
+        )
+      );
+    }
     lvGrp.add(lvMesh, leftAtrium);
 
     const rvMesh = new THREE.Mesh(
@@ -96,13 +110,28 @@ export function buildHumanOrganScene(
           const t = Math.abs(v.y) / 0.98;
           v.x = v.x * (1 - t * 0.45) + t * 0.16;
         }
+        if (v.x > 0.16) v.z -= 0.045;
       }),
       rvMat
     );
     rvMesh.position.set(-0.34, -0.15, 0.18);
-    const rightAtrium = new THREE.Mesh(makeSculptedBlob(0.46, 0.48, 0.46, 18, 14), veinMat);
+    const rightAtrium = new THREE.Mesh(
+      makeSculptedBlob(0.46, 0.48, 0.46, 18, 14, (v) => {
+        if (v.z > 0.1 && v.x > 0) v.z += 0.1; // right auricle
+      }),
+      veinMat
+    );
     rightAtrium.position.set(-0.62, 0.58, 0.05);
-    rvGrp.add(rvMesh, rightAtrium);
+    // Internal fibrous valve rings (Tricuspid & Mitral visible cleanly in X-Ray mode)
+    const valveMat = vault.getMaterial('cartilage', { color: 0xfef3c7 });
+    const mitralValveRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.032, 10, 20), valveMat);
+    mitralValveRing.rotation.x = Math.PI / 2;
+    mitralValveRing.position.set(0.36, 0.34, -0.1);
+    const tricuspidValveRing = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.032, 10, 20), valveMat);
+    tricuspidValveRing.rotation.x = Math.PI / 2;
+    tricuspidValveRing.position.set(-0.42, 0.3, 0.08);
+    lvGrp.add(mitralValveRing);
+    rvGrp.add(rvMesh, rightAtrium, tricuspidValveRing);
 
     // 3-branch Aortic Arch + Pulmonary Trunk + Superior/Inferior Vena Cava
     const aortaArch = new THREE.Mesh(
@@ -142,11 +171,17 @@ export function buildHumanOrganScene(
       ),
       veinMat
     );
+    const pulmRightBranch = new THREE.Mesh(
+      makeTube([[-0.08, 1.05, 0.2], [0.75, 1.08, -0.08]], 0.12, 16, 10),
+      veinMat
+    );
     const svc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.95, 14), veinMat);
     svc.position.set(-0.64, 1.08, -0.02);
-    aortaGrp.add(aortaArch, pulmTrunk, svc);
+    const ivc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.85, 14), veinMat);
+    ivc.position.set(-0.6, -0.55, -0.16);
+    aortaGrp.add(aortaArch, pulmTrunk, pulmRightBranch, svc, ivc);
 
-    // Coronary arteries wrapping anterior interventricular groove
+    // Coronary arteries wrapping anterior interventricular groove + great cardiac vein
     const lad = new THREE.Mesh(
       makeTube(
         [
@@ -176,7 +211,21 @@ export function buildHumanOrganScene(
       ),
       artMat
     );
-    coronaryGrp.add(lad, lcx);
+    const rightCor = new THREE.Mesh(
+      makeTube(
+        [
+          [-0.18, 0.36, 0.5],
+          [-0.52, -0.05, 0.52],
+          [-0.45, -0.58, 0.38]
+        ],
+        0.036,
+        18,
+        8,
+        (t) => 1 - t * 0.45
+      ),
+      artMat
+    );
+    coronaryGrp.add(lad, lcx, rightCor);
 
     tagBioPart(lvGrp, 'left_ventricle', 'Tâm thất & Tâm nhĩ Trái');
     tagBioPart(rvGrp, 'right_ventricle', 'Tâm thất & Tâm nhĩ Phải');
@@ -278,13 +327,32 @@ export function buildHumanOrganScene(
       ),
       vault.getMaterial('nerve_myelin', { color: 0xf1d3a1 })
     );
-    // Pons bulge
+    // Pons bulge + internal Corpus Callosum & Thalamus (visible on explode / X-ray)
     const pons = new THREE.Mesh(
       makeSculptedBlob(0.28, 0.24, 0.26, 16, 12),
       vault.getMaterial('nerve_myelin', { color: 0xf1d3a1 })
     );
     pons.position.set(0, -0.32, -0.12);
-    stemGrp.add(brainstem, pons);
+    const corpusCallosum = new THREE.Mesh(
+      makeTube(
+        [
+          [0, 0.35, 0.42],
+          [0, 0.54, 0.18],
+          [0, 0.52, -0.18],
+          [0, 0.32, -0.42]
+        ],
+        0.13,
+        18,
+        10
+      ),
+      vault.getMaterial('cartilage', { color: 0xfef3c7 })
+    );
+    const thalamus = new THREE.Mesh(
+      makeSculptedBlob(0.24, 0.18, 0.28, 14, 12),
+      vault.getMaterial('endocrine_gland', { color: 0xf59e0b })
+    );
+    thalamus.position.set(0, 0.18, -0.08);
+    stemGrp.add(brainstem, pons, corpusCallosum, thalamus);
 
     tagBioPart(frontalGrp, 'frontal_lobe', 'Thùy Trán (Frontal Lobe)');
     tagBioPart(parTempGrp, 'parietal_temporal', 'Thùy Đỉnh & Thái dương');
@@ -381,12 +449,42 @@ export function buildHumanOrganScene(
           [0.18, -1.25, -0.08]
         ],
         0.21,
-        40,
-        12
+        48,
+        12,
+        (t) => 1 + Math.sin(t * Math.PI * 22) * 0.14
       ),
       vault.getMaterial('gastric_mucosa', { color: 0xb87663 })
     );
-    liGrp.add(liMesh);
+    const appendix = new THREE.Mesh(
+      makeTube(
+        [
+          [-0.92, -1.04, 0.1],
+          [-0.78, -1.22, 0.06],
+          [-0.64, -1.28, -0.02]
+        ],
+        0.052,
+        10,
+        8,
+        (t) => 1 - t * 0.4
+      ),
+      vault.getMaterial('gastric_mucosa', { color: 0xb87663 })
+    );
+    const pancreasBehind = new THREE.Mesh(
+      makeTube(
+        [
+          [-0.18, 0.32, -0.12],
+          [0.24, 0.44, -0.16],
+          [0.68, 0.56, -0.2]
+        ],
+        0.13,
+        16,
+        10,
+        (t) => 1.2 - t * 0.55
+      ),
+      vault.getMaterial('endocrine_gland')
+    );
+    liGrp.add(liMesh, appendix);
+    stomachGrp.add(pancreasBehind);
 
     tagBioPart(liverGrp, 'liver', 'Gan & Túi mật');
     tagBioPart(stomachGrp, 'stomach', 'Dạ dày chữ J');

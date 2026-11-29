@@ -185,13 +185,19 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
   const isAdmin = (user?.email || '').trim().toLowerCase() === SYNAPSE_ADMIN_EMAIL;
 
   const [posts, setPosts] = useState<ForumFeedPost[]>([]);
+  const [pendingCount, setPendingCount] = useState<number>(0);
   const [officialNotices, setOfficialNotices] = useState<ForumMessage[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Filters
-  const [typeFilter, setTypeFilter] = useState<'all' | ForumPostType | 'saved'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | ForumPostType | 'saved' | 'pending'>('all');
   const [subjectFilter, setSubjectFilter] = useState<'all' | ForumSubject>('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Admin review state
+  const [reviewingPostId, setReviewingPostId] = useState<string | null>(null);
+  const [rejectingPostId, setRejectingPostId] = useState<string | null>(null);
+  const [rejectReasonDraft, setRejectReasonDraft] = useState<string>('');
 
   // Composer state
   const [composerExpanded, setComposerExpanded] = useState(false);
@@ -253,12 +259,18 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
   const fetchFeed = useCallback(async () => {
     setLoading(true);
     try {
+      const qs = new URLSearchParams();
+      if (user?.uid) qs.set('userId', user.uid);
+      if (user?.email) qs.set('userEmail', user.email);
+      const querySuffix = qs.toString() ? `?${qs.toString()}` : '';
       const res = await safeFetchJson<{
         posts: ForumFeedPost[];
+        pendingCount?: number;
         officialNotices: ForumMessage[];
-      }>('/api/forum/posts', { method: 'GET' });
+      }>(`/api/forum/posts${querySuffix}`, { method: 'GET' });
       if (res.ok && Array.isArray(res.data?.posts)) {
         setPosts(sortPosts(res.data.posts));
+        setPendingCount(Number(res.data.pendingCount || 0));
       }
       if (res.ok && Array.isArray(res.data?.officialNotices)) {
         setOfficialNotices(res.data.officialNotices);
@@ -266,11 +278,26 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [sortPosts]);
+  }, [sortPosts, user?.uid, user?.email]);
 
   useEffect(() => {
     void fetchFeed();
   }, [fetchFeed]);
+
+  const canSeePost = useCallback(
+    (post: ForumFeedPost) => {
+      const status = post.approvalStatus || 'approved';
+      if (status === 'approved') return true;
+      if (isAdmin) return true;
+      return Boolean(user && post.authorId === user.uid);
+    },
+    [isAdmin, user]
+  );
+
+  // Keep pendingCount accurate when posts update via SSE/Firestore
+  useEffect(() => {
+    setPendingCount(posts.filter((p) => (p.approvalStatus || 'approved') === 'pending').length);
+  }, [posts]);
 
   // Real-time SSE listener for social feed updates + official announcements
   useEffect(() => {
@@ -280,13 +307,22 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
       try {
         const payload = JSON.parse(evt.data);
         if (payload.type === 'forum:post_created' && payload.post) {
+          if (!canSeePost(payload.post)) return;
           setPosts((prev) =>
             sortPosts(prev.some((p) => p.id === payload.post.id) ? prev : [payload.post, ...prev])
           );
         } else if (payload.type === 'forum:post_updated' && payload.post) {
-          setPosts((prev) =>
-            sortPosts(prev.map((p) => (p.id === payload.post.id ? payload.post : p)))
-          );
+          setPosts((prev) => {
+            if (!canSeePost(payload.post)) {
+              return prev.filter((p) => p.id !== payload.post.id);
+            }
+            const exists = prev.some((p) => p.id === payload.post.id);
+            return sortPosts(
+              exists
+                ? prev.map((p) => (p.id === payload.post.id ? payload.post : p))
+                : [payload.post, ...prev]
+            );
+          });
         } else if (payload.type === 'forum:post_deleted' && payload.postId) {
           setPosts((prev) => prev.filter((p) => p.id !== payload.postId));
         } else if (
@@ -305,7 +341,7 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
       }
     };
     return () => es.close();
-  }, [sortPosts]);
+  }, [sortPosts, canSeePost]);
 
   // Optional Firestore mirror listener when signed into Firebase Auth
   useEffect(() => {
@@ -319,7 +355,7 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
         snap.forEach((d) => {
           const v = d.data() as any;
           if (v && v.content) {
-            fsPosts.push({
+            const mapped: ForumFeedPost = {
               id: d.id,
               authorId: v.authorId,
               authorName: v.authorName,
@@ -337,15 +373,22 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
               commentsCount: Number(v.commentsCount || 0),
               tryCount: Number(v.tryCount || 0),
               isPinned: Boolean(v.isPinned),
+              approvalStatus: v.approvalStatus || 'approved',
+              reviewedBy: v.reviewedBy,
+              reviewedAt: v.reviewedAt,
+              rejectionReason: v.rejectionReason,
               createdAt: v.createdAt || new Date().toISOString(),
               updatedAt: v.updatedAt
-            });
+            };
+            if (canSeePost(mapped)) fsPosts.push(mapped);
           }
         });
         if (fsPosts.length > 0) {
           setPosts((prev) => {
             const byId = new Map<string, ForumFeedPost>();
-            for (const p of prev) byId.set(p.id, p);
+            for (const p of prev) {
+              if (canSeePost(p)) byId.set(p.id, p);
+            }
             for (const fp of fsPosts) {
               const existing = byId.get(fp.id);
               byId.set(fp.id, {
@@ -366,7 +409,7 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
       }
     );
     return () => unsub();
-  }, [user, sortPosts]);
+  }, [user, sortPosts, canSeePost]);
 
   const openPicker = (kind: 'all' | ForumExperienceKind) => {
     if (!user) {
@@ -443,6 +486,7 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
       const apiRes = await safeFetchJson<{
         success: boolean;
         post?: ForumFeedPost;
+        requiresApproval?: boolean;
         error?: string;
       }>('/api/forum/posts', {
         method: 'POST',
@@ -496,6 +540,7 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
             commentsCount: 0,
             tryCount: 0,
             isPinned: Boolean(created.isPinned),
+            approvalStatus: created.approvalStatus || (isAdmin ? 'approved' : 'pending'),
             createdAt: created.createdAt || nowIso
           });
         } catch {
@@ -511,32 +556,99 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
       setComposerExpanded(false);
       onNotify({
         type: 'status',
-        text: isEn ? 'Your post is live on the feed!' : 'Đã đăng bài lên Bảng tin cộng đồng!'
+        text:
+          apiRes.data.requiresApproval || created.approvalStatus === 'pending'
+            ? isEn
+              ? 'Post submitted! Waiting for Admin Synapse approval before appearing publicly.'
+              : 'Bài viết đã được gửi tới Admin Synapse để phê duyệt trước khi hiển thị công khai!'
+            : isEn
+            ? 'Your post is live on the feed!'
+            : 'Đã đăng bài lên Bảng tin cộng đồng!'
       });
     } finally {
       setPublishing(false);
     }
   };
 
+  const handleReviewPost = async (
+    post: ForumFeedPost,
+    decision: 'approve' | 'reject',
+    reason?: string
+  ) => {
+    if (!user || !isAdmin || reviewingPostId === post.id) return;
+    setReviewingPostId(post.id);
+    try {
+      const res = await safeFetchJson<{ success: boolean; post?: ForumFeedPost; error?: string }>(
+        `/api/forum/posts/${encodeURIComponent(post.id)}/review`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: user.uid,
+            userEmail: user.email,
+            decision,
+            reason: reason?.trim() || undefined
+          })
+        }
+      );
+      if (!res.ok || !res.data?.post) {
+        onNotify({
+          type: 'error',
+          text: res.data?.error || (isEn ? 'Could not review post.' : 'Không thể phê duyệt bài viết.')
+        });
+        return;
+      }
+      const updated = res.data.post;
+      setPosts((prev) => sortPosts(prev.map((p) => (p.id === post.id ? updated : p))));
+      setRejectingPostId(null);
+      setRejectReasonDraft('');
+      if (auth.currentUser && auth.currentUser.uid === user.uid) {
+        updateDoc(doc(db, 'forum_posts', post.id), {
+          approvalStatus: updated.approvalStatus,
+          reviewedBy: updated.reviewedBy || 'Synapse',
+          reviewedAt: updated.reviewedAt || new Date().toISOString(),
+          ...(updated.rejectionReason ? { rejectionReason: updated.rejectionReason } : {}),
+          updatedAt: new Date().toISOString()
+        }).catch(() => {});
+      }
+      onNotify({
+        type: 'status',
+        text:
+          decision === 'approve'
+            ? isEn
+              ? 'Post approved and published to the community feed!'
+              : 'Đã duyệt bài viết hiển thị công khai trên Bảng tin!'
+            : isEn
+            ? 'Post declined and author notified.'
+            : 'Đã từ chối bài viết và gửi lý do cho tác giả.'
+      });
+    } finally {
+      setReviewingPostId(null);
+    }
+  };
+
   const handleLaunchAttachment = async (post: ForumFeedPost) => {
     if (!post.attachment) return;
-    // Track launch count asynchronously
-    safeFetchJson<{ success: boolean; post?: ForumFeedPost }>(
-      `/api/forum/posts/${encodeURIComponent(post.id)}/try`,
-      { method: 'POST' }
-    )
-      .then((res) => {
-        if (res.ok && res.data?.post) {
-          setPosts((prev) => prev.map((p) => (p.id === post.id ? res.data!.post! : p)));
-        }
-      })
-      .catch(() => {});
+    const isApproved = (post.approvalStatus || 'approved') === 'approved';
+    // Track launch count asynchronously only for approved public posts
+    if (isApproved) {
+      safeFetchJson<{ success: boolean; post?: ForumFeedPost }>(
+        `/api/forum/posts/${encodeURIComponent(post.id)}/try`,
+        { method: 'POST' }
+      )
+        .then((res) => {
+          if (res.ok && res.data?.post) {
+            setPosts((prev) => prev.map((p) => (p.id === post.id ? res.data!.post! : p)));
+          }
+        })
+        .catch(() => {});
 
-    if (auth.currentUser && user && auth.currentUser.uid === user.uid) {
-      updateDoc(doc(db, 'forum_posts', post.id), {
-        tryCount: Number(post.tryCount || 0) + 1,
-        updatedAt: new Date().toISOString()
-      }).catch(() => {});
+      if (auth.currentUser && user && auth.currentUser.uid === user.uid) {
+        updateDoc(doc(db, 'forum_posts', post.id), {
+          tryCount: Number(post.tryCount || 0) + 1,
+          updatedAt: new Date().toISOString()
+        }).catch(() => {});
+      }
     }
 
     launchExperienceAttachment(post.attachment, { navigate, setMath3DMode });
@@ -547,7 +659,16 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
       openAuthModal('login');
       return;
     }
-    const res = await safeFetchJson<{ success: boolean; post?: ForumFeedPost }>(
+    if ((post.approvalStatus || 'approved') !== 'approved') {
+      onNotify({
+        type: 'error',
+        text: isEn
+          ? 'Reactions unlock once Admin Synapse approves this post.'
+          : 'Bài viết đang chờ Admin duyệt nên chưa thể thả cảm xúc.'
+      });
+      return;
+    }
+    const res = await safeFetchJson<{ success: boolean; post?: ForumFeedPost; error?: string }>(
       `/api/forum/posts/${encodeURIComponent(post.id)}/react`,
       {
         method: 'POST',
@@ -569,6 +690,13 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
 
   const handleTogglePin = async (post: ForumFeedPost) => {
     if (!user || !isAdmin) return;
+    if ((post.approvalStatus || 'approved') !== 'approved') {
+      onNotify({
+        type: 'error',
+        text: isEn ? 'Approve the post before pinning it.' : 'Vui lòng duyệt bài viết trước khi ghim.'
+      });
+      return;
+    }
     const res = await safeFetchJson<{ success: boolean; post?: ForumFeedPost; error?: string }>(
       `/api/forum/posts/${encodeURIComponent(post.id)}/pin`,
       {
@@ -748,8 +876,19 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return posts.filter((p) => {
-      if (typeFilter === 'saved' && !savedPostIds.includes(p.id)) return false;
-      if (typeFilter !== 'all' && typeFilter !== 'saved' && p.postType !== typeFilter) return false;
+      const status = p.approvalStatus || 'approved';
+      if (typeFilter === 'pending') {
+        if (status !== 'pending') return false;
+      } else {
+        if (typeFilter === 'saved' && !savedPostIds.includes(p.id)) return false;
+        if (
+          typeFilter !== 'all' &&
+          typeFilter !== 'saved' &&
+          p.postType !== typeFilter
+        ) {
+          return false;
+        }
+      }
       if (subjectFilter !== 'all' && p.subject !== subjectFilter) return false;
       if (!q) return true;
       return (
@@ -762,8 +901,13 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
     });
   }, [posts, typeFilter, subjectFilter, searchQuery, savedPostIds]);
 
+  const approvedPosts = useMemo(
+    () => posts.filter((p) => (p.approvalStatus || 'approved') === 'approved'),
+    [posts]
+  );
+
   const webUpdatesFeed = useMemo(() => {
-    const updatePosts = posts
+    const updatePosts = approvedPosts
       .filter((p) => p.postType === 'update')
       .map((p) => ({
         id: `upd_${p.id}`,
@@ -784,20 +928,20 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
     return [...updatePosts, ...channelUpdates]
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 6);
-  }, [posts, officialNotices, isEn]);
+  }, [approvedPosts, officialNotices, isEn]);
 
   const featuredExperiments = useMemo(() => {
-    return [...posts]
+    return [...approvedPosts]
       .filter((p) => Boolean(p.attachment) && p.attachment?.kind !== 'lecture')
       .sort((a, b) => Number(b.tryCount || 0) - Number(a.tryCount || 0))
       .slice(0, 4);
-  }, [posts]);
+  }, [approvedPosts]);
 
   const feedStats = useMemo(() => {
-    const experiments = posts.filter((p) => Boolean(p.attachment)).length;
-    const totalLaunches = posts.reduce((sum, p) => sum + Number(p.tryCount || 0), 0);
-    return { totalPosts: posts.length, experiments, totalLaunches };
-  }, [posts]);
+    const experiments = approvedPosts.filter((p) => Boolean(p.attachment)).length;
+    const totalLaunches = approvedPosts.reduce((sum, p) => sum + Number(p.tryCount || 0), 0);
+    return { totalPosts: approvedPosts.length, experiments, totalLaunches };
+  }, [approvedPosts]);
 
   const formatTime = (iso?: string) => {
     if (!iso) return '';
@@ -1069,6 +1213,17 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
                   <FormattedText text={postContent} />
                 </div>
               )}
+
+              {!isAdmin && (
+                <div className="px-3 py-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300/70 dark:border-amber-700/60 text-[11px] font-semibold text-amber-800 dark:text-amber-200 flex items-center gap-2">
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span>
+                    {isEn
+                      ? 'Posts by members are reviewed by Admin Synapse before appearing publicly on the community feed.'
+                      : 'Bài đăng thành viên sẽ được gửi qua Admin Synapse phê duyệt trước khi hiển thị công khai trên Bảng tin.'}
+                  </span>
+                </div>
+              )}
             </form>
           )}
         </section>
@@ -1128,8 +1283,48 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
                 {tab.label}
               </button>
             ))}
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setTypeFilter('pending')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer tabular-nums border ${
+                  typeFilter === 'pending'
+                    ? 'bg-amber-600 border-amber-500 text-white'
+                    : pendingCount > 0
+                    ? 'bg-amber-50 dark:bg-amber-950/45 border-amber-400/70 text-amber-800 dark:text-amber-200 hover:bg-amber-100'
+                    : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>
+                  {isEn ? `Pending Review (${pendingCount})` : `Chờ Admin duyệt (${pendingCount})`}
+                </span>
+              </button>
+            )}
           </div>
         </section>
+
+        {/* Admin Quick Moderation Alert Banner */}
+        {isAdmin && pendingCount > 0 && typeFilter !== 'pending' && (
+          <div className="rounded-2xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-600/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-900 dark:text-amber-200">
+              <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span>
+                {isEn
+                  ? `${pendingCount} member post(s) are waiting for Admin Synapse approval.`
+                  : `Hiện có ${pendingCount} bài viết thành viên đang chờ Admin Synapse phê duyệt lên Bảng tin.`}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTypeFilter('pending')}
+              className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold cursor-pointer whitespace-nowrap"
+            >
+              {isEn ? 'Review Queue →' : 'Mở hàng chờ duyệt →'}
+            </button>
+          </div>
+        )}
 
         {/* 3. Feed Posts Stream */}
         {loading ? (
@@ -1139,10 +1334,20 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
         ) : filteredPosts.length === 0 ? (
           <div className="py-14 px-6 text-center rounded-2xl bg-white/85 dark:bg-slate-900/85 border border-dashed border-slate-300 dark:border-slate-700 space-y-2">
             <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-              {isEn ? 'No matching posts found.' : 'Chưa có bài đăng nào khớp bộ lọc.'}
+              {typeFilter === 'pending'
+                ? isEn
+                  ? 'No posts waiting for approval right now.'
+                  : 'Không có bài viết nào đang chờ duyệt.'
+                : isEn
+                ? 'No matching posts found.'
+                : 'Chưa có bài đăng nào khớp bộ lọc.'}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isEn
+              {typeFilter === 'pending'
+                ? isEn
+                  ? 'All member submissions have been reviewed.'
+                  : 'Tất cả bài viết cộng đồng đã được phê duyệt.'
+                : isEn
                 ? 'Be the first to share an experiment or lecture with the community!'
                 : 'Hãy là người đầu tiên chia sẻ thí nghiệm hoặc bài giảng tâm đắc lên Bảng tin nhé!'}
             </p>
@@ -1151,6 +1356,10 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
           <div className="space-y-4">
             {filteredPosts.map((post) => {
               const isPostAdmin = post.authorRole === 'admin';
+              const approvalStatus = post.approvalStatus || 'approved';
+              const isApproved = approvalStatus === 'approved';
+              const isPending = approvalStatus === 'pending';
+              const isRejected = approvalStatus === 'rejected';
               const isSaved = savedPostIds.includes(post.id);
               const canModify = Boolean(user && (user.uid === post.authorId || isAdmin));
               const isEditing = editingPostId === post.id;
@@ -1160,8 +1369,111 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
               return (
                 <article
                   key={post.id}
-                  className="rounded-2xl bg-white/92 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/85 dark:border-white/10 p-4 sm:p-5 shadow-xs space-y-3.5"
+                  className={`rounded-2xl bg-white/92 dark:bg-slate-900/90 backdrop-blur-xl border p-4 sm:p-5 shadow-xs space-y-3.5 ${
+                    isPending
+                      ? 'border-amber-400/80 dark:border-amber-500/60'
+                      : isRejected
+                      ? 'border-rose-400/80 dark:border-rose-500/60'
+                      : 'border-slate-200/85 dark:border-white/10'
+                  }`}
                 >
+                  {/* Pending / Rejected Approval Status Bar + Admin Actions */}
+                  {!isApproved && (
+                    <div
+                      className={`rounded-xl px-3.5 py-2.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${
+                        isPending
+                          ? 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-300 dark:border-amber-700/70 text-amber-900 dark:text-amber-200'
+                          : 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-300 dark:border-rose-700/70 text-rose-900 dark:text-rose-200'
+                      }`}
+                    >
+                      <div className="space-y-0.5 min-w-0">
+                        <div className="font-extrabold flex items-center gap-1.5">
+                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                          <span>
+                            {isPending
+                              ? isEn
+                                ? 'Pending Admin Synapse Approval (Private to you & Admin)'
+                                : 'Đang chờ Admin Synapse phê duyệt (Chỉ bạn & Admin nhìn thấy)'
+                              : isEn
+                              ? 'Declined by Admin Synapse'
+                              : 'Bài viết chưa được phê duyệt lên Bảng tin công khai'}
+                          </span>
+                        </div>
+                        {isRejected && post.rejectionReason && (
+                          <p className="text-[11px] opacity-90">
+                            {isEn ? 'Reason: ' : 'Lý do: '}
+                            {post.rejectionReason}
+                          </p>
+                        )}
+                      </div>
+
+                      {isAdmin && (
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            disabled={reviewingPostId === post.id}
+                            onClick={() => void handleReviewPost(post, 'approve')}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            <span>{isEn ? 'Approve' : 'Duyệt lên Bảng tin'}</span>
+                          </button>
+                          {!isRejected && (
+                            <button
+                              type="button"
+                              disabled={reviewingPostId === post.id}
+                              onClick={() => {
+                                if (rejectingPostId === post.id) {
+                                  setRejectingPostId(null);
+                                } else {
+                                  setRejectingPostId(post.id);
+                                  setRejectReasonDraft('');
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>{isEn ? 'Decline' : 'Từ chối'}</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {isAdmin && rejectingPostId === post.id && (
+                    <div className="rounded-xl p-3 bg-rose-50/70 dark:bg-rose-950/25 border border-rose-300 dark:border-rose-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <input
+                        type="text"
+                        maxLength={240}
+                        value={rejectReasonDraft}
+                        onChange={(e) => setRejectReasonDraft(e.target.value)}
+                        placeholder={
+                          isEn
+                            ? 'Optional reason for declining this post...'
+                            : 'Nhập lý do từ chối (tùy chọn) gửi tác giả...'
+                        }
+                        className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-700 text-xs text-slate-900 dark:text-slate-100"
+                      />
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setRejectingPostId(null)}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
+                        >
+                          {isEn ? 'Cancel' : 'Hủy'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={reviewingPostId === post.id}
+                          onClick={() => void handleReviewPost(post, 'reject', rejectReasonDraft)}
+                          className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer"
+                        >
+                          {isEn ? 'Confirm Decline' : 'Xác nhận từ chối'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   {/* Author Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
@@ -1413,11 +1725,14 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
                           <button
                             key={r.emoji}
                             type="button"
+                            disabled={!isApproved}
                             onClick={() => void handleToggleReaction(post, r.emoji)}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border transition-colors cursor-pointer tabular-nums ${
-                              active
-                                ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 text-indigo-700 dark:text-indigo-300'
-                                : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-300'
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
+                              !isApproved
+                                ? 'opacity-45 cursor-not-allowed bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400'
+                                : active
+                                ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 text-indigo-700 dark:text-indigo-300 cursor-pointer'
+                                : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-300 cursor-pointer'
                             }`}
                             title={isEn ? r.labelEn : r.labelVi}
                           >
@@ -1511,41 +1826,49 @@ export const ForumSocialFeed: React.FC<ForumSocialFeedProps> = ({
                       })}
 
                       {/* Add Comment Input */}
-                      <div className="flex items-center gap-2 pt-1">
-                        <input
-                          type="text"
-                          maxLength={2000}
-                          value={commentDrafts[post.id] || ''}
-                          onChange={(e) =>
-                            setCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))
-                          }
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                              e.preventDefault();
-                              void handleAddComment(post);
+                      {isApproved ? (
+                        <div className="flex items-center gap-2 pt-1">
+                          <input
+                            type="text"
+                            maxLength={2000}
+                            value={commentDrafts[post.id] || ''}
+                            onChange={(e) =>
+                              setCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))
                             }
-                          }}
-                          placeholder={
-                            user
-                              ? isEn
-                                ? 'Write a comment (supports KaTeX $...$) · Enter to send'
-                                : 'Viết bình luận trao đổi (hỗ trợ KaTeX $...$) · Enter để gửi'
-                              : isEn
-                              ? 'Sign in to comment...'
-                              : 'Đăng nhập để viết bình luận...'
-                          }
-                          className="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                        />
-                        <button
-                          type="button"
-                          disabled={submittingCommentId === post.id}
-                          onClick={() => void handleAddComment(post)}
-                          className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
-                        >
-                          <Send className="w-3.5 h-3.5" />
-                          <span>{isEn ? 'Reply' : 'Gửi'}</span>
-                        </button>
-                      </div>
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                void handleAddComment(post);
+                              }
+                            }}
+                            placeholder={
+                              user
+                                ? isEn
+                                  ? 'Write a comment (supports KaTeX $...$) · Enter to send'
+                                  : 'Viết bình luận trao đổi (hỗ trợ KaTeX $...$) · Enter để gửi'
+                                : isEn
+                                ? 'Sign in to comment...'
+                                : 'Đăng nhập để viết bình luận...'
+                            }
+                            className="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                          />
+                          <button
+                            type="button"
+                            disabled={submittingCommentId === post.id}
+                            onClick={() => void handleAddComment(post)}
+                            className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            <span>{isEn ? 'Reply' : 'Gửi'}</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300 pt-1">
+                          {isEn
+                            ? 'Comments unlock after Admin Synapse approves this post.'
+                            : 'Bình luận sẽ mở sau khi Admin Synapse phê duyệt bài viết.'}
+                        </p>
+                      )}
                     </div>
                   )}
                 </article>

@@ -127,8 +127,8 @@ export const AppDownloadGuideSection: React.FC<AppDownloadGuideSectionProps> = (
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
               {isEn
-                ? 'Run all 5 STEM subjects (Math, Physics, Chemistry, Biology, CS), integrated 3D/4D Labs & Sandboxes, Syn AI Pro, and the Exam Bank in a standalone window.'
-                : 'Cài đặt trọn bộ 5 môn học Toán · Vật lí · Hóa học · Sinh học · Tin học cùng toàn bộ Phòng Lab 3D/4D, Sandbox từng môn và Syn AI Pro thành ứng dụng độc lập trên mọi thiết bị.'}
+                ? 'Run all 5 STEM subjects (Math, Physics, Chemistry, Biology, CS), integrated 3D/4D Labs & Sandboxes, SynFox AI, and the Exam Bank in a standalone window.'
+                : 'Cài đặt trọn bộ 5 môn học Toán · Vật lí · Hóa học · Sinh học · Tin học cùng toàn bộ Phòng Lab 3D/4D, Sandbox từng môn và SynFox AI thành ứng dụng độc lập trên mọi thiết bị.'}
             </p>
 
             {/* Included Capabilities inside the Installed App */}

@@ -61,7 +61,6 @@ import {
   ArrowRight,
   ArrowLeft,
   Maximize2,
-  Minimize2,
   GitBranch
 } from 'lucide-react';
 
@@ -277,7 +276,6 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
   const [judgeLang, setJudgeLang] = useState<CodeLanguage>('cpp');
   const [code, setCode] = useState<string>(currentProblem.cppTemplate);
   const [fontSize, setFontSize] = useState<number>(14);
-  const [isJudgeFullscreen, setIsJudgeFullscreen] = useState<boolean>(false);
   const [isJudgeSidebarOpen, setIsJudgeSidebarOpen] = useState<boolean>(true);
   const [mobileJudgePane, setMobileJudgePane] = useState<'problem' | 'editor' | 'console'>('editor');
 
@@ -329,14 +327,6 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
       paramsSummary: customStderr ? customStderr.slice(0, 400) : undefined
     });
   }, [viewMode, currentProblem.title, currentProblem.difficulty, judgeLang, code, judgeVerdict, judgeScore, customStderr]);
-
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isJudgeFullscreen) setIsJudgeFullscreen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isJudgeFullscreen]);
 
   // Copy helper
   const handleCopy = (text: string) => {
@@ -2377,51 +2367,22 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
       {/* MODE 2: TRÌNH CHẤM ONLINE JUDGE (SYNAPSE ARCHITECTURAL IDE)   */}
       {/* ============================================================= */}
       {viewMode === 'judge' && (
-        <ViewportPortal active={isJudgeFullscreen}>
-          <div
-            className={
-              isJudgeFullscreen
-                ? 'fixed inset-0 z-[100] w-screen h-[100dvh] bg-slate-950 flex flex-col overflow-hidden'
-                : 'space-y-3'
-            }
-          >
-            {/* Persistent Fullscreen Top Bar with Back / Exit button */}
-            {isJudgeFullscreen && (
-              <div className="syn-top-laser bg-slate-950 border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <button
-                    onClick={() => {
-                      setIsJudgeFullscreen(false);
-                      goBack();
-                    }}
-                    className="px-2.5 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Quay lại</span>
-                  </button>
-                  <button
-                    onClick={() => setIsJudgeFullscreen(false)}
-                    className="px-2.5 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-400 text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap"
-                  >
-                    <Minimize2 className="w-3.5 h-3.5" />
-                    <span>Thu nhỏ (Esc)</span>
-                  </button>
-                  <span className="text-xs font-bold text-white truncate hidden sm:inline">
-                    {currentProblem.title}
-                  </span>
-                </div>
-                <button
-                  onClick={() => setIsJudgeFullscreen(false)}
-                  className="p-1.5 rounded-[4px] bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500/25 shrink-0"
-                  title="Thoát toàn màn hình (Esc)"
-                >
-                  <Minimize2 className="w-4 h-4" />
-                </button>
-              </div>
-            )}
+        <ViewportPortal active={true}>
+          <div className="fixed inset-0 z-[100] w-screen h-[100dvh] bg-slate-950 flex flex-col overflow-hidden">
+            {/* Fullscreen Top Bar: ONLY Back button on top-left */}
+            <div className="syn-top-laser bg-slate-950 border-b border-slate-800 px-3 py-2 flex items-center justify-start shrink-0">
+              <button
+                type="button"
+                onClick={goBack}
+                className="px-3 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/60 text-slate-100 text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-sky-400" />
+                <span>{t('nav.back_prev', 'Quay lại', 'Back')}</span>
+              </button>
+            </div>
 
             {/* Mobile Pane Switcher (<lg) */}
-            <div className="lg:hidden grid grid-cols-3 gap-1 p-1 bg-slate-950 border border-slate-800 rounded-md shrink-0">
+            <div className="lg:hidden grid grid-cols-3 gap-1 p-1 bg-slate-950 border-b border-slate-800 shrink-0">
               {[
                 { id: 'problem' as const, label: 'Đề Bài & Test' },
                 { id: 'editor' as const, label: 'Code Sublime' },
@@ -2441,60 +2402,20 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
               ))}
             </div>
 
-            <div className={isJudgeFullscreen ? 'flex flex-1 min-h-0 overflow-hidden' : `syn-conic-border shadow-xl ${mobileJudgePane === 'console' ? 'hidden lg:block' : ''}`}>
-              {!isJudgeFullscreen && <div className="syn-conic-border-spin" aria-hidden="true" />}
-              <div
-                className={`relative z-10 flex flex-1 min-h-0 overflow-hidden ${
-                  isJudgeFullscreen
-                    ? 'border-0 rounded-none bg-slate-950'
-                    : 'rounded-[5px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 min-h-[540px] sm:min-h-[600px] lg:h-[74vh]'
-                }`}
-              >
+            <div className="flex flex-1 min-h-0 overflow-hidden">
+              <div className="relative z-10 flex flex-1 min-h-0 overflow-hidden border-0 rounded-none bg-slate-950">
                 {/* Left Column: Problem details & Sample cases */}
                 {(isJudgeSidebarOpen || mobileJudgePane === 'problem') && (
                   <div
                     className={`${
                       mobileJudgePane === 'problem' ? 'flex w-full' : 'hidden lg:flex lg:w-[33%] xl:w-[30%]'
-                    } ${
-                      isJudgeFullscreen
-                        ? 'bg-slate-950 border-r border-slate-800 text-slate-100'
-                        : 'bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100'
-                    } flex-col shrink-0 min-h-0 overflow-hidden`}
+                    } bg-[#050914] border-r border-slate-800 text-slate-100 flex-col shrink-0 min-h-0 overflow-hidden`}
                   >
-                    <div
-                      className={`p-3.5 border-b space-y-2 shrink-0 ${
-                        isJudgeFullscreen
-                          ? 'bg-slate-900/90 border-slate-800'
-                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-                      }`}
-                    >
+                    <div className="p-3.5 border-b border-slate-800 bg-slate-950 space-y-2 shrink-0">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          {!isJudgeFullscreen && (
-                            <button
-                              onClick={goBack}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-[4px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-sky-700 dark:text-sky-400 shrink-0 whitespace-nowrap"
-                              title="Quay lại trang trước"
-                            >
-                              <ArrowLeft className="w-3 h-3" />
-                              <span>Quay lại</span>
-                            </button>
-                          )}
-                          <label className="text-[11px] font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider truncate">
-                            Chọn đề bài:
-                          </label>
-                        </div>
-                        <button
-                          onClick={() => setIsJudgeFullscreen(!isJudgeFullscreen)}
-                          className={`hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded-[4px] border text-[11px] font-bold shrink-0 whitespace-nowrap ${
-                            isJudgeFullscreen
-                              ? 'bg-slate-950 border-slate-700 text-sky-400 hover:bg-slate-800'
-                              : 'bg-sky-50 dark:bg-slate-800 border-sky-200 dark:border-slate-700 text-sky-700 dark:text-sky-400 hover:bg-sky-100'
-                          }`}
-                        >
-                          {isJudgeFullscreen ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
-                          <span>{isJudgeFullscreen ? 'Thu nhỏ' : 'Split Fullscreen'}</span>
-                        </button>
+                        <label className="text-[11px] font-bold text-sky-400 uppercase tracking-wider truncate">
+                          Chọn đề bài:
+                        </label>
                       </div>
                       <select
                         value={currentProblem.id}
@@ -2507,11 +2428,7 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                             if (lessonProb) handleProblemChange(toCodingProblem(lessonProb));
                           }
                         }}
-                        className={`w-full border rounded-[4px] px-3 py-2 text-xs font-semibold focus:outline-none focus:border-sky-500 ${
-                          isJudgeFullscreen
-                            ? 'bg-slate-950 border-slate-700 text-slate-100'
-                            : 'bg-slate-50 dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100'
-                        }`}
+                        className="w-full border rounded-[4px] px-3 py-2 text-xs font-semibold focus:outline-none focus:border-sky-500 bg-[#080d1a] border-slate-700 text-slate-100"
                       >
                         <optgroup label="Bài tập củng cố theo bài giảng:">
                           {CS_LESSONS.map((l) => (
@@ -2533,54 +2450,30 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                     <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <h3 className={`text-sm font-extrabold ${isJudgeFullscreen ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                          <h3 className="text-sm font-extrabold text-white">
                             {currentProblem.title}
                           </h3>
-                          <span className="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400 shrink-0">
+                          <span className="text-[11px] font-mono font-bold text-sky-400 shrink-0">
                             {currentProblem.difficulty}
                           </span>
                         </div>
-                        <div
-                          className={`leading-relaxed p-3 rounded-[4px] border ${
-                            isJudgeFullscreen
-                              ? 'text-slate-300 bg-slate-900/90 border-slate-800'
-                              : 'text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800'
-                          }`}
-                        >
+                        <div className="leading-relaxed p-3 rounded-[4px] border text-slate-300 bg-slate-900/90 border-slate-800">
                           <FormattedText text={currentProblem.description} />
                         </div>
                       </div>
 
                       {/* I/O Format */}
                       <div className="space-y-2 text-[11px]">
-                        <div
-                          className={`p-2.5 rounded-[4px] border ${
-                            isJudgeFullscreen
-                              ? 'bg-slate-900/90 border-slate-800 text-slate-300'
-                              : 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
-                          <span className="font-bold text-sky-600 dark:text-sky-400 block mb-0.5">Input:</span>
+                        <div className="p-2.5 rounded-[4px] border bg-slate-900/90 border-slate-800 text-slate-300">
+                          <span className="font-bold text-sky-400 block mb-0.5">Input:</span>
                           <span className="font-mono whitespace-pre-line">{currentProblem.inputFormat}</span>
                         </div>
-                        <div
-                          className={`p-2.5 rounded-[4px] border ${
-                            isJudgeFullscreen
-                              ? 'bg-slate-900/90 border-slate-800 text-slate-300'
-                              : 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
-                          <span className="font-bold text-emerald-600 dark:text-emerald-400 block mb-0.5">Output:</span>
+                        <div className="p-2.5 rounded-[4px] border bg-slate-900/90 border-slate-800 text-slate-300">
+                          <span className="font-bold text-emerald-400 block mb-0.5">Output:</span>
                           <span className="font-mono whitespace-pre-line">{currentProblem.outputFormat}</span>
                         </div>
-                        <div
-                          className={`p-2.5 rounded-[4px] border ${
-                            isJudgeFullscreen
-                              ? 'bg-slate-900/90 border-slate-800 text-slate-300'
-                              : 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
-                          <span className="font-bold text-amber-600 dark:text-amber-400 block mb-0.5">Ràng buộc:</span>
+                        <div className="p-2.5 rounded-[4px] border bg-slate-900/90 border-slate-800 text-slate-300">
+                          <span className="font-bold text-amber-400 block mb-0.5">Ràng buộc:</span>
                           <span className="font-mono">
                             {Array.isArray(currentProblem.constraints)
                               ? currentProblem.constraints.join(' · ')
@@ -2591,19 +2484,15 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
 
                       {/* Sample test */}
                       <div className="space-y-2">
-                        <span className="text-[11px] font-bold text-sky-700 dark:text-sky-400 uppercase tracking-wider block">
+                        <span className="text-[11px] font-bold text-sky-400 uppercase tracking-wider block">
                           Test ví dụ ({currentProblem.sampleCases.length} mẫu + {currentProblem.hiddenCases.length} test ẩn):
                         </span>
                         {currentProblem.sampleCases.map((sc, sIdx) => (
                           <div
                             key={sIdx}
-                            className={`border p-3 rounded-[4px] font-mono text-[11px] space-y-1 ${
-                              isJudgeFullscreen
-                                ? 'bg-slate-900/90 border-slate-800'
-                                : 'bg-white dark:bg-slate-900/90 border-slate-200 dark:border-slate-800'
-                            }`}
+                            className="border p-3 rounded-[4px] font-mono text-[11px] space-y-1 bg-slate-900/90 border-slate-800"
                           >
-                            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-[10px]">
+                            <div className="flex items-center justify-between text-slate-400 text-[10px]">
                               <span>Ví dụ #{sIdx + 1}</span>
                               <button
                                 onClick={() => {
@@ -2611,18 +2500,18 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                                   setActiveConsoleTab('custom_run');
                                   setMobileJudgePane('editor');
                                 }}
-                                className="text-sky-600 dark:text-sky-400 hover:underline font-semibold"
+                                className="text-sky-400 hover:underline font-semibold"
                               >
                                 Nạp stdin
                               </button>
                             </div>
                             <div>
                               <span className="text-slate-500">In: </span>
-                              <span className="text-amber-600 dark:text-amber-300 whitespace-pre-wrap">{sc.input.trim()}</span>
+                              <span className="text-amber-300 whitespace-pre-wrap">{sc.input.trim()}</span>
                             </div>
                             <div>
                               <span className="text-slate-500">Out: </span>
-                              <span className="text-emerald-700 dark:text-emerald-400 font-bold whitespace-pre-wrap">{sc.expectedOutput.trim()}</span>
+                              <span className="text-emerald-400 font-bold whitespace-pre-wrap">{sc.expectedOutput.trim()}</span>
                             </div>
                           </div>
                         ))}
@@ -2633,11 +2522,11 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                         currentProblem.advancedSolutionCpp ||
                         currentProblem.basicSolutionPython ||
                         currentProblem.advancedSolutionPython) && (
-                        <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                        <div className="pt-2 border-t border-slate-800 space-y-2">
                           <button
                             type="button"
                             onClick={() => setShowJudgeSampleDrawer((v) => !v)}
-                            className="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1.5"
+                            className="text-[11px] font-bold text-sky-400 hover:underline flex items-center gap-1.5"
                           >
                             <Code2 className="w-3.5 h-3.5" />
                             <span>
@@ -2674,15 +2563,9 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                                 : currentProblem.advancedSolutionPython || currentProblem.basicSolutionPython || '';
 
                             return (
-                              <div
-                                className={`p-3 rounded-[4px] border space-y-2 ${
-                                  isJudgeFullscreen
-                                    ? 'bg-slate-900/95 border-slate-800'
-                                    : 'bg-white dark:bg-slate-900/95 border-slate-200 dark:border-slate-800'
-                                }`}
-                              >
+                              <div className="p-3 rounded-[4px] border space-y-2 bg-slate-900/95 border-slate-800">
                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                  <div className="inline-flex items-center p-0.5 rounded-[4px] bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                  <div className="inline-flex items-center p-0.5 rounded-[4px] bg-slate-950 border border-slate-800">
                                     {hasBasic && (
                                       <button
                                         type="button"
@@ -2690,7 +2573,7 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                                         className={`px-2 py-0.5 rounded-[3px] text-[10px] font-bold ${
                                           tier === 'basic'
                                             ? 'bg-emerald-600 text-white'
-                                            : 'text-slate-600 dark:text-slate-400'
+                                            : 'text-slate-400'
                                         }`}
                                       >
                                         Cơ bản (Tối giản)
@@ -2703,7 +2586,7 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                                         className={`px-2 py-0.5 rounded-[3px] text-[10px] font-bold ${
                                           tier === 'advanced'
                                             ? 'bg-amber-600 text-white'
-                                            : 'text-slate-600 dark:text-slate-400'
+                                            : 'text-slate-400'
                                         }`}
                                       >
                                         Nâng cao / Chuyên
@@ -2727,7 +2610,7 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                                 {(tier === 'basic'
                                   ? (currentProblem.basicAnalysis || currentProblem.solutionAnalysis)
                                   : currentProblem.solutionAnalysis) && (
-                                  <div className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                                  <div className="text-[11px] leading-relaxed text-slate-300">
                                     <FormattedText
                                       text={
                                         tier === 'basic'
@@ -2769,7 +2652,7 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                 <div
                   className={`${
                     mobileJudgePane === 'problem' ? 'hidden lg:flex' : 'flex'
-                  } flex-1 flex-col bg-[#131722] min-w-0 min-h-0 overflow-hidden`}
+                  } flex-1 flex-col bg-[#080d1a] min-w-0 min-h-0 overflow-hidden`}
                 >
                   {/* Sublime Editor */}
                   <div className={`${mobileJudgePane === 'console' ? 'hidden lg:flex' : 'flex'} flex-1 flex-col min-h-0 overflow-hidden`}>
@@ -2782,6 +2665,7 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                         }
                       }}
                       language={judgeLang}
+                      theme="synapse"
                       tabs={[
                         { id: 'cpp', label: 'main.cpp', language: 'cpp', dirty: true },
                         { id: 'python', label: 'solution.py', language: 'python', dirty: true }
@@ -2792,28 +2676,18 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
                       onFontSizeChange={setFontSize}
                       onRun={handleRunCustom}
                       onReset={handleResetTemplate}
-                      isFullscreen={isJudgeFullscreen}
-                      onToggleFullscreen={() => setIsJudgeFullscreen(!isJudgeFullscreen)}
                       isSidebarOpen={isJudgeSidebarOpen}
                       onToggleSidebar={() => setIsJudgeSidebarOpen(!isJudgeSidebarOpen)}
                       statusRightExtra={judgeScore !== null ? `Score: ${judgeScore}/100` : undefined}
                     />
                   </div>
 
-                  {/* Action Toolbar & Console docked inside right column when Fullscreen */}
-                  {isJudgeFullscreen && renderJudgeActionToolbar(false)}
-                  {isJudgeFullscreen && renderJudgeConsole(false)}
+                  {/* Action Toolbar & Console docked inside right column */}
+                  {renderJudgeActionToolbar(false)}
+                  {renderJudgeConsole(false)}
                 </div>
               </div>
             </div>
-
-            {/* BELOW CODE EDITOR (Normal mode): Dedicated Action Toolbar + Input/Output & Console */}
-            {!isJudgeFullscreen && (
-              <div className="mt-3 rounded-[5px] border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-xl overflow-hidden">
-                {renderJudgeActionToolbar(true)}
-                {renderJudgeConsole(true)}
-              </div>
-            )}
           </div>
         </ViewportPortal>
       )}

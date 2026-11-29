@@ -24,6 +24,7 @@ import {
   AnatomyStructureSpec,
   ASTRA_QUICK_SYSTEMS,
   AstraQuickSystemId,
+  AstraQuickSystemSpec,
   matchAnatomyQuizAnswer,
   searchAnatomyStructures,
 } from './engine/humanAnatomyAtlasData';
@@ -33,6 +34,8 @@ export type AnatomyCameraView = 'front' | 'back' | 'side' | 'iso' | 'top';
 export const AstraQuickSystemsBar: React.FC<{
   activeQuickId: AstraQuickSystemId | null;
   onSelectQuick: (id: AstraQuickSystemId) => void;
+  quickSystems?: AstraQuickSystemSpec[];
+  layersButtonLabel?: string;
   showAdvancedDrawer?: boolean;
   onToggleAdvancedDrawer?: () => void;
   onOpenSearch?: () => void;
@@ -40,6 +43,8 @@ export const AstraQuickSystemsBar: React.FC<{
 }> = ({
   activeQuickId,
   onSelectQuick,
+  quickSystems = ASTRA_QUICK_SYSTEMS,
+  layersButtonLabel = 'Khác (11 Hệ)',
   showAdvancedDrawer,
   onToggleAdvancedDrawer,
   onOpenSearch,
@@ -47,7 +52,7 @@ export const AstraQuickSystemsBar: React.FC<{
 }) => {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {ASTRA_QUICK_SYSTEMS.map((qs) => {
+      {quickSystems.map((qs) => {
         const isOn = activeQuickId === qs.id;
         return (
           <button
@@ -87,7 +92,7 @@ export const AstraQuickSystemsBar: React.FC<{
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Khác (11 Hệ)</span>
+          <span>{layersButtonLabel}</span>
         </button>
       )}
 
@@ -112,9 +117,20 @@ export const AnatomySearchModal: React.FC<{
   open: boolean;
   onClose: () => void;
   onSelectStructure: (spec: AnatomyStructureSpec) => void;
-}> = ({ open, onClose, onSelectStructure }) => {
+  searchFn?: (query: string) => {
+    composites: AnatomyStructureSpec[];
+    individuals: AnatomyStructureSpec[];
+  };
+  placeholderText?: string;
+}> = ({
+  open,
+  onClose,
+  onSelectStructure,
+  searchFn = searchAnatomyStructures,
+  placeholderText = 'Tìm Tim, Dạ dày, Lá lách, Tiểu não, Gaster, Pulmo...',
+}) => {
   const [query, setQuery] = useState('');
-  const { composites, individuals } = useMemo(() => searchAnatomyStructures(query), [query]);
+  const { composites, individuals } = useMemo(() => searchFn(query), [query, searchFn]);
 
   if (!open) return null;
 
@@ -196,7 +212,7 @@ export const AnatomySearchModal: React.FC<{
               data-testid="anatomy-search-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm Tim, Dạ dày, Lá lách, Tiểu não, Gaster, Pulmo..."
+              placeholder={placeholderText}
               className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-teal-400 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none"
             />
             {query && (
@@ -290,14 +306,16 @@ export const AnatomyTypingQuizPanel: React.FC<{
   activeIndex: number;
   onChangeIndex: (nextIdx: number) => void;
   onFocusQuizTarget: (item: AnatomyQuizItem) => void;
-}> = ({ activeIndex, onChangeIndex, onFocusQuizTarget }) => {
+  quizDeck?: AnatomyQuizItem[];
+}> = ({ activeIndex, onChangeIndex, onFocusQuizTarget, quizDeck = ANATOMY_QUIZ_DECK }) => {
   const [answerText, setAnswerText] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [resultState, setResultState] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [solvedIds, setSolvedIds] = useState<string[]>([]);
   const [attempts, setAttempts] = useState(0);
 
-  const item = ANATOMY_QUIZ_DECK[activeIndex] || ANATOMY_QUIZ_DECK[0];
+  const safeDeck = quizDeck.length > 0 ? quizDeck : ANATOMY_QUIZ_DECK;
+  const item = safeDeck[activeIndex] || safeDeck[0];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -311,12 +329,12 @@ export const AnatomyTypingQuizPanel: React.FC<{
   };
 
   const goToIndex = (next: number) => {
-    const wrapped = (next + ANATOMY_QUIZ_DECK.length) % ANATOMY_QUIZ_DECK.length;
+    const wrapped = (next + safeDeck.length) % safeDeck.length;
     onChangeIndex(wrapped);
     setAnswerText('');
     setShowHint(false);
     setResultState('idle');
-    onFocusQuizTarget(ANATOMY_QUIZ_DECK[wrapped]);
+    onFocusQuizTarget(safeDeck[wrapped]);
   };
 
   return (
@@ -328,11 +346,11 @@ export const AnatomyTypingQuizPanel: React.FC<{
         <div className="flex items-center gap-2">
           <Keyboard className="w-4 h-4 text-amber-300" />
           <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-            Gõ Tên Giải Phẫu ({activeIndex + 1}/{ANATOMY_QUIZ_DECK.length})
+            Gõ Tên Giải Phẫu ({(activeIndex % safeDeck.length) + 1}/{safeDeck.length})
           </span>
         </div>
         <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 tabular-nums">
-          Đúng: {solvedIds.length}/{ANATOMY_QUIZ_DECK.length} · Lượt: {attempts}
+          Đúng: {solvedIds.length}/{safeDeck.length} · Lượt: {attempts}
         </span>
       </div>
 
@@ -447,6 +465,7 @@ export const AnatomyGuidedToursPanel: React.FC<{
   activeStepIndex: number;
   lastClickedOrganId: string | null;
   lastClickedLabelVi?: string;
+  tours?: AnatomyGuidedTourSpec[];
   onSelectTour: (tour: AnatomyGuidedTourSpec) => void;
   onStepChange: (nextStepIdx: number) => void;
 }> = ({
@@ -454,11 +473,12 @@ export const AnatomyGuidedToursPanel: React.FC<{
   activeStepIndex,
   lastClickedOrganId,
   lastClickedLabelVi,
+  tours = ANATOMY_GUIDED_TOURS,
   onSelectTour,
   onStepChange,
 }) => {
-  const activeTour =
-    ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourId) || ANATOMY_GUIDED_TOURS[0];
+  const safeTours = tours.length > 0 ? tours : ANATOMY_GUIDED_TOURS;
+  const activeTour = safeTours.find((t) => t.id === activeTourId) || safeTours[0];
   const step = activeTour.steps[activeStepIndex] || activeTour.steps[0];
   const isHunt = activeTour.kind === 'scavenger_hunt';
   const huntMatched =
@@ -482,7 +502,7 @@ export const AnatomyGuidedToursPanel: React.FC<{
 
       {/* Tour selector cards */}
       <div className="grid grid-cols-1 gap-1.5">
-        {ANATOMY_GUIDED_TOURS.map((tour) => {
+        {safeTours.map((tour) => {
           const isSel = tour.id === activeTour.id;
           return (
             <button

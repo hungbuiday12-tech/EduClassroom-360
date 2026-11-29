@@ -294,6 +294,7 @@ service cloud.firestore {
       return data.keys().hasAll(['name', 'description', 'subject', 'isMandatoryAdminGroup', 'creatorId', 'creatorName', 'messageCount', 'createdAt']) &&
              data.keys().hasOnly([
                'name', 'description', 'subject', 'isMandatoryAdminGroup',
+               'defaultAdminIncluded', 'adminIds', 'memberIds',
                'creatorId', 'creatorName', 'creatorUsername',
                'messageCount', 'lastMessagePreview', 'lastMessageAt', 'createdAt'
              ]) &&
@@ -305,6 +306,9 @@ service cloud.firestore {
              data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 100 &&
              data.messageCount is number && data.messageCount >= 0 && data.messageCount <= 1000000 &&
              data.createdAt is string && data.createdAt.size() <= 64 &&
+             (!('defaultAdminIncluded' in data) || data.defaultAdminIncluded is bool) &&
+             (!('adminIds' in data) || (data.adminIds is list && data.adminIds.size() <= 20)) &&
+             (!('memberIds' in data) || (data.memberIds is list && data.memberIds.size() <= 500)) &&
              (!('creatorUsername' in data) || (data.creatorUsername is string && data.creatorUsername.size() <= 40)) &&
              (!('lastMessagePreview' in data) || (data.lastMessagePreview is string && data.lastMessagePreview.size() <= 200)) &&
              (!('lastMessageAt' in data) || (data.lastMessageAt is string && data.lastMessageAt.size() <= 64));
@@ -327,7 +331,7 @@ service cloud.firestore {
              (!('senderAvatar' in data) || (data.senderAvatar is string && data.senderAvatar.size() <= 512));
     }
 
-    // Study Forum Groups (Only signed-in users can create groups or enter the mandatory Admin group)
+    // Study Forum Groups (User-created groups always include default Admin Synapse account)
     match /forum_groups/{groupId} {
       allow get: if isSignedIn() || (existing().isMandatoryAdminGroup == false && groupId != 'official-announcements');
       allow list: if isSignedIn() || resource.data.isMandatoryAdminGroup == false;
@@ -338,7 +342,13 @@ service cloud.firestore {
                        incoming().creatorId == request.auth.uid &&
                        incoming().messageCount == 0 &&
                        (
-                         (!incoming().isMandatoryAdminGroup && groupId != 'official-announcements') ||
+                         (
+                           !incoming().isMandatoryAdminGroup &&
+                           groupId != 'official-announcements' &&
+                           (!('defaultAdminIncluded' in incoming()) || incoming().defaultAdminIncluded == true) &&
+                           (!('adminIds' in incoming()) || 'admin_synapse' in incoming().adminIds) &&
+                           (!('memberIds' in incoming()) || 'admin_synapse' in incoming().memberIds)
+                         ) ||
                          (isForumAdmin() && groupId == 'official-announcements' && incoming().isMandatoryAdminGroup)
                        );
       allow update: if isSignedIn() &&
@@ -349,7 +359,7 @@ service cloud.firestore {
                        incoming().createdAt == existing().createdAt &&
                        (
                          ((existing().creatorId == request.auth.uid || isForumAdmin()) &&
-                          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'subject', 'lastMessagePreview', 'lastMessageAt', 'messageCount'])) ||
+                          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'subject', 'lastMessagePreview', 'lastMessageAt', 'messageCount', 'adminIds', 'memberIds', 'defaultAdminIncluded'])) ||
                          ((!existing().isMandatoryAdminGroup && groupId != 'official-announcements') &&
                           incoming().diff(existing()).affectedKeys().hasOnly(['lastMessagePreview', 'lastMessageAt', 'messageCount']))
                        );
@@ -419,7 +429,8 @@ service cloud.firestore {
                'authorId', 'authorName', 'authorUsername', 'authorAvatar', 'authorRole',
                'postType', 'subject', 'title', 'content', 'attachment',
                'tags', 'gradeTag', 'reactions', 'commentsCount', 'tryCount',
-               'isPinned', 'createdAt', 'updatedAt'
+               'isPinned', 'approvalStatus', 'reviewedBy', 'reviewedAt', 'rejectionReason',
+               'createdAt', 'updatedAt'
              ]) &&
              data.authorId is string && data.authorId.size() > 0 && data.authorId.size() <= 128 &&
              data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
@@ -438,6 +449,10 @@ service cloud.firestore {
              (!('gradeTag' in data) || (data.gradeTag is string && data.gradeTag.size() <= 32)) &&
              (!('tryCount' in data) || (data.tryCount is number && data.tryCount >= 0 && data.tryCount <= 1000000)) &&
              (!('isPinned' in data) || data.isPinned is bool) &&
+             (!('approvalStatus' in data) || data.approvalStatus in ['pending', 'approved', 'rejected']) &&
+             (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 100)) &&
+             (!('reviewedAt' in data) || (data.reviewedAt is string && data.reviewedAt.size() <= 64)) &&
+             (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300)) &&
              (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
     }
 
@@ -457,10 +472,19 @@ service cloud.firestore {
              (!('authorAvatar' in data) || (data.authorAvatar is string && data.authorAvatar.size() <= 512));
     }
 
-    // Forum Social Feed Posts (public non-PII read, verified signed-in create/react/try, owner edit/delete, Admin Synapse update/pin)
+    function isPostApproved(postData) {
+      return !('approvalStatus' in postData) || postData.approvalStatus == 'approved';
+    }
+
+    // Forum Social Feed Posts (public read ONLY when approved; author & Admin Synapse can view pending/rejected; Admin approves/rejects/pins)
     match /forum_posts/{postId} {
-      allow get: if true;
-      allow list: if resource.data.postType in ['experiment', 'lecture', 'discussion', 'update'];
+      allow get: if isPostApproved(existing()) ||
+                    (isSignedIn() && (existing().authorId == request.auth.uid || isForumAdmin()));
+      allow list: if resource.data.postType in ['experiment', 'lecture', 'discussion', 'update'] &&
+                     (
+                       isPostApproved(resource.data) ||
+                       (isSignedIn() && (resource.data.authorId == request.auth.uid || isForumAdmin()))
+                     );
       allow create: if isSignedIn() &&
                        request.auth.token.email_verified == true &&
                        isValidId(postId) &&
@@ -470,7 +494,11 @@ service cloud.firestore {
                        (!('tryCount' in incoming()) || incoming().tryCount == 0) &&
                        (incoming().postType != 'update' || isForumAdmin()) &&
                        (!('isPinned' in incoming()) || incoming().isPinned == false || isForumAdmin()) &&
-                       (incoming().authorRole != 'admin' || isForumAdmin());
+                       (incoming().authorRole != 'admin' || isForumAdmin()) &&
+                       (
+                         ('approvalStatus' in incoming() && incoming().approvalStatus == 'pending') ||
+                         (isForumAdmin() && (!('approvalStatus' in incoming()) || incoming().approvalStatus == 'approved'))
+                       );
       allow update: if isSignedIn() &&
                        isValidId(postId) &&
                        isValidForumPost(incoming()) &&
@@ -481,8 +509,9 @@ service cloud.firestore {
                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'postType', 'subject', 'attachment', 'tags', 'gradeTag', 'updatedAt']) &&
                           (incoming().postType != 'update' || isForumAdmin())) ||
                          (isForumAdmin() &&
-                          incoming().diff(existing()).affectedKeys().hasOnly(['isPinned', 'updatedAt'])) ||
-                         (incoming().diff(existing()).affectedKeys().hasOnly(['reactions', 'commentsCount', 'tryCount', 'updatedAt']))
+                          incoming().diff(existing()).affectedKeys().hasOnly(['isPinned', 'approvalStatus', 'reviewedBy', 'reviewedAt', 'rejectionReason', 'updatedAt'])) ||
+                         (isPostApproved(existing()) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['reactions', 'commentsCount', 'tryCount', 'updatedAt']))
                        );
       allow delete: if isSignedIn() &&
                        isValidId(postId) &&
@@ -497,6 +526,7 @@ service cloud.firestore {
                          isValidId(commentId) &&
                          isValidForumPostComment(incoming(), postId) &&
                          exists(/databases/$(database)/documents/forum_posts/$(postId)) &&
+                         isPostApproved(get(/databases/$(database)/documents/forum_posts/$(postId)).data) &&
                          (incoming().authorRole != 'admin' || isForumAdmin());
         allow update: if false;
         allow delete: if isSignedIn() &&

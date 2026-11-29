@@ -21,7 +21,8 @@ import {
 import { CodeMistakeAnalysisPanel } from './CodeMistakeAnalysisPanel';
 import { LiveCodeTraceVisualizer, ThoughtSnapshot } from './LiveCodeTraceVisualizer';
 import { setLiveWorkspaceContext } from '../../lib/liveCoPilotBridge';
-import { SublimeEditor, SublimeTabItem } from './SublimeEditor';
+import { SublimeEditor, SublimePaletteCommand, SublimeTabItem } from './SublimeEditor';
+import { SublimeProblemTestBuilder } from './SublimeProblemTestBuilder';
 import { ViewportPortal } from '../common/ViewportPortal';
 import { useLanguage } from '../../context/LanguageContext';
 import { FormattedText } from '../common/MathRenderer';
@@ -47,8 +48,11 @@ import {
   BookOpen,
   X,
   ArrowLeft,
-  Minimize2,
-  Clock
+  Clock,
+  FolderOpen,
+  Columns2,
+  Wrench,
+  Copy
 } from 'lucide-react';
 
 function formatMsLabel(enabled?: boolean, ms?: number | null, isEn = false): string {
@@ -81,6 +85,13 @@ interface SublimeStudioProps {
   onBack?: () => void;
   initialPreset?: SublimeStarterPreset | null;
   onPresetConsumed?: () => void;
+}
+
+interface WorkspaceCustomFile {
+  id: string;
+  name: string;
+  language: 'cpp' | 'python' | 'text';
+  content: string;
 }
 
 const DEFAULT_CLEAN_CPP = `#include <iostream>
@@ -150,10 +161,25 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
   const [cppCode, setCppCode] = useState<string>(DEFAULT_CLEAN_CPP);
   const [pyCode, setPyCode] = useState<string>(DEFAULT_CLEAN_PYTHON);
   const [customInput, setCustomInput] = useState<string>('');
-  const [activeFile, setActiveFile] = useState<'main.cpp' | 'solution.py' | 'input.file'>('main.cpp');
+  const [activeFile, setActiveFile] = useState<string>('main.cpp');
+  const [customFiles, setCustomFiles] = useState<WorkspaceCustomFile[]>([
+    {
+      id: 'notes.txt',
+      name: 'notes.txt',
+      language: 'text',
+      content:
+        '# Ghi chú & Phân tích thuật toán\n- Ý tưởng chính:\n- Độ phức tạp thời gian: O(...)\n- Test biên cần lưu ý:\n'
+    }
+  ]);
+  const [showProjectExplorer, setShowProjectExplorer] = useState<boolean>(true);
+  const [isAddingFile, setIsAddingFile] = useState<boolean>(false);
+  const [newFileName, setNewFileName] = useState<string>('');
+  const [leftSidebarTab, setLeftSidebarTab] = useState<'view' | 'builder'>('view');
+  const [showSplitCompare, setShowSplitCompare] = useState<boolean>(false);
+  const [splitCompareTier, setSplitCompareTier] = useState<'basic' | 'advanced' | 'notes'>('advanced');
 
-  // Layout & Fullscreen
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  // Layout (always fullscreen when entering Sublime coding zone)
+  const isFullscreen = true;
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [isConsoleOpen, setIsConsoleOpen] = useState<boolean>(true);
   const [consoleTab, setConsoleTab] = useState<'output' | 'judge' | 'trace'>('output');
@@ -185,21 +211,6 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
   const [isAnalyzingMistake, setIsAnalyzingMistake] = useState<boolean>(false);
   const [showSampleDrawer, setShowSampleDrawer] = useState<boolean>(false);
   const [sampleTier, setSampleTier] = useState<'basic' | 'advanced'>('basic');
-  const resultSectionRef = useRef<HTMLDivElement | null>(null);
-
-  // Escape exits fullscreen cleanly
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isFullscreen) {
-        setIsFullscreen(false);
-      } else if (e.key === 'F11') {
-        e.preventDefault();
-        setIsFullscreen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isFullscreen]);
 
   // Hydrate problem & starter code when launched from a C++ Roadmap Stage
   useEffect(() => {
@@ -271,8 +282,42 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
     }
   }, [effectiveIoMode, activeFile, selectedLang]);
 
+  const activeCustomFile = useMemo(
+    () => customFiles.find((f) => f.id === activeFile) || null,
+    [customFiles, activeFile]
+  );
+
   const activeEditorValue =
-    activeFile === 'main.cpp' ? cppCode : activeFile === 'solution.py' ? pyCode : customInput;
+    activeFile === 'main.cpp'
+      ? cppCode
+      : activeFile === 'solution.py'
+      ? pyCode
+      : activeFile === 'input.file'
+      ? customInput
+      : activeCustomFile?.content ?? '';
+
+  const activeEditorLang: 'cpp' | 'python' | 'text' =
+    activeFile === 'main.cpp'
+      ? 'cpp'
+      : activeFile === 'solution.py'
+      ? 'python'
+      : activeFile === 'input.file'
+      ? 'text'
+      : activeCustomFile?.language || 'cpp';
+
+  const getRunnableCodeAndLang = (): { lang: CodeLanguage; code: string } => {
+    if (activeCustomFile && activeCustomFile.language !== 'text') {
+      return {
+        lang: activeCustomFile.language,
+        code: activeCustomFile.content
+      };
+    }
+    const lang: CodeLanguage = activeFile === 'solution.py' || selectedLang === 'python' ? 'python' : 'cpp';
+    return {
+      lang,
+      code: lang === 'python' ? pyCode : cppCode
+    };
+  };
 
   const recordThought = (
     eventLabel: string,
@@ -280,9 +325,9 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
     overrideCode?: string,
     overrideLang?: 'cpp' | 'python'
   ) => {
-    const lang: 'cpp' | 'python' =
-      overrideLang || (activeFile === 'solution.py' || selectedLang === 'python' ? 'python' : 'cpp');
-    const snapshotCode = overrideCode ?? (lang === 'python' ? pyCode : cppCode);
+    const runnable = getRunnableCodeAndLang();
+    const lang: 'cpp' | 'python' = overrideLang || runnable.lang;
+    const snapshotCode = overrideCode ?? runnable.code;
     const charDelta = snapshotCode.length - lastThoughtCodeRef.current.length;
     lastThoughtCodeRef.current = snapshotCode;
     const snap: ThoughtSnapshot = {
@@ -298,17 +343,16 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
   };
 
   useEffect(() => {
-    const lang: 'cpp' | 'python' = activeFile === 'solution.py' || selectedLang === 'python' ? 'python' : 'cpp';
-    const currentCode = lang === 'python' ? pyCode : cppCode;
+    const runnable = getRunnableCodeAndLang();
     setLiveWorkspaceContext({
       subject: 'cs',
       title: problem?.title || 'Sublime Text 4 Studio',
-      summary: `Lang: ${lang} · I/O: ${effectiveIoMode}${judgeVerdict ? ` · Verdict: ${judgeVerdict} (${judgeScore}/100)` : ''}`,
-      codeSnippet: currentCode.slice(0, 1500),
-      language: lang,
+      summary: `Lang: ${runnable.lang} · I/O: ${effectiveIoMode}${judgeVerdict ? ` · Verdict: ${judgeVerdict} (${judgeScore}/100)` : ''}`,
+      codeSnippet: runnable.code.slice(0, 1500),
+      language: runnable.lang,
       paramsSummary: customStderr ? customStderr.slice(0, 400) : undefined
     });
-  }, [activeFile, selectedLang, pyCode, cppCode, problem?.title, effectiveIoMode, judgeVerdict, judgeScore, customStderr]);
+  }, [activeFile, selectedLang, pyCode, cppCode, customFiles, problem?.title, effectiveIoMode, judgeVerdict, judgeScore, customStderr]);
 
   const handleEditorChange = (val: string) => {
     if (activeFile === 'main.cpp') {
@@ -321,17 +365,85 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
       if (Math.abs(val.length - lastThoughtCodeRef.current.length) >= 25) {
         recordThought('Gõ Python', undefined, val, 'python');
       }
-    } else {
+    } else if (activeFile === 'input.file') {
       setCustomInput(val);
+    } else if (activeCustomFile) {
+      setCustomFiles((prev) =>
+        prev.map((f) => (f.id === activeCustomFile.id ? { ...f, content: val } : f))
+      );
     }
   };
 
   const handleSelectTab = (tabId: string) => {
-    const file = tabId as 'main.cpp' | 'solution.py' | 'input.file';
-    if (file === 'input.file' && effectiveIoMode !== 'file') return;
-    setActiveFile(file);
-    if (file === 'main.cpp') setSelectedLang('cpp');
-    else if (file === 'solution.py') setSelectedLang('python');
+    if (tabId === 'input.file' && effectiveIoMode !== 'file') return;
+    setActiveFile(tabId);
+    if (tabId === 'main.cpp') setSelectedLang('cpp');
+    else if (tabId === 'solution.py') setSelectedLang('python');
+    else {
+      const target = customFiles.find((f) => f.id === tabId);
+      if (target && target.language !== 'text') {
+        setSelectedLang(target.language);
+      }
+    }
+  };
+
+  const handleCreateWorkspaceFile = (rawName?: string) => {
+    const clean = (rawName ?? newFileName).trim().replace(/[^\w.\-]/g, '');
+    if (!clean) {
+      const idx = customFiles.length + 1;
+      const autoName = `helper_${idx}.cpp`;
+      const created: WorkspaceCustomFile = {
+        id: autoName,
+        name: autoName,
+        language: 'cpp',
+        content: DEFAULT_CLEAN_CPP
+      };
+      setCustomFiles((prev) => [...prev, created]);
+      setActiveFile(created.id);
+      setSelectedLang('cpp');
+      setIsAddingFile(false);
+      setNewFileName('');
+      return;
+    }
+    const lower = clean.toLowerCase();
+    const lang: 'cpp' | 'python' | 'text' = lower.endsWith('.py')
+      ? 'python'
+      : lower.endsWith('.txt') || lower.endsWith('.inp') || lower.endsWith('.out') || lower.endsWith('.md')
+      ? 'text'
+      : 'cpp';
+    const finalName = clean.includes('.') ? clean : `${clean}.cpp`;
+    if (finalName === 'main.cpp' || finalName === 'solution.py' || customFiles.some((f) => f.id === finalName)) {
+      setActiveFile(finalName);
+      setIsAddingFile(false);
+      setNewFileName('');
+      return;
+    }
+    const template =
+      lang === 'python'
+        ? DEFAULT_CLEAN_PYTHON
+        : lang === 'text'
+        ? `# ${finalName}\n`
+        : DEFAULT_CLEAN_CPP;
+    const created: WorkspaceCustomFile = {
+      id: finalName,
+      name: finalName,
+      language: lang,
+      content: template
+    };
+    setCustomFiles((prev) => [...prev, created]);
+    setActiveFile(created.id);
+    if (lang !== 'text') setSelectedLang(lang);
+    setIsAddingFile(false);
+    setNewFileName('');
+  };
+
+  const handleCloseCustomTab = (tabId: string) => {
+    if (tabId === 'main.cpp' || tabId === 'solution.py' || tabId === 'input.file') return;
+    setCustomFiles((prev) => prev.filter((f) => f.id !== tabId));
+    if (activeFile === tabId) {
+      setActiveFile('main.cpp');
+      setSelectedLang('cpp');
+    }
   };
 
   const editorTabs: SublimeTabItem[] = useMemo(() => {
@@ -347,8 +459,16 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
         dirty: Boolean(customInput)
       });
     }
+    for (const cf of customFiles) {
+      baseTabs.push({
+        id: cf.id,
+        label: cf.name,
+        language: cf.language,
+        closable: true
+      });
+    }
     return baseTabs;
-  }, [cppCode, pyCode, customInput, effectiveIoMode, activeInputFileName]);
+  }, [cppCode, pyCode, customInput, effectiveIoMode, activeInputFileName, customFiles]);
 
   // Image Upload Handler
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -521,8 +641,7 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
     setCustomOutput('');
     setCustomStderr('');
 
-    const langToRun: CodeLanguage = activeFile === 'solution.py' ? 'python' : selectedLang;
-    const codeToRun = langToRun === 'python' ? pyCode : cppCode;
+    const { lang: langToRun, code: codeToRun } = getRunnableCodeAndLang();
 
     const tlEnabled = problem ? problem.timeLimitEnabled ?? true : cfgTimeLimitEnabled;
     const tlMs = problem
@@ -599,8 +718,7 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
     setJudgeResults(null);
     setMistakeAnalysis(null);
 
-    const langToRun: CodeLanguage = activeFile === 'solution.py' ? 'python' : selectedLang;
-    const codeToRun = langToRun === 'python' ? pyCode : cppCode;
+    const { lang: langToRun, code: codeToRun } = getRunnableCodeAndLang();
 
     const judgeRes = await judgeProblem(problem, langToRun, codeToRun);
 
@@ -615,12 +733,6 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
       onScoreEarned?.(120);
     } else if (judgeRes.score > 0) {
       onScoreEarned?.(Math.floor(judgeRes.score * 0.5));
-    }
-
-    if (!isFullscreen) {
-      setTimeout(() => {
-        resultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 120);
     }
 
     void runMistakeAnalysis(problem, langToRun, codeToRun, judgeRes.score, judgeRes.results);
@@ -775,7 +887,56 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
     setShowUploadModal(false);
   };
 
-  const isDarkIDE = isFullscreen;
+  const handleOpenProblemBuilder = () => {
+    if (!problem) {
+      const blank = createCustomBlankProblem(userSamples);
+      setProblem(blank);
+      setAnalysisSource('template');
+      setDiagnosticNote('Đang mở Trình Tạo Đề & Bộ Test Chuyên Nghiệp — nhập đề và sinh test tự động!');
+    }
+    setShowUploadModal(false);
+    setIsSidebarOpen(true);
+    setLeftSidebarTab('builder');
+    setMobilePane('problem');
+  };
+
+  const extraPaletteCommands: SublimePaletteCommand[] = useMemo(
+    () => [
+      {
+        id: 'open_builder',
+        label: 'Problem: Mở Trình Tạo Đề & Bộ Test Nâng Cao',
+        category: 'Problem',
+        action: handleOpenProblemBuilder
+      },
+      {
+        id: 'open_upload',
+        label: 'Problem: Dán Đề / Nhập Ảnh Đề Bài Mới',
+        category: 'Problem',
+        action: () => setShowUploadModal(true)
+      },
+      {
+        id: 'toggle_explorer',
+        label: showProjectExplorer ? 'View: Ẩn Project Explorer' : 'View: Hiện Project Explorer',
+        category: 'View',
+        action: () => setShowProjectExplorer((v) => !v)
+      },
+      {
+        id: 'toggle_split',
+        label: showSplitCompare ? 'View: Đóng Split Code So Sánh' : 'View: Mở Split Code So Sánh',
+        category: 'View',
+        action: () => setShowSplitCompare((v) => !v)
+      },
+      {
+        id: 'new_file',
+        label: 'File: Tạo file mới trong Workspace',
+        category: 'File',
+        action: () => handleCreateWorkspaceFile()
+      }
+    ],
+    [showProjectExplorer, showSplitCompare]
+  );
+
+  const isDarkIDE = true;
 
   const renderStudioActionToolbar = (detached: boolean) => (
     <div
@@ -1619,15 +1780,9 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
         </AnimatePresence>
       </ViewportPortal>
 
-      {/* MAIN IDE WORKSPACE (Portaled cleanly to document.body when Fullscreen) */}
-      <ViewportPortal active={isFullscreen}>
-        <div
-          className={
-            isFullscreen
-              ? 'fixed inset-0 z-[100] w-screen h-[100dvh] bg-slate-950 text-slate-100 flex flex-col overflow-hidden'
-              : 'relative space-y-4 pb-20'
-          }
-        >
+      {/* MAIN IDE WORKSPACE (Fullscreen directly inside Synapse) */}
+      <ViewportPortal active={true}>
+        <div className="fixed inset-0 z-[100] w-screen h-[100dvh] bg-slate-950 text-slate-100 flex flex-col overflow-hidden">
           {/* Save Notification Toast */}
           {saveFlash && (
             <div className="fixed top-5 right-5 z-[120] px-4 py-2 bg-emerald-600 text-white font-mono text-xs font-bold rounded-[4px] border border-emerald-400 shadow-2xl flex items-center gap-2">
@@ -1636,146 +1791,19 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
             </div>
           )}
 
-          {/* FULLSCREEN TOP BAR WITH BACK & PANE TOGGLES */}
-          {isFullscreen && (
-            <div className="syn-top-laser bg-slate-950 border-b border-slate-800 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                {onBack && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsFullscreen(false);
-                      onBack();
-                    }}
-                    className="px-2.5 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>{uiLang === 'en' ? 'Back' : 'Quay lại'}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setIsFullscreen(false)}
-                  className="px-2.5 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-400 text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors"
-                >
-                  <Minimize2 className="w-3.5 h-3.5" />
-                  <span>{uiLang === 'en' ? 'Exit (Esc)' : 'Thu nhỏ (Esc)'}</span>
-                </button>
-                <span className="text-xs font-bold text-white truncate hidden sm:inline">
-                  {problem ? problem.title : 'Sublime Text 4 Studio — Code Tự Do'}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setShowUploadModal(true)}
-                  className="px-2.5 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1 whitespace-nowrap"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{uiLang === 'en' ? 'Change Problem' : 'Đổi đề'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsSidebarOpen((p) => !p)}
-                  className="hidden md:inline-flex px-2.5 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold whitespace-nowrap"
-                >
-                  {isSidebarOpen ? 'Ẩn đề' : 'Hiện đề'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsConsoleOpen((p) => !p)}
-                  className="hidden md:inline-flex px-2.5 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold whitespace-nowrap"
-                >
-                  {isConsoleOpen ? 'Ẩn Console' : 'Hiện Console'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsFullscreen(false)}
-                  className="p-1.5 rounded-[4px] bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500/25"
-                  title="Thoát toàn màn hình (Esc)"
-                >
-                  <Minimize2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* TOP COMPACT BAR (Normal mode — Synapse architectural style, zero static pills) */}
-          {!isFullscreen && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28 }}
-              className="sci-frame sci-scan-bar bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-md p-3.5 sm:p-4 text-slate-900 dark:text-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1.5 text-[11px]">
-                  {onBack && (
-                    <button
-                      type="button"
-                      onClick={onBack}
-                      className="px-2.5 py-1 rounded-[4px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-sky-700 dark:text-sky-400 text-[11px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap transition-colors"
-                    >
-                      <ArrowLeft className="w-3 h-3" />
-                      <span>{uiLang === 'en' ? 'Back' : 'Quay lại'}</span>
-                    </button>
-                  )}
-                  <span className="inline-flex items-center gap-1.5 font-mono font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                    <span className="syn-live-square bg-sky-500" />
-                    Sublime Text 4 · Monokai
-                  </span>
-                  {(analysisSource || problem) && (
-                    <>
-                      <span className="text-slate-400" aria-hidden="true">·</span>
-                      <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                        {allTests.length} test cases
-                      </span>
-                      {problem && (
-                        <>
-                          <span className="text-slate-400" aria-hidden="true">·</span>
-                          <span className="font-mono font-semibold text-amber-600 dark:text-amber-400">
-                            TLE: {formatMsLabel(problem.timeLimitEnabled, problem.timeLimitMs, uiLang === 'en')}
-                          </span>
-                          <span className="text-slate-400" aria-hidden="true">·</span>
-                          <span className="font-mono font-semibold text-sky-600 dark:text-sky-400">
-                            {problem.ioMode === 'file'
-                              ? `File (${problem.inputFileName || 'INPUT.INP'} → ${problem.outputFileName || 'OUTPUT.OUT'})`
-                              : 'Stdin / Stdout'}
-                          </span>
-                        </>
-                      )}
-                    </>
-                  )}
-                </div>
-                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-                  {problem ? problem.title : 'Studio Lập Trình Tự Do — Gửi Đề & Bộ Test'}
-                </h2>
-                {diagnosticNote && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{diagnosticNote}</p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setShowUploadModal(true)}
-                  className="sheen-btn px-3.5 py-2 rounded-[4px] bg-amber-50 dark:bg-amber-950/35 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-400/50 text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>{uiLang === 'en' ? 'New Problem + Tests' : 'Gửi Đề + Test Mới'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsFullscreen(true)}
-                  className="cs-deck-btn sheen-btn px-4 py-2 rounded-[4px] bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-[0_8px_20px_-6px_rgba(2,132,199,0.5)] transition-all whitespace-nowrap"
-                >
-                  <Code2 className="w-3.5 h-3.5 icon-anim-code" />
-                  <span>{uiLang === 'en' ? 'Split Fullscreen' : 'Full Màn Hình (Split)'}</span>
-                </button>
-              </div>
-            </motion.div>
-          )}
+          {/* FULLSCREEN TOP BAR: ONLY Back button on top-left */}
+          <div className="syn-top-laser bg-slate-950 border-b border-slate-800 px-3 py-2 flex items-center justify-start shrink-0">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="px-3 py-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/60 text-slate-100 text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-sky-400" />
+                <span>{uiLang === 'en' ? 'Back' : 'Quay lại'}</span>
+              </button>
+            )}
+          </div>
 
           {/* MOBILE / SMALL IPAD PANE SWITCHER (<md) */}
           <div
@@ -1813,40 +1841,183 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
             <div
               className={`relative z-10 flex flex-1 min-h-0 overflow-hidden ${
                 isFullscreen
-                  ? 'border-0 rounded-none bg-slate-950'
-                  : 'rounded-[5px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 h-[68vh] sm:h-[74vh] min-h-[540px] sm:min-h-[600px]'
+                  ? 'border-0 rounded-none bg-[#080d1a]'
+                  : 'rounded-[5px] border border-slate-800 bg-[#080d1a] h-[74vh] sm:h-[78vh] min-h-[580px] sm:min-h-[640px]'
               }`}
             >
-              {/* LEFT PANEL: PROBLEM STATEMENT & TEST SUITE */}
+              {/* SYNAPSE PROJECT EXPLORER SIDEBAR (xl+ when enabled) */}
+              {showProjectExplorer && (
+                <div className="hidden xl:flex flex-col w-44 shrink-0 bg-[#050914] border-r border-slate-800 text-slate-300 select-none overflow-hidden">
+                  <div className="h-9 px-2.5 border-b border-slate-800 flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                    <span className="flex items-center gap-1.5 text-sky-400">
+                      <FolderOpen className="w-3.5 h-3.5" />
+                      <span>FOLDERS</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsAddingFile((v) => !v)}
+                      className="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-400 text-[10px] font-bold cursor-pointer"
+                      title="Tạo file mới trong Workspace"
+                    >
+                      + File
+                    </button>
+                  </div>
+
+                  {isAddingFile && (
+                    <div className="p-2 border-b border-slate-800 bg-slate-950 space-y-1.5">
+                      <input
+                        type="text"
+                        value={newFileName}
+                        onChange={(e) => setNewFileName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleCreateWorkspaceFile();
+                          if (e.key === 'Escape') setIsAddingFile(false);
+                        }}
+                        placeholder="vd: solve2.cpp"
+                        className="w-full px-2 py-1 rounded bg-[#080d1a] border border-slate-700 text-slate-100 font-mono text-[11px] focus:outline-none focus:border-sky-400"
+                      />
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleCreateWorkspaceFile()}
+                          className="flex-1 py-1 rounded bg-sky-500 text-slate-950 font-mono text-[10px] font-extrabold cursor-pointer"
+                        >
+                          Tạo
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingFile(false)}
+                          className="px-2 py-1 rounded bg-slate-900 text-slate-400 font-mono text-[10px] cursor-pointer"
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex-1 overflow-y-auto p-1.5 space-y-0.5 font-mono text-[11px]">
+                    <div className="px-1.5 py-1 text-[10px] text-slate-500 uppercase">src /</div>
+                    {editorTabs.map((tab) => {
+                      const active = activeFile === tab.id;
+                      const dotColor =
+                        tab.language === 'cpp'
+                          ? 'bg-[#66d9ef]'
+                          : tab.language === 'python'
+                          ? 'bg-[#a6e22e]'
+                          : 'bg-[#fd971f]';
+                      return (
+                        <div
+                          key={tab.id}
+                          className={`group flex items-center justify-between gap-1 px-2 py-1.5 rounded-[3px] cursor-pointer ${
+                            active
+                              ? 'bg-slate-800 text-white font-bold'
+                              : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+                          }`}
+                          onClick={() => handleSelectTab(tab.id)}
+                        >
+                          <span className="flex items-center gap-1.5 truncate">
+                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
+                            <span className="truncate">{tab.label}</span>
+                          </span>
+                          {tab.closable && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCloseCustomTab(tab.id);
+                              }}
+                              className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400"
+                              title="Xóa file"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="p-2 border-t border-slate-800 space-y-1.5 bg-slate-950/90">
+                    <button
+                      type="button"
+                      onClick={handleOpenProblemBuilder}
+                      className="w-full px-2 py-1.5 rounded-[3px] bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-400 font-mono text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <Wrench className="w-3 h-3" />
+                      <span>Tạo Đề &amp; Test</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowSplitCompare((v) => !v)}
+                      className={`hidden lg:flex w-full px-2 py-1.5 rounded-[3px] border font-mono text-[10px] font-bold items-center justify-center gap-1 cursor-pointer ${
+                        showSplitCompare
+                          ? 'bg-sky-500/20 border-sky-400/60 text-sky-300'
+                          : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300'
+                      }`}
+                    >
+                      <Columns2 className="w-3 h-3" />
+                      <span>Split Compare</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* LEFT PANEL: PROBLEM STATEMENT & TEST SUITE OR PROBLEM/TEST BUILDER */}
               {(isSidebarOpen || mobilePane === 'problem') && (
                 <div
                   className={`${
-                    mobilePane === 'problem' ? 'flex w-full' : 'hidden md:flex md:w-[34%] lg:w-[30%]'
+                    mobilePane === 'problem'
+                      ? 'flex w-full'
+                      : leftSidebarTab === 'builder'
+                      ? 'hidden md:flex md:w-[46%] lg:w-[43%]'
+                      : 'hidden md:flex md:w-[35%] lg:w-[31%]'
                   } ${
                     isDarkIDE
-                      ? 'bg-slate-950 border-r border-slate-800 text-slate-100'
-                      : 'bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100'
-                  } flex-col shrink-0 min-h-0 overflow-hidden`}
+                      ? 'bg-[#050914] border-r border-slate-800 text-slate-100'
+                      : 'bg-slate-50 dark:bg-[#050914] border-r border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100'
+                  } flex-col shrink-0 min-h-0 overflow-hidden transition-[width] duration-200`}
                 >
                   <div
-                    className={`h-9 px-3 border-b flex items-center justify-between text-xs font-bold shrink-0 ${
+                    className={`h-9 px-2.5 border-b flex items-center justify-between gap-1.5 text-xs font-bold shrink-0 ${
                       isDarkIDE
-                        ? 'bg-slate-900/90 border-slate-800 text-slate-100'
-                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100'
+                        ? 'bg-slate-950 border-slate-800 text-slate-100'
+                        : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100'
                     }`}
                   >
-                    <span className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400 truncate">
-                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">Đề Bài &amp; Bộ Test ({allTests.length})</span>
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setLeftSidebarTab('view')}
+                        className={`px-2 py-1 rounded-[3px] text-[11px] font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer ${
+                          leftSidebarTab === 'view'
+                            ? 'bg-sky-500/15 text-sky-400 border border-sky-400/40'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        <BookOpen className="w-3 h-3 shrink-0" />
+                        <span>Đề &amp; Test ({allTests.length})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleOpenProblemBuilder}
+                        className={`px-2 py-1 rounded-[3px] text-[11px] font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer ${
+                          leftSidebarTab === 'builder'
+                            ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-400/45'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        <Wrench className="w-3 h-3 shrink-0" />
+                        <span>Tạo Đề &amp; Test</span>
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={() => setShowUploadModal(true)}
-                        className={`px-2 py-0.5 rounded-[4px] border text-[10px] font-bold whitespace-nowrap ${
+                        className={`px-2 py-0.5 rounded-[4px] border text-[10px] font-bold whitespace-nowrap cursor-pointer ${
                           isDarkIDE
-                            ? 'bg-slate-950 hover:bg-slate-800 border-slate-700 text-sky-400'
-                            : 'bg-slate-100 dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700 text-sky-700 dark:text-sky-400'
+                            ? 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-sky-400'
+                            : 'bg-slate-100 dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 border-slate-300 dark:border-slate-700 text-sky-700 dark:text-sky-400'
                         }`}
                       >
                         Đổi đề
@@ -1854,7 +2025,7 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsSidebarOpen(false)}
-                        className="hidden md:inline-flex p-1 rounded-[4px] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        className="hidden md:inline-flex p-1 rounded-[4px] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                         title="Thu gọn"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1862,6 +2033,25 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
                     </div>
                   </div>
 
+                  {leftSidebarTab === 'builder' && problem ? (
+                    <SublimeProblemTestBuilder
+                      problem={problem}
+                      onChangeProblem={(updated) => {
+                        setProblem(updated);
+                        if (updated.sampleCases[0]?.input && !customInput.trim()) {
+                          setCustomInput(updated.sampleCases[0].input);
+                        }
+                      }}
+                      activeEditorCode={selectedLang === 'python' ? pyCode : cppCode}
+                      activeEditorLang={selectedLang}
+                      onLoadIntoInput={(inp) => {
+                        setCustomInput(inp);
+                        setConsoleTab('output');
+                        setMobilePane('editor');
+                      }}
+                      isEn={uiLang === 'en'}
+                    />
+                  ) : (
                   <div className="flex-1 overflow-y-auto p-3.5 space-y-4 text-xs">
                     {problem ? (
                       <>
@@ -2426,105 +2616,171 @@ export const SublimeStudio: React.FC<SublimeStudioProps> = ({
                       </div>
                     )}
                   </div>
+                  )}
                 </div>
               )}
 
-              {/* RIGHT PANEL: SUBLIME SYNTAX EDITOR + CONSOLE */}
+              {/* RIGHT PANEL: SUBLIME SYNTAX EDITOR (+ OPTIONAL SPLIT COMPARE) + CONSOLE */}
               <div
                 className={`${
                   mobilePane === 'problem' ? 'hidden md:flex' : 'flex'
-                } flex-1 flex-col bg-[#131722] min-w-0 min-h-0 overflow-hidden`}
+                } flex-1 flex-col bg-[#080d1a] min-w-0 min-h-0 overflow-hidden`}
               >
-                {/* Sublime Editor Pane */}
-                <div className={`${mobilePane === 'console' ? 'hidden md:flex' : 'flex'} flex-1 flex-col min-h-0 overflow-hidden`}>
-                  <SublimeEditor
-                    value={activeEditorValue}
-                    onChange={handleEditorChange}
-                    language={activeFile === 'solution.py' ? 'python' : activeFile === 'input.file' ? 'text' : 'cpp'}
-                    tabs={editorTabs}
-                    activeTabId={activeFile}
-                    onSelectTab={handleSelectTab}
-                    fontSize={fontSize}
-                    onFontSizeChange={setFontSize}
-                    onRun={handleRunCustom}
-                    onSave={() => {
-                      setSaveFlash(true);
-                      setTimeout(() => setSaveFlash(false), 1200);
-                    }}
-                    onReset={() => {
-                      if (activeFile === 'main.cpp') setCppCode(DEFAULT_CLEAN_CPP);
-                      else if (activeFile === 'solution.py') setPyCode(DEFAULT_CLEAN_PYTHON);
-                    }}
-                    isFullscreen={isFullscreen}
-                    onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
-                    isSidebarOpen={isSidebarOpen}
-                    onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
-                    isConsoleOpen={isConsoleOpen}
-                    onToggleConsole={() => setIsConsoleOpen(!isConsoleOpen)}
-                    placeholder={
-                      activeFile === 'solution.py'
-                        ? '# Viết code Python 3 tại đây...'
-                        : activeFile === 'input.file'
-                        ? `Nhập nội dung file ${activeInputFileName || 'INPUT.INP'}...`
-                        : '// Viết code C++ tại đây...'
-                    }
-                    statusRightExtra={judgeScore !== null ? `Score: ${judgeScore}/100` : undefined}
-                  />
+                {/* Sublime Editor + Optional Split Compare Pane */}
+                <div className={`${mobilePane === 'console' ? 'hidden md:flex' : 'flex'} flex-1 flex-row min-h-0 overflow-hidden`}>
+                  <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+                    <SublimeEditor
+                      value={activeEditorValue}
+                      onChange={handleEditorChange}
+                      language={activeEditorLang}
+                      theme="synapse"
+                      tabs={editorTabs}
+                      activeTabId={activeFile}
+                      onSelectTab={handleSelectTab}
+                      onCloseTab={handleCloseCustomTab}
+                      onNewTab={() => handleCreateWorkspaceFile()}
+                      extraPaletteCommands={extraPaletteCommands}
+                      fontSize={fontSize}
+                      onFontSizeChange={setFontSize}
+                      onRun={handleRunCustom}
+                      onSave={() => {
+                        setSaveFlash(true);
+                        setTimeout(() => setSaveFlash(false), 1200);
+                      }}
+                      onReset={() => {
+                        if (activeFile === 'main.cpp') setCppCode(DEFAULT_CLEAN_CPP);
+                        else if (activeFile === 'solution.py') setPyCode(DEFAULT_CLEAN_PYTHON);
+                      }}
+                      isSidebarOpen={isSidebarOpen}
+                      onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+                      isConsoleOpen={isConsoleOpen}
+                      onToggleConsole={() => setIsConsoleOpen(!isConsoleOpen)}
+                      placeholder={
+                        activeEditorLang === 'python'
+                          ? '# Viết code Python 3 tại đây...'
+                          : activeEditorLang === 'text'
+                          ? `Nhập nội dung file ${activeFile}...`
+                          : '// Viết code C++ tại đây...'
+                      }
+                      statusRightExtra={
+                        saveFlash
+                          ? 'Saved!'
+                          : judgeScore !== null
+                          ? `Score: ${judgeScore}/100`
+                          : undefined
+                      }
+                    />
+                  </div>
+
+                  {/* Optional Split Compare / Scratchpad Pane */}
+                  {showSplitCompare && (
+                    <div className="hidden lg:flex w-[36%] min-w-[260px] max-w-[440px] flex-col border-l border-slate-800 bg-[#050914] text-slate-100 min-h-0">
+                      <div className="h-9 px-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1 font-mono text-[10px]">
+                          {[
+                            { id: 'advanced' as const, label: 'Chuyên' },
+                            { id: 'basic' as const, label: 'Cơ bản' },
+                            { id: 'notes' as const, label: 'Notes' }
+                          ].map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => setSplitCompareTier(t.id)}
+                              className={`px-2 py-0.5 rounded-[3px] font-bold cursor-pointer ${
+                                splitCompareTier === t.id
+                                  ? 'bg-sky-400 text-slate-950'
+                                  : 'bg-slate-900 text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              {t.label}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowSplitCompare(false)}
+                          className="p-1 rounded text-slate-400 hover:text-white cursor-pointer"
+                          title="Đóng Split Compare"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {(() => {
+                        const notesFile = customFiles.find((f) => f.id === 'notes.txt');
+                        const isNotes = splitCompareTier === 'notes';
+                        const compareLang = activeEditorLang === 'python' ? 'python' : 'cpp';
+                        const compareCode = isNotes
+                          ? notesFile?.content || ''
+                          : splitCompareTier === 'basic'
+                          ? compareLang === 'python'
+                            ? problem?.basicSolutionPython || problem?.advancedSolutionPython || '# Chưa có code mẫu cơ bản cho bài này'
+                            : problem?.basicSolutionCpp || problem?.advancedSolutionCpp || '// Chưa có code mẫu cơ bản cho bài này'
+                          : compareLang === 'python'
+                          ? problem?.advancedSolutionPython || problem?.basicSolutionPython || '# Chưa có code mẫu nâng cao cho bài này'
+                          : problem?.advancedSolutionCpp || problem?.basicSolutionCpp || '// Chưa có code mẫu nâng cao cho bài này';
+
+                        return (
+                          <div className="flex-1 flex flex-col min-h-0 p-2.5 space-y-2">
+                            <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                              <span>
+                                {isNotes
+                                  ? 'notes.txt (Editable)'
+                                  : `Code mẫu (${compareLang.toUpperCase()})`}
+                              </span>
+                              {!isNotes && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (compareLang === 'python') {
+                                      setPyCode(compareCode);
+                                      setActiveFile('solution.py');
+                                      setSelectedLang('python');
+                                    } else {
+                                      setCppCode(compareCode);
+                                      setActiveFile('main.cpp');
+                                      setSelectedLang('cpp');
+                                    }
+                                  }}
+                                  className="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Copy className="w-3 h-3" />
+                                  <span>Chép sang Editor</span>
+                                </button>
+                              )}
+                            </div>
+                            {isNotes ? (
+                              <textarea
+                                value={notesFile?.content || ''}
+                                onChange={(e) => {
+                                  const nextVal = e.target.value;
+                                  setCustomFiles((prev) =>
+                                    prev.some((f) => f.id === 'notes.txt')
+                                      ? prev.map((f) => (f.id === 'notes.txt' ? { ...f, content: nextVal } : f))
+                                      : [...prev, { id: 'notes.txt', name: 'notes.txt', language: 'text', content: nextVal }]
+                                  );
+                                }}
+                                className="flex-1 w-full p-2.5 rounded bg-[#080d1a] border border-slate-800 font-mono text-xs text-amber-300 resize-none focus:outline-none focus:border-sky-400"
+                              />
+                            ) : (
+                              <pre className="flex-1 overflow-auto p-2.5 rounded bg-[#080d1a] border border-slate-800 font-mono text-[11.5px] leading-relaxed text-slate-100">
+                                <code>{compareCode}</code>
+                              </pre>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
 
-                {/* Action Toolbar & Console stay docked inside right pane in Fullscreen */}
-                {isFullscreen && renderStudioActionToolbar(false)}
-                {isFullscreen && renderStudioConsole(false)}
+                {/* Action Toolbar & Console stay docked inside right pane */}
+                {renderStudioActionToolbar(false)}
+                {renderStudioConsole(false)}
               </div>
             </div>
           </div>
 
-          {/* BELOW CODE EDITOR (Normal mode): Dedicated Action Toolbar + Input/Output & Judge Console */}
-          {!isFullscreen && (
-            <div className="mt-3 rounded-[5px] border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-xl overflow-hidden">
-              {renderStudioActionToolbar(true)}
-              {renderStudioConsole(true)}
-            </div>
-          )}
-
-          {/* BELOW IDE: DETAILED SCORE, FAILED TESTS & AI CODE MISTAKE ANALYSIS */}
-          {!isFullscreen && (judgeResults || isJudging) && (
-            <div ref={resultSectionRef} className="pt-2">
-              {isJudging && !judgeResults ? (
-                <div className="sci-frame bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-md p-6 text-center text-xs text-sky-600 dark:text-sky-400 font-mono">
-                  Đang chấm bài trên {allTests.length} test cases...
-                </div>
-              ) : (
-                <CodeMistakeAnalysisPanel
-                  darkSurface={false}
-                  score={judgeScore}
-                  verdict={judgeVerdict}
-                  results={judgeResults}
-                  language={activeFile === 'solution.py' ? 'python' : selectedLang}
-                  analysis={mistakeAnalysis}
-                  isAnalyzingMistake={isAnalyzingMistake}
-                  onRetryAnalyze={() => {
-                    if (!problem || !judgeResults || judgeScore === null) return;
-                    const lang = activeFile === 'solution.py' ? 'python' : selectedLang;
-                    const codeToAnalyze = lang === 'python' ? pyCode : cppCode;
-                    void runMistakeAnalysis(problem, lang, codeToAnalyze, judgeScore, judgeResults);
-                  }}
-                  onApplySampleCode={(sample) => {
-                    const lang = activeFile === 'solution.py' ? 'python' : selectedLang;
-                    if (lang === 'python') {
-                      setPyCode(sample);
-                      setActiveFile('solution.py');
-                      setSelectedLang('python');
-                    } else {
-                      setCppCode(sample);
-                      setActiveFile('main.cpp');
-                      setSelectedLang('cpp');
-                    }
-                  }}
-                />
-              )}
-            </div>
-          )}
         </div>
       </ViewportPortal>
     </>

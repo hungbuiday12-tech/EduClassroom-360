@@ -578,6 +578,20 @@ export const PreStudioDiagramPreview: React.FC<PreStudioDiagramPreviewProps> = (
             <line x1="34" y1="86" x2="296" y2="86" stroke="#38bdf8" strokeOpacity="0.28" strokeWidth="1" />
             {/* Shield Line */}
             <line x1="34" y1="22" x2="34" y2="92" stroke="#f43f5e" strokeWidth="2" />
+            {/* Mini SynFox Fox Emblem */}
+            <g transform="translate(46, 42) scale(0.5)">
+              <path d="M27 52 C10 53, 5 30, 16 19 C22 13, 30 16, 28 24 C26 30, 21 38, 29 45 Z" fill="#ea580c" />
+              <path d="M16 19 C20 14, 28 15, 28 23 C25 25, 21 25, 17 28 C14 25, 14 21, 16 19 Z" fill="#fffbeb" />
+              <path d="M40 19 L46 4 L52 19 Z" fill="#f97316" />
+              <path d="M46 4 L44 9.5 L48.5 9.5 Z" fill="#1e293b" />
+              <ellipse cx="38" cy="44" rx="13.8" ry="15" fill="#f97316" />
+              <ellipse cx="40" cy="26.5" rx="13" ry="11.2" fill="#f97316" />
+              <path d="M46 23 Q57 25.5 58 29 Q56 34.5 44 35 Z" fill="#f97316" />
+              <path d="M33 28.5 Q40 27 46 28.8 Q53 29 57.5 29.2 Q55.5 35.5 44 36.2 Q34.5 35.5 33 28.5 Z" fill="#fffbeb" />
+              <circle cx="43.5" cy="24.2" r="4.8" fill="#ffffff" />
+              <circle cx="45.2" cy="24.2" r="2.2" fill="#0f172a" />
+              <circle cx="57" cy="28.7" r="2" fill="#0f172a" />
+            </g>
             {/* Gliding Word Tokens */}
             <rect x="112" y="23" width="72" height="18" rx="4" fill="#0f172a" stroke="#22d3ee" strokeWidth="1.6" />
             <text x="120" y="35" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="bold">vec</text>
@@ -601,7 +615,7 @@ export const PreStudioDiagramPreview: React.FC<PreStudioDiagramPreviewProps> = (
             ))}
             <rect x="44" y="113" width="46" height="6" rx="1.5" fill="#10b981" />
             <text x="130" y="138" fill="#94a3b8" fontSize="8" fontFamily="monospace">
-              PARROTO TYPING · LIVE KEYBOARD · TIMED PASSAGE
+              SYNFOX TYPING · LIVE KEYBOARD · TIMED PASSAGE
             </text>
           </g>
         );

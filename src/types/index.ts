@@ -27,12 +27,26 @@ export interface ForumLessonAttachment {
   openSim?: boolean;
 }
 
+export interface ForumGroupMember {
+  uid: string;
+  username?: string;
+  displayName: string;
+  email?: string;
+  role: 'student' | 'teacher' | 'admin';
+  isDefaultAdmin?: boolean;
+  joinedAt?: string;
+}
+
 export interface ForumGroup {
   id: string;
   name: string;
   description: string;
   subject: ForumSubject;
   isMandatoryAdminGroup: boolean;
+  defaultAdminIncluded?: boolean;
+  adminIds?: string[];
+  memberIds?: string[];
+  members?: ForumGroupMember[];
   creatorId: string;
   creatorName: string;
   creatorUsername?: string;
@@ -101,6 +115,8 @@ export interface ForumPostComment {
   createdAt: string;
 }
 
+export type ForumPostApprovalStatus = 'pending' | 'approved' | 'rejected';
+
 export interface ForumFeedPost {
   id: string;
   authorId: string;
@@ -120,6 +136,10 @@ export interface ForumFeedPost {
   comments?: ForumPostComment[];
   tryCount?: number;
   isPinned?: boolean;
+  approvalStatus?: ForumPostApprovalStatus;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  rejectionReason?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -1497,7 +1517,8 @@ export type FutureLabTabId =
   | 'math_sandbox_suite'
   | 'chem_future_periodic_sandbox'
   | 'chem_free_research_3d'
-  | 'bio_anatomy_explorer_3d';
+  | 'bio_anatomy_explorer_3d'
+  | 'bio_animal_anatomy_3d';
 
 export type PaperSimKind =
   | 'parabola'

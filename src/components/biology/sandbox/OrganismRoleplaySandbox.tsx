@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   AlertTriangle,
   Award,
+  Camera,
   CheckCircle2,
   Droplets,
   HeartPulse,
@@ -18,19 +22,19 @@ import {
   Zap,
 } from 'lucide-react';
 import { useBackgroundTheme } from '../../../context/BackgroundContext';
+import { detectSoftwareGl, scheduleSyncedGlFrame } from '../../future/Pre3DViewportBar';
+import { GPUParticlePool } from '../../../lib/three3DEnhancements';
+import { BioMaterialVault } from '../engine/bioMaterials';
+import { disposeObjectTreeFull } from '../engine/bioGltfLoader';
 import {
-  drawPixelSprite,
-  getAnimalRoleplaySprite,
-  getPlantRoleplaySprite,
-  getRoleplayFoodSprite,
-  getRoleplayPredatorSprite,
-} from '../pixelSpriteEngine';
+  buildRoleplay3DScene,
+  RoleDomain,
+  Roleplay3DBundle,
+  RoleplayClimateId,
+  RoleplayPartMetadata,
+  RoleplaySpeciesId,
+} from '../engine/bioRoleplay3DBuilder';
 
-type RoleDomain = 'plant' | 'animal';
-type PlantSpeciesId = 'bean' | 'cactus' | 'mangrove';
-type AnimalSpeciesId = 'frog' | 'butterfly' | 'salmon' | 'polar_bear';
-type SpeciesId = PlantSpeciesId | AnimalSpeciesId;
-type ClimateId = 'normal' | 'drought' | 'pollution' | 'warming';
 type TraitId =
   | 'deep_root'
   | 'thick_cuticle'
@@ -47,7 +51,7 @@ interface StageDef {
 }
 
 interface SpeciesSpec {
-  id: SpeciesId;
+  id: RoleplaySpeciesId;
   domain: RoleDomain;
   nameVi: string;
   habitatVi: string;
@@ -74,7 +78,7 @@ const TRAIT_CARDS: TraitCard[] = [
   { id: 'thick_blubber', nameVi: 'Mỡ cách nhiệt & Ngụy trang', effectVi: 'Ổn định thân nhiệt khi khí hậu cực đoan', forDomain: 'animal' },
 ];
 
-const CLIMATES: { id: ClimateId; nameVi: string; tempBias: number; waterDrain: number; o2Penalty: number }[] = [
+const CLIMATES: { id: RoleplayClimateId; nameVi: string; tempBias: number; waterDrain: number; o2Penalty: number }[] = [
   { id: 'normal', nameVi: 'Tự nhiên cân bằng', tempBias: 0, waterDrain: 1.0, o2Penalty: 0 },
   { id: 'drought', nameVi: 'Hạn hán khắc nghiệt', tempBias: 7, waterDrain: 1.75, o2Penalty: 4 },
   { id: 'pollution', nameVi: 'Ô nhiễm & Thiếu O₂', tempBias: 2, waterDrain: 1.2, o2Penalty: 22 },
@@ -189,47 +193,45 @@ const SPECIES_LIST: SpeciesSpec[] = [
   },
 ];
 
-interface SimTarget {
+interface SimTarget3D {
   id: number;
   kind: 'food' | 'predator' | 'pollinator';
   x: number;
   y: number;
+  z: number;
   vx: number;
-  vy: number;
+  vz: number;
 }
 
 export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
   const { perfMode } = useBackgroundTheme();
+  const isSoftwareGl = useMemo(() => detectSoftwareGl(), []);
+
   const [domain, setDomain] = useState<RoleDomain>('plant');
-  const [speciesId, setSpeciesId] = useState<SpeciesId>('bean');
-  const [climateId, setClimateId] = useState<ClimateId>('normal');
+  const [speciesId, setSpeciesId] = useState<RoleplaySpeciesId>('bean');
+  const [climateId, setClimateId] = useState<RoleplayClimateId>('normal');
   const [xrayMode, setXrayMode] = useState<boolean>(false);
   const [playing, setPlaying] = useState<boolean>(true);
 
-  const [stageIdx, setStageIdx] = useState<number>(0); // 0..3
-  const [stageProgress, setStageProgress] = useState<number>(15); // 0..100
+  const [stageIdx, setStageIdx] = useState<number>(0);
+  const [stageProgress, setStageProgress] = useState<number>(15);
   const [atp, setAtp] = useState<number>(78);
   const [water, setWater] = useState<number>(74);
   const [bodyTemp, setBodyTemp] = useState<number>(26);
   const [oxygen, setOxygen] = useState<number>(85);
 
-  // Plant physiological state
   const [isDaytime, setIsDaytime] = useState<boolean>(true);
   const [stomataOpen, setStomataOpen] = useState<boolean>(true);
-  const [rootAlloc, setRootAlloc] = useState<number>(50); // 0..100 (rest goes to stem/leaves)
+  const [rootAlloc, setRootAlloc] = useState<number>(50);
   const [morphAdapted, setMorphAdapted] = useState<boolean>(false);
   const [pollinated, setPollinated] = useState<boolean>(false);
-  const [xrayStomataZoom, setXrayStomataZoom] = useState<boolean>(false);
-
-  // Animal movement & physiological state
-  const [playerPos, setPlayerPos] = useState<{ x: number; y: number }>({ x: 0.5, y: 0.65 });
   const [hidingCamo, setHidingCamo] = useState<boolean>(false);
   const [skinMoist, setSkinMoist] = useState<number>(80);
 
-  // Trait Tree progression
   const [unlockedTraits, setUnlockedTraits] = useState<TraitId[]>([]);
   const [activeTraits, setActiveTraits] = useState<TraitId[]>([]);
   const [lifecycleCompletedCount, setLifecycleCompletedCount] = useState<number>(0);
+  const [inspectedPart, setInspectedPart] = useState<RoleplayPartMetadata | null>(null);
 
   const [causeAlert, setCauseAlert] = useState<{
     level: 'info' | 'warn' | 'ok';
@@ -237,14 +239,23 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
     detail: string;
   }>({
     level: 'info',
-    title: 'Bắt đầu vòng đời sinh học',
-    detail: 'Quan sát thanh ATP, Nước, Nhiệt độ, Oxy và bật Góc nhìn Sinh học (X-Ray) để xem cơ chế bên trong.',
+    title: 'Bắt đầu vòng đời sinh học 3D',
+    detail: 'Xoay mô hình 3D để quan sát cấu tạo cơ thể, theo dõi ATP/Nước/O₂ và bật X-Ray xem giải phẫu bên trong.',
   });
 
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const targetsRef = useRef<SimTarget[]>([]);
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const sceneBundleRef = useRef<Roleplay3DBundle | null>(null);
+  const vaultRef = useRef<BioMaterialVault | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
+
+  const targetsRef = useRef<SimTarget3D[]>([]);
   const nextIdRef = useRef<number>(1);
-  const playerTargetRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.65 });
+  const playerPosRef = useRef<{ x: number; y: number; z: number }>({ x: 0, y: 0.2, z: 0 });
+  const playerTargetRef = useRef<{ x: number; y: number; z: number }>({ x: 0, y: 0.2, z: 0 });
+  const facingYawRef = useRef<number>(0);
 
   const species = useMemo(
     () => SPECIES_LIST.find((s) => s.id === speciesId) || SPECIES_LIST[0],
@@ -254,6 +265,36 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
     () => CLIMATES.find((c) => c.id === climateId) || CLIMATES[0],
     [climateId]
   );
+
+  const spawnTargetsForSpecies = (sp: SpeciesSpec) => {
+    const arr: SimTarget3D[] = [];
+    const baseFoodY = sp.id === 'butterfly' ? 0.85 : sp.id === 'frog' || sp.id === 'salmon' ? 0.12 : 0.28;
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      const rad = 0.8 + Math.random() * 1.4;
+      arr.push({
+        id: nextIdRef.current++,
+        kind: 'food',
+        x: Math.cos(ang) * rad,
+        y: baseFoodY + (Math.random() - 0.5) * 0.25,
+        z: Math.sin(ang) * rad,
+        vx: (Math.random() - 0.5) * 0.45,
+        vz: (Math.random() - 0.5) * 0.45,
+      });
+    }
+    for (let i = 0; i < 2; i++) {
+      arr.push({
+        id: nextIdRef.current++,
+        kind: 'predator',
+        x: (i === 0 ? -1 : 1) * 1.65,
+        y: baseFoodY + 0.05,
+        z: (Math.random() - 0.5) * 1.4,
+        vx: (Math.random() > 0.5 ? 1 : -1) * 0.65,
+        vz: (Math.random() - 0.5) * 0.45,
+      });
+    }
+    targetsRef.current = arr;
+  };
 
   const resetRun = (nextSpeciesId = speciesId) => {
     const sp = SPECIES_LIST.find((s) => s.id === nextSpeciesId) || SPECIES_LIST[0];
@@ -269,35 +310,14 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
     setIsDaytime(true);
     setMorphAdapted(false);
     setPollinated(false);
-    setXrayStomataZoom(false);
     setHidingCamo(false);
     setSkinMoist(85);
-    setPlayerPos({ x: 0.5, y: sp.domain === 'animal' ? 0.68 : 0.72 });
-    playerTargetRef.current = { x: 0.5, y: sp.domain === 'animal' ? 0.68 : 0.72 };
+    setInspectedPart(null);
 
-    // Spawn interactive food / predators
-    const arr: SimTarget[] = [];
-    for (let i = 0; i < 6; i++) {
-      arr.push({
-        id: nextIdRef.current++,
-        kind: 'food',
-        x: 0.12 + Math.random() * 0.76,
-        y: sp.id === 'butterfly' ? 0.2 + Math.random() * 0.55 : 0.48 + Math.random() * 0.36,
-        vx: (Math.random() - 0.5) * 0.08,
-        vy: (Math.random() - 0.5) * 0.04,
-      });
-    }
-    for (let i = 0; i < 2; i++) {
-      arr.push({
-        id: nextIdRef.current++,
-        kind: 'predator',
-        x: 0.15 + Math.random() * 0.7,
-        y: 0.5 + Math.random() * 0.32,
-        vx: (Math.random() > 0.5 ? 1 : -1) * 0.11,
-        vy: (Math.random() - 0.5) * 0.04,
-      });
-    }
-    targetsRef.current = arr;
+    const startY = sp.id === 'frog' || sp.id === 'salmon' ? 0.1 : sp.id === 'butterfly' ? 0.55 : 0.24;
+    playerPosRef.current = { x: 0, y: startY, z: 0 };
+    playerTargetRef.current = { x: 0, y: startY, z: 0 };
+    spawnTargetsForSpecies(sp);
 
     setCauseAlert({
       level: 'info',
@@ -327,8 +347,6 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
     rootAlloc,
     morphAdapted,
     pollinated,
-    xrayStomataZoom,
-    playerPos,
     hidingCamo,
     skinMoist,
     activeTraits,
@@ -351,8 +369,6 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
     rootAlloc,
     morphAdapted,
     pollinated,
-    xrayStomataZoom,
-    playerPos,
     hidingCamo,
     skinMoist,
     activeTraits,
@@ -369,17 +385,15 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
     setStomataOpen(open);
     if (open && isDaytime) {
       setXrayMode(true);
-      setXrayStomataZoom(true);
       setCauseAlert({
         level: 'warn',
         title: 'Cảnh báo Sinh lý: Mở khí khổng giữa trưa nắng!',
         detail:
           speciesId === 'cactus'
             ? 'Xương rồng mở khí khổng ban ngày sẽ làm H₂O bốc hơi ồ ạt! Thực vật CAM phải đóng ban ngày và mở vào ban đêm.'
-            : 'Chế độ X-Ray zoom vào khí khổng lá: H₂O đang thoát hơi ồ ạt giúp hút CO₂ quang hợp nhưng nếu thiếu nước cây sẽ héo!',
+            : 'Chế độ X-Ray 3D hiển thị hai tế bào hạt đậu mở rộng: hơi nước thoát ra mạnh để hút CO₂ quang hợp!',
       });
     } else if (!open) {
-      setXrayStomataZoom(false);
       setCauseAlert({
         level: 'ok',
         title: 'Đã đóng khí khổng bảo vệ tế bào',
@@ -411,10 +425,8 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
         });
       }
     } else {
-      // Animal special action
       if (speciesId === 'frog' && stageIdx === 2) {
-        // Swim up to breathe
-        playerTargetRef.current = { x: playerPos.x, y: 0.42 };
+        playerTargetRef.current = { x: playerPosRef.current.x, y: 0.62, z: playerPosRef.current.z };
         setOxygen((o) => Math.min(100, o + 35));
         setCauseAlert({
           level: 'ok',
@@ -455,6 +467,9 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
       const next = stageIdx + 1;
       setStageIdx(next);
       setStageProgress(15);
+      if (speciesId === 'frog' && next === 3) {
+        playerTargetRef.current = { x: -1.45, y: 0.72, z: -0.95 };
+      }
       setCauseAlert({
         level: 'ok',
         title: `Chuyển giai đoạn: ${species.stages[next].title}`,
@@ -477,7 +492,26 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
     }
   };
 
-  // Physiological Tick Loop (1 Hz biological simulation updates)
+  const setCameraPreset = (preset: 'overview' | 'closeup' | 'xray') => {
+    const cam = cameraRef.current;
+    const ctrl = controlsRef.current;
+    if (!cam || !ctrl) return;
+    if (preset === 'overview') {
+      cam.position.set(3.6, 2.55, 4.4);
+      ctrl.target.set(0, 0.35, 0);
+    } else if (preset === 'closeup') {
+      const p = domain === 'animal' ? playerPosRef.current : { x: 0, y: 0.72, z: 0 };
+      cam.position.set(p.x + 1.85, p.y + 1.15, p.z + 2.15);
+      ctrl.target.set(p.x, p.y + 0.15, p.z);
+    } else {
+      setXrayMode(true);
+      cam.position.set(2.35, 1.35, 3.35);
+      ctrl.target.set(0.35, 0.55, 0);
+    }
+    ctrl.update();
+  };
+
+  // Physiological Tick Loop (1 Hz biological telemetry updates)
   useEffect(() => {
     const timer = window.setInterval(() => {
       const s = stateRef.current;
@@ -497,7 +531,7 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
 
         const rootFactor = s.rootAlloc / 100;
         const leafFactor = 1 - rootFactor;
-        const waterIn = (hasDeepRoot ? 5.2 : 3.4) * rootFactor / Math.max(0.8, s.climate.waterDrain * 0.7);
+        const waterIn = ((hasDeepRoot ? 5.2 : 3.4) * rootFactor) / Math.max(0.8, s.climate.waterDrain * 0.7);
 
         let transpireLoss = s.stomataOpen ? (s.isDaytime ? 5.6 : 1.8) : 0.7;
         if (s.speciesId === 'cactus' && s.morphAdapted) transpireLoss *= 0.42;
@@ -507,12 +541,18 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
         const nextWater = Math.max(5, Math.min(100, s.water + waterIn - transpireLoss));
         setWater(Math.round(nextWater));
 
-        const canPhotosynth = s.stomataOpen && (s.isDaytime || (s.speciesId === 'cactus' && !s.isDaytime)) && nextWater > 18;
+        const canPhotosynth =
+          s.stomataOpen &&
+          (s.isDaytime || (s.speciesId === 'cactus' && !s.isDaytime)) &&
+          nextWater > 18;
         const atpDelta = canPhotosynth ? 5.5 * leafFactor + 1.5 : -1.8;
         const nextAtp = Math.max(5, Math.min(100, s.atp + atpDelta));
         setAtp(Math.round(nextAtp));
 
-        let o2Level = s.speciesId === 'mangrove' && !s.morphAdapted ? 58 - s.climate.o2Penalty : 88 - s.climate.o2Penalty * 0.5;
+        let o2Level =
+          s.speciesId === 'mangrove' && !s.morphAdapted
+            ? 58 - s.climate.o2Penalty
+            : 88 - s.climate.o2Penalty * 0.5;
         if (hasAerenchyma) o2Level = Math.min(98, o2Level + 24);
         setOxygen(Math.max(15, Math.min(100, Math.round(o2Level))));
 
@@ -529,12 +569,11 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
           setStageProgress((p) => Math.min(100, Math.round(p + gain)));
         }
       } else {
-        // Animal Physiology
+        const py = playerPosRef.current.y;
         const inWater =
           s.speciesId === 'salmon' ||
-          (s.speciesId === 'frog' && (s.stageIdx <= 2 || s.playerPos.y > 0.52));
+          (s.speciesId === 'frog' && (s.stageIdx <= 2 ? py < 0.48 : py < 0.54));
 
-        // Temperature regulation
         let targetT =
           s.speciesId === 'polar_bear'
             ? 37 + (s.climate.tempBias > 3 && !hasBlubber ? 2.5 : 0)
@@ -542,28 +581,27 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
         if (hasBlubber && s.speciesId === 'polar_bear') targetT = 37;
         setBodyTemp(Math.round(targetT));
 
-        // Oxygen dynamics (especially frog stage 2->3 gill-to-lung transition!)
         let o2Delta = 1.5;
-        if (s.speciesId === 'frog' && s.stageIdx === 2 && s.playerPos.y > 0.48) {
-          o2Delta = -6.5; // Must surface because gills are regressing!
+        if (s.speciesId === 'frog' && s.stageIdx === 2 && py < 0.42) {
+          o2Delta = -6.5;
         } else if (s.speciesId === 'frog' && s.stageIdx === 3 && s.skinMoist < 35) {
-          o2Delta = -4.2; // Dry skin reduces cutaneous respiration!
+          o2Delta = -4.2;
         } else if (s.climate.id === 'pollution' && !hasOsmoShield) {
           o2Delta = -3.8;
         }
         const nextO2 = Math.max(10, Math.min(100, s.oxygen + o2Delta));
         setOxygen(Math.round(nextO2));
 
-        // Skin moisture & water
         let waterDelta = inWater ? 4.5 : -2.2 * s.climate.waterDrain;
         if (hasMoistSkin) waterDelta += 1.4;
         const nextWater = Math.max(12, Math.min(100, s.water + waterDelta));
         setWater(Math.round(nextWater));
         if (s.speciesId === 'frog') {
-          setSkinMoist((m) => Math.max(10, Math.min(100, Math.round(m + (inWater ? 8 : -3 * s.climate.waterDrain)))));
+          setSkinMoist((m) =>
+            Math.max(10, Math.min(100, Math.round(m + (inWater ? 8 : -3 * s.climate.waterDrain))))
+          );
         }
 
-        // ATP burn vs hibernation
         let atpBurn = s.hidingCamo ? -0.9 : -2.2;
         if (hasEffWings) atpBurn *= 0.65;
         const nextAtp = Math.max(5, Math.min(100, s.atp + atpBurn));
@@ -573,495 +611,365 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
           setCauseAlert({
             level: 'warn',
             title: 'Thiếu O₂ khi Nòng nọc mọc chân!',
-            detail: 'Mang đang tiêu biến để phổi phát triển: hãy bấm lên mặt nước (nửa trên hồ) để ngoi lên thở ngay!',
+            detail: 'Mang đang tiêu biến: hãy bấm nút Ngoi lên mặt nước thở O₂ ngay!',
           });
         } else if (s.speciesId === 'frog' && s.stageIdx === 3 && s.skinMoist < 40) {
           setCauseAlert({
             level: 'warn',
             title: 'Da Ếch bị khô — suy giảm hô hấp qua da!',
-            detail: 'Ếch cần giữ ẩm da liên tục. Hãy xuống nước hoặc bấm nút Giữ ẩm da!',
+            detail: 'Ếch cần giữ ẩm da liên tục. Hãy chạm xuống nước hoặc bấm Giữ ẩm da!',
           });
         }
 
         if (nextAtp > 35 && nextO2 > 35) {
-          setStageProgress((p) => Math.min(100, Math.round(p + (s.stageIdx === 0 || s.stageIdx === 2 ? 9 : 4))));
+          setStageProgress((p) =>
+            Math.min(100, Math.round(p + (s.stageIdx === 0 || s.stageIdx === 2 ? 9 : 4)))
+          );
         }
       }
     }, 900);
     return () => window.clearInterval(timer);
   }, []);
 
-  // 60fps Canvas Renderer (Habitat + Plant/Animal + Interactive X-Ray Biological Overlay)
+  // Persistent Three.js PBR WebGLRenderer Studio Setup
   useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
+    const container = mountRef.current;
+    if (!container) return;
 
-    const loop = (now: number) => {
+    const w = container.clientWidth || 720;
+    const h = container.clientHeight || 430;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06101e);
+    scene.fog = new THREE.FogExp2(0x06101e, 0.025);
+    sceneRef.current = scene;
+
+    const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 80);
+    camera.position.set(3.6, 2.55, 4.4);
+    cameraRef.current = camera;
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    if ('environmentIntensity' in scene) {
+      (scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity = 0.86;
+    }
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = !isSoftwareGl;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 1.6;
+    controls.maxDistance = 9.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(0, 0.35, 0);
+    controls.update();
+    controlsRef.current = controls;
+
+    // 3-Point Anatomical Studio Lighting
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.75);
+    keyLight.position.set(4.5, 6.5, 4.5);
+    if (!isSoftwareGl) {
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+    }
+    scene.add(keyLight);
+    keyLightRef.current = keyLight;
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+    rimLight.position.set(-4.5, 3.2, -4.5);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.PointLight(0x34d399, 0.48, 12);
+    fillLight.position.set(0, 1.6, 4.2);
+    scene.add(fillLight);
+
+    const gpuPool = new GPUParticlePool(150, 0.04, 0x38bdf8, 0x4ade80);
+    scene.add(gpuPool.mesh);
+
+    // Click raycaster: inspect organism 3D parts OR click habitat floor to move animal
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPt = { x: 0, y: 0 };
+
+    const onPointerDown = (ev: PointerEvent) => {
+      downPt = { x: ev.clientX, y: ev.clientY };
+    };
+    const onPointerUp = (ev: PointerEvent) => {
+      if (Math.hypot(ev.clientX - downPt.x, ev.clientY - downPt.y) > 6) return;
+      const bundle = sceneBundleRef.current;
+      if (!bundle) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const partHits = raycaster.intersectObjects(bundle.interactables, true);
+      if (partHits.length > 0) {
+        let cur: THREE.Object3D | null = partHits[0].object;
+        let partId: string | undefined;
+        while (cur && !partId) {
+          if (cur.userData?.roleplayPartId) partId = String(cur.userData.roleplayPartId);
+          cur = cur.parent;
+        }
+        if (partId) {
+          const meta = bundle.partMetaMap.get(partId);
+          if (meta) setInspectedPart(meta);
+        }
+      }
+
+      if (stateRef.current.domain === 'animal') {
+        const floorHits = raycaster.intersectObject(bundle.habitatFloor, false);
+        if (floorHits.length > 0) {
+          const pt = floorHits[0].point;
+          const r = Math.hypot(pt.x, pt.z);
+          const clampedScale = r > 2.35 ? 2.35 / r : 1;
+          const baseY =
+            stateRef.current.speciesId === 'frog' || stateRef.current.speciesId === 'salmon'
+              ? 0.12
+              : stateRef.current.speciesId === 'butterfly'
+              ? 0.65
+              : 0.24;
+          playerTargetRef.current = {
+            x: pt.x * clampedScale,
+            y: baseY,
+            z: pt.z * clampedScale,
+          };
+        }
+      }
+    };
+
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+
+    let disposed = false;
+    let cancelFrame = () => {};
+    let elapsed = 0;
+    let last = performance.now();
+    let emitAcc = 0;
+
+    const tick = (now: number) => {
+      if (disposed) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const s = stateRef.current;
+      if (s.playing) elapsed += dt;
 
-      // Update animal smooth movement + foraging collision
+      // Dynamic background & lighting mood based on Day/Night & X-Ray
+      if (s.xrayMode) {
+        scene.background = new THREE.Color(0x030b16);
+        keyLight.intensity = 1.45;
+      } else if (s.domain === 'plant' && !s.isDaytime) {
+        scene.background = new THREE.Color(0x050a18);
+        keyLight.intensity = 0.65;
+      } else if (s.speciesId === 'cactus') {
+        scene.background = new THREE.Color(0x1f1106);
+        keyLight.intensity = 1.95;
+      } else {
+        scene.background = new THREE.Color(0x08192d);
+        keyLight.intensity = 1.75;
+      }
+
+      // Animal 3D locomotion + foraging & predator collision
       if (s.domain === 'animal' && s.playing) {
+        const pp = playerPosRef.current;
         const pt = playerTargetRef.current;
-        const dx = pt.x - s.playerPos.x;
-        const dy = pt.y - s.playerPos.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 0.01) {
-          const spd = s.stageIdx === 0 ? 0.04 : 0.35;
+        const dx = pt.x - pp.x;
+        const dy = pt.y - pp.y;
+        const dz = pt.z - pp.z;
+        const dist = Math.hypot(dx, dy, dz);
+        if (dist > 0.03) {
+          const spd = s.stageIdx === 0 ? 0.15 : 1.55;
           const step = Math.min(dist, spd * dt);
-          const nx = s.playerPos.x + (dx / dist) * step;
-          const ny = s.playerPos.y + (dy / dist) * step;
-          s.playerPos.x = nx;
-          s.playerPos.y = ny;
+          pp.x += (dx / dist) * step;
+          pp.y += (dy / dist) * step;
+          pp.z += (dz / dist) * step;
+          if (Math.hypot(dx, dz) > 0.04) {
+            facingYawRef.current = Math.atan2(-dz, dx);
+          }
         }
 
-        // Move targets & check eating
         const list = targetsRef.current;
         for (let i = 0; i < list.length; i++) {
           const tg = list[i];
           tg.x += tg.vx * dt;
-          tg.y += tg.vy * dt;
-          if (tg.x < 0.08 || tg.x > 0.92) tg.vx *= -1;
-          if (tg.y < 0.16 || tg.y > 0.88) tg.vy *= -1;
-
-          if (Math.hypot(tg.x - s.playerPos.x, tg.y - s.playerPos.y) < 0.065) {
+          tg.z += tg.vz * dt;
+          if (Math.hypot(tg.x, tg.z) > 2.35) {
+            tg.vx *= -1;
+            tg.vz *= -1;
+          }
+          if (Math.hypot(tg.x - pp.x, tg.z - pp.z) < 0.42) {
             if (tg.kind === 'food' && s.stageIdx !== 0) {
-              tg.x = 0.1 + Math.random() * 0.8;
-              tg.y = s.speciesId === 'butterfly' ? 0.2 + Math.random() * 0.55 : 0.48 + Math.random() * 0.35;
+              const ang = Math.random() * Math.PI * 2;
+              const rad = 0.8 + Math.random() * 1.4;
+              tg.x = Math.cos(ang) * rad;
+              tg.z = Math.sin(ang) * rad;
               setAtp((a) => Math.min(100, a + 16));
               setStageProgress((p) => Math.min(100, p + 14));
             } else if (tg.kind === 'predator' && !s.hidingCamo) {
-              tg.x = tg.x < 0.5 ? 0.88 : 0.12;
+              tg.x = -tg.x;
               setAtp((a) => Math.max(5, a - 14));
               setCauseAlert({
                 level: 'warn',
                 title: 'Bị thiên địch tấn công!',
-                detail: 'Tiêu hao ATP để trốn chạy! Bật Ngụy trang hoặc di chuyển né tránh thiên địch.',
+                detail: 'Tiêu hao ATP để trốn chạy! Bật Ngụy trang hoặc nhấp mặt sàn di chuyển né tránh.',
               });
             }
           }
         }
       }
 
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-            canvas.width = Math.round(rect.width * dpr);
-            canvas.height = Math.round(rect.height * dpr);
-          }
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.save();
-            ctx.scale(dpr, dpr);
-            const W = rect.width;
-            const H = rect.height;
-            const t = now * 0.001;
-            const animFrame = Math.floor(t * 5) % 2;
-
-            // 1. Multi-stop Sky / Atmospheric Depth
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      // GPU biological particle streams (Xylem H2O, Stomata steam, O2 water bubbles)
+      if (s.playing) {
+        emitAcc += dt;
+        if (emitAcc > 0.075) {
+          emitAcc = 0;
+          if (s.domain === 'plant') {
             if (s.xrayMode) {
-              skyGrad.addColorStop(0, '#020617');
-              skyGrad.addColorStop(0.55, '#082f49');
-              skyGrad.addColorStop(1, '#04121e');
-            } else if (!s.isDaytime && s.domain === 'plant') {
-              skyGrad.addColorStop(0, '#020617');
-              skyGrad.addColorStop(0.6, '#0f172a');
-              skyGrad.addColorStop(1, '#1e293b');
-            } else if (s.speciesId === 'cactus') {
-              skyGrad.addColorStop(0, '#451a03');
-              skyGrad.addColorStop(0.45, '#b45309');
-              skyGrad.addColorStop(1, '#f59e0b');
-            } else if (s.speciesId === 'polar_bear') {
-              skyGrad.addColorStop(0, '#082f49');
-              skyGrad.addColorStop(0.45, '#0284c7');
-              skyGrad.addColorStop(1, '#e0f2fe');
-            } else {
-              skyGrad.addColorStop(0, '#0c4a6e');
-              skyGrad.addColorStop(0.5, '#0284c7');
-              skyGrad.addColorStop(1, '#082f49');
-            }
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, W, H);
-
-            // 2. Sun / Moon Corona, Volumetric Beams, or Arctic Aurora
-            if (!s.xrayMode) {
-              if (s.speciesId === 'polar_bear') {
-                // Smooth shimmering northern aurora ribbon
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                const aurGrad = ctx.createLinearGradient(0, 20, W, H * 0.38);
-                aurGrad.addColorStop(0, 'rgba(52, 211, 153, 0)');
-                aurGrad.addColorStop(0.45, 'rgba(52, 211, 153, 0.24)');
-                aurGrad.addColorStop(0.75, 'rgba(56, 189, 248, 0.20)');
-                aurGrad.addColorStop(1, 'rgba(167, 139, 250, 0)');
-                ctx.fillStyle = aurGrad;
-                ctx.beginPath();
-                ctx.moveTo(0, H * 0.14);
-                for (let x = 0; x <= W; x += 24) {
-                  ctx.lineTo(x, H * 0.18 + Math.sin(x * 0.015 + t * 1.1) * 18);
-                }
-                ctx.lineTo(W, H * 0.34);
-                ctx.lineTo(0, H * 0.34);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-              } else {
-                const orbX = W * 0.84;
-                const orbY = H * 0.16;
-                const isSun = s.domain !== 'plant' || s.isDaytime;
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                const corona = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, isSun ? 120 : 75);
-                corona.addColorStop(0, isSun ? 'rgba(254, 249, 195, 0.9)' : 'rgba(226, 232, 240, 0.75)');
-                corona.addColorStop(0.3, isSun ? 'rgba(253, 224, 71, 0.35)' : 'rgba(148, 163, 184, 0.22)');
-                corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = corona;
-                ctx.beginPath();
-                ctx.arc(orbX, orbY, isSun ? 120 : 75, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (isSun) {
-                  for (let r = 0; r < 3; r++) {
-                    const rx = W * (0.18 + r * 0.24) + Math.sin(t * 0.5 + r) * 14;
-                    const rGrad = ctx.createLinearGradient(orbX, 0, rx, H * 0.72);
-                    rGrad.addColorStop(0, 'rgba(254, 240, 138, 0.14)');
-                    rGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-                    ctx.fillStyle = rGrad;
-                    ctx.beginPath();
-                    ctx.moveTo(orbX - 16, 0);
-                    ctx.lineTo(orbX + 18, 0);
-                    ctx.lineTo(rx + 46, H * 0.74);
-                    ctx.lineTo(rx - 20, H * 0.74);
-                    ctx.closePath();
-                    ctx.fill();
-                  }
-                }
-                ctx.restore();
-
-                ctx.fillStyle = isSun ? '#fef08a' : '#e2e8f0';
-                ctx.beginPath();
-                ctx.arc(orbX, orbY, isSun ? 20 : 16, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-
-            // 3. Habitat Water / Parallax Terrain & Atmospheric Particles
-            const surfaceY = H * 0.46;
-            const groundY = H * 0.72;
-            if (s.domain === 'animal' && (s.speciesId === 'frog' || s.speciesId === 'salmon')) {
-              const waterGrad = ctx.createLinearGradient(0, surfaceY, 0, H);
-              waterGrad.addColorStop(0, s.xrayMode ? 'rgba(14, 116, 144, 0.26)' : 'rgba(14, 165, 233, 0.42)');
-              waterGrad.addColorStop(1, s.xrayMode ? 'rgba(2, 6, 23, 0.6)' : 'rgba(8, 47, 73, 0.85)');
-              ctx.fillStyle = waterGrad;
-              ctx.fillRect(0, surfaceY, W, H - surfaceY);
-
-              // Specular water wave crest
-              ctx.strokeStyle = 'rgba(186, 230, 253, 0.8)';
-              ctx.lineWidth = 2.4;
-              ctx.beginPath();
-              for (let x = 0; x <= W; x += 14) {
-                const wy = surfaceY + Math.sin(x * 0.03 + t * 2.2) * 3.5;
-                if (x === 0) ctx.moveTo(x, wy);
-                else ctx.lineTo(x, wy);
-              }
-              ctx.stroke();
-
-              // Underwater caustic rays & rising bubbles
-              ctx.save();
-              ctx.globalCompositeOperation = 'lighter';
-              for (let b = 0; b < 14; b++) {
-                const bx = ((b * 79 + Math.sin(t + b) * 12) % W + W) % W;
-                const by = H - ((t * 28 + b * 43) % (H - surfaceY - 8));
-                ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
-                ctx.beginPath();
-                ctx.arc(bx, by, 2.2 + (b % 3), 0, Math.PI * 2);
-                ctx.fill();
-              }
-              ctx.restore();
-            } else {
-              // Distant mountain/dune silhouette
-              ctx.fillStyle =
-                s.speciesId === 'polar_bear'
-                  ? 'rgba(186, 230, 253, 0.3)'
-                  : s.speciesId === 'cactus'
-                  ? 'rgba(120, 53, 15, 0.45)'
-                  : 'rgba(15, 23, 42, 0.32)';
-              ctx.beginPath();
-              ctx.moveTo(0, groundY);
-              for (let x = 0; x <= W; x += 24) {
-                ctx.lineTo(x, groundY - 34 + Math.sin(x * 0.012) * 18);
-              }
-              ctx.lineTo(W, groundY);
-              ctx.closePath();
-              ctx.fill();
-
-              const groundGrad = ctx.createLinearGradient(0, groundY, 0, H);
-              if (s.speciesId === 'polar_bear') {
-                groundGrad.addColorStop(0, '#f1f5f9');
-                groundGrad.addColorStop(1, '#94a3b8');
-              } else if (s.speciesId === 'cactus') {
-                groundGrad.addColorStop(0, '#b45309');
-                groundGrad.addColorStop(1, '#451a03');
-              } else if (s.speciesId === 'mangrove') {
-                groundGrad.addColorStop(0, '#1c1917');
-                groundGrad.addColorStop(1, '#0c0a09');
-              } else {
-                groundGrad.addColorStop(0, '#452b16');
-                groundGrad.addColorStop(1, '#1c1108');
-              }
-              ctx.fillStyle = groundGrad;
-              ctx.fillRect(0, groundY, W, H - groundY);
-
-              // Snowflakes or fireflies
-              const moteCount = 18;
-              for (let m = 0; m < moteCount; m++) {
-                const mx = ((m * 97 + t * 14) % W + W) % W;
-                const my = ((m * 53 + t * (s.speciesId === 'polar_bear' ? 24 : 6)) % groundY);
-                ctx.fillStyle =
-                  s.speciesId === 'polar_bear'
-                    ? 'rgba(255, 255, 255, 0.6)'
-                    : !s.isDaytime
-                    ? 'rgba(163, 230, 53, 0.6)'
-                    : 'rgba(254, 240, 138, 0.35)';
-                ctx.beginPath();
-                ctx.arc(mx, my, 2, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-
-            if (s.domain === 'plant') {
-              const cx = W * 0.40;
-              const growScale = 1 + s.stageIdx * 0.45 + (s.stageProgress / 100) * 0.25;
-              const rootDepth = (62 * (0.6 + growScale * 0.35) * (40 + s.rootAlloc * 0.8)) / 90;
-
-              // Underground Soil Strata & Glowing Root Channels
-              ctx.strokeStyle = s.xrayMode ? '#38bdf8' : '#d6d3d1';
-              ctx.lineWidth = s.xrayMode ? 3.2 : 2.2;
-              for (let r = -2; r <= 2; r++) {
-                ctx.beginPath();
-                ctx.moveTo(cx, groundY + 2);
-                ctx.quadraticCurveTo(cx + r * 18, groundY + rootDepth * 0.5, cx + r * 28, groundY + rootDepth);
-                ctx.stroke();
-              }
-
-              // Soft shadow under plant
-              ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
-              ctx.beginPath();
-              ctx.ellipse(cx, groundY + 3, 28, 6, 0, 0, Math.PI * 2);
-              ctx.fill();
-
-              // Crisp Pixel-Art Plant (anchored to ground, subtle phototropism tilt toward sun)
-              const leanRad = s.speciesId === 'bean' && s.isDaytime ? 0.14 : Math.sin(t * 1.4) * 0.025;
-              const plantSpec = getPlantRoleplaySprite(s.speciesId as 'bean' | 'cactus' | 'mangrove', s.stageIdx, {
-                water: s.water,
-                pollinated: s.pollinated,
-              });
-              const pScale = 6.2 + s.stageIdx * 1.9 + (s.stageProgress / 100) * 0.9;
-              drawPixelSprite(
-                ctx,
-                `role_plant_${s.speciesId}_${s.stageIdx}_${s.water < 25 ? 'dry' : 'wet'}_${s.pollinated ? 'pol' : 'raw'}`,
-                plantSpec,
-                cx,
-                groundY + 6,
-                pScale,
-                {
-                  anchorBottom: true,
-                  rotationRad: leanRad,
-                  xrayGlowColor: s.xrayMode ? '#38bdf8' : undefined,
-                }
+              gpuPool.spawn(
+                (Math.random() - 0.5) * 0.14,
+                -0.65,
+                (Math.random() - 0.5) * 0.14,
+                0,
+                1.35,
+                0,
+                0.85,
+                1.2,
+                0x38bdf8
               );
-
-              // X-RAY Biological Cutaway Overlay (Stomata Zoom + Vascular Xylem Flow)
-              if (s.xrayMode) {
-                const stemTopY = groundY - pScale * plantSpec.grid.length * 0.82;
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                for (let i = 0; i < 9; i++) {
-                  const f = (t * 0.75 + i / 9) % 1;
-                  const pxFlow = cx + Math.sin(leanRad) * (groundY - stemTopY) * f;
-                  const pyFlow = groundY + rootDepth * (1 - f) - (groundY - stemTopY) * f;
-                  ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
-                  ctx.beginPath();
-                  ctx.arc(pxFlow, pyFlow, 3.8, 0, Math.PI * 2);
-                  ctx.fill();
-                }
-                ctx.restore();
-
-                const bx = W * 0.58;
-                const by = H * 0.14;
-                const bw = Math.min(265, W * 0.38);
-                const bh = 165;
-                ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
-                ctx.strokeStyle = s.xrayStomataZoom ? '#f59e0b' : '#38bdf8';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(bx, by, bw, bh, 10);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#e2e8f0';
-                ctx.font = 'bold 11px sans-serif';
-                ctx.fillText('X-RAY: LỖ KHÍ KHỔNG & MẠCH DẪN', bx + 12, by + 22);
-
-                const gap = s.stomataOpen ? 16 : 3;
-                ctx.fillStyle = '#16a34a';
-                ctx.beginPath();
-                ctx.ellipse(bx + bw / 2 - gap - 18, by + 88, 18, 32, 0, 0, Math.PI * 2);
-                ctx.ellipse(bx + bw / 2 + gap + 18, by + 88, 18, 32, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (s.stomataOpen) {
-                  const steamRate = s.isDaytime ? 8 : 3;
-                  for (let p = 0; p < steamRate; p++) {
-                    const ph = (t * 1.4 + p / steamRate) % 1;
-                    ctx.fillStyle = `rgba(56, 189, 248, ${(1 - ph).toFixed(2)})`;
-                    ctx.beginPath();
-                    ctx.arc(bx + bw / 2 + Math.sin(p * 2 + t) * 14, by + 85 - ph * 48, 3.5, 0, Math.PI * 2);
-                    ctx.fill();
-                  }
-                  ctx.fillStyle = '#38bdf8';
-                  ctx.font = 'bold 10px monospace';
-                  ctx.fillText('H₂O ↑ Thoát hơi', bx + 12, by + 148);
-                  ctx.fillStyle = '#4ade80';
-                  ctx.fillText('CO₂ ↓ Quang hợp', bx + bw - 108, by + 148);
-                } else {
-                  ctx.fillStyle = '#fbbf24';
-                  ctx.font = 'bold 11px sans-serif';
-                  ctx.fillText('Khí khổng ĐÓNG — Giữ nước tối đa', bx + 18, by + 148);
-                }
-              }
-            } else {
-              // ANIMAL ROLEPLAY RENDERING — Crisp Pixel Animals + High-Res Lighting/X-Ray
-              const foodSpec = getRoleplayFoodSprite(s.speciesId);
-              const predSpec = getRoleplayPredatorSprite(s.speciesId, animFrame);
-
-              targetsRef.current.forEach((tg) => {
-                const tx = tg.x * W;
-                const ty = tg.y * H;
-                if (tg.kind === 'food') {
-                  // Soft emerald beacon glow around pixel food
-                  const fGlow = ctx.createRadialGradient(tx, ty, 2, tx, ty, 18);
-                  fGlow.addColorStop(0, 'rgba(74, 222, 128, 0.45)');
-                  fGlow.addColorStop(1, 'rgba(74, 222, 128, 0)');
-                  ctx.fillStyle = fGlow;
-                  ctx.beginPath();
-                  ctx.arc(tx, ty, 18, 0, Math.PI * 2);
-                  ctx.fill();
-                  drawPixelSprite(ctx, `role_food_${s.speciesId}`, foodSpec, tx, ty, 2.4, {
-                    flipX: tg.vx < 0,
-                  });
-                } else {
-                  const pGlow = ctx.createRadialGradient(tx, ty, 2, tx, ty, 24);
-                  pGlow.addColorStop(0, 'rgba(244, 63, 94, 0.35)');
-                  pGlow.addColorStop(1, 'rgba(244, 63, 94, 0)');
-                  ctx.fillStyle = pGlow;
-                  ctx.beginPath();
-                  ctx.arc(tx, ty, 24, 0, Math.PI * 2);
-                  ctx.fill();
-                  drawPixelSprite(ctx, `role_pred_${s.speciesId}_${animFrame}`, predSpec, tx, ty, 2.8, {
-                    flipX: tg.vx < 0,
-                  });
-                }
-              });
-
-              const px = s.playerPos.x * W;
-              const py = s.playerPos.y * H;
-              const facingLeft = playerTargetRef.current.x < s.playerPos.x - 0.005;
-              const animalSpec = getAnimalRoleplaySprite(
-                s.speciesId as 'frog' | 'butterfly' | 'salmon' | 'polar_bear',
-                s.stageIdx,
-                animFrame
-              );
-              const pxScale = 3.2 + s.stageIdx * 0.55;
-
-              // Soft contact shadow or aura around player animal
-              ctx.fillStyle = 'rgba(2, 6, 23, 0.36)';
-              ctx.beginPath();
-              ctx.ellipse(px, py + 18, 22 + s.stageIdx * 3, 6, 0, 0, Math.PI * 2);
-              ctx.fill();
-
-              if (s.xrayMode) {
-                const xAura = ctx.createRadialGradient(px, py, 4, px, py, 44);
-                xAura.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
-                xAura.addColorStop(1, 'rgba(56, 189, 248, 0)');
-                ctx.fillStyle = xAura;
-                ctx.beginPath();
-                ctx.arc(px, py, 44, 0, Math.PI * 2);
-                ctx.fill();
-              }
-
-              drawPixelSprite(
-                ctx,
-                `role_anim_${s.speciesId}_${s.stageIdx}_${animFrame}`,
-                animalSpec,
-                px,
-                py,
-                pxScale,
-                {
-                  flipX: facingLeft,
-                  alpha: s.hidingCamo ? 0.45 : 1,
-                  xrayGlowColor: s.xrayMode ? '#38bdf8' : undefined,
-                }
-              );
-
-              // X-RAY INTERNAL ANATOMY OVERLAY FOR ANIMAL
-              if (s.xrayMode) {
-                const beat = 1 + Math.sin(t * 7) * 0.28;
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                ctx.fillStyle = '#fb7185';
-                ctx.beginPath();
-                ctx.arc(px + (facingLeft ? -4 : 4), py, 4.5 * beat, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (s.speciesId === 'frog' && s.stageIdx >= 2) {
-                  ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
-                  ctx.beginPath();
-                  ctx.ellipse(px + (facingLeft ? 5 : -5), py - 4, 6.5, 4, 0, 0, Math.PI * 2);
-                  ctx.fill();
-                  ctx.restore();
-                  ctx.fillStyle = '#e0f2fe';
-                  ctx.font = 'bold 10.5px monospace';
-                  ctx.fillText(
-                    s.stageIdx === 2 ? 'X-RAY: Mang tiêu biến → Phổi mở' : 'X-RAY: Phổi + Thở qua da ẩm',
-                    Math.max(12, px - 74),
-                    Math.max(18, py - 34)
-                  );
-                } else {
-                  ctx.restore();
-                  ctx.fillStyle = '#7dd3fc';
-                  ctx.font = 'bold 10.5px monospace';
-                  ctx.fillText(
-                    `X-RAY: ATP ${s.atp}% | O₂ ${s.oxygen}%`,
-                    Math.max(12, px - 64),
-                    Math.max(18, py - 34)
-                  );
-                }
-              }
             }
-
-            ctx.restore();
+            if (s.stomataOpen && s.isDaytime) {
+              gpuPool.spawn(
+                1.65 + (Math.random() - 0.5) * 0.15,
+                1.35,
+                0.25,
+                (Math.random() - 0.5) * 0.3,
+                0.85,
+                0,
+                0.7,
+                0.85,
+                s.xrayMode ? 0x38bdf8 : 0x4ade80
+              );
+            }
+          } else {
+            const pp = playerPosRef.current;
+            gpuPool.spawn(
+              pp.x + (Math.random() - 0.5) * 0.3,
+              pp.y,
+              pp.z + (Math.random() - 0.5) * 0.3,
+              0,
+              0.75,
+              0,
+              0.75,
+              0.9,
+              s.xrayMode ? 0xfb7185 : 0x38bdf8
+            );
           }
         }
+        gpuPool.update(dt, 0);
       }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
 
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (domain !== 'animal') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = Math.max(0.06, Math.min(0.94, (e.clientX - rect.left) / rect.width));
-    const ny = Math.max(0.16, Math.min(0.88, (e.clientY - rect.top) / rect.height));
-    playerTargetRef.current = { x: nx, y: ny };
-  };
+      sceneBundleRef.current?.update(
+        {
+          speciesId: s.speciesId,
+          domain: s.domain,
+          stageIdx: s.stageIdx,
+          stageProgress: s.stageProgress,
+          xrayMode: s.xrayMode,
+          isDaytime: s.isDaytime,
+          stomataOpen: s.stomataOpen,
+          rootAlloc: s.rootAlloc,
+          morphAdapted: s.morphAdapted,
+          pollinated: s.pollinated,
+          water: s.water,
+          atp: s.atp,
+          oxygen: s.oxygen,
+          hidingCamo: s.hidingCamo,
+          climateId: s.climate.id,
+          playerWorldPos: playerPosRef.current,
+          facingYaw: facingYawRef.current,
+        },
+        targetsRef.current,
+        elapsed
+      );
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      scheduleSyncedGlFrame(renderer, isSoftwareGl, tick, (fn) => {
+        cancelFrame = fn;
+      });
+    };
+
+    scheduleSyncedGlFrame(renderer, isSoftwareGl, tick, (fn) => {
+      cancelFrame = fn;
+    });
+
+    const onResize = () => {
+      if (!container) return;
+      const nw = container.clientWidth || 720;
+      const nh = container.clientHeight || 430;
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    if (ro) ro.observe(container);
+
+    return () => {
+      disposed = true;
+      cancelFrame();
+      ro?.disconnect();
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointerup', onPointerUp);
+      if (sceneBundleRef.current) {
+        scene.remove(sceneBundleRef.current.root);
+        disposeObjectTreeFull(sceneBundleRef.current.root);
+        sceneBundleRef.current = null;
+      }
+      vaultRef.current?.disposeAll();
+      vaultRef.current = null;
+      gpuPool.dispose();
+      controls.dispose();
+      envRT.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    };
+  }, [isSoftwareGl]);
+
+  // Rebuild 3D species & lifecycle stage model whenever speciesId or stageIdx changes
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    if (sceneBundleRef.current) {
+      scene.remove(sceneBundleRef.current.root);
+      disposeObjectTreeFull(sceneBundleRef.current.root);
+      sceneBundleRef.current = null;
+    }
+    vaultRef.current?.disposeAll();
+
+    const vault = new BioMaterialVault(4, isSoftwareGl);
+    vaultRef.current = vault;
+    const bundle = buildRoleplay3DScene(speciesId, stageIdx, vault, isSoftwareGl);
+    scene.add(bundle.root);
+    sceneBundleRef.current = bundle;
+  }, [speciesId, stageIdx, isSoftwareGl]);
 
   const activeStage = species.stages[stageIdx];
 
@@ -1114,7 +1022,7 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
               }`}
             >
               <ScanEye className="w-4 h-4" />
-              <span>{xrayMode ? 'X-Ray Sinh học: ĐANG BẬT' : 'Mở Góc nhìn X-Ray'}</span>
+              <span>{xrayMode ? 'X-Ray Giải phẫu 3D: BẬT' : 'Mở Góc nhìn X-Ray 3D'}</span>
             </button>
             <button
               type="button"
@@ -1174,38 +1082,67 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
         </div>
       </div>
 
-      {/* Main Viewport + Physiological Status + Controls */}
+      {/* Main 3D Viewport + Physiological Telemetry & Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Simulation Canvas & Physiological Gauges */}
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden">
-          <canvas
-            ref={canvasRef}
-            onClick={handleCanvasClick}
-            className={`w-full h-[360px] sm:h-[420px] block ${domain === 'animal' ? 'cursor-crosshair' : 'cursor-default'}`}
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden flex flex-col">
+          {/* Opaque 3D Studio Camera Header Strip */}
+          <div className="px-3.5 py-2 border-b border-slate-800 bg-slate-900 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-200">
+            <span className="inline-flex items-center gap-1.5 font-mono font-bold text-teal-300">
+              <Camera className="w-3.5 h-3.5" />
+              <span>Studio PBR 3D · Kéo xoay 360°</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setCameraPreset('overview')}
+                className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold cursor-pointer"
+              >
+                Tổng quan
+              </button>
+              <button
+                type="button"
+                onClick={() => setCameraPreset('closeup')}
+                className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold cursor-pointer"
+              >
+                Cận cảnh
+              </button>
+              <button
+                type="button"
+                onClick={() => setCameraPreset('xray')}
+                className="px-2 py-1 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-200 font-semibold cursor-pointer"
+              >
+                Soi X-Ray
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={mountRef}
+            className="w-full h-[380px] sm:h-[440px] bg-[#06101e] cursor-grab active:cursor-grabbing touch-none"
           />
 
-          {/* 4 Physiological Telemetry Gauges (Replaces HP!) */}
+          {/* 4 Physiological Telemetry Gauges */}
           <div className="border-t border-slate-800 bg-slate-900 p-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-slate-100">
-            <div className="rounded-lg border border-slate-800 bg-slate-950/75 p-2.5">
+            <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5">
               <div className="text-[11px] text-slate-400 flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-amber-400" /> Năng lượng ATP</div>
               <div className="text-lg font-mono font-extrabold tabular-nums text-amber-400">{atp}%</div>
               <div className="h-1.5 rounded-full bg-slate-800 mt-1 overflow-hidden">
                 <div className="h-full bg-amber-400 transition-all" style={{ width: `${atp}%` }} />
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/75 p-2.5">
+            <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5">
               <div className="text-[11px] text-slate-400 flex items-center gap-1"><Droplets className="w-3.5 h-3.5 text-sky-400" /> Lượng nước</div>
               <div className="text-lg font-mono font-extrabold tabular-nums text-sky-400">{water}%</div>
               <div className="h-1.5 rounded-full bg-slate-800 mt-1 overflow-hidden">
                 <div className="h-full bg-sky-400 transition-all" style={{ width: `${water}%` }} />
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/75 p-2.5">
+            <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5">
               <div className="text-[11px] text-slate-400 flex items-center gap-1"><Thermometer className="w-3.5 h-3.5 text-rose-400" /> Nhiệt cơ thể</div>
               <div className="text-lg font-mono font-extrabold tabular-nums text-rose-400">{bodyTemp}°C</div>
               <div className="text-[10px] font-mono text-slate-400 mt-0.5">{climate.nameVi}</div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-950/75 p-2.5">
+            <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5">
               <div className="text-[11px] text-slate-400 flex items-center gap-1"><Wind className="w-3.5 h-3.5 text-emerald-400" /> Nồng độ O₂</div>
               <div className="text-lg font-mono font-extrabold tabular-nums text-emerald-400">{oxygen}%</div>
               <div className="h-1.5 rounded-full bg-slate-800 mt-1 overflow-hidden">
@@ -1215,9 +1152,8 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
           </div>
         </div>
 
-        {/* Right: Lifecycle Stage, Roleplay Actions & Cause-Effect Diagnostic */}
+        {/* Right: Lifecycle Stage, Roleplay Actions, Clicked Part Info & Diagnostic */}
         <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
-          {/* Current Lifecycle Stage Card */}
           <div className="rounded-xl border border-teal-500/35 bg-teal-500/10 p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-mono font-bold text-teal-700 dark:text-teal-300 uppercase">
@@ -1248,7 +1184,6 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
             </button>
           </div>
 
-          {/* Domain-specific Physiology / Behavior Controls */}
           {domain === 'plant' ? (
             <div className="space-y-3 text-xs">
               <div className="flex flex-wrap gap-2">
@@ -1312,7 +1247,7 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
           ) : (
             <div className="space-y-2.5 text-xs">
               <div className="rounded-lg bg-slate-100 dark:bg-slate-800/70 p-2.5 text-slate-700 dark:text-slate-300">
-                Nhấp trực tiếp vào màn hình mô phỏng để di chuyển, tìm thức ăn (+ATP) và né tránh thiên địch.
+                Nhấp trực tiếp lên nền địa hình 3D để di chuyển săn thức ăn (+ATP) và né tránh thiên địch; nhấp vào cơ thể để soi giải phẫu.
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -1339,7 +1274,16 @@ export const OrganismRoleplaySandbox: React.FC<{ isEn?: boolean }> = () => {
             </div>
           )}
 
-          {/* Cause & Effect Explanation Box */}
+          {inspectedPart && (
+            <div className="rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-3 text-xs space-y-1">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-cyan-600 dark:text-cyan-300 font-bold">
+                Bộ phận vừa chạm · {inspectedPart.systemVi}
+              </div>
+              <div className="font-extrabold text-slate-900 dark:text-white">{inspectedPart.nameVi}</div>
+              <p className="text-slate-700 dark:text-slate-200 leading-relaxed">{inspectedPart.detailVi}</p>
+            </div>
+          )}
+
           <div
             className={`rounded-xl border p-3 text-xs space-y-1 ${
               causeAlert.level === 'warn'

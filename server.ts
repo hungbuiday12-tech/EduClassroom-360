@@ -697,12 +697,26 @@ interface ForumLessonAttachmentRecord {
   openSim?: boolean;
 }
 
+interface ForumGroupMemberRecord {
+  uid: string;
+  username?: string;
+  displayName: string;
+  email?: string;
+  role: 'student' | 'teacher' | 'admin';
+  isDefaultAdmin?: boolean;
+  joinedAt?: string;
+}
+
 interface ForumGroupRecord {
   id: string;
   name: string;
   description: string;
   subject: ForumSubjectServer;
   isMandatoryAdminGroup: boolean;
+  defaultAdminIncluded?: boolean;
+  adminIds?: string[];
+  memberIds?: string[];
+  members?: ForumGroupMemberRecord[];
   creatorId: string;
   creatorName: string;
   creatorUsername?: string;
@@ -767,6 +781,8 @@ export interface ForumPostCommentServer {
   createdAt: string;
 }
 
+export type ForumPostApprovalStatusServer = 'pending' | 'approved' | 'rejected';
+
 export interface ForumFeedPostServer {
   id: string;
   authorId: string;
@@ -786,6 +802,10 @@ export interface ForumFeedPostServer {
   comments: ForumPostCommentServer[];
   tryCount: number;
   isPinned?: boolean;
+  approvalStatus?: ForumPostApprovalStatusServer;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  rejectionReason?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -1233,6 +1253,42 @@ function ensureMandatoryAdminGroup(data: ForumDatabase): ForumDatabase {
     }
   }
 
+  const defaultAdminMember: ForumGroupMemberRecord = {
+    uid: 'admin_synapse',
+    username: 'Synapse',
+    displayName: 'Synapse',
+    email: FORUM_ADMIN_EMAIL,
+    role: 'admin',
+    isDefaultAdmin: true
+  };
+
+  data.groups = data.groups.map((g) => {
+    const baseAdminIds = Array.isArray(g.adminIds) ? g.adminIds : [];
+    const baseMemberIds = Array.isArray(g.memberIds) ? g.memberIds : [];
+    const baseMembers = Array.isArray(g.members) ? [...g.members] : [];
+    const adminIds = Array.from(new Set(['admin_synapse', ...baseAdminIds]));
+    const memberIds = Array.from(new Set(['admin_synapse', g.creatorId, ...baseMemberIds].filter(Boolean)));
+    if (!baseMembers.some((m) => m.uid === 'admin_synapse' || m.email === FORUM_ADMIN_EMAIL)) {
+      baseMembers.unshift({ ...defaultAdminMember, joinedAt: g.createdAt });
+    }
+    if (g.creatorId && g.creatorId !== 'admin_synapse' && !baseMembers.some((m) => m.uid === g.creatorId)) {
+      baseMembers.push({
+        uid: g.creatorId,
+        username: g.creatorUsername,
+        displayName: g.creatorName,
+        role: 'student',
+        joinedAt: g.createdAt
+      });
+    }
+    return {
+      ...g,
+      defaultAdminIncluded: true,
+      adminIds,
+      memberIds,
+      members: baseMembers
+    };
+  });
+
   data.messages = data.messages.map((m) => {
     if (m.id === 'msg_seed_admin_1') {
       return seed.messages[0];
@@ -1250,14 +1306,23 @@ function ensureMandatoryAdminGroup(data: ForumDatabase): ForumDatabase {
   });
 
   if (!Array.isArray(data.posts) || data.posts.length === 0) {
-    data.posts = seed.posts;
+    data.posts = seed.posts.map((p) => ({
+      ...p,
+      approvalStatus: 'approved',
+      reviewedBy: 'Synapse',
+      reviewedAt: p.createdAt
+    }));
   } else {
     data.posts = data.posts.map((p) => ({
       ...p,
       reactions: p.reactions && typeof p.reactions === 'object' ? p.reactions : {},
       comments: Array.isArray(p.comments) ? p.comments : [],
       commentsCount: Array.isArray(p.comments) ? p.comments.length : Number(p.commentsCount || 0),
-      tryCount: Number(p.tryCount || 0)
+      tryCount: Number(p.tryCount || 0),
+      approvalStatus:
+        p.approvalStatus === 'pending' || p.approvalStatus === 'rejected' || p.approvalStatus === 'approved'
+          ? p.approvalStatus
+          : 'approved'
     }));
   }
 
@@ -1397,17 +1462,45 @@ app.post('/api/forum/groups', (req: Request, res: Response) => {
   const cleanGradeFocus = gradeFocus ? String(gradeFocus).trim().slice(0, 24) : undefined;
 
   const nowIso = new Date().toISOString();
+  const cleanCreatorId = String(creatorId).slice(0, 128);
+  const cleanCreatorName = String(creatorName).slice(0, 100);
+  const cleanCreatorUsername = creatorUsername ? String(creatorUsername).slice(0, 40) : undefined;
   const record: ForumGroupRecord = {
     id: cleanId,
     name: cleanName,
     description: cleanDesc,
     subject: cleanSubject,
     isMandatoryAdminGroup: false,
-    creatorId: String(creatorId).slice(0, 128),
-    creatorName: String(creatorName).slice(0, 100),
-    creatorUsername: creatorUsername ? String(creatorUsername).slice(0, 40) : undefined,
+    defaultAdminIncluded: true,
+    adminIds: ['admin_synapse'],
+    memberIds: Array.from(new Set([cleanCreatorId, 'admin_synapse'])),
+    members: [
+      {
+        uid: 'admin_synapse',
+        username: 'Synapse',
+        displayName: 'Synapse',
+        email: FORUM_ADMIN_EMAIL,
+        role: 'admin',
+        isDefaultAdmin: true,
+        joinedAt: nowIso
+      },
+      ...(cleanCreatorId !== 'admin_synapse'
+        ? [
+            {
+              uid: cleanCreatorId,
+              username: cleanCreatorUsername,
+              displayName: cleanCreatorName,
+              role: 'student' as const,
+              joinedAt: nowIso
+            }
+          ]
+        : [])
+    ],
+    creatorId: cleanCreatorId,
+    creatorName: cleanCreatorName,
+    creatorUsername: cleanCreatorUsername,
     messageCount: 0,
-    lastMessagePreview: 'Nhóm vừa được tạo · Hãy gửi tin nhắn đầu tiên!',
+    lastMessagePreview: 'Nhóm đã sẵn sàng · Admin Synapse mặc định quản lí nội dung cùng bạn!',
     lastMessageAt: nowIso,
     ...(sanitizedTags && sanitizedTags.length > 0 ? { topicTags: sanitizedTags } : {}),
     ...(cleanGradeFocus ? { gradeFocus: cleanGradeFocus } : {}),
@@ -1972,12 +2065,29 @@ function sanitizeFeedAttachment(raw: any): ForumExperienceAttachmentServer | und
 }
 
 app.get('/api/forum/posts', (req: Request, res: Response) => {
-  const posts = sortFeedPostsForClient(Array.isArray(forumDb.posts) ? forumDb.posts : []);
+  const cleanUserId = String(req.query.userId || '').trim();
+  const cleanUserEmail = String(req.query.userEmail || '').trim();
+  const isAdmin = isForumAdminIdentity(cleanUserEmail);
+  const allPosts = sortFeedPostsForClient(Array.isArray(forumDb.posts) ? forumDb.posts : []);
+  const pendingCount = allPosts.filter((p) => p.approvalStatus === 'pending').length;
+
+  const visiblePosts = allPosts.filter((p) => {
+    const status = p.approvalStatus || 'approved';
+    if (status === 'approved') return true;
+    if (isAdmin) return true;
+    return Boolean(cleanUserId && p.authorId === cleanUserId);
+  });
+
   const officialNotices = forumDb.messages
     .filter((m) => m.groupId === MANDATORY_ADMIN_GROUP_ID)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 10);
-  return res.json({ posts, officialNotices });
+
+  return res.json({
+    posts: visiblePosts,
+    officialNotices,
+    pendingCount: isAdmin ? pendingCount : 0
+  });
 });
 
 app.post('/api/forum/posts', (req: Request, res: Response) => {
@@ -2048,6 +2158,7 @@ app.post('/api/forum/posts', (req: Request, res: Response) => {
     : `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
   const nowIso = new Date().toISOString();
+  const approvalStatus: ForumPostApprovalStatusServer = isAdminSender ? 'approved' : 'pending';
   const record: ForumFeedPostServer = {
     id: postId,
     authorId: String(authorId).slice(0, 128),
@@ -2075,6 +2186,8 @@ app.post('/api/forum/posts', (req: Request, res: Response) => {
     comments: [],
     tryCount: 0,
     isPinned: isAdminSender && Boolean(isPinned),
+    approvalStatus,
+    ...(isAdminSender ? { reviewedBy: 'Synapse', reviewedAt: nowIso } : {}),
     createdAt: nowIso
   };
 
@@ -2083,7 +2196,41 @@ app.post('/api/forum/posts', (req: Request, res: Response) => {
   saveForumDb(forumDb);
   broadcastForumEvent({ type: 'forum:post_created', post: record });
 
-  return res.status(201).json({ success: true, post: record });
+  return res.status(201).json({
+    success: true,
+    post: record,
+    requiresApproval: approvalStatus === 'pending'
+  });
+});
+
+app.post('/api/forum/posts/:postId/review', (req: Request, res: Response) => {
+  const postId = String(req.params.postId || '').trim();
+  const { userId, userEmail, decision, reason } = req.body || {};
+  if (!userId || !isForumAdminIdentity(userEmail)) {
+    return res.status(403).json({
+      error: 'Chỉ tài khoản Admin Synapse mới có quyền phê duyệt bài đăng lên Bảng tin.'
+    });
+  }
+
+  const target = (forumDb.posts || []).find((p) => p.id === postId);
+  if (!target) {
+    return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
+  }
+
+  const nextStatus: ForumPostApprovalStatusServer = decision === 'reject' ? 'rejected' : 'approved';
+  const nowIso = new Date().toISOString();
+  target.approvalStatus = nextStatus;
+  target.reviewedBy = 'Synapse';
+  target.reviewedAt = nowIso;
+  target.rejectionReason =
+    nextStatus === 'rejected'
+      ? String(reason || 'Nội dung chưa phù hợp với quy định bảng tin học tập.').trim().slice(0, 300)
+      : undefined;
+  target.updatedAt = nowIso;
+
+  saveForumDb(forumDb);
+  broadcastForumEvent({ type: 'forum:post_updated', post: target });
+  return res.json({ success: true, post: target });
 });
 
 app.patch('/api/forum/posts/:postId', (req: Request, res: Response) => {
@@ -2141,6 +2288,11 @@ app.patch('/api/forum/posts/:postId', (req: Request, res: Response) => {
     target.gradeTag = gradeTag.trim().slice(0, 32) || undefined;
   }
 
+  if (!isAdmin && target.approvalStatus === 'rejected') {
+    target.approvalStatus = 'pending';
+    target.rejectionReason = undefined;
+  }
+
   target.updatedAt = new Date().toISOString();
   saveForumDb(forumDb);
   broadcastForumEvent({ type: 'forum:post_updated', post: target });
@@ -2189,6 +2341,9 @@ app.post('/api/forum/posts/:postId/react', (req: Request, res: Response) => {
   if (!target) {
     return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
   }
+  if (target.approvalStatus && target.approvalStatus !== 'approved') {
+    return res.status(403).json({ error: 'Bài viết đang chờ Admin Synapse phê duyệt.' });
+  }
 
   const nextReactions: Record<string, string[]> = { ...(target.reactions || {}) };
   const current = Array.isArray(nextReactions[cleanEmoji]) ? [...nextReactions[cleanEmoji]] : [];
@@ -2216,6 +2371,9 @@ app.post('/api/forum/posts/:postId/pin', (req: Request, res: Response) => {
   if (!target) {
     return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
   }
+  if (target.approvalStatus && target.approvalStatus !== 'approved') {
+    return res.status(403).json({ error: 'Cần phê duyệt bài viết trước khi ghim lên đầu Bảng tin.' });
+  }
 
   target.isPinned = !target.isPinned;
   target.updatedAt = new Date().toISOString();
@@ -2229,6 +2387,9 @@ app.post('/api/forum/posts/:postId/try', (req: Request, res: Response) => {
   const target = (forumDb.posts || []).find((p) => p.id === postId);
   if (!target) {
     return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
+  }
+  if (target.approvalStatus && target.approvalStatus !== 'approved') {
+    return res.json({ success: true, post: target });
   }
   target.tryCount = Number(target.tryCount || 0) + 1;
   saveForumDb(forumDb);
@@ -2247,6 +2408,9 @@ app.post('/api/forum/posts/:postId/comments', (req: Request, res: Response) => {
   const target = (forumDb.posts || []).find((p) => p.id === postId);
   if (!target) {
     return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
+  }
+  if (target.approvalStatus && target.approvalStatus !== 'approved') {
+    return res.status(403).json({ error: 'Bài viết đang chờ Admin Synapse phê duyệt trước khi bình luận.' });
   }
 
   const cleanContent = String(content || '').trim();
@@ -2902,7 +3066,7 @@ function buildTutorSystemInstruction(
   subjKey: 'math' | 'physics' | 'chemistry' | 'biology' | 'cs',
   modeKey: 'explain_no_answer' | 'full_solution' | 'diagnostic_roadmap',
   isEn: boolean,
-  context?: { topicTitle?: string; grade?: string; problemStatement?: string }
+  context?: { topicTitle?: string; grade?: string; problemStatement?: string; autoDiagram?: boolean }
 ): string {
   const persona =
     subjKey === 'math'
@@ -2956,7 +3120,7 @@ function buildTutorSystemInstruction(
 - TUYỆT ĐỐI KHÔNG viết dồn toàn bộ lời giải thành một đoạn văn dài liền mạch.
 - Chia câu trả lời thành các phần rõ ràng bằng tiêu đề Markdown \`### \` (ví dụ: \`### 🎯 Ý tưởng chính\`, \`### 📐 Công thức / Thuật toán\`, \`### 🔹 Các bước thực hiện\`, \`### ✅ Kết luận & Lưu ý\`).
 - Giữa các phần và các đoạn PHẢI có một dòng trống. Mỗi đoạn văn tối đa 2–3 câu ngắn gọn.
-- Các bước tính toán hoặc luận điểm BẮT BUỘC xuống dòng theo danh sách đánh số (\`1. \`, \`2. \`, ...) hoặc gạch đầu dòng (\`- \`), mỗi bước một dòng riêng.
+- Các bước tính toán hoặc luận điểm BẮT BUỘC xuống dòng theo danh sách đánh số (\`1. \`, \`2. \`), mỗi bước một dòng riêng.
 - Các phương trình/biểu thức biến đổi quan trọng đặt trên dòng riêng trong khối \`$$...$$\`; mã nguồn đặt trong \`\`\`cpp hoặc \`\`\`python.`;
 
   const formattingRuleEn = `MANDATORY PRESENTATION RULES (FOR EASY READING):
@@ -2965,6 +3129,46 @@ function buildTutorSystemInstruction(
 - Leave blank lines between sections and keep paragraphs to 2–3 short sentences max.
 - Put each reasoning step or point on its own numbered (\`1. \`, \`2. \`) or bulleted (\`- \`) line.
 - Put key equations in standalone \`$$...$$\` blocks and code in fenced \`\`\`cpp / \`\`\`python blocks.`;
+
+  const autoDiagramEnabled = context?.autoDiagram !== false;
+  const autoDiagramRuleVi = autoDiagramEnabled
+    ? `QUY TẮC TỰ ĐỘNG VẼ HÌNH 2D MINH HỌA (BẮT BUỘC KHI BÀI CẦN HÌNH):
+- Nếu bài toán là **Toán Hình học** (tam giác, đường tròn, tứ giác, hình chóp/lăng trụ chiếu 2D, đường cao, tiếp tuyến, quỹ tích, tọa độ Oxy, đồ thị hàm số $y=f(x)$) HOẶC các môn khác cần hình minh họa trực quan (**Vật Lí**: sơ đồ véc-tơ lực, mặt phẳng nghiêng, ròng rọc, ném xiên, thấu kính–tia sáng, mạch điện; **Hóa Học**: dụng cụ ống nghiệm/bình chuẩn độ, pin điện hóa, sơ đồ chuyển hóa/năng lượng; **Sinh Học**: phả hệ, sơ đồ lai/lưới Punnett, tế bào/ADN; **Tin Học**: đồ thị đỉnh-cạnh, cây nhị phân, mảng/DP, lưu đồ) — hoặc khi học sinh yêu cầu vẽ hình — BẮT BUỘC chèn NGAY 1 khối \`\`\`diagram2d chứa JSON hợp lệ ngay sau phần tóm tắt đề!
+- Hệ tọa độ dùng chung chuẩn Descartes: \`+x\` sang PHẢI, \`+y\` hướng LÊN TRÊN. Không dùng comment // hay dấu phẩy thừa cuối JSON.
+- Schema JSON được hỗ trợ (chỉ ghi các trường cần dùng):
+\`\`\`diagram2d
+{
+  "title": "Tam giác ABC vuông tại A, đường cao AH",
+  "subtitle": "Minh họa hình học chuẩn tọa độ 2D",
+  "subject": "math",
+  "axes": { "show": false, "grid": true },
+  "points": [
+    { "id": "A", "x": 0, "y": 3, "label": "A", "labelPos": "top", "color": "#38bdf8" },
+    { "id": "B", "x": -2, "y": 0, "label": "B", "labelPos": "bl" },
+    { "id": "C", "x": 4.5, "y": 0, "label": "C", "labelPos": "br" },
+    { "id": "H", "x": 0, "y": 0, "label": "H", "labelPos": "bottom", "color": "#fbbf24" }
+  ],
+  "polygons": [{ "points": ["A", "B", "C"], "fill": "#38bdf8", "fillOpacity": 0.12, "stroke": "#38bdf8" }],
+  "segments": [
+    { "from": "A", "to": "H", "style": "dashed", "color": "#fbbf24", "label": "h" }
+  ],
+  "rightAngles": [
+    { "vertex": "A", "p1": "B", "p2": "C" },
+    { "vertex": "H", "p1": "A", "p2": "C" }
+  ]
+}
+\`\`\`
+- Các thuộc tính khác khi cần: \`"vectors": [{"from":"O","to":[2,0],"color":"#f59e0b","label":"F"}]\`, \`"circles": [{"center":"O","r":3,"stroke":"#22d3ee","label":"(O)"}]\`, \`"arcs": [{"center":"B","r":0.8,"startDeg":0,"endDeg":56,"label":"α"}]\`, \`"functions": [{"expr":"x^2 - 2*x - 3","xMin":-3,"xMax":5,"color":"#38bdf8","label":"y = x^2-2x-3"}]\`, \`"curves": [{"points":[[0,0],[2,3],[4,0]],"smooth":true,"stroke":"#34d399","arrowEnd":true}]\`, \`"boxes": [{"x":0,"y":2,"w":2.2,"h":1.1,"shape":"rounded","label":"Node","sublabel":"val"}]\`, \`"texts": [{"x":0,"y":-1,"text":"Chú thích","color":"#e2e8f0"}]\`.
+- Lưu ý Toán hình: tính đúng tọa độ hình học (ví dụ trực tâm, trọng tâm, chân đường cao, tiếp điểm, tâm đường tròn ngoại tiếp) để hình vẽ khớp hoàn toàn với giả thiết bài toán! Không vẽ minh họa trong chế độ \`explain_no_answer\` làm lộ đáp án số nếu đề hỏi tìm tọa độ/giá trị cuối — chỉ vẽ giả thiết ban đầu.`
+    : '';
+
+  const autoDiagramRuleEn = autoDiagramEnabled
+    ? `AUTOMATIC 2D DIAGRAM GENERATION RULE (MANDATORY WHEN VISUALIZATION HELPS):
+- Whenever the problem involves **Geometry** (triangles, circles, quadrilaterals, 2D-projected 3D solids/pyramids, altitudes, tangents, coordinate Oxy, function graphs $y=f(x)$) OR **Physics** (force vectors, inclined planes, pulleys, projectiles, lenses/rays, circuits), **Chemistry** (apparatus/beakers, electrochemical cells, reaction pathways/energy diagrams), **Biology** (pedigrees, Punnett grids, cell/DNA schematic), or **CS** (graphs, binary trees, DP tables, flowcharts) — ALWAYS include 1 clean \`\`\`diagram2d fenced JSON block right after the problem summary!
+- Standard Cartesian axes: \`+x\` RIGHT, \`+y\` UP. Valid strict JSON only (no comments, no trailing commas).
+- Supported keys: \`title\`, \`subtitle\`, \`subject\` (\`math|physics|chemistry|biology|cs\`), \`axes\` (\`{show, grid, xLabel, yLabel, xMin, xMax, yMin, yMax}\`), \`points\` (\`[{id,x,y,label,labelPos,color,hollow}]\`), \`polygons\`, \`segments\` (\`{from,to,style:'solid'|'dashed'|'dotted',color,label,tickMarks}\`), \`vectors\`, \`circles\`, \`arcs\` (\`{center,r,startDeg,endDeg,label}\`), \`rightAngles\` (\`{vertex,p1,p2}\`), \`functions\` (\`{expr,xMin,xMax,color,label}\`), \`curves\` (\`{points,smooth,stroke,arrowEnd,label}\`), \`boxes\` (\`{x,y,w,h,shape:'rect'|'rounded'|'diamond'|'ellipse'|'beaker',label,sublabel}\`), \`texts\`.
+- Compute mathematically accurate vertex/altitude/tangent coordinates so the figure faithfully matches the problem constraints.`
+    : '';
 
   const contextLines = [
     context?.topicTitle ? `Chủ đề / Bài học hiện tại: ${context.topicTitle}` : '',
@@ -3045,6 +3249,7 @@ Act as a senior academic mentor for ${subjKey.toUpperCase()}. Evaluate strengths
     persona,
     isEn ? domainFocusEn : domainFocusVi,
     modeRules,
+    isEn ? autoDiagramRuleEn : autoDiagramRuleVi,
     isEn ? formattingRuleEn : formattingRuleVi,
     isEn ? katexRuleEn : katexRuleVi,
     contextLines ? `\n[Ngữ cảnh bài học hiện tại]\n${contextLines}` : ''

@@ -1042,7 +1042,7 @@ export const BackgroundProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return 'smooth';
   });
 
-  // Always start on Crisp White Dynamic ('white_breeze') on first visit for instant boot
+  // Default to dark constellations theme on first visit
   const [bgStyle, setBgStyleState] = useState<BackgroundStyle>(() => {
     try {
       const saved = localStorage.getItem(BG_STYLE_STORAGE_KEY) as BackgroundStyle | null;
@@ -1050,7 +1050,7 @@ export const BackgroundProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return saved;
       }
     } catch {}
-    return 'white_breeze';
+    return 'constellations';
   });
 
   const [fontPreset, setFontPresetState] = useState<FontPresetId>(() => {

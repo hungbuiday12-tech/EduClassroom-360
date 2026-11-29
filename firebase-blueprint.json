@@ -246,6 +246,9 @@
           "enum": ["announcements", "general", "math", "physics", "chemistry", "biology", "cs", "exams"]
         },
         "isMandatoryAdminGroup": { "type": "boolean" },
+        "defaultAdminIncluded": { "type": "boolean" },
+        "adminIds": { "type": "array", "description": "Admin UIDs managing the group (always includes admin_synapse)" },
+        "memberIds": { "type": "array", "description": "Member UIDs inside the group (always includes admin_synapse)" },
         "creatorId": { "type": "string", "maxLength": 128 },
         "creatorName": { "type": "string", "maxLength": 100 },
         "creatorUsername": { "type": "string", "maxLength": 40 },
@@ -317,6 +320,10 @@
         "commentsCount": { "type": "number" },
         "tryCount": { "type": "number" },
         "isPinned": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 100 },
+        "reviewedAt": { "type": "string", "maxLength": 64 },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
         "createdAt": { "type": "string", "maxLength": 64 },
         "updatedAt": { "type": "string", "maxLength": 64 }
       },

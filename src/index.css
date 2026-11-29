@@ -4261,6 +4261,34 @@ html[data-synapse-premium="true"] .premium-grand-card {
   50% { transform: translate3d(0, -4px, 0) rotate(-3deg); }
 }
 
+@keyframes synfox-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -3.5px, 0) rotate(1.5deg); }
+}
+
+@keyframes synfox-fever {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  25% { transform: translate3d(0, -6px, 0) scale(1.04) rotate(-3deg); }
+  75% { transform: translate3d(0, -4px, 0) scale(1.03) rotate(3deg); }
+}
+
+@keyframes synfox-tail-wag {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-8deg); }
+  70% { transform: rotate(6deg); }
+}
+
+@keyframes synfox-ear-twitch {
+  0%, 84%, 100% { transform: rotate(0deg); }
+  88% { transform: rotate(-6deg); }
+  93% { transform: rotate(4deg); }
+}
+
+@keyframes synfox-eye-blink {
+  0%, 91%, 97%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.12); }
+}
+
 .typing-pop-float {
   animation: typing-pop-float 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
@@ -4277,6 +4305,34 @@ html[data-synapse-premium="true"] .premium-grand-card {
 .parroto-mascot-flap {
   animation: parroto-flap 1.2s ease-in-out infinite;
   will-change: transform;
+}
+
+.synfox-mascot-bob {
+  animation: synfox-bob 2.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.synfox-mascot-fever {
+  animation: synfox-fever 0.72s ease-in-out infinite;
+  will-change: transform;
+}
+
+.synfox-tail-wag {
+  transform-box: fill-box;
+  transform-origin: 85% 88%;
+  animation: synfox-tail-wag 2.1s ease-in-out infinite;
+}
+
+.synfox-ear-twitch {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: synfox-ear-twitch 3.8s ease-in-out infinite;
+}
+
+.synfox-eye-blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: synfox-eye-blink 4.4s ease-in-out infinite;
 }
 
 @keyframes typing-banner-slide {
@@ -4305,6 +4361,11 @@ html[data-synapse-premium="true"] .premium-grand-card {
   .typing-caret-pulse,
   .typing-shake-x,
   .parroto-mascot-flap,
+  .synfox-mascot-bob,
+  .synfox-mascot-fever,
+  .synfox-tail-wag,
+  .synfox-ear-twitch,
+  .synfox-eye-blink,
   .typing-banner-slide,
   .credibility-cover-frame::before,
   .grade-card-frame::before,

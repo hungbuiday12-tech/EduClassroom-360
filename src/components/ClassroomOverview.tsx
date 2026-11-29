@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { LiveMeetShowcaseCard } from './meet/LiveMeetShowcaseCard';
+import { SynFoxMascot } from './common/SynFoxMascot';
 import { AITutorMode, SubjectType } from '../types';
 import {
   Compass,
@@ -523,73 +524,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
     localStorage.setItem('edusim_notes', JSON.stringify(updated));
   };
 
-  const aiCards = [
-    {
-      subj: 'math' as const,
-      shortcut: isEn ? 'Left Ctrl+D' : 'Ctrl(trái)+D',
-      title: isEn ? 'Syn AI Pro · Math' : 'Syn AI Pro · Toán',
-      sub: isEn
-        ? 'Algebra · Calculus · Plane & Oxyz 3D Geometry'
-        : 'Đại số · Giải tích · Hình học & Oxyz 3D',
-      accent:
-        'border-sky-200/90 dark:border-sky-500/25 bg-sky-50/55 dark:bg-sky-950/25',
-      badge: 'bg-blue-600 text-white shadow-sm',
-      btn: 'hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-950/50 text-blue-700 dark:text-sky-300',
-      icon: <Compass className="w-4 h-4" />
-    },
-    {
-      subj: 'physics' as const,
-      shortcut: isEn ? 'Left Ctrl+F' : 'Ctrl(trái)+F',
-      title: isEn ? 'Syn AI Pro · Physics' : 'Syn AI Pro · Vật lí',
-      sub: isEn
-        ? 'Mechanics · Thermodynamics · RLC · Waves & Nuclear'
-        : 'Cơ · Nhiệt · Điện RLC · Sóng & Hạt nhân',
-      accent:
-        'border-amber-200/90 dark:border-amber-500/25 bg-amber-50/55 dark:bg-amber-950/20',
-      badge: 'bg-amber-500 text-slate-950 shadow-sm',
-      btn: 'hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 text-amber-800 dark:text-amber-300',
-      icon: <Zap className="w-4 h-4" />
-    },
-    {
-      subj: 'chemistry' as const,
-      shortcut: isEn ? 'Left Ctrl+H' : 'Ctrl(trái)+H',
-      title: isEn ? 'Syn AI Pro · Chem' : 'Syn AI Pro · Hóa học',
-      sub: isEn
-        ? 'Redox · Equilibrium · Titration · Electrochem · Organic'
-        : 'Oxi hóa khử · Cân bằng · Chuẩn độ · Điện hóa · Hữu cơ',
-      accent:
-        'border-violet-200/90 dark:border-violet-500/25 bg-violet-50/55 dark:bg-violet-950/20',
-      badge: 'bg-violet-600 text-white shadow-sm',
-      btn: 'hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/50 text-violet-700 dark:text-violet-300',
-      icon: <FlaskConical className="w-4 h-4" />
-    },
-    {
-      subj: 'biology' as const,
-      shortcut: isEn ? 'Left Ctrl+B' : 'Ctrl(trái)+B',
-      title: isEn ? 'Syn AI Pro · Bio' : 'Syn AI Pro · Sinh học',
-      sub: isEn
-        ? 'Cell Atlas · DNA/CRISPR · Genetics · Physiology & Ecology'
-        : 'Tế bào · ADN/CRISPR · Di truyền · Sinh lí & Sinh thái',
-      accent:
-        'border-teal-200/90 dark:border-teal-500/25 bg-teal-50/55 dark:bg-teal-950/20',
-      badge: 'bg-teal-600 text-white shadow-sm',
-      btn: 'hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/50 text-teal-700 dark:text-teal-300',
-      icon: <Dna className="w-4 h-4" />
-    },
-    {
-      subj: 'cs' as const,
-      shortcut: isEn ? 'Left Ctrl+G' : 'Ctrl(trái)+G',
-      title: isEn ? 'Syn AI Pro · Code' : 'Syn AI Pro · Tin học',
-      sub: isEn
-        ? 'Competitive Algorithms · C++20 · Python 3 · Debug'
-        : 'Thuật toán CP · C++20 · Python 3 · Debug',
-      accent:
-        'border-emerald-200/90 dark:border-emerald-500/25 bg-emerald-50/55 dark:bg-emerald-950/20',
-      badge: 'bg-emerald-600 text-white shadow-sm',
-      btn: 'hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300',
-      icon: <Code2 className="w-4 h-4" />
-    }
-  ];
+  const [selectedAiContext, setSelectedAiContext] = useState<'math' | 'physics' | 'chemistry' | 'biology' | 'cs'>('math');
 
   const aiModes: {
     mode: 'explain_no_answer' | 'full_solution' | 'diagnostic_roadmap' | 'motion_reel';
@@ -627,12 +562,28 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
       {/* FRAMELESS BLENDED HERO STAGE: Typography floats directly over the animated scene */}
       <section className="relative bg-transparent border-0 shadow-none px-2 sm:px-6 pt-4 pb-8 sm:pt-8 sm:pb-12">
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
-          <div className="text-xs sm:text-sm font-semibold tracking-wider text-accent-gradient hero-blend-shadow">
-            {t(
-              'overview.badge',
-              'Học viện STEM Liên thông Lớp 6 – 12 · Tích Hợp Lab 3D/4D & Syn AI Pro 5 Môn',
-              'Interactive Grades 6–12 STEM Academy · Subject 3D/4D Labs & Unified Syn AI Pro'
-            )}
+          <div className="flex justify-center">
+            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-orange-500/10 border border-orange-400/35">
+              <SynFoxMascot
+                mood="happy"
+                prop="orb"
+                sizeClass="w-12 h-12"
+                interactive={true}
+                title="Cáo SynFox"
+              />
+              <div className="text-left">
+                <div className="text-[10px] font-mono font-extrabold uppercase tracking-wider text-orange-500 dark:text-amber-300">
+                  SYNFox · LINH VẬT CÁO CHỦ ĐẠO
+                </div>
+                <div className="text-xs sm:text-sm font-semibold tracking-wider text-accent-gradient hero-blend-shadow">
+                  {t(
+                    'overview.badge',
+                    'Học viện STEM Liên thông Lớp 6 – 12 · Tích Hợp Lab 3D/4D & SynFox 5 Môn',
+                    'Interactive Grades 6–12 STEM Academy · Subject 3D/4D Labs & Unified SynFox AI'
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
 
           <CursorDodgeText
@@ -1485,8 +1436,8 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
               </div>
               <p className="text-[11px] text-slate-300 mt-1">
                 {isEn
-                  ? 'Control lectures, switch 3D labs, launch Syn AI Pro & adjust simulation parameters hands-free with natural Vietnamese/English voice commands (Alt+Space).'
-                  : 'Ra lệnh bằng giọng nói tiếng Việt/Anh tự nhiên để mở bài giảng, chuyển phòng thí nghiệm 3D, kích hoạt Syn AI Pro & điều khiển mô phỏng hoàn toàn rảnh tay (Alt+Space).'}
+                  ? 'Control lectures, switch 3D labs, launch SynFox AI & adjust simulation parameters hands-free with natural Vietnamese/English voice commands (Alt+Space).'
+                  : 'Ra lệnh bằng giọng nói tiếng Việt/Anh tự nhiên để mở bài giảng, chuyển phòng thí nghiệm 3D, kích hoạt SynFox AI & điều khiển mô phỏng hoàn toàn rảnh tay (Alt+Space).'}
               </p>
             </div>
             <ArrowRight className="w-4 h-4 text-amber-300 shrink-0" />
@@ -2077,12 +2028,12 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 <Sparkles className="w-6 h-6 icon-anim-star" />
               </div>
               <h3 className="font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
-                {isEn ? 'Syn AI Pro · Live Co-Pilot & Syn Reel (5 Subjects)' : 'Syn AI Pro · Live Co-Pilot & Syn Reel (Cả 5 Môn)'}
+                {isEn ? 'SynFox · Live Co-Pilot & Syn Reel (5 Subjects)' : 'SynFox · Live Co-Pilot & Syn Reel (Cả 5 Môn)'}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isEn
-                  ? 'One unified Syn AI Pro engine serving Math, Physics, Chemistry, Biology & CS with Live Screen/Canvas Vision, Voice Barge-In, 3-Layer Solve & Syn Reel 3B1B Video.'
-                  : 'Một trợ lý Syn AI Pro duy nhất phục vụ cả 5 môn (Toán · Lí · Hóa · Sinh · Tin), tích hợp Mắt Thần Co-Pilot, ngắt lời Voice Barge-In, Giải 3 tầng & Syn Reel Video 3B1B.'}
+                  ? 'One unified SynFox AI engine serving Math, Physics, Chemistry, Biology & CS with Live Screen/Canvas Vision, Voice Barge-In, 3-Layer Solve & Syn Reel 3B1B Video.'
+                  : 'Một trợ lý SynFox duy nhất phục vụ cả 5 môn (Toán · Lí · Hóa · Sinh · Tin), tích hợp Mắt Thần Co-Pilot, ngắt lời Voice Barge-In, Giải 3 tầng & Syn Reel Video 3B1B.'}
               </p>
             </div>
 
@@ -2097,7 +2048,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 className="cs-deck-btn w-full px-5 py-3 rounded bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 text-white text-sm font-semibold shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 icon-anim-star" />
-                <span>{t('overview.openTutor', 'Mở Syn AI Pro (5 Môn) & Syn Reel', 'Launch Syn AI Pro & Syn Reel')}</span>
+                <span>{t('overview.openTutor', 'Mở SynFox AI (5 Môn) & Syn Reel', 'Launch SynFox & Syn Reel')}</span>
                 <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
               </button>
             </div>
@@ -2106,115 +2057,109 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
       </section>
       </ScrollReveal>
 
-      {/* SECTION 3: Unified Syn AI Pro (5 Subjects) × Live Co-Pilot & Syn Reel */}
+      {/* SECTION 3: Single Unified SynFox × Live Co-Pilot & Syn Reel */}
       {onOpenTutor && (
         <ScrollReveal direction="up">
         <section className="sci-frame sci-scan-bar rounded-md bg-white/90 dark:bg-slate-900/80 backdrop-blur-md ring-1 ring-inset ring-white/60 dark:ring-white/10 border border-slate-200/90 dark:border-white/10 p-6 sm:p-7 shadow-[0_14px_42px_-16px_rgba(15,23,42,0.12)] space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200/70 dark:border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/70 dark:border-white/10">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-blue-700 dark:text-sky-400">
                 <Sparkles className="w-4 h-4 icon-anim-star" />
                 <span>
                   {isEn
-                    ? 'Syn AI Pro (Unified 5-Subject AI) · Live Vision Co-Pilot & Syn Reel 3B1B Studio'
-                    : 'Syn AI Pro (Trợ Lý Duy Nhất 5 Môn) · Mắt Thần Co-Pilot & Dựng Video 3B1B (Syn Reel)'}
+                    ? 'SynFox · Live Vision Co-Pilot & Syn Reel 3B1B Studio'
+                    : 'SynFox · Trợ Lý AI Duy Nhất · Mắt Thần Co-Pilot & Syn Reel 3B1B'}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
                 {isEn
-                  ? 'One Syn AI Pro across all 5 subjects: 3-Layer Fast Solve, Deep Reasoning, Live Canvas/Screen Vision + Voice Barge-In & 16:9 3Blue1Brown Reels. Shortcuts: Left Ctrl+D/F/H/B/G.'
-                  : 'Syn AI Pro thống nhất cả 5 môn: Giải siêu tốc 3 tầng, Suy luận sâu, Mắt Thần nhìn trực tiếp màn hình + Voice Ngắt lời & Syn Reel xuất video 3B1B. Mở nhanh: Ctrl(trái)+D/F/H/B/G.'}
+                  ? 'One unified SynFox AI for all 5 STEM subjects: 3-Layer Fast Solve, Deep Reasoning, Live Canvas/Screen Vision + Voice Barge-In & 16:9 3Blue1Brown Reels.'
+                  : 'Một trợ lý SynFox duy nhất đồng hành cả 5 môn Toán, Lí, Hóa, Sinh, Tin: Giải 3 tầng, Suy luận sâu, Mắt Thần nhìn trực tiếp màn hình & dựng video 3B1B.'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                navigate({
-                  subject: 'overview',
-                  tutorOpen: true,
-                  tutorSubject: 'math',
-                  tutorTab: 'motion_reel'
-                })
-              }
-              className="cs-deck-btn px-3.5 py-2 rounded bg-gradient-to-r from-amber-500 via-orange-500 to-sky-600 hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Open Syn Reel Mini-Chat' : 'Mở Syn Reel · Tạo Video 3B1B'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenTutor(selectedAiContext, 'explain_no_answer')}
+                className="cs-deck-btn px-4 py-2 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{isEn ? 'Open SynFox AI' : 'Mở SynFox AI'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate({
+                    subject: 'overview',
+                    tutorOpen: true,
+                    tutorSubject: selectedAiContext,
+                    tutorTab: 'motion_reel'
+                  })
+                }
+                className="cs-deck-btn px-3.5 py-2 rounded bg-gradient-to-r from-amber-500 via-orange-500 to-sky-600 hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{isEn ? 'Syn Reel 3B1B' : 'Syn Reel · Video 3B1B'}</span>
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-            {aiCards.map((item) => {
-              const iconAnimClass =
-                item.subj === 'math'
-                  ? 'icon-anim-compass'
-                  : item.subj === 'physics'
-                  ? 'icon-anim-zap'
-                  : item.subj === 'chemistry'
-                  ? 'icon-anim-flask'
-                  : item.subj === 'biology'
-                  ? 'icon-anim-dna'
-                  : item.subj === 'cs'
-                  ? 'icon-anim-code'
-                  : '';
-              return (
-                <div
-                  key={item.subj}
-                  className={`group sci-frame relative overflow-hidden rounded-lg border p-4 sm:p-5 flex flex-col justify-between gap-3.5 hover:-translate-y-0.5 transition-all duration-200 ${item.accent}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 dark:via-white/10 to-transparent -translate-x-[160%] group-hover-sheen"
-                  />
-                  <div className="relative z-10 flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${item.badge}`}
-                      >
-                        <span className={iconAnimClass}>{item.icon}</span>
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="font-display text-base font-semibold text-slate-900 dark:text-white leading-tight">
-                          {item.title}
-                        </h4>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-                          {item.sub}
-                        </p>
-                      </div>
-                    </div>
-                    <kbd className="px-1.5 py-0.5 rounded bg-white/90 dark:bg-slate-900 border border-slate-300 dark:border-white/10 text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300 shrink-0">
-                      {item.shortcut}
-                    </kbd>
-                  </div>
+          <div className="rounded-lg border border-sky-200/90 dark:border-sky-500/25 bg-sky-50/55 dark:bg-slate-950/50 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                {isEn ? 'Quick Topic Focus (Optional):' : 'Ngữ cảnh môn học mặc định (tùy chọn):'}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: 'math', label: isEn ? 'Math' : 'Toán học' },
+                    { id: 'physics', label: isEn ? 'Physics' : 'Vật lí' },
+                    { id: 'chemistry', label: isEn ? 'Chemistry' : 'Hóa học' },
+                    { id: 'biology', label: isEn ? 'Biology' : 'Sinh học' },
+                    { id: 'cs', label: isEn ? 'CS' : 'Tin học' }
+                  ] as const
+                ).map((ctx) => (
+                  <button
+                    key={ctx.id}
+                    type="button"
+                    onClick={() => setSelectedAiContext(ctx.id)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors border ${
+                      selectedAiContext === ctx.id
+                        ? 'bg-sky-600 border-sky-400 text-white'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+                    }`}
+                  >
+                    {ctx.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                  <div className="relative z-10 space-y-2">
-                    {aiModes.map((m) => (
-                      <button
-                        key={m.mode}
-                        type="button"
-                        data-ripple="true"
-                        onClick={() => {
-                          if (m.mode === 'motion_reel') {
-                            navigate({
-                              subject: 'overview',
-                              tutorOpen: true,
-                              tutorSubject: item.subj,
-                              tutorTab: 'motion_reel'
-                            });
-                          } else {
-                            onOpenTutor(item.subj, m.mode);
-                          }
-                        }}
-                        className={`group/mode cs-deck-btn w-full text-left px-3.5 py-2.5 rounded bg-white/95 dark:bg-slate-900/90 border border-slate-200/90 dark:border-white/10 text-xs font-semibold flex items-center justify-between gap-2 transition-all cursor-pointer ${item.btn}`}
-                      >
-                        <span className="truncate">{m.label}</span>
-                        <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover/mode:translate-x-1 transition-transform" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {aiModes.map((m) => (
+                <button
+                  key={m.mode}
+                  type="button"
+                  data-ripple="true"
+                  onClick={() => {
+                    if (m.mode === 'motion_reel') {
+                      navigate({
+                        subject: 'overview',
+                        tutorOpen: true,
+                        tutorSubject: selectedAiContext,
+                        tutorTab: 'motion_reel'
+                      });
+                    } else {
+                      onOpenTutor(selectedAiContext, m.mode);
+                    }
+                  }}
+                  className="group/mode cs-deck-btn text-left px-4 py-3 rounded-lg bg-white/95 dark:bg-slate-900/90 border border-slate-200/90 dark:border-white/10 hover:border-sky-400 text-xs font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2 transition-all cursor-pointer"
+                >
+                  <span className="truncate">{m.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 text-sky-500 group-hover/mode:translate-x-1 transition-transform" />
+                </button>
+              ))}
+            </div>
           </div>
         </section>
         </ScrollReveal>

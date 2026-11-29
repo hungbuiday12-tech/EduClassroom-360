@@ -28,12 +28,15 @@ import {
   Dna,
   Video,
   HelpCircle,
-  Users
+  Users,
+  MessageCircle
 } from 'lucide-react';
+import type { MiniForumDisplayState } from './forum/FloatingMiniForum';
 import { useLanguage } from '../context/LanguageContext';
 import { useBackgroundTheme } from '../context/BackgroundContext';
 import { CatalogGradeFilter, useNavigation } from '../context/NavigationContext';
 import { BrandLogo } from './common/BrandLogo';
+import { SynFoxMascot } from './common/SynFoxMascot';
 import { getPhysicsSimCounts } from '../data/physicsDomainsData';
 import { CHEMISTRY_2D_SIMS, CHEMISTRY_3D_SIMS } from '../data/chemistryDomainsData';
 import { BIOLOGY_2D_SIMS, BIOLOGY_3D_SIMS } from '../data/biologyDomainsData';
@@ -48,6 +51,8 @@ interface SidebarProps {
   onOpenSettings: () => void;
   onOpenInstallApp?: () => void;
   pauseParticles?: boolean;
+  miniForumState?: MiniForumDisplayState;
+  onRestoreMiniForum?: () => void;
 }
 
 interface NavItemDef {
@@ -245,7 +250,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
   onOpenSettings,
   onOpenInstallApp,
-  pauseParticles = false
+  pauseParticles = false,
+  miniForumState,
+  onRestoreMiniForum
 }) => {
   const { language } = useLanguage();
   const isEn = language === 'en';
@@ -667,13 +674,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <BrandLogo sizeClass="w-8 h-8 shrink-0" />
             {!isRail && (
-              <div className="text-left min-w-0">
-                <span className="font-display text-lg font-semibold tracking-tight text-slate-900 dark:text-white block leading-none">
-                  Synapse
-                </span>
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block mt-0.5 truncate">
-                  {isEn ? 'STEM Academy 6–12' : 'Học viện STEM 6–12'}
-                </span>
+              <div className="text-left min-w-0 flex items-center gap-2">
+                <div className="min-w-0">
+                  <span className="font-display text-lg font-semibold tracking-tight text-slate-900 dark:text-white block leading-none">
+                    Synapse
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block mt-0.5 truncate">
+                    {isEn ? 'STEM Academy 6–12' : 'Học viện STEM 6–12'}
+                  </span>
+                </div>
+                <SynFoxMascot
+                  mood="greeting"
+                  prop="orb"
+                  sizeClass="w-8 h-8"
+                  title="Cáo SynFox"
+                />
               </div>
             )}
           </button>
@@ -1100,6 +1115,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Bottom Utility Actions */}
         <div className="relative z-10 p-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-1.5 shrink-0 bg-white/60 dark:bg-slate-950/55 backdrop-blur-sm">
+          {miniForumState === 'closed' && onRestoreMiniForum && (
+            <button
+              type="button"
+              data-ripple="true"
+              onClick={() => {
+                onCloseMobile();
+                onRestoreMiniForum();
+              }}
+              title={isEn ? 'Open right-side Mini Forum' : 'Mở lại Diễn đàn Mini bên phải'}
+              className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
+                isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
+              } rounded text-[13px] font-bold bg-emerald-50/90 dark:bg-emerald-950/45 border border-emerald-300/80 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer whitespace-nowrap`}
+            >
+              <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              {!isRail && (
+                <span className="truncate">{isEn ? 'Open Mini Forum' : 'Mở lại Diễn đàn Mini'}</span>
+              )}
+            </button>
+          )}
           {onOpenInstallApp && (
             <button
               type="button"

@@ -285,8 +285,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     },
     {
       id: 'tutor',
-      titleVi: 'Syn AI Pro · Gia Sư 5 Môn',
-      titleEn: 'Syn AI Pro · 5-Subject Tutor',
+      titleVi: 'SynFox · Gia Sư 5 Môn',
+      titleEn: 'SynFox · 5-Subject Tutor',
       subVi: 'Một AI duy nhất cho Toán · Lí · Hóa · Sinh · Tin',
       subEn: 'Unified AI for Math, Physics, Chem, Bio & CS',
       icon: Bot,

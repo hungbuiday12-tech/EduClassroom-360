@@ -259,8 +259,8 @@ export const AuthModal: React.FC = () => {
               </h2>
               <p className="text-xs text-indigo-200/85 mt-2 leading-relaxed">
                 {isEn
-                  ? `Specialized STEM platform with real-time 2D/3D simulations, ${PRE_STUDIOS.length} integrated 3D/4D labs, automated C++/Python judge, ${CURRICULUM_COUNTS.totalExams} exams, and unified Syn AI Pro across 5 subjects.`
-                  : `Nền tảng học tập STEM chuyên sâu: mô phỏng 2D/3D 60 FPS, ${PRE_STUDIOS.length} Phòng Lab & Sandbox tích hợp theo 5 môn, chấm code Olympic, ${CURRICULUM_COUNTS.totalExams} đề thi và trợ lý Syn AI Pro cho cả 5 môn.`}
+                  ? `Specialized STEM platform with real-time 2D/3D simulations, ${PRE_STUDIOS.length} integrated 3D/4D labs, automated C++/Python judge, ${CURRICULUM_COUNTS.totalExams} exams, and unified SynFox AI across 5 subjects.`
+                  : `Nền tảng học tập STEM chuyên sâu: mô phỏng 2D/3D 60 FPS, ${PRE_STUDIOS.length} Phòng Lab & Sandbox tích hợp theo 5 môn, chấm code Olympic, ${CURRICULUM_COUNTS.totalExams} đề thi và trợ lý SynFox AI cho cả 5 môn.`}
               </p>
             </div>
 
@@ -305,7 +305,7 @@ export const AuthModal: React.FC = () => {
                 </div>
                 <div>
                   <span className="font-semibold text-white block">
-                    {isEn ? 'Sublime 4 Judge, Syn AI Pro & Syn Meet 3D' : 'IDE Chấm Code, Syn AI Pro & Syn Meet 3D'}
+                    {isEn ? 'Sublime 4 Judge, SynFox AI & Syn Meet 3D' : 'IDE Chấm Code, SynFox AI & Syn Meet 3D'}
                   </span>
                   <span className="text-[11px] text-slate-300">
                     {isEn

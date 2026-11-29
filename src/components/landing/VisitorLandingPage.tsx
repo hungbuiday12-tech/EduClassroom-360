@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme, CREATURE_THEME_OPTIONS } from '../../context/BackgroundContext';
 import { BrandLogo } from '../common/BrandLogo';
+import { SynFoxMascot } from '../common/SynFoxMascot';
 import { CursorDodgeText } from '../common/CursorDodgeText';
 import { AppearanceStudioBar } from '../common/AppearanceStudioBar';
 import { GraphicsTierTriggerButton } from '../common/GraphicsTierTriggerButton';
@@ -349,25 +350,25 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
     }
   > = {
     synapse_v2: {
-      label: isEn ? `3D/4D Labs & Syn AI Pro` : `Lab 3D/4D & Syn AI Pro`,
+      label: isEn ? `3D/4D Labs & SynFox` : `Lab 3D/4D & SynFox`,
       badge: isEn
-        ? `${preTotal} Studios Integrated in 5 Subjects · Syn AI Pro · Voice OS`
-        : `${preTotal} Lab Tích Hợp 5 Môn · Syn AI Pro · Voice OS`,
+        ? `${preTotal} Studios Integrated in 5 Subjects · SynFox · Voice OS`
+        : `${preTotal} Lab Tích Hợp 5 Môn · SynFox · Voice OS`,
       headline: isEn
-        ? `${preTotal} Subject-Integrated 3D/4D Labs, 30 Megastructures & Unified Syn AI Pro`
-        : `${preTotal} Lab 3D/4D, 30 Đại Công Trình Tích Hợp 5 Môn & Syn AI Pro Duy Nhất`,
+        ? `${preTotal} Subject-Integrated 3D/4D Labs, 30 Megastructures & Unified SynFox AI`
+        : `${preTotal} Lab 3D/4D, 30 Đại Công Trình Tích Hợp 5 Môn & SynFox Duy Nhất`,
       summary: isEn
-        ? `All ${preTotal} interactive WebGL studios, sandboxes and 30 3D megastructures are integrated directly into Math, Physics, Chemistry, Biology & CS — completely open with unified Syn AI Pro & Voice OS.`
-        : `Toàn bộ ${preTotal} phòng Lab 3D/4D, Sandboxes GPU và 30 Đại công trình được tích hợp trực tiếp vào từng môn Toán, Lí, Hóa, Sinh, Tin — mở miễn phí cùng trợ lý duy nhất Syn AI Pro & Voice OS.`,
+        ? `All ${preTotal} interactive WebGL studios, sandboxes and 30 3D megastructures are integrated directly into Math, Physics, Chemistry, Biology & CS — completely open with unified SynFox AI & Voice OS.`
+        : `Toàn bộ ${preTotal} phòng Lab 3D/4D, Sandboxes GPU và 30 Đại công trình được tích hợp trực tiếp vào từng môn Toán, Lí, Hóa, Sinh, Tin — mở miễn phí cùng trợ lý duy nhất SynFox & Voice OS.`,
       highlights: isEn
         ? [
             `Embedded directly in 5 subjects (${preLabsCount} Labs · ${preSimsCount} Sims · ${preSandboxesCount} Sandboxes)`,
-            'Unified Syn AI Pro for all 5 subjects + Pause/Resume + 3B1B Video Studio',
+            'Unified SynFox AI for all 5 subjects + Pause/Resume + 3B1B Video Studio',
             'Hands-free Synapse Voice OS (Alt+Space) & Multi-User Shared Syn Meet 3D',
           ]
         : [
             `Tích hợp thẳng vào 5 môn học (${preLabsCount} Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes)`,
-            'Syn AI Pro duy nhất cho cả 5 môn (Giải 3 tầng, Video 3B1B) & Tạm đóng giữ hội thoại',
+            'SynFox AI duy nhất cho cả 5 môn (Giải 3 tầng, Video 3B1B) & Tạm đóng giữ hội thoại',
             'Voice OS ra lệnh giọng nói (Alt+Space) & Syn Meet chiếu 3D nhiều người',
           ],
       accentClass: 'text-amber-700 dark:text-amber-300 border-amber-500/35 bg-amber-500/10',
@@ -455,12 +456,12 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
         : `Trọn bộ ${chemistryCount} bài giảng Lớp 6–12 (GDPT 2006, 2018 & Chuyên HSG) cùng ${CHEMISTRY_2D_SIMS.length} thí nghiệm 2D, ${CHEMISTRY_3D_SIMS.length} mô hình VSEPR/Tinh thể 3D, 4 Sandbox tách riêng và 350 đề thi Hóa.`,
       highlights: isEn
         ? [
-            `${chemistryCount} lessons + Syn AI Pro (Ctrl+H) & 350 Chem exams`,
+            `${chemistryCount} lessons + SynFox AI & 350 Chem exams`,
             `${CHEMISTRY_2D_SIMS.length} 2D + ${CHEMISTRY_3D_SIMS.length} 3D molecular labs & 4 Chemistry Sandboxes`,
             'Integrated 3D Chem Reaction Potential Surface & Quantum Orbital Labs',
           ]
         : [
-            `${chemistryCount} bài 2006/2018/Chuyên · Syn AI Pro (Ctrl+H) & 350 Đề Hóa`,
+            `${chemistryCount} bài 2006/2018/Chuyên · SynFox AI & 350 Đề Hóa`,
             `${CHEMISTRY_2D_SIMS.length} Lab 2D + ${CHEMISTRY_3D_SIMS.length} Lab 3D & 4 Sandbox Hóa tích hợp`,
             'Tích hợp Lò Phản Ứng Ea 3D & Orbital Lai Hóa VSEPR 3D',
           ],
@@ -479,12 +480,12 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
         : `Đủ ${biologyCount} bài giảng Lớp 6–12 (GDPT 2006, 2018 & Chuyên HSG) cùng ${BIOLOGY_2D_SIMS.length} mô phỏng 2D, ${BIOLOGY_3D_SIMS.length} mô hình Tế bào/ADN 3D, 4 Sandbox tách riêng và 350 đề Sinh.`,
       highlights: isEn
         ? [
-            `${biologyCount} lessons + Syn AI Pro (Ctrl+B) & 350 Biology exams`,
+            `${biologyCount} lessons + SynFox AI & 350 Biology exams`,
             `${BIOLOGY_2D_SIMS.length} 2D + ${BIOLOGY_3D_SIMS.length} 3D cellular labs & 4 Biology Sandboxes`,
             'Integrated 3D Eukaryotic Cell Atlas & 4-Stage CRISPR-Cas9 Cutaway',
           ]
         : [
-            `${biologyCount} bài 2006/2018/Chuyên · Syn AI Pro (Ctrl+B) & 350 Đề Sinh`,
+            `${biologyCount} bài 2006/2018/Chuyên · SynFox AI & 350 Đề Sinh`,
             `${BIOLOGY_2D_SIMS.length} Lab 2D + ${BIOLOGY_3D_SIMS.length} Lab 3D & 4 Sandbox Sinh tích hợp`,
             'Tích hợp Atlas Tế Bào Nhân Thực 3D & Cắt Chỉnh Gen CRISPR 3D',
           ],
@@ -515,25 +516,25 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
       accentClass: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
     },
     exams: {
-      label: isEn ? `${totalExams} Exams & Syn AI Pro` : `${totalExams} Đề Thi & Syn AI Pro`,
+      label: isEn ? `${totalExams} Exams & SynFox` : `${totalExams} Đề Thi & SynFox`,
       badge: isEn
-        ? `${chuyenExams} Spec · Unified Syn AI Pro (5 Subjects) · Pause/Resume`
-        : `${chuyenExams} Chuyên · Syn AI Pro Duy Nhất 5 Môn`,
+        ? `${chuyenExams} Spec · Unified SynFox AI (5 Subjects) · Pause/Resume`
+        : `${chuyenExams} Chuyên · SynFox Duy Nhất 5 Môn`,
       headline: isEn
-        ? `${totalExams} Exam Bank (5 Subjects) + Unified Syn AI Pro`
-        : `Kho ${totalExams} Đề Thi 5 Môn + Trợ Lý Syn AI Pro Duy Nhất`,
+        ? `${totalExams} Exam Bank (5 Subjects) + Unified SynFox AI`
+        : `Kho ${totalExams} Đề Thi 5 Môn + Trợ Lý SynFox Duy Nhất`,
       summary: isEn
-        ? 'One unified Syn AI Pro serves Math, Physics, Chemistry, Biology & CS with 3-Layer Fast Solve, Deep Olympiad Reasoning, Live Vision Co-Pilot, Pause/Resume & 3B1B Video — completely open for every learner.'
-        : 'Một trợ lý Syn AI Pro duy nhất phục vụ cả 5 môn (Toán · Lí · Hóa · Sinh · Tin) với Giải 3 tầng siêu tốc, Suy luận sâu, Mắt Thần Co-Pilot, Tạm đóng giữ hội thoại & Dựng Video 3B1B.',
+        ? 'One unified SynFox AI serves Math, Physics, Chemistry, Biology & CS with 3-Layer Fast Solve, Deep Olympiad Reasoning, Live Vision Co-Pilot, Pause/Resume & 3B1B Video — completely open for every learner.'
+        : 'Một trợ lý SynFox duy nhất phục vụ cả 5 môn (Toán · Lí · Hóa · Sinh · Tin) với Giải 3 tầng siêu tốc, Suy luận sâu, Mắt Thần Co-Pilot, Tạm đóng giữ hội thoại & Dựng Video 3B1B.',
       highlights: isEn
         ? [
             'Pause button keeps your active conversation ready to resume anytime',
-            'Unified Syn AI Pro across 5 subjects (Ctrl+D/F/H/B/G) + 3B1B Video',
+            'Unified SynFox AI across all 5 STEM subjects + 3B1B Video',
             `350 exams × 5 subjects (${totalExams} total) + Drag-Drop / Ctrl+V / AI grading`,
           ]
         : [
             'Nút Tạm đóng giữ nguyên nội dung chat để mở lại trò chuyện tiếp',
-            'Syn AI Pro duy nhất cả 5 môn (Ctrl+D/F/H/B/G) & Dựng Video 3B1B',
+            'Trợ lý SynFox duy nhất cho cả 5 môn STEM & Dựng Video 3B1B',
             `Đủ 350 đề × 5 môn (${totalExams} đề) + Up ảnh/Ctrl+V & Chấm 0–10`,
           ],
       accentClass: 'text-cyan-700 dark:text-cyan-300 border-cyan-500/30 bg-cyan-500/10',
@@ -877,13 +878,25 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
           
           {/* LEFT COLUMN: Academic Presentation */}
           <div className="lg:col-span-7 space-y-5 min-w-0">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-sky-500/10 border border-sky-400/35 text-xs font-semibold text-blue-700 dark:text-sky-300 backdrop-blur-sm max-w-full">
-              <Star className="w-3.5 h-3.5 shrink-0 text-amber-500 dark:text-amber-300 fill-amber-400" />
-              <span className="truncate sm:whitespace-normal">
-                {isEn
-                  ? 'Interactive Visual Learning Ecosystem Grades 6–12 · Math–Physics–CS Core'
-                  : 'Hệ Sinh Thái Liên Thông Lớp 6–12 · Mũi Nhọn Toán – Lý – Tin'}
-              </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-sky-500/10 border border-sky-400/35 text-xs font-semibold text-blue-700 dark:text-sky-300 backdrop-blur-sm max-w-full">
+                <Star className="w-3.5 h-3.5 shrink-0 text-amber-500 dark:text-amber-300 fill-amber-400" />
+                <span className="truncate sm:whitespace-normal">
+                  {isEn
+                    ? 'Interactive Visual Learning Ecosystem Grades 6–12 · Math–Physics–CS Core'
+                    : 'Hệ Sinh Thái Liên Thông Lớp 6–12 · Mũi Nhọn Toán – Lý – Tin'}
+                </span>
+              </div>
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-400/40 text-xs font-bold text-orange-600 dark:text-amber-300">
+                <SynFoxMascot
+                  mood="greeting"
+                  prop="orb"
+                  sizeClass="w-9 h-9"
+                  interactive={true}
+                  title="Cáo SynFox — Linh vật Synapse"
+                />
+                <span>{isEn ? 'Mascot: SynFox Fox' : 'Linh vật: Cáo SynFox'}</span>
+              </div>
             </div>
 
             <CursorDodgeText
@@ -903,7 +916,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   Complete Grades 6–12 THCS/THPT &amp; Olympiad STEM workspace (Math–Physics–CS spearhead) featuring{' '}
                   <strong className="font-semibold text-slate-900 dark:text-white">{totalLessons} lessons across Math, Physics, Chem, Bio 6–12 &amp; standalone CS · {totalExams} exams · Sublime 4 Code Trace 1-1</strong>,{' '}
                   <strong className="font-semibold text-slate-900 dark:text-white">{preTotal} 3D/4D Studios &amp; 30 Megastructures integrated directly in every subject</strong>,{' '}
-                  <strong className="font-semibold text-slate-900 dark:text-white">Unified Syn AI Pro (5 Subjects) &amp; Voice OS</strong>, and{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-white">Unified SynFox AI (5 Subjects) &amp; Voice OS</strong>, and{' '}
                   <strong className="font-semibold text-slate-900 dark:text-white">Holo Atlas 58-part 3D &amp; WebAR</strong>.
                 </>
               ) : (
@@ -911,7 +924,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   Hệ sinh thái học tập toàn diện cho THCS, THPT &amp; Đội tuyển Chuyên:{' '}
                   <strong className="font-semibold text-slate-900 dark:text-white">{totalLessons} bài giảng 5 môn · {totalExams} đề thi · IDE Sublime 4 Trace 1-1</strong>,{' '}
                   <strong className="font-semibold text-slate-900 dark:text-white">{preTotal} Lab 3D/4D, Sandbox GPU &amp; 30 Đại công trình tích hợp ngay trong từng môn học</strong>,{' '}
-                  <strong className="font-semibold text-slate-900 dark:text-white">Syn AI Pro duy nhất cho cả 5 môn · Voice OS · Meet 3D</strong>, cùng{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-white">SynFox AI duy nhất cho cả 5 môn · Voice OS · Meet 3D</strong>, cùng{' '}
                   <strong className="font-semibold text-slate-900 dark:text-white">Học Cảm Giác 3D Holo Atlas 58 bộ phận &amp; WebAR</strong>.
                 </>
               )}
@@ -931,7 +944,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
               >
                 <Orbit className="w-5 h-5 text-amber-600 dark:text-amber-400 mb-1.5" />
                 <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-                  {isEn ? 'Lab 3D/4D · AI Pro' : 'Lab 3D/4D · AI Pro'}
+                  {isEn ? 'Lab 3D/4D · SynFox' : 'Lab 3D/4D · SynFox'}
                 </h4>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums truncate">
                   {isEn ? `${preTotal} Labs · 5 Subjects` : `${preTotal} Lab · Tích Hợp 5 Môn`}
@@ -1069,7 +1082,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   {isEn ? `${totalExams} Exams & AI` : `${totalExams} Đề & AI Pro`}
                 </h4>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums truncate">
-                  {isEn ? 'Unified Syn AI Pro' : 'Syn AI Pro 5 Môn'}
+                  {isEn ? 'Unified SynFox AI' : 'SynFox AI 5 Môn'}
                 </p>
               </button>
             </div>
@@ -1197,7 +1210,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                       </span>
                       <div className="min-w-0">
                         <div className="font-display text-xs sm:text-[13px] font-bold leading-snug">
-                          {isEn ? `3D/4D Labs · ${preTotal} Studios & AI Pro` : `Lab 3D/4D · ${preTotal} Studio & Syn AI Pro`}
+                          {isEn ? `3D/4D Labs · ${preTotal} Studios & SynFox` : `Lab 3D/4D · ${preTotal} Studio & SynFox`}
                         </div>
                         <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-200/95">
                           {isEn ? `${preLabsCount} Labs · ${preSimsCount} Sims · ${preSandboxesCount} Sandboxes` : `${preLabsCount} Phòng Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes`}
@@ -1208,8 +1221,8 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   </div>
                   <p className="text-[11px] leading-relaxed text-sky-50/90">
                     {isEn
-                      ? `${preTotal} 3D/4D labs (Chem Ea, VSEPR, Cell, CRISPR, 3D Assembly) integrated into 5 subjects + unified Syn AI Pro & Meet 3D.`
-                      : `Mở ${preTotal} Lab 3D/4D tích hợp trong 5 môn (Hóa Ea, VSEPR, Tế Bào, CRISPR, Lắp Ráp 3D), Syn AI Pro 5 môn & Meet 3D.`}
+                      ? `${preTotal} 3D/4D labs (Chem Ea, VSEPR, Cell, CRISPR, 3D Assembly) integrated into 5 subjects + unified SynFox AI & Meet 3D.`
+                      : `Mở ${preTotal} Lab 3D/4D tích hợp trong 5 môn (Hóa Ea, VSEPR, Tế Bào, CRISPR, Lắp Ráp 3D), SynFox 5 môn & Meet 3D.`}
                   </p>
                 </button>
 
@@ -1965,42 +1978,42 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
         {/* GRAND ANIMATED OVERVIEW SHOWCASE: INTEGRATED 3D/4D LABS · SYN AI PRO · HOLO ATLAS 3D */}
         <ScrollReveal direction="up" className="mt-10 sm:mt-14">
         <section
-          aria-label={isEn ? `Integrated ${preTotal} 3D/4D Labs, Syn AI Pro and Holo Atlas Overview` : `Giới thiệu ${preTotal} Phòng Lab 3D/4D Tích Hợp 5 Môn, Syn AI Pro và Học tương tác 3D`}
+          aria-label={isEn ? `Integrated ${preTotal} 3D/4D Labs, SynFox and Holo Atlas Overview` : `Giới thiệu ${preTotal} Phòng Lab 3D/4D Tích Hợp 5 Môn, SynFox và Học tương tác 3D`}
           className="space-y-6"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-400">
                 <Orbit className="w-4 h-4 icon-anim-cosmos" />
-                <span>{isEn ? 'PLATFORM ARCHITECTURE · ALL LABS OPEN IN 5 SUBJECTS' : 'KIẾN TRÚC NỀN TẢNG · MỞ TOÀN BỘ LAB 3D/4D & SYN AI PRO'}</span>
+                <span>{isEn ? 'PLATFORM ARCHITECTURE · ALL LABS OPEN IN 5 SUBJECTS' : 'KIẾN TRÚC NỀN TẢNG · MỞ TOÀN BỘ LAB 3D/4D & SYNFox'}</span>
               </div>
               <h3 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight text-balance">
                 {isEn
-                  ? `Unified Syn AI Pro (5 Subjects) · ${preTotal} Subject 3D/4D Labs · Holo Atlas`
-                  : `Syn AI Pro (5 Môn) · ${preTotal} Lab 3D/4D Tích Hợp · Holo Atlas`}
+                  ? `Unified SynFox AI (5 Subjects) · ${preTotal} Subject 3D/4D Labs · Holo Atlas`
+                  : `SynFox AI (5 Môn) · ${preTotal} Lab 3D/4D Tích Hợp · Holo Atlas`}
               </h3>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md">
               {isEn
-                ? 'Every simulation, GPU sandbox, 3D/4D studio, Voice OS and Syn AI Pro is now open inside each subject with zero paywalls.'
-                : 'Toàn bộ phòng Lab 3D/4D, Sandbox, Voice OS và Syn AI Pro đều tích hợp sẵn trong từng môn học để trải nghiệm tự do.'}
+                ? 'Every simulation, GPU sandbox, 3D/4D studio, Voice OS and SynFox AI is now open inside each subject with zero paywalls.'
+                : 'Toàn bộ phòng Lab 3D/4D, Sandbox, Voice OS và SynFox AI đều tích hợp sẵn trong từng môn học để trải nghiệm tự do.'}
             </p>
           </div>
 
-          {/* FRAME 0: 2 TRỤ CỘT CHÍNH: LỚP HỌC 5 MÔN + SYN AI PRO & LAB 3D/4D */}
+          {/* FRAME 0: 2 TRỤ CỘT CHÍNH: LỚP HỌC 5 MÔN + SYNFox & LAB 3D/4D */}
           <div
             id="visitor-plans-comparison"
             className="grid grid-cols-1 lg:grid-cols-2 gap-5"
           >
-            {/* PILLAR 1: CURRICULUM & SYN AI PRO */}
+            {/* PILLAR 1: CURRICULUM & SYNFox */}
             <div className="sci-frame rounded-xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 p-6 space-y-4 shadow-sm">
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800">
                 <div>
                   <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                    {isEn ? 'CURRICULUM & AI · OPEN FOR ALL' : 'CHƯƠNG TRÌNH 6–12 & SYN AI PRO'}
+                    {isEn ? 'CURRICULUM & AI · OPEN FOR ALL' : 'CHƯƠNG TRÌNH 6–12 & SYNFox AI'}
                   </span>
                   <h4 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">
-                    {isEn ? 'Unified Syn AI Pro + 5 Subjects' : 'Syn AI Pro Duy Nhất Cho Cả 5 Môn'}
+                    {isEn ? 'Unified SynFox AI + 5 Subjects' : 'SynFox AI Duy Nhất Cho Cả 5 Môn'}
                   </h4>
                 </div>
                 <span className="font-mono text-xs font-bold px-2.5 py-1 rounded bg-emerald-500/12 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 whitespace-nowrap tabular-nums">
@@ -2011,12 +2024,12 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-1">
                   <div className="font-bold text-slate-900 dark:text-white">
-                    {isEn ? 'Syn AI Pro (Math·Phy·Chem·Bio·CS)' : 'Syn AI Pro · 5 Môn STEM'}
+                    {isEn ? 'SynFox AI (Math·Phy·Chem·Bio·CS)' : 'SynFox AI · 5 Môn STEM'}
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isEn
-                      ? 'One AI Pro for all 5 subjects (Ctrl+D/F/H/B/G): 3-Layer Fast Solve, Deep Reasoning, Vision & Pause/Resume.'
-                      : 'Một trợ lý Syn AI Pro duy nhất cho Toán, Lí, Hóa, Sinh, Tin (Ctrl+D/F/H/B/G): Giải 3 tầng, Mắt Thần & Tạm đóng.'}
+                      ? 'One SynFox AI for all 5 subjects: 3-Layer Fast Solve, Deep Reasoning, Vision & Pause/Resume.'
+                      : 'Một trợ lý SynFox duy nhất cho cả 5 môn STEM: Giải 3 tầng, Mắt Thần & Tạm đóng.'}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-1">
@@ -2144,20 +2157,20 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-400/40 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-amber-300">
                       <Orbit className="w-4 h-4" />
-                      <span>{isEn ? `${preTotal} LABS INTEGRATED IN 5 SUBJECTS + SYN AI PRO` : `${preTotal} LAB 3D/4D TÍCH HỢP 5 MÔN + SYN AI PRO`}</span>
+                      <span>{isEn ? `${preTotal} LABS INTEGRATED IN 5 SUBJECTS + SYNFox` : `${preTotal} LAB 3D/4D TÍCH HỢP 5 MÔN + SYNFox`}</span>
                     </span>
                   </div>
 
                   <h4 className="font-display text-xl sm:text-2xl lg:text-[1.75rem] font-semibold tracking-tight text-white leading-snug">
                     {isEn
-                      ? `${preTotal} WebGL Labs Integrated in Subject Workspaces + Unified Syn AI Pro`
-                      : `${preTotal} Không Gian Lab, Mô Phỏng & Sandboxes Trong 5 Môn + Syn AI Pro`}
+                      ? `${preTotal} WebGL Labs Integrated in Subject Workspaces + Unified SynFox`
+                      : `${preTotal} Không Gian Lab, Mô Phỏng & Sandboxes Trong 5 Môn + SynFox`}
                   </h4>
 
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
                     {isEn
-                      ? `All ${preTotal} interactive chambers (${preLabsCount} Labs, ${preSimsCount} Simulations, ${preSandboxesCount} Sandboxes) are now embedded directly inside Math, Physics, Chemistry, Biology & CS alongside unified Syn AI Pro & Voice OS.`
-                      : `Toàn bộ ${preTotal} không gian tương tác (${preLabsCount} Phòng Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes) đã được đưa thẳng vào từng môn Toán, Lí, Hóa, Sinh, Tin — đi cùng Syn AI Pro duy nhất cho cả 5 môn & Voice OS.`}
+                      ? `All ${preTotal} interactive chambers (${preLabsCount} Labs, ${preSimsCount} Simulations, ${preSandboxesCount} Sandboxes) are now embedded directly inside Math, Physics, Chemistry, Biology & CS alongside unified SynFox & Voice OS.`
+                      : `Toàn bộ ${preTotal} không gian tương tác (${preLabsCount} Phòng Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes) đã được đưa thẳng vào từng môn Toán, Lí, Hóa, Sinh, Tin — đi cùng SynFox duy nhất cho cả 5 môn & Voice OS.`}
                   </p>
 
                   {/* Interactive Domain Tabs */}
@@ -2167,7 +2180,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                         { id: 'physics', vi: `${preLabsCount} Phòng Lab`, en: `${preLabsCount} Labs` },
                         { id: 'space', vi: `${preSimsCount} Mô Phỏng 3D/4D`, en: `${preSimsCount} Simulations` },
                         { id: 'cs', vi: `${preSandboxesCount} Sandboxes AI/GPU`, en: `${preSandboxesCount} Sandboxes` },
-                        { id: 'math', vi: 'Syn AI Pro & Voice OS', en: 'Syn AI Pro & Voice' },
+                        { id: 'math', vi: 'SynFox & Voice OS', en: 'SynFox & Voice' },
                       ] as const
                     ).map((tab) => {
                       const active = synapsePreviewDomain === tab.id;
@@ -2208,7 +2221,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                           { title: isEn ? 'What-If Physics, AlgoCity & 28K GPU' : 'Vũ Trụ What-If, AlgoCity & 28K GPU', desc: isEn ? 'Dual-hand GLSL, Dijkstra 3D & Math Oxyz' : '2 tay điều khiển hạt, Thành phố thuật toán & Toán' },
                         ],
                         math: [
-                          { title: isEn ? 'Unified Syn AI Pro (5 Subjects)' : 'Syn AI Pro · Giải 3 Tầng (5 Môn)', desc: isEn ? 'Summary, strategy & proof across 5 subjects' : 'Tóm tắt, chiến lược & đáp án 5 môn' },
+                          { title: isEn ? 'Unified SynFox AI (5 Subjects)' : 'SynFox · Giải 3 Tầng (5 Môn)', desc: isEn ? 'Summary, strategy & proof across 5 subjects' : 'Tóm tắt, chiến lược & đáp án 5 môn' },
                           { title: isEn ? 'Deep Reasoning & 3B1B Reel' : 'Suy Luận Sâu & Video 3B1B', desc: isEn ? 'Olympiad checks & .webm export' : 'Bẫy điều kiện biên & dựng video' },
                           { title: isEn ? 'Voice OS & Pause/Resume' : 'Voice OS & Tạm Đóng Chat', desc: isEn ? 'Alt+Space control & keep thread' : 'Điều khiển giọng nói & giữ chat' },
                         ],
@@ -2260,7 +2273,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                         {synapsePreviewDomain === 'physics' && `${preLabsCount} LABS`}
                         {synapsePreviewDomain === 'space' && `${preSimsCount} SIMULATIONS`}
                         {synapsePreviewDomain === 'cs' && `${preSandboxesCount} SANDBOXES`}
-                        {synapsePreviewDomain === 'math' && 'SYN AI PRO + VOICE'}
+                        {synapsePreviewDomain === 'math' && 'SYNFox + VOICE'}
                       </span>
                     </div>
 
@@ -2329,7 +2342,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                         {synapsePreviewDomain === 'physics' && (isEn ? 'Integrated Labs: 3D/4D Interactive Chambers' : 'Tích Hợp: Các Phòng Lab 3D/4D Chuyên Sâu')}
                         {synapsePreviewDomain === 'space' && (isEn ? 'Integrated Sims: Engineering & Space 3D' : 'Tích Hợp: Mô Phỏng Hàng Không & Vũ Trụ 3D')}
                         {synapsePreviewDomain === 'cs' && (isEn ? 'Integrated Sandboxes: AI, Code & 28K GPU' : 'Tích Hợp: Sandboxes AI, Code & Hạt GPU')}
-                        {synapsePreviewDomain === 'math' && (isEn ? 'Unified Syn AI Pro + Voice OS + Meet 3D' : 'Syn AI Pro (5 Môn) · Voice OS · Meet 3D')}
+                        {synapsePreviewDomain === 'math' && (isEn ? 'Unified SynFox AI + Voice OS + Meet 3D' : 'SynFox (5 Môn) · Voice OS · Meet 3D')}
                       </span>
                       <span className="font-mono text-amber-300 font-semibold tabular-nums">{preTotal} / {preTotal}</span>
                     </div>
@@ -3376,16 +3389,16 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                       <Mic className="w-6 h-6 icon-anim-wave" />
                     </div>
                     <span className="font-mono text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-                      07 · SYN AI PRO (5 MÔN)
+                      07 · SYNFox (5 MÔN)
                     </span>
                   </div>
                   <h4 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
-                    {isEn ? 'Unified Syn AI Pro (5 Subjects) & Pause' : 'Syn AI Pro Duy Nhất 5 Môn · Tạm Đóng'}
+                    {isEn ? 'Unified SynFox AI (5 Subjects) & Pause' : 'SynFox Duy Nhất 5 Môn · Tạm Đóng'}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isEn
-                      ? 'One unified Syn AI Pro across Math, Physics, Chem, Bio & CS (Ctrl+D/F/H/B/G) with 3-Layer Fast Solve, Deep Reasoning, Live Vision, Pause/Resume & 3B1B Video.'
-                      : 'Một trợ lý Syn AI Pro duy nhất cho cả 5 môn (Toán · Lí · Hóa · Sinh · Tin) với Giải 3 tầng, Suy luận sâu, Mắt Thần Co-Pilot, Tạm đóng giữ hội thoại & Video 3B1B.'}
+                      ? 'One unified SynFox AI across Math, Physics, Chem, Bio & CS with 3-Layer Fast Solve, Deep Reasoning, Live Vision, Pause/Resume & 3B1B Video.'
+                      : 'Một trợ lý SynFox duy nhất cho cả 5 môn (Toán · Lí · Hóa · Sinh · Tin) với Giải 3 tầng, Suy luận sâu, Mắt Thần Co-Pilot, Tạm đóng giữ hội thoại & Video 3B1B.'}
                   </p>
                   <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
                     <li className="flex items-center gap-1.5">
@@ -3407,7 +3420,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   }}
                   className="cs-deck-btn relative z-10 w-full py-2.5 px-4 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                 >
-                  <span>{isEn ? 'Open Syn AI Pro Studio' : 'Mở Syn AI Pro (5 Môn)'}</span>
+                  <span>{isEn ? 'Open SynFox Studio' : 'Mở SynFox (5 Môn)'}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
@@ -3634,7 +3647,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
             <span aria-hidden="true">·</span>
             <span>{isEn ? 'Holo Atlas 3D (58 Parts)' : 'Holo Atlas 3D (58 Bộ Phận)'}</span>
             <span aria-hidden="true">·</span>
-            <span>{isEn ? 'Unified Syn AI Pro (5 Subjects)' : 'Syn AI Pro (Cả 5 Môn)'}</span>
+            <span>{isEn ? 'Unified SynFox AI (5 Subjects)' : 'SynFox (Cả 5 Môn)'}</span>
             <span aria-hidden="true">·</span>
             <span>{isEn ? 'Syn Meet & Shared 3D' : 'Syn Meet & Meet 3D'}</span>
             <span aria-hidden="true">·</span>

@@ -22,7 +22,9 @@ import {
   Hash,
   Sliders,
   HelpCircle,
-  Download
+  Download,
+  Command,
+  Palette
 } from 'lucide-react';
 import { ViewportPortal } from '../common/ViewportPortal';
 
@@ -367,7 +369,7 @@ export const MonokaiCodeBlock: React.FC<MonokaiCodeBlockProps> = ({
   const isCopied = copied || localCopied;
 
   return (
-    <div className="rounded-md overflow-hidden border border-slate-800 bg-[#131722] shadow-lg font-mono text-xs sci-frame">
+    <div className="rounded-md overflow-hidden border border-slate-800 bg-[#080d1a] shadow-lg font-mono text-xs sci-frame">
       {/* Synchronized Synapse Architectural Code Header */}
       <div className="h-9 px-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between select-none">
         <div className="flex items-center gap-2 min-w-0">
@@ -376,7 +378,7 @@ export const MonokaiCodeBlock: React.FC<MonokaiCodeBlockProps> = ({
             <span className="w-2 h-2 rounded-[1px] bg-teal-400" />
             <span className="w-2 h-2 rounded-[1px] bg-slate-600" />
           </div>
-          <div className="ml-1.5 px-3 h-7 mt-2 rounded-t-[4px] bg-[#131722] text-slate-100 text-[11px] flex items-center gap-1.5 border-t-2 border-t-sky-400 border-x border-slate-800 truncate">
+          <div className="ml-1.5 px-3 h-7 mt-2 rounded-t-[4px] bg-[#080d1a] text-slate-100 text-[11px] flex items-center gap-1.5 border-t-2 border-t-sky-400 border-x border-slate-800 truncate">
             <span className="truncate">{title || (language === 'cpp' ? 'main.cpp' : 'solution.py')}</span>
           </div>
         </div>
@@ -394,8 +396,8 @@ export const MonokaiCodeBlock: React.FC<MonokaiCodeBlockProps> = ({
         </div>
       </div>
 
-      {/* Highlighted Lines (Authentic Monokai Token Palette) */}
-      <div className={`overflow-auto ${maxHeightClass} py-2.5 bg-[#131722]`}>
+      {/* Highlighted Lines (Authentic Monokai Token Palette on Synapse Dark Surface) */}
+      <div className={`overflow-auto ${maxHeightClass} py-2.5 bg-[#080d1a]`}>
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((ln, idx) => {
@@ -441,6 +443,15 @@ export interface SublimeTabItem {
   label: string;
   language: SublimeSyntaxLang;
   dirty?: boolean;
+  closable?: boolean;
+}
+
+export interface SublimePaletteCommand {
+  id: string;
+  label: string;
+  category?: string;
+  shortcut?: string;
+  action: () => void;
 }
 
 interface SublimeEditorProps {
@@ -450,6 +461,10 @@ interface SublimeEditorProps {
   tabs?: SublimeTabItem[];
   activeTabId?: string;
   onSelectTab?: (id: string) => void;
+  onCloseTab?: (id: string) => void;
+  onNewTab?: () => void;
+  theme?: 'synapse' | 'monokai' | 'slate';
+  extraPaletteCommands?: SublimePaletteCommand[];
   fontSize?: number;
   onFontSizeChange?: (size: number) => void;
   onRun?: () => void;
@@ -473,6 +488,10 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
   tabs,
   activeTabId,
   onSelectTab,
+  onCloseTab,
+  onNewTab,
+  theme: initialTheme = 'synapse',
+  extraPaletteCommands,
   fontSize = 14,
   onFontSizeChange,
   onRun,
@@ -494,6 +513,67 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
   const [scrollTop, setScrollTop] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
   const [menuAnchor, setMenuAnchor] = useState<{ name: string; left: number; top: number } | null>(null);
+  const [editorTheme, setEditorTheme] = useState<'synapse' | 'monokai' | 'slate'>(initialTheme);
+  const [showCommandPalette, setShowCommandPalette] = useState<boolean>(false);
+  const [paletteQuery, setPaletteQuery] = useState<string>('');
+  const paletteInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setEditorTheme(initialTheme);
+  }, [initialTheme]);
+
+  const isMonokai = editorTheme === 'monokai';
+  const pal =
+    editorTheme === 'monokai'
+      ? {
+          canvasBg: 'bg-[#272822]',
+          chromeBg: 'bg-[#1e1f1c]',
+          statusBg: 'bg-[#171814]',
+          gutterBg: 'bg-[#21221d]',
+          border: 'border-[#3b3c35]',
+          hoverBg: 'hover:bg-[#3e3d32]',
+          menuActive: 'bg-[#3e3d32] text-[#a6e22e] font-semibold',
+          tabInactive: 'bg-[#1a1b17] text-[#a6a28c] hover:bg-[#2d2e27] hover:text-[#f8f8f2]',
+          tabActive: 'bg-[#272822] text-[#f8f8f2] border-t-2 border-t-[#a6e22e] border-x border-[#3b3c35] shadow-[0_1px_0_#272822]',
+          activeLine: 'bg-[#3e3d32]/85 border-y border-[#49483e]',
+          gutterCurrent: 'text-[#e6db74] font-bold bg-[#3e3d32] -mr-2.5 sm:-mr-3 pr-2.5 sm:pr-3 border-r-2 border-r-[#a6e22e]',
+          gutterIdle: 'text-[#75715e]',
+          accentText: 'text-[#a6e22e]',
+          caret: 'caret-[#f8f8f0] selection:bg-[#49483e]/80'
+        }
+      : editorTheme === 'synapse'
+      ? {
+          canvasBg: 'bg-[#080d1a]',
+          chromeBg: 'bg-[#050914]',
+          statusBg: 'bg-slate-950',
+          gutterBg: 'bg-[#0b1120]',
+          border: 'border-slate-800',
+          hoverBg: 'hover:bg-slate-800',
+          menuActive: 'bg-slate-800 text-sky-400 font-semibold',
+          tabInactive: 'bg-slate-950/80 text-slate-400 hover:bg-slate-900 hover:text-slate-100',
+          tabActive: 'bg-[#080d1a] text-white border-t-2 border-t-sky-400 border-x border-slate-800 shadow-[0_1px_0_#080d1a]',
+          activeLine: 'bg-sky-500/10 border-y border-sky-400/20',
+          gutterCurrent: 'text-sky-300 font-bold bg-sky-500/15 -mr-2.5 sm:-mr-3 pr-2.5 sm:pr-3 border-r-2 border-r-sky-400',
+          gutterIdle: 'text-slate-500',
+          accentText: 'text-sky-400',
+          caret: 'caret-sky-300 selection:bg-sky-500/30'
+        }
+      : {
+          canvasBg: 'bg-[#131722]',
+          chromeBg: 'bg-slate-950',
+          statusBg: 'bg-slate-950',
+          gutterBg: 'bg-[#0f131d]',
+          border: 'border-slate-800',
+          hoverBg: 'hover:bg-slate-800',
+          menuActive: 'bg-slate-800 text-sky-400 font-semibold',
+          tabInactive: 'bg-slate-950/70 text-slate-400 hover:bg-slate-800/80 hover:text-slate-200',
+          tabActive: 'bg-[#131722] text-white border-t-2 border-t-sky-400 border-x border-slate-800 shadow-[0_1px_0_#131722]',
+          activeLine: 'bg-sky-500/10 border-y border-sky-400/15',
+          gutterCurrent: 'text-sky-300 font-bold bg-sky-500/15 -mr-2.5 sm:-mr-3 pr-2.5 sm:pr-3 border-r-2 border-r-sky-400',
+          gutterIdle: 'text-slate-500',
+          accentText: 'text-sky-400',
+          caret: 'caret-sky-300 selection:bg-sky-500/30'
+        };
 
   // Undo / Redo stack (per editor session)
   const [historyStack, setHistoryStack] = useState<{ past: string[]; future: string[] }>({
@@ -908,6 +988,15 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
     const ta = textareaRef.current;
     if (!ta) return;
 
+    // Command Palette: Ctrl+Shift+P
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
+      e.preventDefault();
+      setPaletteQuery('');
+      setShowCommandPalette(true);
+      window.setTimeout(() => paletteInputRef.current?.focus(), 30);
+      return;
+    }
+
     // Undo / Redo: Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
@@ -1180,6 +1269,36 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
         label: wordWrap ? 'Disable Word Wrap' : 'Enable Word Wrap',
         action: () => setWordWrap((p) => !p)
       },
+      {
+        label: editorTheme === 'synapse' ? 'Theme: Synapse Dark · Monokai (✓)' : 'Switch to Synapse Dark · Monokai',
+        action: () => {
+          setEditorTheme('synapse');
+          flashToast('Theme: Synapse Web Dark');
+        }
+      },
+      {
+        label: isMonokai ? 'Theme: Classic Monokai #272822 (✓)' : 'Switch to Classic Monokai',
+        action: () => {
+          setEditorTheme('monokai');
+          flashToast('Theme: Classic Monokai');
+        }
+      },
+      {
+        label: editorTheme === 'slate' ? 'Theme: Synapse Slate (✓)' : 'Switch to Synapse Slate',
+        action: () => {
+          setEditorTheme('slate');
+          flashToast('Theme: Synapse Slate');
+        }
+      },
+      {
+        label: 'Command Palette...',
+        shortcut: 'Ctrl+Shift+P',
+        action: () => {
+          setPaletteQuery('');
+          setShowCommandPalette(true);
+          window.setTimeout(() => paletteInputRef.current?.focus(), 30);
+        }
+      },
       ...(onFontSizeChange
         ? [
             { label: 'Increase Font Size', shortcut: 'Ctrl++', action: () => onFontSizeChange(Math.min(22, fontSize + 1)) },
@@ -1197,6 +1316,15 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
       { label: 'Jump to Bottom of File', action: () => jumpToRange(value.length, value.length) }
     ],
     Tools: [
+      {
+        label: 'Command Palette...',
+        shortcut: 'Ctrl+Shift+P',
+        action: () => {
+          setPaletteQuery('');
+          setShowCommandPalette(true);
+          window.setTimeout(() => paletteInputRef.current?.focus(), 30);
+        }
+      },
       { label: 'Build & Run', shortcut: 'Ctrl+B', action: () => onRun?.() },
       ...(onToggleConsole ? [{ label: 'Toggle Build Output', action: onToggleConsole }] : []),
       {
@@ -1250,11 +1378,151 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
 
   const minimapOffsetPercent = Math.min(82, (scrollTop / Math.max(1, lines.length * lineHeightPx)) * 100);
 
+  const allPaletteCommands: SublimePaletteCommand[] = useMemo(() => {
+    const builtIn: SublimePaletteCommand[] = [
+      ...(onRun ? [{ id: 'run', label: 'Build & Run Code', category: 'Build', shortcut: 'Ctrl+Enter / Ctrl+B', action: onRun }] : []),
+      { id: 'find', label: 'Find in File', category: 'Find', shortcut: 'Ctrl+F', action: () => { setShowFindBar(true); setShowReplaceRow(false); } },
+      { id: 'replace', label: 'Find and Replace', category: 'Find', shortcut: 'Ctrl+H', action: () => { setShowFindBar(true); setShowReplaceRow(true); } },
+      { id: 'goto', label: 'Goto Line', category: 'Goto', shortcut: 'Ctrl+G', action: () => setShowGotoBar(true) },
+      { id: 'dup', label: 'Edit: Duplicate Current Line', category: 'Edit', shortcut: 'Ctrl+D', action: duplicateCurrentLine },
+      { id: 'comment', label: 'Edit: Toggle Comment', category: 'Edit', shortcut: 'Ctrl+/', action: toggleCurrentLineComment },
+      { id: 'sort', label: 'Edit: Sort Lines (A → Z)', category: 'Edit', action: () => transformSelectionOrLine('sort_lines') },
+      { id: 'upper', label: 'Transform: UPPERCASE', category: 'Edit', action: () => transformSelectionOrLine('upper') },
+      { id: 'lower', label: 'Transform: lowercase', category: 'Edit', action: () => transformSelectionOrLine('lower') },
+      { id: 'trim', label: 'Edit: Trim Trailing Spaces', category: 'Edit', action: () => transformSelectionOrLine('trim') },
+      { id: 'snippets', label: 'Insert Competitive Programming Snippet', category: 'Project', action: () => setShowSnippetsDrawer(true) },
+      { id: 'wrap', label: wordWrap ? 'View: Disable Word Wrap' : 'View: Enable Word Wrap', category: 'View', action: () => setWordWrap((p) => !p) },
+      { id: 'minimap', label: showMinimap ? 'View: Hide Minimap' : 'View: Show Minimap', category: 'View', action: () => setShowMinimap((p) => !p) },
+      {
+        id: 'theme-switch',
+        label:
+          editorTheme === 'synapse'
+            ? 'Theme: Switch to Classic Monokai'
+            : editorTheme === 'monokai'
+            ? 'Theme: Switch to Synapse Slate'
+            : 'Theme: Switch to Synapse Dark · Monokai',
+        category: 'UI',
+        action: () =>
+          setEditorTheme((t) => (t === 'synapse' ? 'monokai' : t === 'monokai' ? 'slate' : 'synapse'))
+      },
+      { id: 'download', label: 'File: Download Source File (.cpp / .py)', category: 'File', action: handleDownloadFile },
+      ...(onToggleFullscreen ? [{ id: 'fs', label: isFullscreen ? 'View: Exit Fullscreen' : 'View: Toggle Split Fullscreen', category: 'View', shortcut: 'F11', action: onToggleFullscreen }] : [])
+    ];
+    return [...(extraPaletteCommands || []), ...builtIn];
+  }, [
+    extraPaletteCommands,
+    onRun,
+    wordWrap,
+    showMinimap,
+    editorTheme,
+    isFullscreen,
+    onToggleFullscreen
+  ]);
+
+  const filteredPaletteCommands = useMemo(() => {
+    const q = paletteQuery.trim().toLowerCase();
+    if (!q) return allPaletteCommands;
+    return allPaletteCommands.filter(
+      (c) =>
+        c.label.toLowerCase().includes(q) ||
+        (c.category?.toLowerCase().includes(q) ?? false)
+    );
+  }, [allPaletteCommands, paletteQuery]);
+
+  useEffect(() => {
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        setPaletteQuery('');
+        setShowCommandPalette(true);
+        window.setTimeout(() => paletteInputRef.current?.focus(), 30);
+      } else if (e.key === 'Escape' && showCommandPalette) {
+        setShowCommandPalette(false);
+      }
+    };
+    window.addEventListener('keydown', onGlobalKey);
+    return () => window.removeEventListener('keydown', onGlobalKey);
+  }, [showCommandPalette]);
+
   return (
     <div
-      className={`flex flex-col bg-[#131722] text-[#f8f8f2] overflow-hidden select-none ${heightClass}`}
+      className={`flex flex-col ${pal.canvasBg} text-[#f8f8f2] overflow-hidden select-none ${heightClass}`}
       onClick={() => menuAnchor && setMenuAnchor(null)}
     >
+      {/* Command Palette Overlay (Ctrl+Shift+P) */}
+      {showCommandPalette && (
+        <ViewportPortal active={true}>
+          <div
+            className="fixed inset-0 z-[170] bg-black/55 backdrop-blur-xs flex items-start justify-center pt-16 px-3"
+            onClick={() => setShowCommandPalette(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg rounded-md bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden font-mono text-xs text-slate-100"
+            >
+              <div className="p-2.5 border-b border-slate-800 flex items-center gap-2 bg-slate-950">
+                <Command className="w-4 h-4 text-sky-400 shrink-0" />
+                <input
+                  ref={paletteInputRef}
+                  type="text"
+                  value={paletteQuery}
+                  onChange={(e) => setPaletteQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && filteredPaletteCommands[0]) {
+                      e.preventDefault();
+                      setShowCommandPalette(false);
+                      filteredPaletteCommands[0].action();
+                    } else if (e.key === 'Escape') {
+                      setShowCommandPalette(false);
+                    }
+                  }}
+                  placeholder="Sublime Command Palette (gõ lệnh, Ctrl+Shift+P)..."
+                  className="flex-1 bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCommandPalette(false)}
+                  className="text-slate-400 hover:text-white p-1 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="max-h-72 overflow-y-auto divide-y divide-slate-800/80">
+                {filteredPaletteCommands.length === 0 ? (
+                  <div className="p-4 text-center text-slate-500">Không tìm thấy lệnh phù hợp.</div>
+                ) : (
+                  filteredPaletteCommands.map((cmd, idx) => (
+                    <button
+                      key={cmd.id}
+                      type="button"
+                      onClick={() => {
+                        setShowCommandPalette(false);
+                        cmd.action();
+                      }}
+                      className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 hover:bg-slate-800 transition-colors cursor-pointer ${
+                        idx === 0 ? 'bg-slate-800/60' : ''
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        {cmd.category && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-sky-400 shrink-0">
+                            {cmd.category}
+                          </span>
+                        )}
+                        <span className="truncate text-slate-100">{cmd.label}</span>
+                      </span>
+                      {cmd.shortcut && (
+                        <span className="text-[10px] text-amber-300 shrink-0">{cmd.shortcut}</span>
+                      )}
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </ViewportPortal>
+      )}
+
       {/* Portal Menu Dropdown (never clipped by overflow-x-auto or overlapped by right controls) */}
       {menuAnchor && menuActions[menuAnchor.name] && (
         <ViewportPortal active={true}>
@@ -1265,7 +1533,7 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
             <div
               style={{ left: `${menuAnchor.left}px`, top: `${menuAnchor.top}px` }}
               onClick={(e) => e.stopPropagation()}
-              className="fixed w-64 max-h-80 overflow-y-auto bg-slate-950 border border-slate-700 shadow-2xl py-1 rounded-md z-[156]"
+              className={`fixed w-64 max-h-80 overflow-y-auto ${pal.chromeBg} border ${pal.border} shadow-2xl py-1 rounded-md z-[156]`}
             >
               {menuActions[menuAnchor.name].map((item, idx) => (
                 <button
@@ -1275,10 +1543,10 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
                     setMenuAnchor(null);
                     item.action();
                   }}
-                  className="w-full px-3 py-1.5 text-left text-[11px] text-slate-100 hover:bg-sky-600/25 hover:text-sky-300 flex items-center justify-between gap-2 rounded-none"
+                  className={`w-full px-3 py-1.5 text-left text-[11px] text-slate-100 ${pal.hoverBg} hover:text-sky-300 flex items-center justify-between gap-2 rounded-none`}
                 >
                   <span className="truncate">{item.label}</span>
-                  {item.shortcut && <span className="text-slate-400 text-[10px] font-mono shrink-0">{item.shortcut}</span>}
+                  {item.shortcut && <span className="text-amber-300 text-[10px] font-mono shrink-0">{item.shortcut}</span>}
                 </button>
               ))}
             </div>
@@ -1287,22 +1555,22 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
       )}
 
       {/* Synchronized Top Window Title + Menu Bar (Zero-Overlap Flex Contract) */}
-      <div className="bg-slate-950 border-b border-slate-800 px-2.5 h-9 flex items-center justify-between gap-2 text-[11px] text-slate-300 shrink-0">
+      <div className={`${pal.chromeBg} border-b ${pal.border} px-2.5 h-9 flex items-center justify-between gap-2 text-[11px] text-slate-300 shrink-0`}>
         <div className="flex items-center gap-1.5 flex-1 min-w-0">
           {onToggleSidebar && (
             <button
               type="button"
               onClick={onToggleSidebar}
-              className="p-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/60 text-slate-300 hover:text-white transition-colors shrink-0"
+              className={`p-1.5 rounded-[4px] ${pal.canvasBg} ${pal.hoverBg} border ${pal.border} text-slate-300 hover:text-white transition-colors shrink-0`}
               title={isSidebarOpen ? 'Ẩn thanh đề bài (Side Bar)' : 'Hiện thanh đề bài (Side Bar)'}
             >
               {isSidebarOpen ? <PanelLeftClose className="w-3.5 h-3.5" /> : <PanelLeftOpen className="w-3.5 h-3.5" />}
             </button>
           )}
           <div className="hidden sm:flex items-center gap-1 mr-1 shrink-0" aria-hidden="true">
-            <span className="w-2 h-2 rounded-[1px] bg-sky-400" />
-            <span className="w-2 h-2 rounded-[1px] bg-teal-400" />
-            <span className="w-2 h-2 rounded-[1px] bg-indigo-400" />
+            <span className="w-2 h-2 rounded-full bg-sky-400" />
+            <span className="w-2 h-2 rounded-full bg-cyan-400" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
           </div>
           {/* Scrollable Menu Strip — mathematically isolated from right controls */}
           <div className="hidden md:flex items-center gap-0.5 flex-1 min-w-0 overflow-x-auto scrollbar-none pr-1">
@@ -1326,23 +1594,48 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
                 }}
                 className={`px-2 py-1 rounded-[4px] text-[11px] whitespace-nowrap shrink-0 transition-colors ${
                   menuAnchor?.name === mName
-                    ? 'bg-sky-600 text-white font-semibold'
-                    : 'hover:bg-slate-800 text-slate-300 hover:text-white'
+                    ? pal.menuActive
+                    : `${pal.hoverBg} text-slate-300 hover:text-white`
                 }`}
               >
                 {mName}
               </button>
             ))}
           </div>
-          <span className="md:hidden text-[11px] font-mono text-sky-400 font-semibold truncate">
-            Synapse · Sublime 4
+          <span className={`md:hidden text-[11px] font-mono font-semibold truncate ${pal.accentText}`}>
+            Sublime 4 · Synapse Dark
           </span>
         </div>
 
-        {/* Right Quick Window Controls (always shrink-0 & crisp square-cut) */}
-        <div className="flex items-center gap-1.5 shrink-0 bg-slate-950 pl-1">
+        {/* Right Quick Window Controls */}
+        <div className={`flex items-center gap-1.5 shrink-0 ${pal.chromeBg} pl-1`}>
+          <button
+            type="button"
+            onClick={() => {
+              setPaletteQuery('');
+              setShowCommandPalette(true);
+              window.setTimeout(() => paletteInputRef.current?.focus(), 30);
+            }}
+            className={`hidden sm:flex px-2 h-7 rounded-[4px] ${pal.canvasBg} ${pal.hoverBg} border ${pal.border} text-[10px] font-mono items-center gap-1 text-amber-300 whitespace-nowrap shrink-0 cursor-pointer`}
+            title="Command Palette (Ctrl+Shift+P)"
+          >
+            <Command className="w-3 h-3" />
+            <span>Palette</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setEditorTheme((t) => (t === 'synapse' ? 'monokai' : t === 'monokai' ? 'slate' : 'synapse'))
+            }
+            className={`w-7 h-7 rounded-[4px] ${pal.canvasBg} ${pal.hoverBg} border ${pal.border} text-sky-400 flex items-center justify-center shrink-0 cursor-pointer`}
+            title={`Theme: ${editorTheme.toUpperCase()} (Bấm để đổi)`}
+          >
+            <Palette className="w-3 h-3" />
+          </button>
+
           {onFontSizeChange && (
-            <div className="hidden sm:flex items-center bg-slate-900 border border-slate-800 rounded-[4px] px-1 h-7">
+            <div className={`hidden sm:flex items-center ${pal.canvasBg} border ${pal.border} rounded-[4px] px-1 h-7`}>
               <button
                 type="button"
                 onClick={() => onFontSizeChange(Math.max(11, fontSize - 1))}
@@ -1366,7 +1659,7 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
           <button
             type="button"
             onClick={handleCopy}
-            className="px-2 h-7 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/60 text-[11px] flex items-center gap-1 text-slate-200 hover:text-white whitespace-nowrap shrink-0"
+            className={`px-2 h-7 rounded-[4px] ${pal.canvasBg} ${pal.hoverBg} border ${pal.border} text-[11px] flex items-center gap-1 text-slate-200 hover:text-white whitespace-nowrap shrink-0`}
             title="Sao chép mã nguồn"
           >
             {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -1377,7 +1670,7 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="w-7 h-7 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/60 text-slate-300 hover:text-white flex items-center justify-center shrink-0"
+              className={`w-7 h-7 rounded-[4px] ${pal.canvasBg} ${pal.hoverBg} border ${pal.border} text-slate-300 hover:text-white flex items-center justify-center shrink-0`}
               title="Đặt lại code mẫu"
             >
               <RotateCcw className="w-3 h-3" />
@@ -1390,8 +1683,8 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
               onClick={onToggleFullscreen}
               className={`sheen-btn px-2.5 h-7 rounded-[4px] border text-[11px] flex items-center gap-1 font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isFullscreen
-                  ? 'bg-rose-500/15 border-rose-500/50 text-rose-300 hover:bg-rose-500/25'
-                  : 'bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25'
+                  ? 'bg-rose-500/20 border-rose-500/60 text-rose-300 hover:bg-rose-500/30'
+                  : 'bg-sky-500/15 border-sky-400/50 text-sky-300 hover:bg-sky-500/25'
               }`}
               title={isFullscreen ? 'Thu nhỏ (Esc / F11)' : 'Toàn màn hình Split-Screen (F11)'}
             >
@@ -1402,53 +1695,78 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
         </div>
       </div>
 
-      {/* File Tabs Bar (Square architectural top tabs) */}
+      {/* File Tabs Bar */}
       {tabs && tabs.length > 0 && (
-        <div className="bg-slate-900 border-b border-slate-800 px-2 pt-1.5 flex items-end gap-1 overflow-x-auto scrollbar-none shrink-0">
+        <div className={`${pal.chromeBg} border-b ${pal.border} px-2 pt-1.5 flex items-end gap-1 overflow-x-auto scrollbar-none shrink-0`}>
           {tabs.map((tab) => {
             const isActive = tab.id === activeTabId;
             return (
-              <button
+              <div
                 key={tab.id}
-                type="button"
-                onClick={() => onSelectTab?.(tab.id)}
-                className={`h-8 px-3.5 rounded-t-[4px] text-xs font-mono flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors ${
-                  isActive
-                    ? 'bg-[#131722] text-white font-semibold border-t-2 border-t-sky-400 border-x border-slate-800 shadow-[0_1px_0_#131722]'
-                    : 'bg-slate-950/70 text-slate-400 hover:bg-slate-800/80 hover:text-slate-200 border-t-2 border-t-transparent border-x border-transparent'
+                className={`h-8 rounded-t-[4px] text-xs font-mono flex items-center shrink-0 whitespace-nowrap transition-colors ${
+                  isActive ? pal.tabActive : pal.tabInactive
                 }`}
               >
-                <span
-                  className={`w-2 h-2 rounded-[1px] ${
-                    tab.language === 'cpp'
-                      ? 'bg-sky-400'
-                      : tab.language === 'python'
-                      ? 'bg-emerald-400'
-                      : 'bg-amber-400'
-                  }`}
-                />
-                <span>{tab.label}</span>
-                {tab.dirty !== false && (
-                  <span className={`w-1.5 h-1.5 rounded-[1px] ${isActive ? 'bg-amber-400' : 'bg-slate-600'}`} />
+                <button
+                  type="button"
+                  onClick={() => onSelectTab?.(tab.id)}
+                  className="h-full pl-3 pr-2 flex items-center gap-2 cursor-pointer"
+                >
+                  <span
+                    className={`w-2 h-2 rounded-[1px] ${
+                      tab.language === 'cpp'
+                        ? 'bg-[#66d9ef]'
+                        : tab.language === 'python'
+                        ? 'bg-[#a6e22e]'
+                        : 'bg-[#fd971f]'
+                    }`}
+                  />
+                  <span>{tab.label}</span>
+                  {tab.dirty !== false && (
+                    <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-sky-400' : 'bg-slate-600'}`} />
+                  )}
+                </button>
+                {tab.closable && onCloseTab && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onCloseTab(tab.id);
+                    }}
+                    className="pr-2 pl-0.5 h-full text-slate-500 hover:text-rose-400 flex items-center cursor-pointer"
+                    title="Đóng tab"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
                 )}
-              </button>
+              </div>
             );
           })}
+          {onNewTab && (
+            <button
+              type="button"
+              onClick={onNewTab}
+              className={`h-7 mb-0.5 px-2 rounded-[4px] text-sky-400 ${pal.hoverBg} flex items-center justify-center cursor-pointer shrink-0`}
+              title="Tạo file mới trong Workspace"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       )}
 
       {/* Main Editor Canvas: Sticky Gutter + Monokai Token Overlay + Minimap */}
-      <div className="relative flex-1 flex bg-[#131722] overflow-hidden min-h-0">
+      <div className={`relative flex-1 flex ${pal.canvasBg} overflow-hidden min-h-0`}>
         <div
           ref={scrollerRef}
           onScroll={handleContainerScroll}
           onClick={() => textareaRef.current?.focus()}
-          className="relative flex-1 flex items-start overflow-auto bg-[#131722] min-w-0 min-h-0 overscroll-contain cursor-text"
+          className={`relative flex-1 flex items-start overflow-auto ${pal.canvasBg} min-w-0 min-h-0 overscroll-contain cursor-text`}
         >
           {/* Sticky Line Numbers Gutter */}
           {showLineNumbers && (
             <div
-              className="sticky left-0 z-30 w-11 sm:w-14 bg-[#0f131d] border-r border-slate-800/80 select-none shrink-0 py-3 pb-16 font-mono text-right pr-2.5 sm:pr-3 min-h-full tabular-nums"
+              className={`sticky left-0 z-30 w-11 sm:w-14 ${pal.gutterBg} border-r ${pal.border} select-none shrink-0 py-3 pb-16 font-mono text-right pr-2.5 sm:pr-3 min-h-full tabular-nums`}
               style={{ fontSize: `${Math.max(11, fontSize - 1)}px`, lineHeight: `${lineHeightPx}px` }}
             >
               {Array.from({ length: Math.max(lines.length, 28) }, (_, idx) => {
@@ -1457,11 +1775,7 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
                 return (
                   <div
                     key={ln}
-                    className={
-                      isCurrent
-                        ? 'text-sky-300 font-bold bg-sky-500/15 -mr-2.5 sm:-mr-3 pr-2.5 sm:pr-3 border-r-2 border-r-sky-400'
-                        : 'text-slate-500'
-                    }
+                    className={isCurrent ? pal.gutterCurrent : pal.gutterIdle}
                     style={{ height: `${lineHeightPx}px`, lineHeight: `${lineHeightPx}px` }}
                   >
                     {ln}
@@ -1471,12 +1785,12 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
             </div>
           )}
 
-          {/* Code Viewport (Single Grid cell sizes 1:1 to exact code dimensions, zero scroll desync) */}
-          <div className={`relative flex-1 min-h-full grid bg-[#131722] ${wordWrap ? 'min-w-0 w-full' : 'min-w-max'}`}>
+          {/* Code Viewport */}
+          <div className={`relative flex-1 min-h-full grid ${pal.canvasBg} ${wordWrap ? 'min-w-0 w-full' : 'min-w-max'}`}>
             {/* Active Line Full-Width Highlight Band */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 right-0 bg-sky-500/10 border-y border-sky-400/15 z-0"
+              className={`pointer-events-none absolute left-0 right-0 ${pal.activeLine} z-0`}
               style={{
                 height: `${lineHeightPx}px`,
                 top: `${12 + (cursorPos.line - 1) * lineHeightPx}px`
@@ -1516,7 +1830,7 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
               ))}
             </pre>
 
-            {/* Transparent Interactive Textarea Layer (sized 1:1 with Pre in same grid track) */}
+            {/* Transparent Interactive Textarea Layer */}
             <textarea
               ref={textareaRef}
               value={value}
@@ -1533,7 +1847,7 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
               autoComplete="off"
               autoCorrect="off"
               placeholder={placeholder}
-              className={`col-start-1 row-start-1 relative z-20 w-full h-full m-0 p-3 pb-16 font-mono bg-transparent text-transparent caret-sky-300 resize-none focus:outline-none overflow-hidden selection:bg-sky-500/30 selection:text-transparent ${
+              className={`col-start-1 row-start-1 relative z-20 w-full h-full m-0 p-3 pb-16 font-mono bg-transparent text-transparent ${pal.caret} resize-none focus:outline-none overflow-hidden selection:text-transparent ${
                 wordWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
               }`}
               style={{
@@ -1548,9 +1862,9 @@ export const SublimeEditor: React.FC<SublimeEditorProps> = ({
 
         {/* Minimap */}
         {showMinimap && (
-          <div className="hidden md:block relative w-20 bg-[#0f131d] border-l border-slate-800/80 p-1.5 select-none overflow-hidden shrink-0 pointer-events-none">
+          <div className={`hidden md:block relative w-20 ${pal.gutterBg} border-l ${pal.border} p-1.5 select-none overflow-hidden shrink-0 pointer-events-none`}>
             <div
-              className="absolute left-0 right-0 h-14 bg-sky-400/10 border-y border-sky-400/25 transition-all duration-75"
+              className="absolute left-0 right-0 h-14 bg-[#e6db74]/10 border-y border-[#e6db74]/25 transition-all duration-75"
               style={{ top: `${minimapOffsetPercent}%` }}
             />
             <div className="space-y-[2px] opacity-80">

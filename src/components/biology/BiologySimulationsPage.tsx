@@ -70,9 +70,9 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
   const [sim3DSubTab, setSim3DSubTab] = useState<
     'classic3d' | 'bio_cell_atlas_3d' | 'bio_dna_crispr_3d' | 'nanobot_bioswarm_4d'
   >(location.biologySimSubTab || 'classic3d');
-  const [sandboxSuiteMode, setSandboxSuiteMode] = useState<'open' | 'bio_anatomy_explorer_3d' | 'classic'>(
-    location.biologySandboxTab || 'open'
-  );
+  const [sandboxSuiteMode, setSandboxSuiteMode] = useState<
+    'open' | 'bio_anatomy_explorer_3d' | 'bio_animal_anatomy_3d' | 'classic'
+  >(location.biologySandboxTab || 'open');
 
   useEffect(() => {
     if (location.biologyView === 'sandbox') {
@@ -653,7 +653,8 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
               {(
                 [
                   { id: 'open', label: 'Sandbox Kiến tạo Sự sống (Hệ sinh thái · Gen · Tế bào)' },
-                  { id: 'bio_anatomy_explorer_3d', label: 'Bản Đồ Giải Phẫu Người 11 Hệ & 4 Lớp ĐV 3D' },
+                  { id: 'bio_anatomy_explorer_3d', label: 'Giải Phẫu Cơ Thể Người 3D (11 Hệ)' },
+                  { id: 'bio_animal_anatomy_3d', label: 'Mô Phỏng Cơ Thể Động Vật 3D (4 Lớp)' },
                   { id: 'classic', label: '6 Phòng Sinh học Chuyên đề' }
                 ] as const
               ).map((tab) => (
@@ -678,15 +679,22 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
               {sandboxSuiteMode === 'open'
                 ? 'Kiến tạo sinh vật, diễn thế hàng trăm năm & giải phẫu chức năng'
                 : sandboxSuiteMode === 'bio_anatomy_explorer_3d'
-                ? 'Khám phá giải phẫu 3D từng lớp giải phẫu người & 4 lớp động vật'
+                ? 'Khám phá giải phẫu 3D 11 hệ cơ quan người với tách lớp & cắt X/Y/Z'
+                : sandboxSuiteMode === 'bio_animal_anatomy_3d'
+                ? 'Giải phẫu so sánh 4 lớp Động vật (Thú, Chim, Lưỡng cư, Cá) 9 tầng Da/Cơ/Xương/Nội tạng'
                 : 'Kính hiển vi ảo, Lai Mendel, Giải phẫu lớp & Lưới thức ăn'}
             </span>
           </div>
 
           {sandboxSuiteMode === 'open' && <BiologyLifeSandboxLab isEn={isEn} />}
           {sandboxSuiteMode === 'bio_anatomy_explorer_3d' && (
-            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Loading 3D Human &amp; Animal Anatomy...</div>}>
-              <BioAnatomyExplorer3DSandbox onEarnXP={onEarnXP} />
+            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Loading 3D Human Anatomy...</div>}>
+              <BioAnatomyExplorer3DSandbox initialRealm="human" onEarnXP={onEarnXP} />
+            </Suspense>
+          )}
+          {sandboxSuiteMode === 'bio_animal_anatomy_3d' && (
+            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-amber-300 font-mono">Loading 3D Animal Anatomy...</div>}>
+              <BioAnatomyExplorer3DSandbox initialRealm="animal" onEarnXP={onEarnXP} />
             </Suspense>
           )}
           {sandboxSuiteMode === 'classic' && <BiologySandboxes isEn={isEn} />}

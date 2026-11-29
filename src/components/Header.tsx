@@ -21,8 +21,10 @@ import {
   Download,
   Mic,
   SlidersHorizontal,
-  QrCode
+  QrCode,
+  MessageCircle
 } from 'lucide-react';
+import type { MiniForumDisplayState } from './forum/FloatingMiniForum';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -35,6 +37,7 @@ import { useNavigation, getLocationLabel } from '../context/NavigationContext';
 import { useAudio } from '../context/AudioContext';
 import { useRemoteController } from '../context/RemoteControllerContext';
 import { BrandLogo } from './common/BrandLogo';
+import { SynFoxMascot } from './common/SynFoxMascot';
 
 interface HeaderProps {
   currentSubject: SubjectType;
@@ -48,6 +51,8 @@ interface HeaderProps {
   onOpenInstallApp?: () => void;
   onOpenPortfolio?: () => void;
   onOpenVoiceOS?: () => void;
+  miniForumState?: MiniForumDisplayState;
+  onRestoreMiniForum?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -59,7 +64,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenMobileMenu,
   onOpenInstallApp,
   onOpenPortfolio,
-  onOpenVoiceOS
+  onOpenVoiceOS,
+  miniForumState,
+  onRestoreMiniForum
 }) => {
   const { user, openAuthModal, logout } = useAuth();
   const { language, toggleLanguage, t } = useLanguage();
@@ -188,6 +195,13 @@ export const Header: React.FC<HeaderProps> = ({
           )}
 
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 pl-0.5 sm:pl-1">
+            <SynFoxMascot
+              mood="happy"
+              prop="orb"
+              sizeClass="w-7 h-7"
+              interactive={true}
+              title="Cáo SynFox"
+            />
             <span className="hidden sm:inline text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">
               Synapse
             </span>
@@ -510,6 +524,23 @@ export const Header: React.FC<HeaderProps> = ({
                         <span className="text-[10px] font-mono opacity-80">PWA</span>
                       </button>
                     )}
+
+                    {miniForumState === 'closed' && onRestoreMiniForum && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsCompactToolsOpen(false);
+                          onRestoreMiniForum();
+                        }}
+                        className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded border border-emerald-400/55 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <MessageCircle className="w-4 h-4" />
+                          <span>{isEn ? 'Open Mini Forum' : 'Mở lại Diễn đàn Mini'}</span>
+                        </span>
+                        <span className="text-[10px] font-mono opacity-80">CHAT</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Background Presets */}
@@ -578,6 +609,19 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
           </button>
+
+          {/* Restore Mini Forum Drawer if user turned it off */}
+          {miniForumState === 'closed' && onRestoreMiniForum && (
+            <button
+              type="button"
+              onClick={onRestoreMiniForum}
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-400/60 bg-emerald-50 dark:bg-emerald-950/55 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title={isEn ? 'Reopen right-side Mini Forum' : 'Mở lại khung Diễn đàn Mini bên phải'}
+            >
+              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden lg:inline">{isEn ? 'Mini Forum' : 'Diễn đàn Mini'}</span>
+            </button>
+          )}
 
           {/* Cross-Device App Install / Download (Wide Desktop 2xl+) */}
           {onOpenInstallApp && (

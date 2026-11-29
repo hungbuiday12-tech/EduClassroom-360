@@ -58,7 +58,20 @@ import {
   buildHumanAnatomyExplorer,
 } from '../biology/engine/bioAnatomyBuilder';
 import { buildSculptedHumanSubScene } from '../biology/engine/bioAnatomySubScenes';
-import { buildVertebrateAnimalScene } from '../biology/engine/bioVertebrateBuilders';
+import {
+  buildVertebrateAnatomyExplorer,
+  VertebrateSystemId,
+} from '../biology/engine/bioVertebrateBuilders';
+import {
+  ANIMAL_GUIDED_TOURS,
+  ANIMAL_QUICK_SYSTEMS,
+  ANIMAL_QUIZ_DECK,
+  AnimalGuidedTourSpec,
+  AnimalQuizItem,
+  getAnimalQuickSystemSpec,
+  getAnimalStructureSpec,
+  searchAnimalStructures,
+} from '../biology/engine/animalAnatomyAtlasData';
 import {
   AnatomyGltfSlotSpec,
   fetchAnatomyBundledManifest,
@@ -733,52 +746,108 @@ const ANATOMY_SYSTEMS: SystemSpec[] = [
     ],
     organs: [
       {
-        id: 'mammal_brain_skull',
-        nameVi: 'Hộp Sọ & Bộ Não Thú',
-        latinName: 'Cranium et Encephalon',
-        colorHex: '#fbbf24',
-        roleVi: 'Đại não và tiểu não phát triển che phủ phần lớn não giữa, xử lí thị giác–thính giác nhạy bén.',
-        histologyVi: 'Vỏ não mới xuất hiện nếp cuộn giúp động vật có vú có tập tính học tập và săn/trốn phức tạp.',
-        evolutionNoteVi: 'Khớp hàm dưới chỉ còn 1 xương răng; 3 xương nhỏ chuyển vào tai giữa (búa–đe–bàn đạp).',
-        explodeDir: [-0.7, 0.7, 0.2],
-        anchorPos: [-1.25, 0.55, 0],
-        labelPos: [-2.65, 1.48, 0.1],
+        id: 'animal_brain_nervous',
+        layerKey: 'nervous',
+        nameVi: 'Hệ Thần Kinh Trung Ương (Não · Tủy)',
+        latinName: 'Systema nervosum centrale',
+        colorHex: '#facc15',
+        roleVi: 'Đại não hai bán cầu, tiểu não cân bằng và tủy sống chạy suốt ống sống lưng.',
+        histologyVi: 'Chất xám và chất trắng myelin hóa dẫn truyền xung phản xạ cực nhanh.',
+        evolutionNoteVi: 'Vỏ não mới phát triển mạnh mẽ nhất trong các lớp động vật có xương sống.',
+        explodeDir: [-0.35, 0.6, 0],
+        anchorPos: [-0.95, 0.48, 0],
+        labelPos: [-2.2, 1.18, -0.2],
+      },
+      {
+        id: 'animal_sensory',
+        layerKey: 'sensory',
+        nameVi: 'Mắt & Thính giác Thú',
+        latinName: 'Organa sensuum',
+        colorHex: '#38bdf8',
+        roleVi: 'Thị giác rộng bên đầu phát hiện kẻ săn mồi 360° kết hợp vành tai đón âm nhạy.',
+        histologyVi: 'Giác mạc, thủy tinh thể điều tiết linh hoạt và võng mạc giàu tế bào que/nón.',
+        evolutionNoteVi: 'Thính giác tai ngoài phát triển hoàn chỉnh lần đầu ở lớp Thú.',
+        explodeDir: [-0.55, 0.35, 0.3],
+        anchorPos: [-1.42, 0.56, 0.22],
+        labelPos: [-2.65, 0.72, 0.3],
       },
       {
         id: 'mammal_heart',
+        layerKey: 'circulatory',
         nameVi: 'Tim 4 Ngăn Hoàn Chỉnh',
         latinName: 'Cor tetrapartitum',
         colorHex: '#e11d48',
         roleVi: 'Đẩy máu đi 2 vòng tuần hoàn kín hoàn toàn; nhịp tim thỏ nhanh (~130–200 bpm) đáp ứng trao đổi chất cao.',
-        histologyVi: 'Vách liên nhĩ và vách liên thất kín, cung động mạch chủ uốn sang trái.',
+        histologyVi: 'Vách liên nhĩ và vách liên thất kín, cung động mạch chủ uốn sang TRÁI.',
         evolutionNoteVi: 'Đỉnh cao tiến hóa tuần hoàn cùng với lớp Chim.',
-        explodeDir: [-0.25, -0.4, 0.8],
-        anchorPos: [-0.45, -0.2, 0.15],
-        labelPos: [-2.45, -1.18, 0.25],
+        explodeDir: [-0.2, -0.35, 0.65],
+        anchorPos: [-0.46, -0.18, 0.12],
+        labelPos: [-2.35, -1.08, 0.25],
       },
       {
         id: 'mammal_lungs_diaphragm',
+        layerKey: 'respiratory',
         nameVi: 'Phổi Phế Nang & Cơ Hoành',
         latinName: 'Pulmones et Diaphragma',
         colorHex: '#fb7185',
         roleVi: 'Phổi nằm kín trong lồng ngực, co giãn nhờ cơ liên sườn và vòm cơ hoành.',
         histologyVi: 'Hô hấp hoàn toàn bằng phế nang đàn hồi tăng diện tích tiếp xúc O₂.',
         evolutionNoteVi: 'Cơ hoành là dấu hiệu giải phẫu đặc hữu giúp nhận diện lớp Thú.',
-        explodeDir: [0.1, 0.55, -0.75],
-        anchorPos: [-0.1, 0.18, 0],
-        labelPos: [2.45, 1.38, -0.1],
+        explodeDir: [0, 0.42, 0.3],
+        anchorPos: [-0.1, 0.16, 0.2],
+        labelPos: [2.35, 1.38, -0.1],
       },
       {
         id: 'mammal_cecum',
-        nameVi: 'Dạ dày & Manh tràng Thú Ăn Cỏ',
-        latinName: 'Caecum herbivorum',
+        layerKey: 'digestive',
+        nameVi: 'Gan, Dạ dày & Manh tràng Thú Ăn Cỏ',
+        latinName: 'Hepar, Gaster et Caecum',
         colorHex: '#f97316',
         roleVi: 'Nơi vi khuẩn lên men chất xơ thành axit béo dễ bay hơi và tạo phân mềm giàu vitamin B.',
-        histologyVi: 'Thành manh tràng mỏng, diện tích thể tích chiếm tới 40% toàn bộ ống tiêu hóa.',
+        histologyVi: 'Thành manh tràng mỏng, thể tích chiếm tới 40% toàn bộ ống tiêu hóa.',
         evolutionNoteVi: 'Thích nghi hình thái ống tiêu hóa theo nguồn thức ăn thực vật khó tiêu.',
-        explodeDir: [0.9, -0.35, 0.35],
-        anchorPos: [0.95, -0.15, 0.15],
-        labelPos: [2.65, -0.95, 0.2],
+        explodeDir: [0.55, -0.25, 0.35],
+        anchorPos: [0.95, -0.12, 0.15],
+        labelPos: [2.55, -0.85, 0.2],
+      },
+      {
+        id: 'animal_kidneys',
+        layerKey: 'urinary',
+        nameVi: 'Đôi Thận & Tiết niệu',
+        latinName: 'Renes',
+        colorHex: '#f472b6',
+        roleVi: 'Lọc urê từ máu và điều hòa cân bằng nước – điện giải ổn định.',
+        histologyVi: 'Thận hậu (metanephros) có hàng trăm nghìn nephron với quai Henle cô đặc nước tiểu.',
+        evolutionNoteVi: 'Khả năng cô đặc nước tiểu ưu trương vượt trội giúp Thú thích nghi môi trường khô.',
+        explodeDir: [0.4, 0.1, -0.45],
+        anchorPos: [0.75, 0.28, -0.22],
+        labelPos: [2.45, 0.45, -0.35],
+      },
+      {
+        id: 'animal_skeleton',
+        layerKey: 'skeletal',
+        nameVi: 'Bộ xương Thỏ (Sọ · Lồng ngực · Chi)',
+        latinName: 'Skeleton',
+        colorHex: '#e2e8f0',
+        roleVi: 'Nâng đỡ cơ thể, bảo vệ tạng ngực và tạo đòn bẩy bật nhảy cho chi sau dài.',
+        histologyVi: 'Xương đặc giàu canxi–collagen cùng khớp sườn sụn đàn hồi.',
+        evolutionNoteVi: 'Chi sau biến đổi dài mạnh thích nghi chạy nhảy tốc độ cao.',
+        explodeDir: [0, 0, -0.55],
+        anchorPos: [-0.45, 0.38, -0.1],
+        labelPos: [-2.4, -0.42, -0.3],
+      },
+      {
+        id: 'animal_muscles',
+        layerKey: 'muscular',
+        nameVi: 'Hệ Cơ Vân Thỏ',
+        latinName: 'Systema musculare',
+        colorHex: '#fda4af',
+        roleVi: 'Khối cơ lưng, cơ ngực và cơ đùi sau phát triển tạo lực bật phóng mạnh.',
+        histologyVi: 'Sợi cơ vân co nhanh và co chậm phối hợp nhịp nhàng.',
+        evolutionNoteVi: 'Tỉ lệ khối cơ chi sau lớn hơn rõ rệt so với chi trước.',
+        explodeDir: [0, 0, 0.55],
+        anchorPos: [0.92, -0.25, 0.42],
+        labelPos: [2.45, -1.28, 0.35],
       },
     ],
   },
@@ -786,7 +855,7 @@ const ANATOMY_SYSTEMS: SystemSpec[] = [
     id: 'animal_bird',
     realm: 'animal',
     titleVi: 'Lớp Chim (Thông Khí 9 Túi Khí 1 Chiều)',
-    subtitleVi: 'Hệ phổi cứng + 9 túi khí · Tim 4 ngăn · Xương ức lưỡi hái',
+    subtitleVi: 'Hệ phổi cứng + 9 túi khí · Tim 4 ngăn · Xương ức lưỡi hái · 9 lớp Giải phẫu',
     badgeVi: 'ĐỘNG VẬT · LỚP CHIM',
     telemetryLabel: 'Hiệu suất Hấp thụ O₂ Kép (%)',
     telemetryUnit: '%',
@@ -808,51 +877,120 @@ const ANATOMY_SYSTEMS: SystemSpec[] = [
     organs: [
       {
         id: 'bird_lungs',
+        layerKey: 'respiratory',
         nameVi: 'Phổi Ống Khí Cố Định (Parabronchi)',
         latinName: 'Pulmo avium',
         colorHex: '#f43f5e',
         roleVi: 'Phổi chim không nở phồng như phổi thú mà chứa hàng nghìn ống khí song song trao đổi khí liên tục.',
         histologyVi: 'Các mao mạch khí nằm áp sát mao mạch máu theo góc chéo (cross-current) lấy O₂ ngay cả ở độ cao >8.000m.',
         evolutionNoteVi: 'Phát triển từ hệ phổi khủng long chân thú (Theropoda) giúp trao đổi chất cực cao.',
-        explodeDir: [0, 0.75, -0.45],
-        anchorPos: [-0.25, 0.48, 0],
-        labelPos: [-2.55, 1.38, 0.1],
+        explodeDir: [0, 0.55, -0.35],
+        anchorPos: [-0.15, 0.44, 0.24],
+        labelPos: [-2.45, 1.38, 0.1],
       },
       {
         id: 'bird_air_sacs',
+        layerKey: 'respiratory',
         nameVi: 'Hệ 9 Túi Khí Trước & Sau',
         latinName: 'Sacci pneumatici',
         colorHex: '#38bdf8',
         roleVi: 'Hoạt động như cặp bễ thổi đẩy dòng khí tươi đi một chiều qua phổi và giúp làm mát cơ thể khi bay.',
         histologyVi: 'Thành màng liên kết mỏng đàn hồi, không trực tiếp trao đổi khí mà đóng vai trò bơm thông khí.',
         evolutionNoteVi: 'Độc đáo chỉ có ở Chim và một số nhánh bò sát cổ đại.',
-        explodeDir: [0.85, 0.15, 0.55],
-        anchorPos: [0.75, 0.12, 0.25],
-        labelPos: [2.65, 1.15, 0.2],
+        explodeDir: [0.55, 0.18, 0.4],
+        anchorPos: [0.75, 0.12, 0.28],
+        labelPos: [2.55, 1.15, 0.2],
       },
       {
         id: 'bird_heart',
+        layerKey: 'circulatory',
         nameVi: 'Tim 4 Ngăn Nhịp Cao & Cung Chủ Phải',
         latinName: 'Cor avium',
         colorHex: '#e11d48',
         roleVi: 'Tim chim lớn hơn tim thú cùng kích thước gấp ~1,5–2 lần để bơm máu cung cấp năng lượng bay liên tục.',
         histologyVi: 'Tần số tim chim sẻ có thể đạt 400–800 nhịp/phút; cung động mạch chủ uốn sang bên PHẢI.',
         evolutionNoteVi: 'Tiến hóa hội tụ tim 4 ngăn độc lập với lớp Thú.',
-        explodeDir: [-0.75, -0.3, 0.65],
-        anchorPos: [-0.55, -0.15, 0.2],
-        labelPos: [-2.55, -0.95, 0.25],
+        explodeDir: [-0.5, -0.25, 0.55],
+        anchorPos: [-0.55, -0.14, 0.2],
+        labelPos: [-2.45, -0.95, 0.25],
       },
       {
         id: 'bird_keel',
-        nameVi: 'Xương Ức Lưỡi Hái (Keel) & Cơ Ngực',
+        layerKey: 'skeletal',
+        nameVi: 'Bộ xương & Xương Ức Lưỡi Hái (Keel)',
         latinName: 'Carina sterni',
         colorHex: '#e2e8f0',
         roleVi: 'Tấm xương dẹt nhô dọc ngực là nơi bám vững chắc cho cơ ngực lớn (kéo cánh xuống) và cơ trên quạ (nâng cánh).',
         histologyVi: 'Cấu trúc xương khí hóa rỗng vừa nhẹ vừa chịu lực uốn cực lớn.',
         evolutionNoteVi: 'Chim không biết bay (đà điểu) bị tiêu giảm hoàn toàn mào xương ức này.',
-        explodeDir: [0, -0.9, 0.5],
-        anchorPos: [-0.1, -0.68, 0.15],
-        labelPos: [2.45, -1.25, 0.25],
+        explodeDir: [0, -0.45, -0.45],
+        anchorPos: [-0.1, -0.62, 0.12],
+        labelPos: [2.35, -1.25, 0.25],
+      },
+      {
+        id: 'animal_muscles',
+        layerKey: 'muscular',
+        nameVi: 'Cơ Ngực Kéo Cánh Bay',
+        latinName: 'Musculus pectoralis',
+        colorHex: '#fda4af',
+        roleVi: 'Khối cơ ngực cực đại bám hai bên lưỡi hái xương ức tạo lực đập cánh xuống nâng toàn bộ cơ thể.',
+        histologyVi: 'Giàu myoglobin và ti thể cho phép bay đường dài không mỏi.',
+        evolutionNoteVi: 'Chiếm tới 1/5 tổng khối lượng chim bay khỏe.',
+        explodeDir: [0, -0.25, 0.55],
+        anchorPos: [-0.16, -0.42, 0.24],
+        labelPos: [-2.35, -1.32, 0.28],
+      },
+      {
+        id: 'animal_brain_nervous',
+        layerKey: 'nervous',
+        nameVi: 'Não bộ & Tiểu não Thăng bằng Bay',
+        latinName: 'Encephalon avium',
+        colorHex: '#facc15',
+        roleVi: 'Thùy thị giác và tiểu não phát triển mạnh giúp định hướng không gian 3 chiều và giữ thăng bằng khi bay.',
+        histologyVi: 'Chất trắng dẫn truyền nhanh phối hợp động tác cánh – đuôi tức thì.',
+        evolutionNoteVi: 'Tiểu não lớn tương đối so với bò sát tổ tiên.',
+        explodeDir: [-0.3, 0.6, 0],
+        anchorPos: [-1.3, 0.88, 0],
+        labelPos: [-2.45, 1.68, -0.1],
+      },
+      {
+        id: 'animal_sensory',
+        layerKey: 'sensory',
+        nameVi: 'Thị giác Sắc nét Chim',
+        latinName: 'Oculus avium',
+        colorHex: '#38bdf8',
+        roleVi: 'Nhãn cầu lớn chiếm phần lớn hốc sọ với khả năng điều tiết tiêu cự siêu nhanh từ xa xuống gần.',
+        histologyVi: 'Có 4 loại tế bào nón (nhìn được cả tia cực tím UV).',
+        evolutionNoteVi: 'Thị giác là giác quan chủ đạo thay cho khứu giác khi bay.',
+        explodeDir: [-0.5, 0.4, 0.25],
+        anchorPos: [-1.42, 0.9, 0.16],
+        labelPos: [-2.6, 0.92, 0.25],
+      },
+      {
+        id: 'animal_digestive',
+        layerKey: 'digestive',
+        nameVi: 'Diều, Mề Cơ & Tiêu hóa Chim',
+        latinName: 'Ingluvies et Ventriculus muscularis',
+        colorHex: '#fb923c',
+        roleVi: 'Diều chứa mềm thức ăn hạt; dạ dày cơ (mề) có thành cơ dày nghiền nát thức ăn thay cho hàm răng.',
+        histologyVi: 'Lớp sừng cutin bên trong mề chịu ma sát mạnh khi nghiền sỏi và hạt.',
+        evolutionNoteVi: 'Chim tiêu giảm răng và hàm nặng để nhẹ đầu khi bay.',
+        explodeDir: [0.35, -0.35, 0.35],
+        anchorPos: [0.38, -0.1, 0.08],
+        labelPos: [2.45, -0.35, 0.2],
+      },
+      {
+        id: 'animal_kidneys',
+        layerKey: 'urinary',
+        nameVi: 'Thận 3 Thùy (Không Bóng đái)',
+        latinName: 'Renes avium',
+        colorHex: '#f472b6',
+        roleVi: 'Bài tiết axit uric dạng sệt giúp tiết kiệm nước và loại bỏ bóng đái để giảm trọng lượng bay.',
+        histologyVi: 'Nằm ép sát mặt bụng xương chậu–cùng (synsacrum).',
+        evolutionNoteVi: 'Thích nghi sinh lí bài tiết đặc trưng cho đời sống trên không.',
+        explodeDir: [0.4, 0.2, -0.45],
+        anchorPos: [0.75, 0.28, 0.16],
+        labelPos: [2.45, 0.48, -0.25],
       },
     ],
   },
@@ -860,7 +998,7 @@ const ANATOMY_SYSTEMS: SystemSpec[] = [
     id: 'animal_amphibian',
     realm: 'animal',
     titleVi: 'Lớp Lưỡng Cư (Ếch — Tim 3 Ngăn & Da Hô Hấp)',
-    subtitleVi: 'Tim 3 ngăn máu pha · Phổi túi đơn giản · Mao mạch dưới da ẩm',
+    subtitleVi: 'Tim 3 ngăn máu pha · Phổi túi đơn giản · Mao mạch dưới da ẩm · Hệ cơ bật nhảy',
     badgeVi: 'ĐỘNG VẬT · LƯỠNG CƯ',
     telemetryLabel: 'Tỉ lệ Trao đổi Khí qua Da vs Phổi (%)',
     telemetryUnit: '% O₂',
@@ -882,39 +1020,120 @@ const ANATOMY_SYSTEMS: SystemSpec[] = [
     organs: [
       {
         id: 'amph_heart_3',
+        layerKey: 'circulatory',
         nameVi: 'Tim 3 Ngăn (2 Tâm Nhĩ · 1 Tâm Thất Chung)',
         latinName: 'Cor tripartitum',
         colorHex: '#a855f7',
         roleVi: 'Tạo 2 vòng tuần hoàn đầu tiên trên cạn, nhưng máu động mạch và tĩnh mạch pha trộn một phần tại tâm thất chung.',
         histologyVi: 'Các bè cơ xốp trong tâm thất cùng van xoắn ở nón động mạch hạn chế phần nào sự pha trộn hoàn toàn.',
         evolutionNoteVi: 'Cầu nối tiến hóa giữa tim 2 ngăn của Cá và tim 4 ngăn hoàn chỉnh của Chim/Thú.',
-        explodeDir: [0, -0.25, 0.9],
-        anchorPos: [-0.25, -0.1, 0.25],
-        labelPos: [-2.55, -1.05, 0.25],
+        explodeDir: [0, -0.25, 0.65],
+        anchorPos: [-0.22, -0.14, 0.12],
+        labelPos: [-2.45, -1.05, 0.25],
       },
       {
         id: 'amph_lungs',
+        layerKey: 'respiratory',
         nameVi: 'Đôi Phổi Túi Đơn Giản (Ít Vách Ngăn)',
         latinName: 'Pulmones sacculares',
         colorHex: '#f472b6',
         roleVi: 'Hai túi mỏng nhận không khí nhờ động tác nuốt khí từ sàn miệng (chưa có lồng ngực và cơ hoành).',
         histologyVi: 'Diện tích bề mặt hô hấp nhỏ, ít nếp gấp vách so với phổi bò sát hoặc thú.',
         evolutionNoteVi: 'Nòng nọc hô hấp bằng mang; khi biến thái thành ếch mang tiêu biến để phổi túi phát triển.',
-        explodeDir: [-0.85, 0.45, 0.25],
-        anchorPos: [0.15, 0.15, 0.35],
-        labelPos: [2.55, 0.35, 0.25],
+        explodeDir: [-0.45, 0.35, 0.25],
+        anchorPos: [0.16, 0.12, 0.42],
+        labelPos: [2.45, 0.35, 0.25],
       },
       {
         id: 'amph_skin',
+        layerKey: 'respiratory',
         nameVi: 'Mạng Mao Mạch Hô Hấp Qua Da Ẩm',
         latinName: 'Respiratio cutanea',
         colorHex: '#10b981',
         roleVi: 'Bề mặt da trần luôn có tuyến nhầy giữ ẩm cho phép O₂ hòa tan trực tiếp vào mạng mao mạch dày đặc dưới biểu bì.',
         histologyVi: 'Biểu bì cực mỏng không có vảy sừng, mao mạch nằm sát màng đáy.',
         evolutionNoteVi: 'Là lý do lưỡng cư không thể sống xa môi trường nước hoặc nơi khô hạn kéo dài.',
-        explodeDir: [0, 0.85, -0.3],
-        anchorPos: [0, 0.72, 0],
-        labelPos: [-2.45, 1.38, 0.1],
+        explodeDir: [0, 0.62, 0],
+        anchorPos: [-0.1, 0.52, 0.44],
+        labelPos: [-2.35, 1.38, 0.1],
+      },
+      {
+        id: 'animal_skeleton',
+        layerKey: 'skeletal',
+        nameVi: 'Bộ xương Ếch (Xương cùng Urostyle & Chi bật)',
+        latinName: 'Skeleton amphibiorum',
+        colorHex: '#e2e8f0',
+        roleVi: 'Cột sống ngắn 9 đốt, xương cùng hợp nhất (urostyle) chịu lực đẩy cực mạnh từ cặp chân sau dài.',
+        histologyVi: 'Chưa có xương sườn khép thành lồng ngực kín.',
+        evolutionNoteVi: 'Hình thái xương chậu–chân sau thích nghi nhảy xa và bơi đẩy.',
+        explodeDir: [0, 0, -0.5],
+        anchorPos: [0.48, 0.24, 0],
+        labelPos: [2.35, 1.25, -0.25],
+      },
+      {
+        id: 'animal_muscles',
+        layerKey: 'muscular',
+        nameVi: 'Cơ Đùi Bật Nhảy (Ếch)',
+        latinName: 'Musculi femoris',
+        colorHex: '#fda4af',
+        roleVi: 'Các bó cơ đùi và bắp chân khỏe gấp nhiều lần thân giúp bật xa gấp 15–20 lần chiều dài cơ thể.',
+        histologyVi: 'Sợi cơ co rút nhanh giàu glycogen.',
+        evolutionNoteVi: 'Mẫu sinh học kinh điển trong nghiên cứu điện sinh lí co cơ.',
+        explodeDir: [0, 0, 0.5],
+        anchorPos: [0.75, -0.18, 0.68],
+        labelPos: [2.45, -1.12, 0.35],
+      },
+      {
+        id: 'animal_brain_nervous',
+        layerKey: 'nervous',
+        nameVi: 'Não & Tủy sống Lưỡng cư',
+        latinName: 'Encephalon',
+        colorHex: '#facc15',
+        roleVi: 'Thùy khứu giác và thùy thị giác xử lí chuyển động con mồi, tiểu não nhỏ hơn Chim/Thú.',
+        histologyVi: 'Nơron thần kinh trung ương và dây thần kinh hông lớn dẫn xuống chi sau.',
+        evolutionNoteVi: 'Não trước bắt đầu phân đôi rõ hai bán cầu đại não.',
+        explodeDir: [-0.35, 0.55, 0],
+        anchorPos: [-0.98, 0.28, 0],
+        labelPos: [-2.35, 0.92, -0.1],
+      },
+      {
+        id: 'animal_sensory',
+        layerKey: 'sensory',
+        nameVi: 'Mắt Lồi & Màng Nhĩ Ếch',
+        latinName: 'Oculus et Membrana tympani',
+        colorHex: '#38bdf8',
+        roleVi: 'Mắt lồi có mi mắt chớp giữ ẩm trên cạn và màng nhĩ tròn lộ ngay sau mắt thu sóng âm thanh trong không khí.',
+        histologyVi: 'Xuất hiện lần đầu xương tai giữa (xương trụ) truyền rung động từ màng nhĩ.',
+        evolutionNoteVi: 'Bước ngoặt thích nghi nghe âm thanh trong không khí khi lên cạn.',
+        explodeDir: [-0.45, 0.35, 0.35],
+        anchorPos: [-0.78, 0.26, 0.44],
+        labelPos: [-2.55, 0.42, 0.3],
+      },
+      {
+        id: 'animal_digestive',
+        layerKey: 'digestive',
+        nameVi: 'Gan, Dạ dày & Ruột Ếch',
+        latinName: 'Hepar, Gaster et Intestinum',
+        colorHex: '#fb923c',
+        roleVi: 'Tiêu hóa côn trùng – động vật nhỏ nhờ dịch vị và enzyme tụy–gan.',
+        histologyVi: 'Ruột ngắn hơn động vật ăn thực vật do thức ăn giàu đạm.',
+        evolutionNoteVi: 'Nòng nọc ruột dài xoắn ăn tảo, khi biến thái thành ếch ruột rút ngắn lại.',
+        explodeDir: [0.4, -0.3, 0.35],
+        anchorPos: [0.32, -0.08, 0.18],
+        labelPos: [2.45, -0.45, 0.2],
+      },
+      {
+        id: 'animal_kidneys',
+        layerKey: 'urinary',
+        nameVi: 'Đôi Thận Giữa & Bàng quang Tái hấp thu',
+        latinName: 'Mesonephros',
+        colorHex: '#f472b6',
+        roleVi: 'Thải urê trên cạn và tái hấp thu nước dự trữ ở bàng quang.',
+        histologyVi: 'Thận giữa thuôn dài áp sát thành lưng khoang bụng.',
+        evolutionNoteVi: 'Thích nghi chuyển từ thải NH₃ ở nòng nọc sang thải urê ở ếch trưởng thành.',
+        explodeDir: [0.35, 0.1, -0.4],
+        anchorPos: [0.45, 0.15, 0.18],
+        labelPos: [2.25, 0.78, -0.25],
       },
     ],
   },
@@ -922,7 +1141,7 @@ const ANATOMY_SYSTEMS: SystemSpec[] = [
     id: 'animal_fish',
     realm: 'animal',
     titleVi: 'Lớp Cá (Tuần Hoàn Đơn & Trao Đổi Khí Mang)',
-    subtitleVi: 'Tim 2 ngăn bơm máu tĩnh mạch · 4 đôi cung mang ngược dòng · Bong bóng khí',
+    subtitleVi: 'Tim 2 ngăn bơm máu tĩnh mạch · 4 đôi cung mang ngược dòng · Bong bóng khí · Đường bên',
     badgeVi: 'ĐỘNG VẬT · LỚP CÁ',
     telemetryLabel: 'Hiệu suất Bắt O₂ Ngược Dòng tại Mang (%)',
     telemetryUnit: '% O₂',
@@ -944,51 +1163,120 @@ const ANATOMY_SYSTEMS: SystemSpec[] = [
     organs: [
       {
         id: 'fish_heart_2',
+        layerKey: 'circulatory',
         nameVi: 'Tim 2 Ngăn (1 Tâm Nhĩ · 1 Tâm Thất)',
         latinName: 'Cor bipartitum',
         colorHex: '#3b82f6',
         roleVi: 'Thu máu tĩnh mạch từ xoang tĩnh mạch vào tâm nhĩ rồi bơm thẳng lên cung mang thông qua bầu động mạch.',
         histologyVi: 'Buồng tâm thất dày cơ để tạo lực đẩy máu vượt qua lưới mao mạch mang lẫn mao mạch cơ thể chỉ trong 1 vòng.',
         evolutionNoteVi: 'Cơ sở tiến hóa ban đầu của hệ tuần hoàn kín ở động vật có xương sống.',
-        explodeDir: [-0.85, -0.5, 0.45],
-        anchorPos: [-1.05, -0.32, 0.08],
-        labelPos: [-2.65, -1.15, 0.2],
+        explodeDir: [-0.55, -0.4, 0.4],
+        anchorPos: [-1.12, -0.34, 0.08],
+        labelPos: [-2.55, -1.15, 0.2],
       },
       {
         id: 'fish_gills',
+        layerKey: 'respiratory',
         nameVi: '4 Đôi Cung Mang & Phiến Mang Ngược Dòng',
         latinName: 'Branchiae',
         colorHex: '#ef4444',
         roleVi: 'Trao đổi khí O₂ hòa tan từ dòng nước một chiều qua miệng–nắp mang theo nguyên tắc dòng chảy ngược chiều.',
         histologyVi: 'Hàng nghìn tơ mang và phiến mang thứ cấp giàu mao mạch cực mỏng sắc đỏ tươi.',
         evolutionNoteVi: 'Tổ tiên lưỡng cư chuyển cung mang thành xương hàm, xương móng và vòng cung động mạch phổi.',
-        explodeDir: [-0.55, 0.45, 0.7],
-        anchorPos: [-0.85, 0.08, 0.22],
+        explodeDir: [-0.45, 0.35, 0.55],
+        anchorPos: [-0.88, 0.06, 0.22],
         labelPos: [-2.55, 1.38, 0.15],
       },
       {
         id: 'fish_swim_bladder',
+        layerKey: 'digestive',
         nameVi: 'Bong Bóng Khí (Cơ Quan Thủy Tĩnh)',
         latinName: 'Vesica natatoria',
         colorHex: '#e0f2fe',
         roleVi: 'Túi chứa khí O₂/N₂ điều tiết thể tích giúp cá giữ thăng bằng ở mọi độ sâu mà không phải bơi liên tục.',
         histologyVi: 'Thành bóng dai gồm sợi collagen và tinh thể guanin phản xạ ngăn khuếch tán khí thất thoát.',
         evolutionNoteVi: 'Tương đồng phát sinh phôi với phổi ở cá phổi và động vật bốn chân trên cạn!',
-        explodeDir: [0.35, 0.75, 0],
-        anchorPos: [0.25, 0.32, 0],
-        labelPos: [2.55, 1.25, 0.1],
+        explodeDir: [0.25, 0.55, 0],
+        anchorPos: [0.25, 0.28, 0],
+        labelPos: [2.45, 1.25, 0.1],
       },
       {
         id: 'fish_lateral_line',
-        nameVi: 'Đường Bên Cảm Nhận Áp Lực Sóng Nước',
+        layerKey: 'sensory',
+        nameVi: 'Đường Bên Cảm Nhận Áp Lực & Mắt Cá',
         latinName: 'Linea lateralis',
         colorHex: '#22d3ee',
         roleVi: 'Dãy cơ quan thụ cảm cơ học dọc thân phát hiện rung động nước, dòng chảy và vật cản trong bóng tối.',
         histologyVi: 'Chứa các tế bào lông cảm giác (neuromast) nằm trong rãnh ống dưới vảy da.',
         evolutionNoteVi: 'Có quan hệ tiến hóa trực tiếp với cơ quan tiền đình–ốc tai ở động vật trên cạn.',
-        explodeDir: [0.75, 0.1, 0.6],
-        anchorPos: [0.85, 0.08, 0.36],
-        labelPos: [2.65, -0.88, 0.2],
+        explodeDir: [0.4, 0.1, 0.5],
+        anchorPos: [0.8, 0.1, 0.35],
+        labelPos: [2.55, -0.78, 0.25],
+      },
+      {
+        id: 'animal_skeleton',
+        layerKey: 'skeletal',
+        nameVi: 'Bộ xương Cá Xương (Sọ · Cột sống · Xương dăm)',
+        latinName: 'Skeleton piscium',
+        colorHex: '#e2e8f0',
+        roleVi: 'Trục cột sống mềm dẻo uốn sóng chữ S và vây tia giữ thăng bằng–lái hướng trong nước.',
+        histologyVi: 'Các đốt sống lõm hai mặt liên kết bằng dây chằng đàn hồi.',
+        evolutionNoteVi: 'Đai vây chẵn (ngực, bụng) là tiền thân của đai vai và đai hông động vật 4 chân.',
+        explodeDir: [0, 0, -0.45],
+        anchorPos: [-0.2, 0.2, 0],
+        labelPos: [0.85, 1.48, -0.35],
+      },
+      {
+        id: 'animal_muscles',
+        layerKey: 'muscular',
+        nameVi: 'Khối Cơ Đoạn Myomere Bơi Đẩy',
+        latinName: 'Myomeres',
+        colorHex: '#fda4af',
+        roleVi: 'Các đoạn cơ chữ W xếp dọc hai bên thân co lần lượt từ đầu xuống đuôi tạo lực đẩy thủy động lực.',
+        histologyVi: 'Cơ trắng (bứt tốc) phối hợp dải cơ đỏ bên sườn (bơi bền bỉ đường dài).',
+        evolutionNoteVi: 'Kiểu phân đốt cơ nguyên thủy bảo tồn ở động vật có xương sống.',
+        explodeDir: [0, 0, 0.45],
+        anchorPos: [0.2, 0.05, 0.2],
+        labelPos: [2.45, -1.25, 0.35],
+      },
+      {
+        id: 'animal_brain_nervous',
+        layerKey: 'nervous',
+        nameVi: 'Não & Tủy sống Cá',
+        latinName: 'Encephalon piscium',
+        colorHex: '#facc15',
+        roleVi: 'Thùy thị giác và tiểu não điều phối bơi thăng bằng trong môi trường 3 chiều dưới nước.',
+        histologyVi: 'Tủy sống chạy thẳng trong cung thần kinh của cột sống.',
+        evolutionNoteVi: 'Não trước còn nhỏ, chủ yếu tiếp nhận tín hiệu khứu giác.',
+        explodeDir: [-0.3, 0.5, 0],
+        anchorPos: [-1.38, 0.18, 0],
+        labelPos: [-2.45, 0.72, -0.1],
+      },
+      {
+        id: 'animal_digestive',
+        layerKey: 'digestive',
+        nameVi: 'Gan, Dạ dày & Ruột Cá',
+        latinName: 'Hepar et Tractus digestivus',
+        colorHex: '#fb923c',
+        roleVi: 'Tiêu hóa và hấp thụ chất dinh dưỡng trong khoang bụng phía dưới bong bóng khí.',
+        histologyVi: 'Gan giàu dầu hỗ trợ dự trữ năng lượng và sức nổi nhẹ.',
+        evolutionNoteVi: 'Phân hóa rõ các tuyến tiêu hóa gan–tụy.',
+        explodeDir: [0.1, -0.45, 0.35],
+        anchorPos: [-0.22, -0.16, 0.06],
+        labelPos: [0.35, -1.25, 0.35],
+      },
+      {
+        id: 'animal_kidneys',
+        layerKey: 'urinary',
+        nameVi: 'Thận Dải Lưng & Điều hòa Thẩm thấu',
+        latinName: 'Opisthonephros',
+        colorHex: '#f472b6',
+        roleVi: 'Duy trì cân bằng muối–nước giữa cơ thể và môi trường nước ngọt/nước mặn.',
+        histologyVi: 'Dải thận thuôn dài chạy sát dưới cột sống lưng.',
+        evolutionNoteVi: 'Phối hợp cùng tế bào tiết/hấp thu muối trên mang cá.',
+        explodeDir: [0.2, 0.35, -0.35],
+        anchorPos: [0.2, 0.38, 0],
+        labelPos: [2.15, 0.78, -0.3],
       },
     ],
   },
@@ -1003,13 +1291,16 @@ interface OrganSceneEntry {
   animate?: (elapsed: number, rate: number) => void;
 }
 
-export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => void }> = ({
-  onEarnXP,
-}) => {
+export const BioAnatomyExplorer3DSandbox: React.FC<{
+  onEarnXP?: (xp: number) => void;
+  initialRealm?: AnatomyRealm;
+}> = ({ onEarnXP, initialRealm = 'human' }) => {
   const isSoftwareGl = useMemo(() => detectSoftwareGl(), []);
 
-  const [realm, setRealm] = useState<AnatomyRealm>('human');
-  const [systemId, setSystemId] = useState<AnatomySystemId>('human_full_layered');
+  const [realm, setRealm] = useState<AnatomyRealm>(initialRealm);
+  const [systemId, setSystemId] = useState<AnatomySystemId>(
+    initialRealm === 'animal' ? 'animal_mammal' : 'human_full_layered'
+  );
   const activeSystem = useMemo(
     () => ANATOMY_SYSTEMS.find((s) => s.id === systemId) || ANATOMY_SYSTEMS[0],
     [systemId]
@@ -1029,7 +1320,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   const [autoRotate, setAutoRotate] = useState(false);
   const [hiddenOrganIds, setHiddenOrganIds] = useState<string[]>([]);
   const [skinOpacity, setSkinOpacity] = useState(0.24);
-  const [muscleOpacity, setMuscleOpacity] = useState(0.58);
+  const [muscleOpacity, setMuscleOpacity] = useState(0.54);
   const [boneOpacity, setBoneOpacity] = useState(0.92);
   const [layerVis, setLayerVis] = useState<Record<LayerKey, boolean>>({
     skeletal: true,
@@ -1086,6 +1377,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   const [huntClickedLabelVi, setHuntClickedLabelVi] = useState<string>('');
 
   // Live animation refs
+  const realmRef = useRef<AnatomyRealm>(realm);
   const systemRef = useRef<AnatomySystemId>(systemId);
   const selectedOrganRef = useRef<string>(selectedOrganId);
   const explodeRef = useRef<number>(explodePct);
@@ -1109,6 +1401,21 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   const activeTourStepIdxRef = useRef<number>(activeTourStepIdx);
   const huntClickedIdRef = useRef<string | null>(huntClickedId);
 
+  const activeTours = useMemo(
+    () =>
+      realm === 'animal'
+        ? (ANIMAL_GUIDED_TOURS as unknown as AnatomyGuidedTourSpec[])
+        : ANATOMY_GUIDED_TOURS,
+    [realm]
+  );
+  const activeQuizDeck = useMemo(
+    () => (realm === 'animal' ? (ANIMAL_QUIZ_DECK as AnatomyQuizItem[]) : ANATOMY_QUIZ_DECK),
+    [realm]
+  );
+  const activeToursRef = useRef<AnatomyGuidedTourSpec[]>(activeTours);
+  const activeQuizDeckRef = useRef<AnatomyQuizItem[]>(activeQuizDeck);
+
+  realmRef.current = realm;
   systemRef.current = systemId;
   selectedOrganRef.current = selectedOrganId;
   explodeRef.current = explodePct;
@@ -1131,9 +1438,22 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   activeTourIdRef.current = activeTourId;
   activeTourStepIdxRef.current = activeTourStepIdx;
   huntClickedIdRef.current = huntClickedId;
+  activeToursRef.current = activeTours;
+  activeQuizDeckRef.current = activeQuizDeck;
+
+  const isLayeredSystem = systemId === 'human_full_layered' || realm === 'animal';
+
+  const resolveActiveStructureSpec = (orgId: string, curSysId: AnatomySystemId = systemId) => {
+    if (curSysId === 'human_full_layered') return getStructureSpec(orgId);
+    if (curSysId.startsWith('animal_')) return getAnimalStructureSpec(orgId, curSysId as VertebrateSystemId);
+    return undefined;
+  };
+
+  const resolveActiveQuickSpec = (quickId: AstraQuickSystemId, curRealm: AnatomyRealm = realm) =>
+    curRealm === 'animal' ? getAnimalQuickSystemSpec(quickId) : getQuickSystemSpec(quickId);
 
   const selectedStructureSpec = useMemo(
-    () => (systemId === 'human_full_layered' ? getStructureSpec(selectedOrganId) : undefined),
+    () => resolveActiveStructureSpec(selectedOrganId, systemId),
     [systemId, selectedOrganId]
   );
 
@@ -1159,7 +1479,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   }, [activeSystem, selectedOrganId, selectedStructureSpec]);
 
   const applyQuickSystem = (quickId: AstraQuickSystemId) => {
-    const spec = getQuickSystemSpec(quickId);
+    const spec = resolveActiveQuickSpec(quickId);
     setActiveQuickSystem(quickId);
     setLayerVis({ ...spec.enabledSystems });
     setSkinOpacity(spec.skinOpacity);
@@ -1173,16 +1493,18 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     const camera = cameraRef.current;
     const controls = controlsRef.current;
     if (!root || !camera || !controls || !organId) return;
-    if (systemRef.current === 'human_full_layered' && revealInternalLayers) {
-      const structSpec = getStructureSpec(organId);
+    const curSys = systemRef.current;
+    const layeredNow = curSys === 'human_full_layered' || curSys.startsWith('animal_');
+    if (layeredNow && revealInternalLayers) {
+      const structSpec = resolveActiveStructureSpec(organId, curSys);
       const sysKey = structSpec?.systemKey;
-      if (organId === 'skeletal_frame' || sysKey === 'skeletal') {
+      if (organId === 'skeletal_frame' || organId === 'animal_skeleton' || organId === 'bird_keel' || sysKey === 'skeletal') {
         setBoneOpacity((v) => Math.max(v, 0.94));
-      } else if (organId === 'muscular_system' || sysKey === 'muscular') {
-        setMuscleOpacity((v) => Math.max(v, 0.78));
+      } else if (organId === 'muscular_system' || organId === 'animal_muscles' || sysKey === 'muscular') {
+        setMuscleOpacity((v) => Math.max(v, 0.8));
       } else {
         setSkinOpacity((v) => Math.min(v, 0.08));
-        setMuscleOpacity((v) => Math.min(v, 0.06));
+        setMuscleOpacity((v) => Math.min(v, 0.08));
         setBoneOpacity((v) => Math.min(v, 0.2));
       }
     }
@@ -1192,7 +1514,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
       fovDeg: camera.fov,
       aspect: camera.aspect,
       padding: 1.68,
-      minDistance: systemRef.current === 'human_full_layered' ? 1.35 : 2.15,
+      minDistance: curSys === 'human_full_layered' ? 1.35 : 1.75,
       maxDistance: 12,
       currentCameraPos: camera.position,
       currentTarget: controls.target,
@@ -1260,27 +1582,73 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   const handleSelectSystem = (nextId: AnatomySystemId) => {
     const spec = ANATOMY_SYSTEMS.find((s) => s.id === nextId);
     if (!spec) return;
+    const realmChanged = spec.realm !== realmRef.current;
     setRealm(spec.realm);
     setSystemId(nextId);
     setSelectedOrganId(spec.organs[0].id);
     setRateValue(spec.defaultRateVal);
     setIsolateSelected(false);
     setHiddenOrganIds([]);
-    if (nextId !== 'human_full_layered') {
+    if (realmChanged) {
+      setStudyMode('explore');
+      setActiveTourId(spec.realm === 'animal' ? ANIMAL_GUIDED_TOURS[0].id : ANATOMY_GUIDED_TOURS[0].id);
+      setActiveTourStepIdx(0);
+      setQuizIndex(0);
+      setHuntClickedId(null);
+      setHuntClickedLabelVi('');
+      setActiveQuickSystem('all');
+      setSkinOpacity(spec.realm === 'animal' ? 0.16 : 0.24);
+      setMuscleOpacity(spec.realm === 'animal' ? 0.34 : 0.54);
+      setBoneOpacity(0.88);
+      setLayerVis({
+        skeletal: true,
+        muscular: true,
+        circulatory: true,
+        respiratory: true,
+        digestive: true,
+        nervous: true,
+        urinary: true,
+        endocrine: true,
+        lymphatic: true,
+        reproductive: true,
+        sensory: true,
+      });
+    } else if (nextId !== 'human_full_layered' && spec.realm !== 'animal') {
       setStudyMode('explore');
     }
     onEarnXP?.(4);
   };
+
+  useEffect(() => {
+    if (initialRealm !== realmRef.current) {
+      handleSelectSystem(initialRealm === 'animal' ? 'animal_mammal' : 'human_full_layered');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialRealm]);
 
   const applyStudioTargetView = (
     structureId: string,
     quickFilter: AstraQuickSystemId,
     cameraHint: AnatomyCameraView,
     explodeOverride?: number,
-    skipFocusZoom = false
+    skipFocusZoom = false,
+    speciesOverride?: VertebrateSystemId
   ) => {
-    const quick = getQuickSystemSpec(quickFilter);
-    const structSpec = getStructureSpec(structureId);
+    let targetSysId = systemRef.current;
+    const switchedSpecies = Boolean(speciesOverride && speciesOverride !== systemRef.current);
+    if (speciesOverride && speciesOverride !== systemRef.current) {
+      const nextSpec = ANATOMY_SYSTEMS.find((s) => s.id === speciesOverride);
+      if (nextSpec) {
+        setRealm(nextSpec.realm);
+        setSystemId(speciesOverride);
+        setRateValue(nextSpec.defaultRateVal);
+        targetSysId = speciesOverride;
+      }
+    }
+
+    const targetRealm: AnatomyRealm = targetSysId.startsWith('animal_') ? 'animal' : 'human';
+    const quick = resolveActiveQuickSpec(quickFilter, targetRealm);
+    const structSpec = resolveActiveStructureSpec(structureId, targetSysId);
     setActiveQuickSystem(quickFilter);
     setLayerVis({
       ...quick.enabledSystems,
@@ -1294,27 +1662,44 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     if (typeof explodeOverride === 'number') {
       setExplodePct(explodeOverride);
     }
+    const waitMs = switchedSpecies ? 120 : 40;
     if (!skipFocusZoom) {
       setSelectedOrganId(structureId);
       window.setTimeout(() => {
         focusOrganById(structureId, true);
-      }, 40);
+      }, waitMs);
     } else {
       window.setTimeout(() => {
         setCameraPreset(cameraHint);
-      }, 40);
+      }, waitMs);
     }
   };
 
   const handleSelectAtlasStructure = (spec: AnatomyStructureSpec) => {
+    const animalSpec = spec as AnatomyStructureSpec & { speciesId?: VertebrateSystemId };
     setStudyMode('explore');
     setSearchModalOpen(false);
-    applyStudioTargetView(spec.id, spec.quickFilter, 'front');
+    applyStudioTargetView(
+      spec.id,
+      spec.quickFilter,
+      'front',
+      undefined,
+      false,
+      animalSpec.speciesId
+    );
     onEarnXP?.(2);
   };
 
   const handleFocusQuizTarget = (item: AnatomyQuizItem) => {
-    applyStudioTargetView(item.structureId, item.quickFilter, item.cameraHint);
+    const animalItem = item as AnimalQuizItem;
+    applyStudioTargetView(
+      item.structureId,
+      item.quickFilter,
+      item.cameraHint,
+      undefined,
+      false,
+      animalItem.speciesId
+    );
   };
 
   const handleSelectTour = (tour: AnatomyGuidedTourSpec) => {
@@ -1322,32 +1707,34 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     setActiveTourStepIdx(0);
     setHuntClickedId(null);
     setHuntClickedLabelVi('');
-    const step = tour.steps[0];
+    const step = tour.steps[0] as AnimalGuidedTourSpec['steps'][number] | undefined;
     if (step) {
       applyStudioTargetView(
         step.targetStructureId,
         step.quickFilter,
         step.cameraHint,
         step.explodePct ?? 0,
-        tour.kind === 'scavenger_hunt'
+        tour.kind === 'scavenger_hunt',
+        step.speciesId
       );
     }
   };
 
   const handleTourStepChange = (nextIdx: number) => {
-    const tour = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourId) || ANATOMY_GUIDED_TOURS[0];
+    const tour = activeTours.find((t) => t.id === activeTourId) || activeTours[0];
     const clamped = Math.max(0, Math.min(tour.steps.length - 1, nextIdx));
     setActiveTourStepIdx(clamped);
     setHuntClickedId(null);
     setHuntClickedLabelVi('');
-    const step = tour.steps[clamped];
+    const step = tour.steps[clamped] as AnimalGuidedTourSpec['steps'][number] | undefined;
     if (step) {
       applyStudioTargetView(
         step.targetStructureId,
         step.quickFilter,
         step.cameraHint,
         step.explodePct ?? 0,
-        tour.kind === 'scavenger_hunt'
+        tour.kind === 'scavenger_hunt',
+        step.speciesId
       );
     }
   };
@@ -1512,10 +1899,10 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
           cur = cur.parent;
         }
         if (hitOrganId) {
-          const hitSpec = getStructureSpec(hitOrganId);
+          const hitSpec = resolveActiveStructureSpec(hitOrganId, systemRef.current);
           setSelectedOrganId(hitOrganId);
           if (studyModeRef.current === 'learn') {
-            const activeTour = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourIdRef.current);
+            const activeTour = activeToursRef.current.find((t) => t.id === activeTourIdRef.current);
             if (activeTour?.kind === 'scavenger_hunt') {
               setHuntClickedId(hitOrganId);
               setHuntClickedLabelVi(hitSpec?.nameVi || hitOrganId);
@@ -1525,15 +1912,24 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
               }
             }
           }
-          if (systemRef.current === 'human_full_layered') {
+          if (systemRef.current === 'human_full_layered' || systemRef.current.startsWith('animal_')) {
             const sysKey = hitSpec?.systemKey;
-            if (hitOrganId === 'skeletal_frame' || sysKey === 'skeletal') {
+            if (
+              hitOrganId === 'skeletal_frame' ||
+              hitOrganId === 'animal_skeleton' ||
+              hitOrganId === 'bird_keel' ||
+              sysKey === 'skeletal'
+            ) {
               setBoneOpacity((v) => Math.max(v, 0.94));
-            } else if (hitOrganId === 'muscular_system' || sysKey === 'muscular') {
-              setMuscleOpacity((v) => Math.max(v, 0.78));
+            } else if (
+              hitOrganId === 'muscular_system' ||
+              hitOrganId === 'animal_muscles' ||
+              sysKey === 'muscular'
+            ) {
+              setMuscleOpacity((v) => Math.max(v, 0.8));
             } else {
               setSkinOpacity((v) => Math.min(v, 0.08));
-              setMuscleOpacity((v) => Math.min(v, 0.06));
+              setMuscleOpacity((v) => Math.min(v, 0.08));
               setBoneOpacity((v) => Math.min(v, 0.2));
             }
           }
@@ -1583,14 +1979,15 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
       }
 
       const lv = layerVisRef.current;
-      const isLayeredMap = systemRef.current === 'human_full_layered';
+      const isLayeredMap =
+        systemRef.current === 'human_full_layered' || systemRef.current.startsWith('animal_');
 
       if (isLayeredMap && fullAnatomyRef.current) {
         let activeHighlight: string | null = selId;
         if (studyModeRef.current === 'quiz') {
-          activeHighlight = ANATOMY_QUIZ_DECK[quizIndexRef.current]?.structureId || selId;
+          activeHighlight = activeQuizDeckRef.current[quizIndexRef.current]?.structureId || selId;
         } else if (studyModeRef.current === 'learn') {
-          const tSpec = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourIdRef.current);
+          const tSpec = activeToursRef.current.find((t) => t.id === activeTourIdRef.current);
           const sSpec = tSpec?.steps[activeTourStepIdxRef.current];
           if (tSpec?.kind === 'scavenger_hunt') {
             activeHighlight =
@@ -1617,13 +2014,15 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
           rateRef.current
         );
         const camDist = camera.position.distanceTo(controls.target);
-        const activeTourObj = ANATOMY_GUIDED_TOURS.find((tr) => tr.id === activeTourIdRef.current);
+        const activeTourObj = activeToursRef.current.find((tr) => tr.id === activeTourIdRef.current);
         const isChallengeMode =
           studyModeRef.current === 'quiz' ||
           (studyModeRef.current === 'learn' && activeTourObj?.kind === 'scavenger_hunt');
-        const closeZoom = camDist < 3.05;
-        const zoomedOrIso = camDist < 3.85 || iso || Boolean(cameraLerpRef.current);
-        const activeParentGrp = activeHighlight ? getStructureSpec(activeHighlight)?.parentGroupId : undefined;
+        const closeZoom = camDist < 2.9;
+        const zoomedOrIso = camDist < 3.65 || iso || Boolean(cameraLerpRef.current);
+        const activeParentGrp = activeHighlight
+          ? resolveActiveStructureSpec(activeHighlight, systemRef.current)?.parentGroupId
+          : undefined;
         entriesRef.current.forEach((entry) => {
           const organGrp = fullAnatomyRef.current?.organGroups.get(entry.meta.id);
           const orgVis = organGrp ? organGrp.visible : true;
@@ -2027,7 +2426,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
       buildSculptedHumanSubScene(systemId, shell, vault, isSoftwareGl, registerOrgan);
     }
 
-    // ==================== 5–8. SCULPTED COMPARATIVE VERTEBRATE ANIMALS ====================
+    // ==================== 5–8. LAYERED COMPARATIVE VERTEBRATE ANIMALS ====================
     else if (
       systemId === 'animal_mammal' ||
       systemId === 'animal_bird' ||
@@ -2036,7 +2435,31 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     ) {
       const vault = new BioMaterialVault(4, isSoftwareGl);
       fullAnatomyVaultRef.current = vault;
-      buildVertebrateAnimalScene(systemId, shell, vault, isSoftwareGl, registerOrgan);
+      const anatomy = buildVertebrateAnatomyExplorer(systemId, vault, isSoftwareGl);
+      fullAnatomyRef.current = anatomy;
+      root.add(anatomy.root);
+
+      activeSystem.organs.forEach((meta) => {
+        const labelObj = createLeaderArrowLabel({
+          text: meta.nameVi.split('(')[0].trim(),
+          labelPos: meta.labelPos,
+          anchorPos: meta.anchorPos,
+          fontSize: 0.115,
+          color: new THREE.Color(meta.colorHex).getHex(),
+          dotRadius: 0.016,
+          arrowScale: 0,
+          trimStart: 0.22,
+        });
+        lblGroup.add(labelObj);
+        const grp = anatomy.organGroups.get(meta.id) || new THREE.Group();
+        entriesRef.current.push({
+          meta,
+          group: grp,
+          basePos: grp.position.clone(),
+          meshes: [],
+          labelObj,
+        });
+      });
     }
 
     // Reset & frame full specimen cleanly whenever switching systems (never inherit previous close-up zoom)
@@ -2290,8 +2713,8 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
         })}
       </div>
 
-      {/* Astra-Grade Study Modes & Quick 6-System Toggle Bar for Full Human Map */}
-      {systemId === 'human_full_layered' && (
+      {/* Studio Study Modes & Quick 6-System Toggle Bar (Human 11-System & All 4 Animal Classes) */}
+      {isLayeredSystem && (
         <div className="rounded-2xl border border-teal-500/35 bg-slate-950/95 p-3 space-y-2.5 text-xs text-white">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
             {/* 3 Interactive Learning Modes */}
@@ -2313,17 +2736,20 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
                     onClick={() => {
                       setStudyMode(m.id);
                       if (m.id === 'quiz') {
-                        handleFocusQuizTarget(ANATOMY_QUIZ_DECK[quizIndex] || ANATOMY_QUIZ_DECK[0]);
+                        const qItem = activeQuizDeck[quizIndex] || activeQuizDeck[0];
+                        if (qItem) handleFocusQuizTarget(qItem);
                       } else if (m.id === 'learn') {
-                        const tour = ANATOMY_GUIDED_TOURS.find((t) => t.id === activeTourId) || ANATOMY_GUIDED_TOURS[0];
+                        const tour = activeTours.find((t) => t.id === activeTourId) || activeTours[0];
                         const step = tour.steps[activeTourStepIdx] || tour.steps[0];
                         if (step) {
+                          const animalStep = step as AnimalGuidedTourSpec['steps'][number];
                           applyStudioTargetView(
                             step.targetStructureId,
                             step.quickFilter,
                             step.cameraHint,
                             step.explodePct ?? 0,
-                            tour.kind === 'scavenger_hunt'
+                            tour.kind === 'scavenger_hunt',
+                            animalStep.speciesId
                           );
                         }
                       }
@@ -2367,6 +2793,8 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
           <AstraQuickSystemsBar
             activeQuickId={activeQuickSystem}
             onSelectQuick={applyQuickSystem}
+            quickSystems={realm === 'animal' ? ANIMAL_QUICK_SYSTEMS : undefined}
+            layersButtonLabel={realm === 'animal' ? 'Các Lớp Cơ Quan' : 'Khác (11 Hệ)'}
             showAdvancedDrawer={showAdvancedLayerDrawer}
             onToggleAdvancedDrawer={() => setShowAdvancedLayerDrawer((v) => !v)}
             onOpenSearch={() => setSearchModalOpen(true)}
@@ -2515,7 +2943,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
             }`}
           >
             <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
-            {systemId === 'human_full_layered' && (
+            {isLayeredSystem && (
               <AnatomyOrientationCompass onCameraView={setCameraPreset} />
             )}
           </div>
@@ -2601,18 +3029,20 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
 
         {/* Right Panel: Study Mode Panel (Quiz / Tours) or Organ Inspector */}
         <div className="xl:col-span-4 space-y-4">
-          {systemId === 'human_full_layered' && studyMode === 'quiz' ? (
+          {isLayeredSystem && studyMode === 'quiz' ? (
             <AnatomyTypingQuizPanel
               activeIndex={quizIndex}
               onChangeIndex={setQuizIndex}
               onFocusQuizTarget={handleFocusQuizTarget}
+              quizDeck={activeQuizDeck}
             />
-          ) : systemId === 'human_full_layered' && studyMode === 'learn' ? (
+          ) : isLayeredSystem && studyMode === 'learn' ? (
             <AnatomyGuidedToursPanel
               activeTourId={activeTourId}
               activeStepIndex={activeTourStepIdx}
               lastClickedOrganId={huntClickedId}
               lastClickedLabelVi={huntClickedLabelVi}
+              tours={activeTours}
               onSelectTour={handleSelectTour}
               onStepChange={handleTourStepChange}
             />
@@ -2814,6 +3244,16 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
         open={searchModalOpen}
         onClose={() => setSearchModalOpen(false)}
         onSelectStructure={handleSelectAtlasStructure}
+        searchFn={
+          realm === 'animal'
+            ? (q) => searchAnimalStructures(q, systemId.startsWith('animal_') ? (systemId as VertebrateSystemId) : undefined)
+            : undefined
+        }
+        placeholderText={
+          realm === 'animal'
+            ? 'Tìm Tim 4/3/2 ngăn, 9 Túi khí, Mang cá, Bong bóng khí, Manh tràng, Lưỡi hái...'
+            : undefined
+        }
       />
       <AnatomyAssetManagerModal
         open={assetModalOpen}

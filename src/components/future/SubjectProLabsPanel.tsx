@@ -142,12 +142,12 @@ const STUDIO_GUIDE_STEPS: Partial<Record<FutureLabTabId, { vi: string[]; en: str
   },
   typing_parroto_sandbox: {
     vi: [
-      'Chọn chế độ Parroto Săn Từ (Anh–Việt, C++, Python, Báo cáo) hoặc Gõ Đoạn Văn Đếm Giờ (tải file / dán bài bất kỳ).',
+      'Chọn chế độ SynFox Săn Từ (Anh–Việt, C++, Python, Báo cáo) hoặc Gõ Đoạn Văn Đếm Giờ (tải file / dán bài bất kỳ).',
       'Chọn độ khó Dễ · Thường · Khó hoặc tự kéo thanh thời gian quy định và đổi mức đồ họa ngay trên thanh trên.',
       'Giữ chuỗi Combo để kích hoạt Đóng băng / EMP / Khiên và nhận XP luyện tốc độ tay.',
     ],
     en: [
-      'Switch between Parroto Arcade and Timed Passage Arena (upload or paste any text).',
+      'Switch between SynFox Arcade and Timed Passage Arena (upload or paste any text).',
       'Select Easy, Normal, or Hard difficulty and test animated 3D/2D backdrops in the top bar.',
       'Chain combos for Freeze/EMP/Shield power-ups and track WPM.',
     ],
@@ -428,7 +428,7 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
         )}
         {activeStudio.id === 'dual_hand_sandbox' && <DualHandGPUParticleLab />}
         {activeStudio.id === 'typing_parroto_sandbox' && (
-          <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-sky-300 font-mono">Loading Parroto Typing Arena...</div>}>
+          <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-sky-300 font-mono">Loading SynFox Typing Arena...</div>}>
             <TypingParrotoSandbox onEarnXP={onEarnXP} />
           </Suspense>
         )}
@@ -499,8 +499,13 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
           </Suspense>
         )}
         {activeStudio.id === 'bio_anatomy_explorer_3d' && (
-          <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Loading 3D Human &amp; Animal Anatomy...</div>}>
-            <BioAnatomyExplorer3DSandbox onEarnXP={onEarnXP} />
+          <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Loading 3D Human Anatomy...</div>}>
+            <BioAnatomyExplorer3DSandbox initialRealm="human" onEarnXP={onEarnXP} />
+          </Suspense>
+        )}
+        {activeStudio.id === 'bio_animal_anatomy_3d' && (
+          <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-amber-300 font-mono">Loading 3D Animal Anatomy...</div>}>
+            <BioAnatomyExplorer3DSandbox initialRealm="animal" onEarnXP={onEarnXP} />
           </Suspense>
         )}
       </div>

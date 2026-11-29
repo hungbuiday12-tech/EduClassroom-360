@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import { Diagram2DBlock, SafeSvgBlock } from './Diagram2DBlock';
 
 interface MathFormulaProps {
   formula: string;
@@ -164,6 +165,7 @@ export const FormattedText: React.FC<FormattedTextProps> = ({
 interface ParsedBlock {
   type: 'code' | 'heading' | 'ul' | 'ol' | 'quote' | 'display_math' | 'paragraph';
   lang?: string;
+  closed?: boolean;
   level?: number;
   items?: { num?: string; text: string }[];
   content: string;
@@ -187,15 +189,17 @@ function parseStructuredBlocks(raw: string): ParsedBlock[] {
     if (trimmed.startsWith('```')) {
       const lang = trimmed.slice(3).trim();
       const codeLines: string[] = [];
+      let closed = false;
       i++;
       while (i < lines.length && !lines[i].trim().startsWith('```')) {
         codeLines.push(lines[i]);
         i++;
       }
       if (i < lines.length && lines[i].trim().startsWith('```')) {
+        closed = true;
         i++;
       }
-      blocks.push({ type: 'code', lang, content: codeLines.join('\n') });
+      blocks.push({ type: 'code', lang, closed, content: codeLines.join('\n') });
       continue;
     }
 
@@ -311,6 +315,22 @@ function renderStructuredMarkdownBlocks(raw: string): React.ReactNode {
   const blocks = parseStructuredBlocks(raw);
   return blocks.map((blk, bIdx) => {
     if (blk.type === 'code') {
+      const lowerLang = (blk.lang || '').toLowerCase();
+      if (lowerLang === 'diagram2d' || lowerLang === 'diagram' || lowerLang === 'json:diagram2d') {
+        return <Diagram2DBlock key={`blk-${bIdx}`} rawJson={blk.content} isStreaming={!blk.closed} />;
+      }
+      if (lowerLang === 'svg' || (lowerLang === 'xml' && blk.content.trim().startsWith('<svg'))) {
+        return blk.closed ? (
+          <SafeSvgBlock key={`blk-${bIdx}`} rawSvg={blk.content} />
+        ) : (
+          <div
+            key={`blk-${bIdx}`}
+            className="my-2 rounded-xl border border-cyan-500/35 bg-[#081226] p-3 text-xs text-cyan-200 font-semibold"
+          >
+            SynFox đang hoàn thiện hình vẽ SVG 2D...
+          </div>
+        );
+      }
       return (
         <div
           key={`blk-${bIdx}`}

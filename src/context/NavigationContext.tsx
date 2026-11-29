@@ -50,7 +50,7 @@ export interface NavLocation {
   chemistryTab: 'theory' | 'simulation' | 'sim3d' | 'practice';
   biologyView: 'catalog' | 'lecture' | 'sim2d_hub' | 'sim3d_hub' | 'sandbox';
   biologySimSubTab?: 'classic3d' | 'bio_cell_atlas_3d' | 'bio_dna_crispr_3d' | 'nanobot_bioswarm_4d';
-  biologySandboxTab?: 'open' | 'classic' | 'bio_anatomy_explorer_3d';
+  biologySandboxTab?: 'open' | 'classic' | 'bio_anatomy_explorer_3d' | 'bio_animal_anatomy_3d';
   biologyDomain: BiologyDomainId;
   biologySim2D: BiologySimType;
   biologySim3D: Biology3DMode;
@@ -174,11 +174,11 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
       futureTab: safeTab
     };
   }
-  if (safeTab === 'bio_anatomy_explorer_3d') {
+  if (safeTab === 'bio_anatomy_explorer_3d' || safeTab === 'bio_animal_anatomy_3d') {
     return {
       subject: 'biology_sims',
       biologyView: 'sandbox',
-      biologySandboxTab: 'bio_anatomy_explorer_3d',
+      biologySandboxTab: safeTab,
       futureTab: safeTab
     };
   }
@@ -264,6 +264,7 @@ function getInitialLocation(): NavLocation {
           'bio_cell_atlas_3d',
           'bio_dna_crispr_3d',
           'bio_anatomy_explorer_3d',
+          'bio_animal_anatomy_3d',
           'bio_sandbox_suite',
           'math_sandbox_suite'
         ].includes(rawFutureTab)
@@ -282,14 +283,14 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
   const isEn = lang === 'en';
   if (loc.tutorOpen) {
     return loc.tutorSubject === 'physics'
-      ? isEn ? 'Syn AI Pro · Physics' : 'Syn AI Pro · Vật lí'
+      ? isEn ? 'SynFox · Physics' : 'SynFox · Vật lí'
       : loc.tutorSubject === 'chemistry'
-      ? isEn ? 'Syn AI Pro · Chemistry' : 'Syn AI Pro · Hóa học'
+      ? isEn ? 'SynFox · Chemistry' : 'SynFox · Hóa học'
       : loc.tutorSubject === 'biology'
-      ? isEn ? 'Syn AI Pro · Biology' : 'Syn AI Pro · Sinh học'
+      ? isEn ? 'SynFox · Biology' : 'SynFox · Sinh học'
       : loc.tutorSubject === 'cs'
-      ? isEn ? 'Syn AI Pro · CS & Code' : 'Syn AI Pro · Tin học'
-      : isEn ? 'Syn AI Pro · Mathematics' : 'Syn AI Pro · Toán học';
+      ? isEn ? 'SynFox · CS & Code' : 'SynFox · Tin học'
+      : isEn ? 'SynFox · Mathematics' : 'SynFox · Toán học';
   }
   switch (loc.subject) {
     case 'overview':

@@ -677,7 +677,10 @@ export const StudyForum: React.FC<StudyForumProps> = ({ onBack }) => {
             topicTags: newGroupTags,
             creatorId: user.uid,
             creatorName: user.displayName,
-            creatorUsername: user.username
+            creatorUsername: user.username,
+            defaultAdminIncluded: true,
+            adminIds: ['admin_synapse'],
+            memberIds: Array.from(new Set([user.uid, 'admin_synapse']))
           })
         }
       );
@@ -695,6 +698,9 @@ export const StudyForum: React.FC<StudyForumProps> = ({ onBack }) => {
             description: cleanDesc,
             subject: newGroupSubject,
             isMandatoryAdminGroup: false,
+            defaultAdminIncluded: true,
+            adminIds: ['admin_synapse'],
+            memberIds: Array.from(new Set([user.uid, 'admin_synapse'])),
             creatorId: user.uid,
             creatorName: user.displayName,
             creatorUsername: user.username,
@@ -1815,6 +1821,14 @@ export const StudyForum: React.FC<StudyForumProps> = ({ onBack }) => {
                       )}
                       <span aria-hidden="true">·</span>
                       <span className="truncate">{grp.creatorName}</span>
+                      {!isMandatory && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-amber-700 dark:text-amber-300 font-semibold">
+                            + Admin Synapse
+                          </span>
+                        </>
+                      )}
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">
                         {grp.messageCount} {isEn ? 'msgs' : 'tin nhắn'}
@@ -1879,6 +1893,17 @@ export const StudyForum: React.FC<StudyForumProps> = ({ onBack }) => {
                       <span>
                         {isEn ? 'Managed by' : 'Quản lí'}: <strong>{selectedGroup.creatorName}</strong>
                       </span>
+                      {!isSelectedMandatoryAdmin && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-semibold">
+                            <ShieldCheck className="w-3 h-3 shrink-0" />
+                            <span>
+                              {isEn ? 'Default Admin: Synapse' : 'Admin mặc định: Synapse'}
+                            </span>
+                          </span>
+                        </>
+                      )}
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums font-semibold text-indigo-600 dark:text-indigo-400">
                         {messages.length} {isEn ? 'messages' : 'tin nhắn'}
@@ -3088,6 +3113,22 @@ export const StudyForum: React.FC<StudyForumProps> = ({ onBack }) => {
                   }
                   className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                 />
+              </div>
+
+              <div className="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300/75 dark:border-amber-700/60 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-extrabold">
+                    {isEn
+                      ? 'Default Admin Synapse Included Automatically'
+                      : 'Tài khoản Admin Synapse mặc định luôn có mặt trong nhóm'}
+                  </div>
+                  <p className="text-[11px] opacity-90 leading-snug">
+                    {isEn
+                      ? 'Every private or public study group automatically adds the official Admin Synapse account to assist with content moderation and safety.'
+                      : 'Mọi nhóm riêng tư hoặc công khai do người dùng tạo đều mặc định có sẵn tài khoản Admin Synapse tham gia để hỗ trợ quản lí thông tin đăng tải.'}
+                  </p>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-2">

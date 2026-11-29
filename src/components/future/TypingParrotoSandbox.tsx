@@ -23,6 +23,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { PerformanceMode, useBackgroundTheme } from '../../context/BackgroundContext';
 import { ClickSoundId, soundEngine } from '../../lib/soundEngine';
+import { SynFoxMascot } from '../common/SynFoxMascot';
 import {
   BossEncounterConfig,
   SPRINT_WORD_TARGETS,
@@ -133,68 +134,6 @@ function saveRecords(rec: StoredTypingRecords): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(rec));
   } catch {}
 }
-
-const ParrotoMascot: React.FC<{
-  mood: 'idle' | 'happy' | 'fever' | 'hurt';
-  animate: boolean;
-}> = ({ mood, animate }) => {
-  const crestColor =
-    mood === 'fever' ? '#fbbf24' : mood === 'hurt' ? '#fb7185' : '#38bdf8';
-  const bodyColor =
-    mood === 'fever' ? '#f59e0b' : mood === 'hurt' ? '#e11d48' : '#10b981';
-  const wingColor =
-    mood === 'fever' ? '#fde047' : mood === 'hurt' ? '#fda4af' : '#0ea5e9';
-
-  return (
-    <div
-      className={`relative w-11 h-11 shrink-0 flex items-center justify-center ${
-        mood === 'hurt'
-          ? 'typing-shake-x'
-          : animate
-          ? 'parroto-mascot-flap'
-          : ''
-      }`}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow-md">
-        {mood === 'fever' && (
-          <circle
-            cx="32"
-            cy="32"
-            r="28"
-            fill="none"
-            stroke="#fbbf24"
-            strokeOpacity="0.45"
-            strokeWidth="2"
-            strokeDasharray="4 4"
-          />
-        )}
-        {/* Crest feathers */}
-        <path d="M26 15 C22 7, 30 6, 33 13 C36 6, 42 8, 38 16 Z" fill={crestColor} />
-        {/* Body */}
-        <ellipse cx="32" cy="36" rx="15" ry="18" fill={bodyColor} />
-        {/* Wing */}
-        <path
-          d={
-            mood === 'fever'
-              ? 'M18 33 C8 25, 9 43, 21 44 Z'
-              : 'M20 34 C14 38, 16 49, 25 46 Z'
-          }
-          fill={wingColor}
-        />
-        {/* Belly */}
-        <ellipse cx="34" cy="40" rx="9" ry="11" fill="#ecfeff" fillOpacity="0.92" />
-        {/* Eye patch + Eye */}
-        <circle cx="37" cy="24" r="5.5" fill="#ffffff" />
-        <circle cx="38.5" cy="24" r="2.6" fill="#0f172a" />
-        <circle cx="39.3" cy="23.1" r="0.9" fill="#ffffff" />
-        {/* Beak */}
-        <path d="M43 24 L53 27 L43 32 Z" fill="#f59e0b" />
-        <path d="M43 28 L49 30 L43 32 Z" fill="#d97706" />
-      </svg>
-    </div>
-  );
-};
 
 export const TypingParrotoSandbox: React.FC<TypingParrotoSandboxProps> = ({ onEarnXP }) => {
   const { language } = useLanguage();
@@ -1660,9 +1599,12 @@ export const TypingParrotoSandbox: React.FC<TypingParrotoSandboxProps> = ({ onEa
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Mascot + Mode Switcher */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <ParrotoMascot
+            <SynFoxMascot
               mood={overdriveActive ? 'fever' : mascotMood}
-              animate={perfMode !== 'smooth' && phase === 'PLAYING'}
+              prop="typing"
+              animate={perfMode !== 'smooth'}
+              interactive={true}
+              sizeClass="w-12 h-12"
             />
             <div className="flex items-center p-1 rounded-lg bg-slate-200/80 dark:bg-slate-900/90 border border-slate-300/70 dark:border-slate-700/80">
               <button
@@ -1678,7 +1620,7 @@ export const TypingParrotoSandbox: React.FC<TypingParrotoSandboxProps> = ({ onEa
                 }`}
               >
                 <Zap className="w-3.5 h-3.5" />
-                <span>{isEn ? 'Parroto Arcade' : 'Parroto Săn Từ'}</span>
+                <span>{isEn ? 'SynFox Arcade' : 'SynFox Săn Từ'}</span>
               </button>
               <button
                 type="button"
@@ -1948,8 +1890,8 @@ export const TypingParrotoSandbox: React.FC<TypingParrotoSandboxProps> = ({ onEa
                 <h2 className="text-lg sm:text-2xl font-bold tracking-tight">
                   {mode === 'arcade'
                     ? isEn
-                      ? 'Parroto Speed-Typing Arena'
-                      : 'Đấu trường Luyện Gõ Tốc Độ Parroto'
+                      ? 'SynFox Speed-Typing Arena'
+                      : 'Đấu trường Luyện Gõ Tốc Độ SynFox'
                     : isEn
                     ? 'Timed Custom Passage Arena'
                     : 'Vùng Gõ Đoạn Văn Theo Thời Gian Quy Định'}
@@ -2771,8 +2713,8 @@ export const TypingParrotoSandbox: React.FC<TypingParrotoSandboxProps> = ({ onEa
                             ? 'Mission Accomplished!'
                             : 'Hoàn Thành Mục Tiêu!'
                           : isEn
-                          ? 'Arcade Run Summary'
-                          : 'Tổng kết lượt chơi Parroto'}
+                          ? 'SynFox Run Summary'
+                          : 'Tổng kết lượt chơi SynFox'}
                       </span>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">

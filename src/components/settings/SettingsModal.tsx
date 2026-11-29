@@ -1121,7 +1121,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Sparkles className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-slate-900 dark:text-white block mb-0.5">
-                    {isEn ? 'Syn AI Pro Keyboard Shortcuts' : 'Phím tắt mở nhanh Syn AI Pro'}
+                    {isEn ? 'SynFox Keyboard Shortcuts' : 'Phím tắt mở nhanh SynFox'}
                   </span>
                   <span>
                     {isEn

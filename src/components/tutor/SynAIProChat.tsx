@@ -9,7 +9,6 @@ import {
   Image as ImageIcon,
   Sparkles,
   ArrowLeft,
-  Crown,
   Zap,
   GitBranch,
   Film,
@@ -27,7 +26,8 @@ import {
   Clock,
   Target,
   FileCheck2,
-  Layers
+  Layers,
+  PenLine
 } from 'lucide-react';
 import {
   DiagnosticQuestion,
@@ -42,6 +42,7 @@ import { safeFetchJson, streamTutorChat } from '../../lib/apiClient';
 import { useNavigation, getLocationLabel } from '../../context/NavigationContext';
 import { VoiceMicButton } from '../common/VoiceMicButton';
 import { InteractiveScratchpad } from '../common/InteractiveScratchpad';
+import { SynFoxMascot } from '../common/SynFoxMascot';
 import { MotionReelMiniChat } from './MotionReelMiniChat';
 import {
   captureWorkspaceSnapshot,
@@ -152,6 +153,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
   const [isScratchpadOpen, setIsScratchpadOpen] = useState(false);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [reelTopicSeed, setReelTopicSeed] = useState('');
+  const [autoDiagram2d, setAutoDiagram2d] = useState(true);
 
   // Live Vision + Voice Co-Pilot
   const liveWorkspaceCtx = useLiveWorkspaceContext();
@@ -277,9 +279,9 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
         id: `welcome_pro_deep_${proDomain}`,
         role: 'tutor',
         text: isEn
-          ? `Welcome to **Syn AI Pro · Deep Olympiad Reasoning** (${domainLabel}).\n\nI am the unified AI assistant for all 5 STEM subjects (Math, Physics, Chemistry, Biology, CS) — delivering multi-approach proofs, subtle boundary conditions, and structural insights. Share any challenging problem or screenshot below.`
-          : `Chào mừng em đến với **Syn AI Pro · Suy Luận Chuyên Sâu** (${domainLabel}).\n\nMình là trợ lý AI hợp nhất cho cả **5 môn STEM (Toán · Lí · Hóa · Sinh · Tin)**: phân tích đa hướng giải, chỉ ra bẫy điều kiện biên và bản chất sâu nhất của bài toán. Hãy gửi đề bài hoặc ảnh chụp ngay bên dưới!`,
-        timestamp: 'PRO'
+          ? `Welcome to **SynFox · Deep Olympiad Reasoning** (${domainLabel}).\n\nI am the unified AI assistant for all 5 STEM subjects (Math, Physics, Chemistry, Biology, CS) — delivering multi-approach proofs, subtle boundary conditions, and structural insights. Share any challenging problem or screenshot below.`
+          : `Chào mừng em đến với **SynFox · Suy Luận Chuyên Sâu** (${domainLabel}).\n\nMình là trợ lý AI hợp nhất cho cả **5 môn STEM (Toán · Lí · Hóa · Sinh · Tin)**: phân tích đa hướng giải, chỉ ra bẫy điều kiện biên và bản chất sâu nhất của bài toán. Hãy gửi đề bài hoặc ảnh chụp ngay bên dưới!`,
+        timestamp: 'FOX'
       };
     }
 
@@ -288,9 +290,9 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
         id: `welcome_pro_roadmap_${proDomain}`,
         role: 'tutor',
         text: isEn
-          ? `Welcome to **Syn AI Pro · Skill Architect & Flowchart** (${domainLabel}).\n\nGenerate the 5-question assessment above to build your bespoke study flowchart, or ask me directly how to optimize your weekly target.`
-          : `Chào mừng em đến với **Syn AI Pro · Phân Tích & Sơ Đồ Pro** (${domainLabel}).\n\nHãy bấm tạo bộ **5 câu hỏi chẩn đoán** ngay phía trên để Syn AI Pro lập sơ đồ lộ trình học tập riêng, hoặc chat trực tiếp bên dưới để tinh chỉnh kế hoạch.`,
-        timestamp: 'PRO'
+          ? `Welcome to **SynFox · Skill Architect & Flowchart** (${domainLabel}).\n\nGenerate the 5-question assessment above to build your bespoke study flowchart, or ask me directly how to optimize your weekly target.`
+          : `Chào mừng em đến với **SynFox · Phân Tích & Sơ Đồ Pro** (${domainLabel}).\n\nHãy bấm tạo bộ **5 câu hỏi chẩn đoán** ngay phía trên để SynFox lập sơ đồ lộ trình học tập riêng, hoặc chat trực tiếp bên dưới để tinh chỉnh kế hoạch.`,
+        timestamp: 'FOX'
       };
     }
 
@@ -298,9 +300,9 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
       id: `welcome_pro_turbo_${proDomain}`,
       role: 'tutor',
       text: isEn
-        ? `Hello! I am **Syn AI Pro** — the unified AI engine across all 5 subjects: Math, Physics, Chemistry, Biology & CS (${domainLabel}).\n\nEvery solution uses a crystal-clear **3-Layer Scientific Layout**:\n1. **Core Summary & Intuition**\n2. **Optimal Strategy**\n3. **Verified Step-by-Step Solution & Final Answer**`
-        : `Chào em! Mình là **Syn AI Pro** — trợ lý AI hợp nhất toàn năng cho cả **5 môn Toán · Lí · Hóa · Sinh · Tin** (${domainLabel}).\n\nMỗi câu trả lời được trình bày theo **Bố cục 3 Tầng Khoa Học** tốc độ cao:\n1. **Tóm tắt giả thiết & Bản chất bài toán**\n2. **Chiến lược / Phương pháp giải tối ưu**\n3. **Lời giải chuẩn từng bước & Kết quả kiểm chứng**`,
-      timestamp: 'PRO'
+        ? `Hello! I am **SynFox** — the unified AI engine across all 5 subjects: Math, Physics, Chemistry, Biology & CS (${domainLabel}).\n\nEvery solution uses a crystal-clear **3-Layer Scientific Layout** and automatically generates interactive **2D Diagrams** whenever geometry, graphs, forces, circuits, reactions, or algorithms need visualization.`
+        : `Chào em! Mình là **SynFox** — trợ lý AI hợp nhất toàn năng cho cả **5 môn Toán · Lí · Hóa · Sinh · Tin** (${domainLabel}).\n\nMỗi câu trả lời được trình bày theo **Bố cục 3 Tầng Khoa Học** và **tự động vẽ hình minh họa 2D** ngay trong khung chat nếu bài là Toán Hình, Đồ thị hoặc các môn cần mô phỏng trực quan:\n1. **Tóm tắt giả thiết & Hình vẽ 2D (nếu cần)**\n2. **Chiến lược / Phương pháp giải tối ưu**\n3. **Lời giải chuẩn từng bước & Kết quả kiểm chứng**`,
+      timestamp: 'FOX'
     };
   }, [proDomain, proMode, isEn]);
 
@@ -333,8 +335,8 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
       setErrorMsg(
         isEn
-          ? 'Screen share unsupported here — Syn AI Pro still captures your active simulation canvas.'
-          : 'Trình duyệt không hỗ trợ Chia sẻ màn hình — Syn AI Pro vẫn tự quan sát Canvas mô phỏng đang mở.'
+          ? 'Screen share unsupported here — SynFox still captures your active simulation canvas.'
+          : 'Trình duyệt không hỗ trợ Chia sẻ màn hình — SynFox vẫn tự quan sát Canvas mô phỏng đang mở.'
       );
       return;
     }
@@ -468,13 +470,16 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
           : '[SYN AI PRO · TURBO 3 TẦNG: 1) TÓM TẮT & BẢN CHẤT 2) PHƯƠNG PHÁP TỐI ƯU 3) LỜI GIẢI CHI TIẾT & ĐÁP ÁN CUỐI]';
 
       const domainDirective =
-        proDomain === 'all' ? '[CHUYÊN MÔN: TOÀN NĂNG STEM TOÁN - LÍ - TIN]' : `[CHUYÊN MÔN: ${proDomain.toUpperCase()}]`;
+        proDomain === 'all' ? '[CHUYÊN MÔN: TOÀN NĂNG STEM TOÁN - LÍ - HÓA - SINH - TIN]' : `[CHUYÊN MÔN: ${proDomain.toUpperCase()}]`;
+      const diagramDirective = autoDiagram2d
+        ? '[AUTO 2D DIAGRAM: Nếu bài toán có yếu tố Hình học/Đồ thị/Lực/Quang/Mạch điện/Hóa/Sinh/Cây-Đồ thị, hãy tự động vẽ hình 2D bằng khối ```diagram2d]'
+        : '';
 
       const apiMessages = nextHistory.map((m, idx) => ({
         role: m.role,
         text:
           idx === nextHistory.length - 1
-            ? `${modeDirective} ${domainDirective} ${m.text}`
+            ? `${modeDirective} ${domainDirective} ${diagramDirective} ${m.text}`
             : m.text,
         ...(idx === nextHistory.length - 1 && imageToSend
           ? { imageBase64: imageToSend.base64, mimeType: imageToSend.mimeType }
@@ -489,8 +494,9 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
           context: {
             subject: apiSubject,
             mode: mappedMode,
-            topicTitle: 'Syn AI Pro · 5 Môn STEM'
-          },
+            topicTitle: 'SynFox · 5 Môn STEM',
+            autoDiagram: autoDiagram2d
+          } as any,
           language
         },
         (accumulatedText) => {
@@ -511,7 +517,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
           ...prev,
           [targetThreadKey]: (prev[targetThreadKey] || []).filter((m) => m.id !== tutorMsgId)
         }));
-        throw new Error(streamRes.error || 'Syn AI Pro không thể phản hồi lúc này. Vui lòng thử lại.');
+        throw new Error(streamRes.error || 'SynFox không thể phản hồi lúc này. Vui lòng thử lại.');
       }
 
       setThreads((prev) => {
@@ -524,7 +530,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
         };
       });
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Không thể kết nối Syn AI Pro. Vui lòng kiểm tra kết nối và thử lại.');
+      setErrorMsg(err?.message || 'Không thể kết nối SynFox. Vui lòng kiểm tra kết nối và thử lại.');
     } finally {
       setIsLoading(false);
     }
@@ -551,7 +557,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
     );
     setDiagLoadingQuiz(false);
     if (!res.ok || !Array.isArray(res.data?.questions) || res.data.questions.length === 0) {
-      setDiagError(res.error || 'Syn AI Pro chưa tạo được bộ câu hỏi. Vui lòng bấm thử lại.');
+      setDiagError(res.error || 'SynFox chưa tạo được bộ câu hỏi. Vui lòng bấm thử lại.');
       return;
     }
     setDiagQuestions(res.data.questions);
@@ -594,7 +600,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
     );
     setDiagLoadingRoadmap(false);
     if (!res.ok || !res.data?.roadmap) {
-      setDiagError(res.error || 'Syn AI Pro chưa hoàn thành sơ đồ. Vui lòng thử lại.');
+      setDiagError(res.error || 'SynFox chưa hoàn thành sơ đồ. Vui lòng thử lại.');
       return;
     }
     setActiveRoadmap(res.data.roadmap);
@@ -623,7 +629,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
           'Phân tích lỗ hổng kiến thức phổ biến ở khối 12'
         ]
       : [
-          'Giải siêu tốc theo bố cục 3 tầng khoa học',
+          'Vẽ hình 2D minh họa & giải siêu tốc theo 3 tầng',
           'Tóm tắt giả thiết, nêu chiến lược và chốt đáp số cuối',
           'So sánh 2 cách làm: tự luận chuẩn và mẹo trắc nghiệm nhanh'
         ];
@@ -662,11 +668,11 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
       {isDraggingImage && (
         <div className="absolute inset-0 z-50 bg-slate-950/95 border-2 border-dashed border-amber-400 flex flex-col items-center justify-center gap-2 text-white pointer-events-none">
           <ImageIcon className="w-8 h-8 text-amber-300" />
-          <div className="text-sm font-bold">Thả ảnh đề bài vào để Syn AI Pro giải siêu tốc</div>
+          <div className="text-sm font-bold">Thả ảnh đề bài vào để SynFox giải siêu tốc</div>
         </div>
       )}
 
-      {/* SYN AI PRO HEADER */}
+      {/* SYNFox AI HEADER */}
       <div className="px-3.5 sm:px-5 py-3 bg-gradient-to-r from-[#070d1f] via-[#121936] to-[#081526] border-b border-amber-400/35 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           {onBack && (
@@ -685,18 +691,35 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
           )}
 
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-400 to-cyan-400 p-[1.5px] shrink-0 shadow-[0_0_20px_rgba(251,191,36,0.3)]">
-            <div className="w-full h-full rounded-[10px] bg-[#070d1f] flex items-center justify-center text-amber-300">
-              <Crown className="w-5 h-5" />
+            <div className="w-full h-full rounded-[10px] bg-[#070d1f] flex items-center justify-center">
+              <SynFoxMascot
+                mood={isLoading ? 'fever' : 'studying'}
+                prop={
+                  proDomain === 'math'
+                    ? 'math'
+                    : proDomain === 'physics'
+                    ? 'physics'
+                    : proDomain === 'chemistry'
+                    ? 'chemistry'
+                    : proDomain === 'biology'
+                    ? 'biology'
+                    : proDomain === 'cs'
+                    ? 'cs'
+                    : 'orb'
+                }
+                sizeClass="w-8 h-8"
+                interactive={true}
+              />
             </div>
           </div>
 
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-400 to-cyan-400 font-mono text-[10px] font-black tracking-wider text-slate-950 uppercase">
-                SYN AI PRO
+                SYNFox
               </span>
               <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
-                {isEn ? 'Syn AI Pro · 5-Subject Neural Tutor' : 'Syn AI Pro · Trợ Lý AI 5 Môn'}
+                {isEn ? 'SynFox · 5-Subject Neural Tutor' : 'SynFox · Trợ Lý AI 5 Môn'}
               </h3>
             </div>
             <p className="text-[11px] text-amber-200/80 truncate">
@@ -806,7 +829,20 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
           </div>
 
           {proMode !== 'motion_reel' && (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setAutoDiagram2d((v) => !v)}
+                className={`px-2 py-1 rounded text-[10px] font-bold border flex items-center gap-1 cursor-pointer transition-colors ${
+                  autoDiagram2d
+                    ? 'bg-sky-500/20 border-sky-400/70 text-sky-200'
+                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-sky-400'
+                }`}
+                title="Tự động vẽ hình 2D cho bài Toán Hình, Đồ thị, Vật Lí, Hóa, Sinh, Tin"
+              >
+                <PenLine className="w-3 h-3" />
+                <span>Tự vẽ 2D</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -1026,8 +1062,8 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
                         }`}
                       >
                         {msg.role === 'tutor' && (
-                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-cyan-400 text-slate-950 flex items-center justify-center shrink-0 mb-0.5 shadow-sm">
-                            <Crown className="w-4 h-4" />
+                          <div className="w-8 h-8 rounded-lg bg-[#091229] border border-amber-400/40 flex items-center justify-center shrink-0 mb-0.5 shadow-sm">
+                            <SynFoxMascot mood="happy" prop="orb" sizeClass="w-7 h-7" animate={false} />
                           </div>
                         )}
                         <div
@@ -1040,7 +1076,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
                           {msg.role === 'tutor' && (
                             <div className="mb-1.5 flex items-center gap-2 text-[10px] font-mono font-extrabold uppercase tracking-wider text-amber-300">
                               <Sparkles className="w-3 h-3 text-cyan-400" />
-                              <span>SYN AI PRO · SYNAPSE PRE ENGINE</span>
+                              <span>SYNFox · SYNAPSE AI ENGINE</span>
                             </div>
                           )}
                           {msg.imagePreview && (
@@ -1096,7 +1132,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
                           msg.role === 'tutor' ? 'pl-11' : 'pr-1'
                         }`}
                       >
-                        {msg.role === 'tutor' ? 'Syn AI Pro' : isEn ? 'You' : 'Em'} · {msg.timestamp}
+                        {msg.role === 'tutor' ? 'SynFox' : isEn ? 'You' : 'Em'} · {msg.timestamp}
                       </span>
                     </div>
                   ))}
@@ -1107,12 +1143,12 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
                     currentMessages[currentMessages.length - 1]?.text.length > 0
                   ) && (
                     <div className="flex items-end gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-cyan-400 text-slate-950 flex items-center justify-center shrink-0">
-                        <Crown className="w-4 h-4" />
+                      <div className="w-8 h-8 rounded-lg bg-[#091229] border border-amber-400/40 flex items-center justify-center shrink-0">
+                        <SynFoxMascot mood="fever" prop="orb" sizeClass="w-7 h-7" />
                       </div>
                       <div className="bg-[#0b1326] border border-cyan-500/35 rounded-xl px-4 py-3 text-xs text-slate-200 flex items-center gap-2.5">
                         <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                        <span>Syn AI Pro đang xử lý cấu trúc 3 tầng siêu tốc...</span>
+                        <span>SynFox đang xử lý cấu trúc 3 tầng siêu tốc...</span>
                       </div>
                     </div>
                   )}
@@ -1142,7 +1178,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
           <div className={`space-y-1.5 ${isFullscreen ? 'max-w-5xl mx-auto' : ''}`}>
             <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
               <span className="flex items-center gap-1 text-amber-300">
-                <Sparkles className="w-3 h-3" /> Gợi ý nhanh Syn AI Pro:
+                <Sparkles className="w-3 h-3" /> Gợi ý nhanh SynFox:
               </span>
               <span className="hidden sm:inline font-mono">Dán ảnh đề: Ctrl+V</span>
             </div>
@@ -1241,7 +1277,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
                   }
                 }}
                 rows={2}
-                placeholder="Nhập đề bài, kéo thả hoặc Ctrl+V ảnh, hoặc bấm Mic để nói với Syn AI Pro..."
+                placeholder="Nhập đề bài, kéo thả hoặc Ctrl+V ảnh, hoặc bấm Mic để nói với SynFox..."
                 className="flex-1 px-2.5 py-2 bg-transparent text-xs sm:text-[13px] text-slate-100 placeholder-slate-400 focus:outline-none resize-none"
               />
 
@@ -1250,7 +1286,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
                 onClick={() => handleSend()}
                 disabled={isLoading || (!inputText.trim() && !pendingImage)}
                 className="p-3 rounded-lg bg-gradient-to-r from-amber-400 via-orange-400 to-cyan-400 text-slate-950 font-bold shrink-0 hover:brightness-110 transition-all disabled:opacity-40 cursor-pointer"
-                title="Gửi tới Syn AI Pro"
+                title="Gửi tới SynFox"
               >
                 <Send className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
               </button>
@@ -1263,7 +1299,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
         isOpen={isScratchpadOpen}
         onClose={() => setIsScratchpadOpen(false)}
         defaultSubject={apiSubject}
-        contextTitle="Syn AI Pro · Bảng Nháp"
+        contextTitle="SynFox · Bảng Nháp"
         onAttachToTutor={(imgDataUrl, latexNote) => {
           const cleanBase64 = imgDataUrl.includes(',') ? imgDataUrl.split(',')[1] : imgDataUrl;
           setPendingImage({ base64: cleanBase64, mimeType: 'image/jpeg' });

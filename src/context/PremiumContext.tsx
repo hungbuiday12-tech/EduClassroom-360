@@ -59,7 +59,7 @@ export const PremiumProvider: React.FC<{ children: React.ReactNode }> = ({ child
         myRequest: null,
         submitPremiumRequest: () => ({
           ok: true,
-          message: 'Tất cả phòng lab, mô phỏng 2D/3D/4D và Syn AI Pro đã được mở miễn phí cho mọi người dùng.'
+          message: 'Tất cả phòng lab, mô phỏng 2D/3D/4D và SynFox đã được mở miễn phí cho mọi người dùng.'
         }),
         renewPremiumPlan: () => ({
           ok: true,

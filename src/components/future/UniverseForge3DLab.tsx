@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Camera, Check, Copy, Orbit, Pause, Play, RotateCcw, Share2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { captureCanvasPng } from '../common/SimProToolkit';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface UniverseForge3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -48,9 +49,12 @@ export const UniverseForge3DLab: React.FC<UniverseForge3DLabProps> = ({ onEarnXP
   const [codeNotice, setCodeNotice] = useState<string | null>(null);
   const [camMode, setCamMode] = useState<'overview' | 'follow' | 'top'>('overview');
   const [clockStats, setClockStats] = useState<{ earth: number; ship: number }>({ earth: 0, ship: 0 });
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const camModeRef = useRef(camMode);
   camModeRef.current = camMode;
   const snapFnRef = useRef<(() => void) | null>(null);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const universeCode = useMemo(
     () => `SYN-U1:${gravityG.toFixed(2)}:${forceExp.toFixed(2)}:${Math.round(speedOfLight)}:${betaFrac.toFixed(2)}`,
@@ -457,7 +461,13 @@ export const UniverseForge3DLab: React.FC<UniverseForge3DLabProps> = ({ onEarnXP
   }, []);
 
   return (
-    <div className="relative w-full lg:h-[700px] rounded-2xl overflow-hidden border border-amber-500/40 bg-[#030612] text-white shadow-2xl flex flex-col lg:block">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#030612] text-white overflow-hidden flex flex-col lg:block'
+          : 'relative w-full lg:h-[700px] rounded-2xl overflow-hidden border border-amber-500/40 bg-[#030612] text-white shadow-2xl flex flex-col lg:block'
+      }
+    >
       {/* Top-Left Relativistic Telemetry (Stacked on < lg, floating on lg+) */}
       <div className="relative z-20 p-2.5 sm:p-3 lg:pointer-events-none lg:absolute lg:top-3 lg:left-3 lg:right-3 flex flex-wrap items-start justify-between gap-2 bg-[#030612]/95 lg:bg-transparent border-b border-amber-500/20 lg:border-b-0 shrink-0">
         <div className="pointer-events-auto rounded-lg bg-[#050a18]/92 border border-amber-500/40 px-3.5 py-2.5 space-y-1 shadow-lg max-w-full lg:max-w-md">
@@ -507,11 +517,23 @@ export const UniverseForge3DLab: React.FC<UniverseForge3DLabProps> = ({ onEarnXP
             <Camera className="w-3 h-3" />
             <span>PNG</span>
           </button>
+          <SimFullscreenButton
+            isFullscreen={isFullscreen}
+            onToggle={() => setIsFullscreen((v) => !v)}
+            isEn={isEn}
+            compact
+          />
         </div>
       </div>
 
       {/* 3D Viewport */}
-      <div className="relative w-full h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full">
+      <div
+        className={
+          isFullscreen
+            ? 'relative w-full flex-1 min-h-0 lg:absolute lg:inset-0 lg:h-full'
+            : 'relative w-full h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'
+        }
+      >
         <div ref={mountRef} className="w-full h-full touch-none" />
       </div>
 

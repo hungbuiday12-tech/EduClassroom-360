@@ -14,6 +14,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { detectSoftwareGl, scheduleSyncedGlFrame } from '../../future/Pre3DViewportBar';
+import { SimFullscreenButton, useSimFullscreen } from '../../common/SimFullscreenShell';
 
 type ElementSym = 'C' | 'H' | 'O' | 'N' | 'Cl' | 'F' | 'Br' | 'S' | 'P';
 type BuilderMode = 'attach' | 'connect' | 'erase';
@@ -552,6 +553,8 @@ export const MolecularBuilder3D: React.FC<{ isEn?: boolean }> = ({ isEn = false 
   const [autoBalanceH, setAutoBalanceH] = useState<boolean>(true);
   const [mode, setMode] = useState<BuilderMode>('attach');
   const [statusMsg, setStatusMsg] = useState<string>('');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const nextIdRef = useRef<number>(100);
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -1282,11 +1285,30 @@ export const MolecularBuilder3D: React.FC<{ isEn?: boolean }> = ({ isEn = false 
       </div>
 
       {/* Main 3D Stage + Live Chemistry Telemetry Dock */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden">
-        <div ref={mountRef} className="w-full h-[460px] sm:h-[520px] cursor-crosshair" />
+      <div
+        className={
+          isFullscreen
+            ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-slate-950 flex flex-col overflow-hidden'
+            : 'relative rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 overflow-hidden'
+        }
+      >
+        <div className="relative flex-1 min-h-0">
+          <div
+            ref={mountRef}
+            className={`w-full cursor-crosshair ${
+              isFullscreen ? 'h-full min-h-[320px]' : 'h-[460px] sm:h-[520px]'
+            }`}
+          />
+          <SimFullscreenButton
+            isFullscreen={isFullscreen}
+            onToggle={() => setIsFullscreen((v) => !v)}
+            isEn={isEn}
+            className="absolute top-3 right-3 z-20"
+          />
+        </div>
 
         {/* Bottom Dock: Presets & Chemical Readout (never obscures 3D canvas) */}
-        <div className="border-t border-slate-800 bg-slate-900 p-4 space-y-3 text-slate-100">
+        <div className="border-t border-slate-800 bg-slate-900 p-4 space-y-3 text-slate-100 shrink-0 max-h-[34vh] overflow-y-auto">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
               <div className="text-[11px] text-slate-400">Công thức phân tử &amp; Khối lượng</div>

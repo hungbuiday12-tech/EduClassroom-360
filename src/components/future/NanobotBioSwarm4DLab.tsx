@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Activity, Bot, Pause, Play, RotateCcw, Syringe } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface NanobotBioSwarm4DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -48,6 +49,9 @@ export const NanobotBioSwarm4DLab: React.FC<NanobotBioSwarm4DLabProps> = ({ onEa
   const [clotHealth, setClotHealth] = useState<number>(100);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [injectNonce, setInjectNonce] = useState<number>(0);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const paramsRef = useRef({ algo, seekGain, avoidGain, bloodFlow, laserPower, paused, injectNonce });
   paramsRef.current = { algo, seekGain, avoidGain, bloodFlow, laserPower, paused, injectNonce };
@@ -382,10 +386,16 @@ export const NanobotBioSwarm4DLab: React.FC<NanobotBioSwarm4DLabProps> = ({ onEa
   const flowEfficiency = Math.round(42 + 58 * (1 - clotHealth / 100));
 
   return (
-    <div className="relative w-full lg:h-[700px] rounded-2xl overflow-hidden border border-rose-500/40 bg-[#0b050a] text-white shadow-2xl flex flex-col lg:block">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#0b050a] text-white overflow-hidden flex flex-col lg:block'
+          : 'relative w-full lg:h-[700px] rounded-2xl overflow-hidden border border-rose-500/40 bg-[#0b050a] text-white shadow-2xl flex flex-col lg:block'
+      }
+    >
       {/* Top-Left Bio-Swarm Telemetry (Stacked on < lg, floating on lg+) */}
-      <div className="relative z-20 p-2.5 sm:p-3 lg:pointer-events-none lg:absolute lg:top-3 lg:left-3 bg-[#0b050a]/95 lg:bg-transparent border-b border-rose-500/20 lg:border-b-0 max-w-full lg:max-w-md shrink-0">
-        <div className="pointer-events-auto rounded-lg bg-[#14070e]/92 border border-rose-500/40 px-3.5 py-2.5 space-y-1.5 shadow-lg">
+      <div className="relative z-20 p-2.5 sm:p-3 lg:pointer-events-none lg:absolute lg:top-3 lg:left-3 lg:right-3 flex items-start justify-between gap-2 bg-[#0b050a]/95 lg:bg-transparent border-b border-rose-500/20 lg:border-b-0 shrink-0">
+        <div className="pointer-events-auto rounded-lg bg-[#14070e]/92 border border-rose-500/40 px-3.5 py-2.5 space-y-1.5 shadow-lg max-w-full lg:max-w-md">
           <div className="flex items-center gap-2 text-xs font-extrabold text-rose-300">
             <Activity className="w-4 h-4 shrink-0" />
             <span>{isEn ? 'Nanobot Bio-Swarm 4D' : 'Đàn Robot Nano Trong Mạch Máu 4D'}</span>
@@ -410,10 +420,24 @@ export const NanobotBioSwarm4DLab: React.FC<NanobotBioSwarm4DLabProps> = ({ onEa
             />
           </div>
         </div>
+
+        <div className="pointer-events-auto shrink-0">
+          <SimFullscreenButton
+            isFullscreen={isFullscreen}
+            onToggle={() => setIsFullscreen((v) => !v)}
+            isEn={isEn}
+          />
+        </div>
       </div>
 
       {/* 3D Viewport */}
-      <div className="relative w-full h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full">
+      <div
+        className={
+          isFullscreen
+            ? 'relative w-full flex-1 min-h-0 lg:absolute lg:inset-0 lg:h-full'
+            : 'relative w-full h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'
+        }
+      >
         <div ref={mountRef} className="w-full h-full touch-none" />
       </div>
 

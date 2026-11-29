@@ -999,7 +999,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     targetLessonId: 'chem-chuyen-12-1',
     examWeight: 'HSG Quốc Gia & Tuyển Sinh Chuyên Hóa',
     keyConcepts: ['$\\Delta G^\\circ = -RT\\ln K$', 'Chu kì bán hủy bậc 1: $t_{1/2} = \\frac{\\ln 2}{k}$', 'Cơ chế $S_N2$ nghịch đảo cấu hình'],
-    workflowTips: ['Kết hợp Synapse Pre — Xưởng Phản Ứng Hóa Học & Phổ kế 3D giải bài toán xác định công thức cấu tạo'],
+    workflowTips: ['Kết hợp Phòng Lab 3D Hóa học — Xưởng Phản Ứng & Phổ kế 3D giải bài toán xác định công thức cấu tạo'],
     checkQuestions: ['Tại sao khi $\\Delta H < 0$ và $\\Delta S > 0$ thì phản ứng tự diễn biến ở mọi nhiệt độ?']
   },
 
@@ -1202,7 +1202,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     targetLessonId: 'bio-chuyen-12-2',
     examWeight: 'HSG Quốc Gia & Tuyển Sinh Chuyên Sinh / IBO',
     keyConcepts: ['Cas9 nhận diện PAM $5\'-\\text{NGG}-3\'$', 'Khoảng cách $1\\text{ cM} = 1\\%$ tái tổ hợp', 'PCR: Biến tính – Gắn mồi – Kéo dài'],
-    workflowTips: ['Vào Synapse Pre — Lab CRISPR–Cas9 3D & Bể điện di PCR 2D thử cắt sửa trình tự gen đột biến'],
+    workflowTips: ['Vào Phòng Lab 3D Sinh học — Lab CRISPR–Cas9 3D & Bể điện di PCR 2D thử cắt sửa trình tự gen đột biến'],
     checkQuestions: ['Tại sao enzyme Taq polymerase chịu được nhiệt độ $95^\\circ\\text{C}$ trong chu trình PCR?']
   }
 ];

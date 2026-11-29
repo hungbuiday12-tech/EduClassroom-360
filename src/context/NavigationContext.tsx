@@ -31,22 +31,26 @@ export type CatalogGradeFilter =
 
 export interface NavLocation {
   subject: SubjectType;
-  mathTab: 'lectures' | 'grapher' | 'geometry' | 'math3d';
+  mathTab: 'lectures' | 'grapher' | 'geometry' | 'math3d' | 'labs4d';
   mathViewMode: 'catalog' | 'lecture';
   mathLectureId: string;
-  physicsView: 'catalog' | 'lecture' | 'sim2d_hub' | 'sim3d_hub';
+  physicsView: 'catalog' | 'lecture' | 'sim2d_hub' | 'sim3d_hub' | 'pro_labs';
   physicsDomain: PhysicsDomainId;
   physicsSim2D: PhysicsSimType;
   physicsSim3D: Physics3DMode;
   physicsLessonId: string;
   physicsTab: 'theory' | 'simulation' | 'sim3d' | 'practice';
   chemistryView: 'catalog' | 'lecture' | 'sim2d_hub' | 'sim3d_hub' | 'sandbox';
+  chemistrySimSubTab?: 'classic3d' | 'chem_reaction_3d' | 'chem_orbital_vsepr_3d';
+  chemistrySandboxTab?: 'open' | 'classic' | 'chem_free_research_3d' | 'chem_future_periodic_sandbox';
   chemistryDomain: ChemistryDomainId;
   chemistrySim2D: ChemistrySimType;
   chemistrySim3D: Chemistry3DMode;
   chemistryLessonId: string;
   chemistryTab: 'theory' | 'simulation' | 'sim3d' | 'practice';
   biologyView: 'catalog' | 'lecture' | 'sim2d_hub' | 'sim3d_hub' | 'sandbox';
+  biologySimSubTab?: 'classic3d' | 'bio_cell_atlas_3d' | 'bio_dna_crispr_3d' | 'nanobot_bioswarm_4d';
+  biologySandboxTab?: 'open' | 'classic' | 'bio_anatomy_explorer_3d';
   biologyDomain: BiologyDomainId;
   biologySim2D: BiologySimType;
   biologySim3D: Biology3DMode;
@@ -57,7 +61,7 @@ export interface NavLocation {
   csTrackId: CSTrackId;
   csLessonId: string;
   csLessonTab: 'lecture' | 'code' | 'practice' | 'visualizer';
-  csSimTab?: 'viz2d' | 'viz3d';
+  csSimTab?: 'viz2d' | 'viz3d' | 'labs3d';
   csAlgoId?: string;
   examId: string | null;
   synapseMode: 'catalog' | 'stage';
@@ -91,12 +95,16 @@ const DEFAULT_LOCATION: NavLocation = {
   physicsLessonId: CURRICULUM_COUNTS.defaultPhysicsLessonId,
   physicsTab: 'theory',
   chemistryView: 'catalog',
+  chemistrySimSubTab: 'classic3d',
+  chemistrySandboxTab: 'open',
   chemistryDomain: 'atomic_periodic',
   chemistrySim2D: 'atomic_orbitals_2d',
   chemistrySim3D: 'atomic_orbitals_3d',
   chemistryLessonId: CURRICULUM_COUNTS.defaultChemistryLessonId,
   chemistryTab: 'theory',
   biologyView: 'catalog',
+  biologySimSubTab: 'classic3d',
+  biologySandboxTab: 'open',
   biologyDomain: 'cell_membrane',
   biologySim2D: 'cell_organelles_2d',
   biologySim3D: 'eukaryotic_cell_3d',
@@ -123,6 +131,83 @@ const DEFAULT_LOCATION: NavLocation = {
   catalogTrack: undefined
 };
 
+export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<NavLocation> {
+  const safeTab: FutureLabTabId =
+    !tab || tab === 'hub' || tab === 'infinite_canvas' ? 'what_if_physics_3d' : tab;
+
+  if (
+    safeTab === 'spatial_gesture_3d' ||
+    safeTab === 'four_d_lectures' ||
+    safeTab === 'galaxy3d' ||
+    safeTab === 'paper_to_sim' ||
+    safeTab === 'math_sandbox_suite'
+  ) {
+    return { subject: 'math_sims', mathTab: 'labs4d', futureTab: safeTab };
+  }
+
+  if (safeTab === 'chem_reaction_3d' || safeTab === 'chem_orbital_vsepr_3d') {
+    return {
+      subject: 'chemistry_sims',
+      chemistryView: 'sim3d_hub',
+      chemistrySimSubTab: safeTab,
+      futureTab: safeTab
+    };
+  }
+  if (safeTab === 'chem_free_research_3d' || safeTab === 'chem_future_periodic_sandbox') {
+    return {
+      subject: 'chemistry_sims',
+      chemistryView: 'sandbox',
+      chemistrySandboxTab: safeTab,
+      futureTab: safeTab
+    };
+  }
+
+  if (
+    safeTab === 'bio_cell_atlas_3d' ||
+    safeTab === 'bio_dna_crispr_3d' ||
+    safeTab === 'nanobot_bioswarm_4d'
+  ) {
+    return {
+      subject: 'biology_sims',
+      biologyView: 'sim3d_hub',
+      biologySimSubTab: safeTab,
+      futureTab: safeTab
+    };
+  }
+  if (safeTab === 'bio_anatomy_explorer_3d') {
+    return {
+      subject: 'biology_sims',
+      biologyView: 'sandbox',
+      biologySandboxTab: 'bio_anatomy_explorer_3d',
+      futureTab: safeTab
+    };
+  }
+  if (safeTab === 'bio_sandbox_suite') {
+    return {
+      subject: 'biology_sims',
+      biologyView: 'sandbox',
+      biologySandboxTab: 'open',
+      futureTab: safeTab
+    };
+  }
+
+  if (
+    safeTab === 'algo_city_3d' ||
+    safeTab === 'tech_teardown_3d' ||
+    safeTab === 'robotics_ik_3d' ||
+    safeTab === 'silicon_neural' ||
+    safeTab === 'typing_parroto_sandbox'
+  ) {
+    return { subject: 'cs_sims', csSimTab: 'labs3d', futureTab: safeTab };
+  }
+
+  return {
+    subject: 'physics_sims',
+    physicsView: 'pro_labs',
+    futureTab: safeTab
+  };
+}
+
 function getInitialLocation(): NavLocation {
   try {
     if (typeof window !== 'undefined') {
@@ -131,8 +216,7 @@ function getInitialLocation(): NavLocation {
       if (rawCode && /^[A-Z0-9]{4,12}$/.test(rawCode)) {
         return {
           ...DEFAULT_LOCATION,
-          subject: 'synapse_v2',
-          futureTab: 'spatial_gesture_3d',
+          ...mapFutureTabToNavPatch('spatial_gesture_3d'),
           coopRoomCode: rawCode
         };
       }
@@ -141,8 +225,7 @@ function getInitialLocation(): NavLocation {
       if (rawSensorRoom && /^[A-Z0-9]{4,12}$/.test(rawSensorRoom)) {
         return {
           ...DEFAULT_LOCATION,
-          subject: 'synapse_v2',
-          futureTab: 'phone_sensor_lab',
+          ...mapFutureTabToNavPatch('phone_sensor_lab'),
           sensorRoomCode: rawSensorRoom
         };
       }
@@ -176,16 +259,18 @@ function getInitialLocation(): NavLocation {
           'typing_parroto_sandbox',
           'chem_reaction_3d',
           'chem_orbital_vsepr_3d',
+          'chem_future_periodic_sandbox',
+          'chem_free_research_3d',
           'bio_cell_atlas_3d',
           'bio_dna_crispr_3d',
           'bio_anatomy_explorer_3d',
-          'bio_sandbox_suite'
+          'bio_sandbox_suite',
+          'math_sandbox_suite'
         ].includes(rawFutureTab)
       ) {
         return {
           ...DEFAULT_LOCATION,
-          subject: 'synapse_v2',
-          futureTab: rawFutureTab
+          ...mapFutureTabToNavPatch(rawFutureTab)
         };
       }
     }
@@ -197,14 +282,14 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
   const isEn = lang === 'en';
   if (loc.tutorOpen) {
     return loc.tutorSubject === 'physics'
-      ? 'Syn Physics'
+      ? isEn ? 'Syn AI Pro · Physics' : 'Syn AI Pro · Vật lí'
       : loc.tutorSubject === 'chemistry'
-      ? 'Syn Chem'
+      ? isEn ? 'Syn AI Pro · Chemistry' : 'Syn AI Pro · Hóa học'
       : loc.tutorSubject === 'biology'
-      ? 'Syn Bio'
+      ? isEn ? 'Syn AI Pro · Biology' : 'Syn AI Pro · Sinh học'
       : loc.tutorSubject === 'cs'
-      ? 'Syn Code'
-      : 'Syn Math';
+      ? isEn ? 'Syn AI Pro · CS & Code' : 'Syn AI Pro · Tin học'
+      : isEn ? 'Syn AI Pro · Mathematics' : 'Syn AI Pro · Toán học';
   }
   switch (loc.subject) {
     case 'overview':
@@ -214,49 +299,9 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
     case 'authors':
       return isEn ? 'Authors · Class 9/4 Ben Tre' : 'Nhóm tác giả · 9/4 THCS Bến Tre';
     case 'synapse_v2':
-      if (!loc.futureTab || loc.futureTab === 'hub' || loc.futureTab === 'what_if_physics_3d') {
-        return isEn ? 'Synapse Pre · What-If Physics Sandbox 3D' : 'Synapse Pre · Vũ Trụ Định Luật Vật Lí 3D';
-      }
-      if (loc.futureTab === 'algo_city_3d') return isEn ? 'Synapse Pre · 3D AlgoCity' : 'Synapse Pre · Thành Phố Thuật Toán 3D';
-      if (loc.futureTab === 'galaxy3d') return isEn ? 'Synapse Pre · 3D Neural Galaxy' : 'Synapse Pre · Vũ Trụ Tri Thức 3D';
-      if (loc.futureTab === 'text_to_sim') return isEn ? 'Synapse Pre · 3D AI Simulation Studio' : 'Synapse Pre · Sinh Mô Phỏng 3D AI';
-      if (loc.futureTab === 'paper_to_sim') return isEn ? 'Synapse Pre · Paper to 3D Sim' : 'Synapse Pre · Giấy Nháp → Mô Hình 3D';
-      if (loc.futureTab === 'audio_fft') return isEn ? 'Synapse Pre · Audio FFT 3D Lab' : 'Synapse Pre · Sóng Âm FFT 3D';
-      if (loc.futureTab === 'silicon_neural') return isEn ? 'Synapse Pre · 3D Silicon & Neural Lab' : 'Synapse Pre · Chip Silicon & Neural 3D';
-      if (loc.futureTab === 'phone_sensor_lab') return isEn ? 'Synapse Pre · 3D Phone Sensor Twin' : 'Synapse Pre · Cảm Biến 3D Digital Twin';
-      if (loc.futureTab === 'dual_hand_sandbox') return isEn ? 'Synapse Pre · Dual-Hand GPU Field' : 'Synapse Pre · Trường Hạt GPU 2 Tay';
-      if (loc.futureTab === 'cannon_ballistics_3d') return isEn ? 'Synapse Pre · 3D Artillery Ballistics' : 'Synapse Pre · Quỹ Đạo Bắn Pháo 3D';
-      if (loc.futureTab === 'rocket_launch_3d') return isEn ? 'Synapse Pre · 3D Multi-Stage Rocket Launch' : 'Synapse Pre · Phóng Tên Lửa Đa Tầng 3D';
-      if (loc.futureTab === 'jet_engine_3d') return isEn ? 'Synapse Pre · 3D Turbofan Jet Engine' : 'Synapse Pre · Động Cơ Phản Lực 3D';
-      if (loc.futureTab === 'four_d_lectures') return isEn ? 'Synapse Pre · 4D Hypergeometry Lectures' : 'Synapse Pre · Bài Giảng Không Gian 4D';
-      if (loc.futureTab === 'robotics_ik_3d') return isEn ? 'Synapse Pre · 6-DOF Robotics IK 3D' : 'Synapse Pre · Cánh Tay Robot 6-DOF 3D';
-      if (loc.futureTab === 'quantum_holodeck_3d') return isEn ? 'Synapse Pre · Quantum Holodeck 3D' : 'Synapse Pre · Máy Tính Lượng Tử 3D';
-      if (loc.futureTab === 'universe_forge_3d') return isEn ? 'Synapse Pre · Universe Forge 3D' : 'Synapse Pre · Lò Rèn Vũ Trụ 3D';
-      if (loc.futureTab === 'nanobot_bioswarm_4d') return isEn ? 'Synapse Pre · Nanobot Bio-Swarm 4D' : 'Synapse Pre · Đàn Robot Nano 4D';
-      if (loc.futureTab === 'timemachine_holo_3d') return isEn ? 'Synapse Pre · Hologram Time Machine' : 'Synapse Pre · Cỗ Máy Thời Gian 3D';
-      if (loc.futureTab === 'spatial_gesture_3d') return isEn ? 'Synapse Pre · Spatial 3D & WebAR Lab' : 'Synapse Pre · Học Cảm Giác 3D & AR';
-      if (loc.futureTab === 'tech_teardown_3d') return isEn ? 'Synapse Pre · 3D Teardown & Repair Workshop' : 'Synapse Pre · Xưởng Phẫu Thuật Thiết Bị 3D';
-      if (loc.futureTab === 'assembly_3d') return isEn ? 'Synapse Pre · Interactive 3D Assembly Studio' : 'Synapse Pre · Mô Phỏng Lắp Ráp Cơ Khí 3D';
-      if (loc.futureTab === 'solar_system_3d') return isEn ? 'Synapse Pre · Solar System 3D Ephemeris' : 'Synapse Pre · Hệ Mặt Trời 3D';
-      if (loc.futureTab === 'typing_parroto_sandbox') return isEn ? 'Synapse Pre · Parroto Typing Arena' : 'Synapse Pre · Đấu Trường Luyện Gõ Parroto';
-      if (loc.futureTab === 'chem_reaction_3d') return isEn ? 'Synapse Pre · 3D Chemical Reaction & Kinetics' : 'Synapse Pre · Lò Phản Ứng & Động Hóa 3D';
-      if (loc.futureTab === 'chem_orbital_vsepr_3d') return isEn ? 'Synapse Pre · 3D Orbital & VSEPR Atlas' : 'Synapse Pre · Orbital & Phân Tử VSEPR 3D';
-      if (loc.futureTab === 'bio_cell_atlas_3d') return isEn ? 'Synapse Pre · 3D Cell & Organelle Atlas' : 'Synapse Pre · Atlas Tế Bào & Bào Quan 3D';
-      if (loc.futureTab === 'bio_dna_crispr_3d') return isEn ? 'Synapse Pre · DNA Helix & CRISPR-Cas9 3D' : 'Synapse Pre · DNA & Chỉnh Sửa Gen CRISPR 3D';
-      if (loc.futureTab === 'bio_sandbox_suite') return isEn ? 'Synapse Pre · Biology Sandbox KHTN' : 'Synapse Pre · Sandbox Sinh Học KHTN';
-      if (loc.futureTab === 'math_sandbox_suite') return isEn ? 'Synapse Pre · Math Sandbox KHKT' : 'Synapse Pre · Sandbox Toán Học KHKT';
-      if (loc.futureTab === 'chem_future_periodic_sandbox') return isEn ? 'Synapse Pre · Future Periodic Table (118)' : 'Synapse Pre · Bảng Tuần Hoàn Tương Lai (118)';
-      if (loc.futureTab === 'chem_free_research_3d') return isEn ? 'Synapse Pre · Free 3D Chemistry Lab' : 'Synapse Pre · Thí Nghiệm Hóa 3D Tự Do';
-      if (loc.futureTab === 'bio_anatomy_explorer_3d') return isEn ? 'Synapse Pre · 3D Human & Animal Anatomy' : 'Synapse Pre · Giải Phẫu 3D Người & Động Vật';
-      return loc.synapseMode === 'stage'
-        ? isEn
-          ? 'Synapse Pre · 3D Megastructure Stage'
-          : 'Synapse Pre · Không gian 3D Đại công trình'
-        : isEn
-        ? 'Synapse Pre · Futuristic Megastructures'
-        : 'Synapse Pre · Đại công trình tương lai';
+    case 'future_lab':
     case 'spatial_3d':
-      return isEn ? 'Synapse Pre · Spatial 3D Gesture Lab' : 'Synapse Pre · Học cảm giác 3D';
+      return isEn ? 'STEM 3D Labs & Sandboxes' : 'Phòng Lab 3D & Sandbox STEM';
     case 'roadmap':
       return isEn ? 'Study Roadmap' : 'Lộ trình học';
     case 'math':
@@ -266,8 +311,12 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
     case 'math_sims':
       if (loc.mathTab === 'geometry') return isEn ? 'Math 2D Geometry & Draw' : 'Vẽ Hình học Toán 2D';
       if (loc.mathTab === 'math3d') return isEn ? 'Math 3D Oxyz Studio' : 'Mô phỏng Toán 3D Oxyz';
+      if (loc.mathTab === 'labs4d') return isEn ? 'Math 3D/4D Labs & Sandbox' : 'Lab 3D/4D & Sandbox Toán';
       return isEn ? 'Math 2D Grapher & Sims' : 'Mô phỏng & Vẽ Toán 2D/3D';
     case 'physics_sims':
+      if (loc.physicsView === 'pro_labs') {
+        return isEn ? 'Physics 3D Labs, Sandbox & 30 Megastructures' : 'Lab 3D, Sandbox & 30 Đại Công Trình Vật Lí';
+      }
       return isEn ? 'Physics 2D & 3D Simulations' : 'Mô phỏng Vật lí 2D & 3D';
     case 'physics': {
       const domainName =
@@ -287,7 +336,7 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
       return isEn ? 'Physics' : 'Vật lí';
     }
     case 'chemistry_sims':
-      return isEn ? 'Chemistry 2D & 3D Virtual Lab' : 'Khu Mô phỏng & Lab Hóa học 2D/3D';
+      return isEn ? 'Chemistry 2D, 3D & Sandbox Lab' : 'Mô phỏng, Phòng Lab 3D & Sandbox Hóa học';
     case 'chemistry':
       if (loc.chemistryView === 'sim2d_hub') return isEn ? 'Chemistry 2D Lab' : 'Mô phỏng Hóa học 2D';
       if (loc.chemistryView === 'sim3d_hub') return isEn ? 'Chemistry 3D Molecular Lab' : 'Mô phỏng Hóa học 3D';
@@ -295,7 +344,7 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
       if (loc.chemistryView === 'lecture') return isEn ? 'Chemistry Lecture' : 'Bài giảng Hóa học';
       return isEn ? 'Chemistry' : 'Hóa học';
     case 'biology_sims':
-      return isEn ? 'Biology 2D & 3D Virtual Lab' : 'Khu Mô phỏng & Lab Sinh học 2D/3D';
+      return isEn ? 'Biology 2D, 3D & Sandbox Lab' : 'Mô phỏng, Phòng Lab 3D & Sandbox Sinh học';
     case 'biology':
       if (loc.biologyView === 'sim2d_hub') return isEn ? 'Biology 2D Lab' : 'Mô phỏng Sinh học 2D';
       if (loc.biologyView === 'sim3d_hub') return isEn ? 'Biology 3D Cell & Bio Lab' : 'Mô phỏng Sinh học 3D';
@@ -312,6 +361,7 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
       }
       return isEn ? 'CS · 5 Roadmaps' : 'Tin học · 5 Lộ trình';
     case 'cs_sims':
+      if (loc.csSimTab === 'labs3d') return isEn ? 'CS Hardware, Robotics & Sandboxes' : 'Lab Phần Cứng, Robot 3D & Sandbox Tin Học';
       return loc.csSimTab === 'viz3d'
         ? isEn ? 'Code 3D Hologram Sims' : 'Mô phỏng Code 3D'
         : isEn ? 'Code 2D/3D Simulations' : 'Mô phỏng Code 2D/3D';
@@ -327,13 +377,6 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
       return isEn ? 'Error Notebook · SM-2 · PDF Studio' : 'Sổ tay Lỗi sai & Thẻ SM-2';
     case 'showcase':
       return isEn ? '2D/3D Community Showcase' : 'Thư viện Sáng tạo 2D/3D';
-    case 'future_lab':
-      if (!loc.futureTab || loc.futureTab === 'megastructures') {
-        return isEn
-          ? 'Synapse Pre · Futuristic Megastructures'
-          : 'Synapse Pre · Đại công trình tương lai';
-      }
-      return isEn ? 'Synapse Pre · AI & 3D Lab' : 'Synapse Pre · Phòng Lab AI & 3D';
     default:
       return isEn ? 'Classroom' : 'Lớp học';
   }
@@ -352,12 +395,16 @@ function isSameLocation(a: NavLocation, b: NavLocation): boolean {
     a.physicsLessonId === b.physicsLessonId &&
     a.physicsTab === b.physicsTab &&
     a.chemistryView === b.chemistryView &&
+    a.chemistrySimSubTab === b.chemistrySimSubTab &&
+    a.chemistrySandboxTab === b.chemistrySandboxTab &&
     a.chemistryDomain === b.chemistryDomain &&
     a.chemistrySim2D === b.chemistrySim2D &&
     a.chemistrySim3D === b.chemistrySim3D &&
     a.chemistryLessonId === b.chemistryLessonId &&
     a.chemistryTab === b.chemistryTab &&
     a.biologyView === b.biologyView &&
+    a.biologySimSubTab === b.biologySimSubTab &&
+    a.biologySandboxTab === b.biologySandboxTab &&
     a.biologyDomain === b.biologyDomain &&
     a.biologySim2D === b.biologySim2D &&
     a.biologySim3D === b.biologySim3D &&
@@ -457,7 +504,23 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const navigate = useCallback((patch: Partial<NavLocation>, options?: { replace?: boolean }) => {
     const prev = locationRef.current;
-    const next: NavLocation = { ...prev, ...patch };
+    let resolvedPatch: Partial<NavLocation> = patch;
+    if (
+      patch.subject === 'synapse_v2' ||
+      patch.subject === 'future_lab' ||
+      patch.subject === 'spatial_3d'
+    ) {
+      const targetTab =
+        patch.subject === 'spatial_3d'
+          ? 'spatial_gesture_3d'
+          : patch.futureTab || prev.futureTab || 'what_if_physics_3d';
+      resolvedPatch = {
+        ...patch,
+        ...mapFutureTabToNavPatch(targetTab)
+      };
+    }
+
+    const next: NavLocation = { ...prev, ...resolvedPatch };
     if (isSameLocation(prev, next)) return;
 
     if (!options?.replace) {
@@ -490,12 +553,17 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         patch.mathViewMode = 'catalog';
       } else if (subject === 'math_sims') {
         patch.mathTab =
-          prev.mathTab === 'grapher' || prev.mathTab === 'geometry' || prev.mathTab === 'math3d'
+          prev.mathTab === 'grapher' ||
+          prev.mathTab === 'geometry' ||
+          prev.mathTab === 'math3d' ||
+          prev.mathTab === 'labs4d'
             ? prev.mathTab
             : 'grapher';
       } else if (subject === 'physics') {
         patch.physicsView = 'catalog';
         patch.physicsTab = 'theory';
+      } else if (subject === 'physics_sims') {
+        patch.physicsView = prev.physicsView === 'pro_labs' ? 'pro_labs' : 'catalog';
       } else if (subject === 'chemistry_sims') {
         patch.chemistryView =
           prev.chemistryView === 'sim2d_hub' || prev.chemistryView === 'sim3d_hub' || prev.chemistryView === 'sandbox'
@@ -517,24 +585,14 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         patch.csSubView = 'roadmap';
         patch.csLessonTab = 'lecture';
       } else if (subject === 'cs_sims') {
-        patch.csSimTab = prev.csSimTab === 'viz3d' ? 'viz3d' : 'viz2d';
+        patch.csSimTab =
+          prev.csSimTab === 'viz3d' || prev.csSimTab === 'labs3d' ? prev.csSimTab : 'viz2d';
       } else if (subject === 'exams') {
         patch.examId = null;
-      } else if (subject === 'synapse_v2') {
-        patch.synapseMode = 'catalog';
-        patch.futureTab =
-          prev.futureTab && prev.futureTab !== 'hub' && prev.futureTab !== 'infinite_canvas'
-            ? prev.futureTab
-            : 'what_if_physics_3d';
+      } else if (subject === 'synapse_v2' || subject === 'future_lab') {
+        Object.assign(patch, mapFutureTabToNavPatch(prev.futureTab || 'what_if_physics_3d'));
       } else if (subject === 'spatial_3d') {
-        patch.subject = 'synapse_v2';
-        patch.synapseMode = 'catalog';
-        patch.futureTab = 'spatial_gesture_3d';
-      } else if (subject === 'future_lab') {
-        patch.futureTab =
-          prev.futureTab && prev.futureTab !== 'hub' && prev.futureTab !== 'infinite_canvas'
-            ? prev.futureTab
-            : 'what_if_physics_3d';
+        Object.assign(patch, mapFutureTabToNavPatch('spatial_gesture_3d'));
       }
 
       if (isSameLocation(prev, { ...prev, ...patch })) {

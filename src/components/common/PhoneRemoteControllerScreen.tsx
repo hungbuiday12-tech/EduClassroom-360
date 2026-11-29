@@ -269,11 +269,11 @@ export const PhoneRemoteControllerScreen: React.FC<PhoneRemoteControllerScreenPr
 
   const quickRooms: { id: string; vi: string; en: string }[] = [
     { id: 'overview', vi: 'Trang chủ', en: 'Home' },
-    { id: 'math_sims', vi: 'Toán 2D / Oxyz 3D', en: 'Math 2D / Oxyz 3D' },
-    { id: 'physics_sims', vi: 'Vật lí 2D / 3D', en: 'Physics 2D / 3D' },
+    { id: 'math_sims', vi: 'Toán 2D / 3D / AR', en: 'Math 2D / 3D / AR' },
+    { id: 'physics_sims', vi: 'Vật lí 3D & 30 ĐCT', en: 'Physics 3D & Mega' },
+    { id: 'chemistry_sims', vi: 'Hóa học 2D / 3D', en: 'Chem 2D / 3D' },
+    { id: 'biology_sims', vi: 'Sinh học 2D / 3D', en: 'Bio 2D / 3D' },
     { id: 'cs_sims', vi: 'Code 2D / 3D', en: 'Code 2D / 3D' },
-    { id: 'synapse_v2', vi: 'Synapse Pre 3D', en: 'Synapse Pre 3D' },
-    { id: 'spatial_3d', vi: 'Cảm Giác 3D / AR', en: 'Spatial 3D / AR' },
     { id: 'math', vi: 'Bài giảng Toán', en: 'Math Lectures' },
     { id: 'exams', vi: 'Kho Đề Thi', en: 'Exam Vault' }
   ];
@@ -635,8 +635,8 @@ export const PhoneRemoteControllerScreen: React.FC<PhoneRemoteControllerScreenPr
               </div>
               <p className="relative z-10 text-xs text-slate-300/90 max-w-xs leading-relaxed">
                 {isEn
-                  ? 'Hover mouse to show the red laser dot immediately. On phone: hold & drag the dot onto any button (e.g. Synapse Pre), then release to click!'
-                  : 'Di chuột vào ô để hiện ngay chấm đỏ. Trên điện thoại: đè tay rê chấm đỏ tới đúng nút cần bấm (vd: Synapse Pre) rồi buông tay để tự động Click!'}
+                  ? 'Hover mouse to show the red laser dot immediately. On phone: hold & drag the dot onto any button (e.g. 3D Lab), then release to click!'
+                  : 'Di chuột vào ô để hiện ngay chấm đỏ. Trên điện thoại: đè tay rê chấm đỏ tới đúng nút cần bấm (vd: Mô phỏng 3D) rồi buông tay để tự động Click!'}
               </p>
             </div>
 

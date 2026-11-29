@@ -30,6 +30,7 @@ import {
 } from '../../lib/learningGrowthStore';
 import { RoadmapNode } from '../../types';
 import { FormattedText } from '../common/MathRenderer';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface NeuralGalaxyTwin3DProps {
   language?: 'vi' | 'en';
@@ -80,6 +81,7 @@ export const NeuralGalaxyTwin3D: React.FC<NeuralGalaxyTwin3DProps> = ({ language
   selectedNodeIdRef.current = selectedNodeId;
 
   const [isFullscreen, setIsFullscreen] = useState(false);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
   const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
@@ -710,7 +712,7 @@ export const NeuralGalaxyTwin3D: React.FC<NeuralGalaxyTwin3DProps> = ({ language
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[140] bg-slate-950 p-3 sm:p-4 overflow-y-auto space-y-4'
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-slate-950 p-3 sm:p-4 overflow-y-auto space-y-4'
           : 'space-y-4'
       }
     >

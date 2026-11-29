@@ -38,7 +38,7 @@ const KIND_TABS: Array<{ id: 'all' | ForumExperienceKind; labelVi: string; label
   { id: 'sim2d', labelVi: 'Thí nghiệm 2D', labelEn: '2D Sims' },
   { id: 'sim3d', labelVi: 'Mô phỏng 3D', labelEn: '3D Models' },
   { id: 'sandbox', labelVi: 'Sandbox Lab', labelEn: 'Sandboxes' },
-  { id: 'pre_lab', labelVi: 'Synapse Pre', labelEn: 'Synapse Pre' },
+  { id: 'pre_lab', labelVi: 'Lab 3D/4D', labelEn: '3D/4D Labs' },
   { id: 'lecture', labelVi: 'Bài giảng', labelEn: 'Lectures' }
 ];
 
@@ -49,7 +49,7 @@ const SUBJECT_TABS: Array<{ id: 'all' | ForumExperienceSubject; labelVi: string;
   { id: 'biology', labelVi: 'Sinh học', labelEn: 'Biology' },
   { id: 'math', labelVi: 'Toán học', labelEn: 'Math' },
   { id: 'cs', labelVi: 'Tin học', labelEn: 'CS' },
-  { id: 'pre', labelVi: 'Synapse Pre', labelEn: 'Synapse Pre' }
+  { id: 'pre', labelVi: 'Studio 3D/4D', labelEn: '3D/4D Studios' }
 ];
 
 function getSubjectIcon(subject: ForumExperienceSubject) {
@@ -78,7 +78,7 @@ function getKindLabel(kind: ForumExperienceKind, isEn: boolean): string {
     case 'sandbox':
       return 'Sandbox Lab';
     case 'pre_lab':
-      return 'Synapse Pre 3D';
+      return 'Lab 3D/4D';
     default:
       return isEn ? 'Lecture' : 'Bài giảng';
   }

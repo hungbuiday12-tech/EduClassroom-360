@@ -1,13 +1,13 @@
 import React, { Suspense, lazy, useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Compass, Zap, FlaskConical, Dna, Code2, Orbit, Cpu, ChevronUp, X, GripVertical, PinOff, Film, Crown, Play, Flame, Clock } from 'lucide-react';
+import { Compass, Zap, FlaskConical, Dna, Code2, Cpu, ChevronUp, X, GripVertical, PinOff, Film, Crown, Play, Flame, Clock } from 'lucide-react';
 import { SubjectType, TutorContextPayload } from './types';
 import type { SynProDomain, SynProMode } from './components/tutor/SynAIProChat';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { MobileBottomNav } from './components/common/MobileBottomNav';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { PremiumProvider, usePremium } from './context/PremiumContext';
+import { PremiumProvider } from './context/PremiumContext';
 import { GalaxyBackground } from './components/galaxy/GalaxyBackground';
 import { WaterRippleLayer } from './components/common/WaterRippleLayer';
 import { FloatingFocusTimer } from './components/common/FloatingFocusTimer';
@@ -81,20 +81,11 @@ const StudyForum = lazy(() =>
 const LiveMeetClassroom = lazy(() =>
   import('./components/meet/LiveMeetClassroom').then((m) => ({ default: m.LiveMeetClassroom }))
 );
-const SpatialGesture3DLab = lazy(() =>
-  import('./components/spatial3d/SpatialGesture3DLab').then((m) => ({ default: m.SpatialGesture3DLab }))
-);
-const FutureLabWorkspace = lazy(() =>
-  import('./components/future/FutureLabWorkspace').then((m) => ({ default: m.FutureLabWorkspace }))
-);
 const GrowthWorkspace = lazy(() =>
   import('./components/learning/GrowthWorkspace').then((m) => ({ default: m.GrowthWorkspace }))
 );
 const CommunityShowcaseView = lazy(() =>
   import('./components/showcase/CommunityShowcaseView').then((m) => ({ default: m.CommunityShowcaseView }))
-);
-const SocraticAITutor = lazy(() =>
-  import('./components/tutor/SocraticAITutor').then((m) => ({ default: m.SocraticAITutor }))
 );
 const SynAIProChat = lazy(() =>
   import('./components/tutor/SynAIProChat').then((m) => ({ default: m.SynAIProChat }))
@@ -149,19 +140,18 @@ function MainApp() {
   currentSubjectRef.current = currentSubject;
   const synDockRef = useRef<HTMLDivElement | null>(null);
   const synWidget = useDraggableWidget({ storageKey: 'synapse_widget_pos_synai_v1' });
-  const [tutorContext, setTutorContext] = useState<TutorContextPayload>({
-    subject: 'math'
-  });
-  const [activeTutorTier, setActiveTutorTier] = useState<'basic' | 'pro'>('basic');
-  const [basicTutorSession, setBasicTutorSession] = useState<{ mounted: boolean; visible: boolean }>({
-    mounted: false,
-    visible: false
-  });
+  const synContextNonceRef = useRef(1);
   const [proTutorSession, setProTutorSession] = useState<{
     mounted: boolean;
     visible: boolean;
     mode: SynProMode;
     domain: SynProDomain;
+    contextSeed?: {
+      nonce: number;
+      problemStatement?: string;
+      solutionGuide?: string;
+      topicLabel?: string;
+    };
   }>({
     mounted: false,
     visible: false,
@@ -171,25 +161,20 @@ function MainApp() {
 
   useEffect(() => {
     if (!isTutorOpen) {
-      setBasicTutorSession((prev) => (prev.visible ? { ...prev, visible: false } : prev));
       setProTutorSession((prev) => (prev.visible ? { ...prev, visible: false } : prev));
       return;
     }
     if (location.tutorTab === 'motion_reel') {
-      setActiveTutorTier('pro');
-      setBasicTutorSession((prev) => (prev.visible ? { ...prev, visible: false } : prev));
       setProTutorSession((prev) => ({
+        ...prev,
         mounted: true,
         visible: true,
-        mode: 'motion_reel',
-        domain: prev.domain
+        mode: 'motion_reel'
       }));
-    } else if (activeTutorTier === 'basic' && !basicTutorSession.visible) {
-      setBasicTutorSession({ mounted: true, visible: true });
-    } else if (activeTutorTier === 'pro' && !proTutorSession.visible) {
+    } else if (!proTutorSession.visible) {
       setProTutorSession((prev) => ({ ...prev, mounted: true, visible: true }));
     }
-  }, [isTutorOpen, location.tutorTab]);
+  }, [isTutorOpen, location.tutorTab, proTutorSession.visible]);
 
   useEffect(() => {
     if (currentSubject !== 'arena' && isArenaMatchActive) {
@@ -221,17 +206,34 @@ function MainApp() {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isSynDockOpen]);
 
-  const handleOpenProTutor = (opts?: { mode?: SynProMode; domain?: SynProDomain }) => {
+  const mapSubjectToProDomain = (subj?: SubjectType): SynProDomain => {
+    if (subj === 'physics' || subj === 'physics_sims') return 'physics';
+    if (subj === 'chemistry' || subj === 'chemistry_sims') return 'chemistry';
+    if (subj === 'biology' || subj === 'biology_sims') return 'biology';
+    if (subj === 'cs' || subj === 'cs_sims') return 'cs';
+    if (subj === 'math' || subj === 'math_sims') return 'math';
+    return 'all';
+  };
+
+  const handleOpenProTutor = (opts?: {
+    mode?: SynProMode;
+    domain?: SynProDomain;
+    contextSeed?: {
+      nonce: number;
+      problemStatement?: string;
+      solutionGuide?: string;
+      topicLabel?: string;
+    };
+  }) => {
     if (currentSubjectRef.current === 'arena' && isArenaMatchActiveRef.current) {
       return;
     }
-    setActiveTutorTier('pro');
-    setBasicTutorSession((prev) => ({ ...prev, visible: false }));
     setProTutorSession((prev) => ({
       mounted: true,
       visible: true,
       mode: opts?.mode ?? prev.mode,
-      domain: opts?.domain ?? prev.domain
+      domain: opts?.domain ?? prev.domain,
+      contextSeed: opts?.contextSeed ?? prev.contextSeed
     }));
     navigate({
       tutorOpen: true,
@@ -243,29 +245,21 @@ function MainApp() {
     if (currentSubjectRef.current === 'arena' && isArenaMatchActiveRef.current) {
       return;
     }
-    const fallbackSubj: SubjectType =
-      currentSubject === 'physics' || currentSubject === 'physics_sims'
-        ? 'physics'
-        : currentSubject === 'chemistry' || currentSubject === 'chemistry_sims'
-        ? 'chemistry'
-        : currentSubject === 'biology' || currentSubject === 'biology_sims'
-        ? 'biology'
-        : currentSubject === 'cs' || currentSubject === 'cs_sims'
-        ? 'cs'
-        : 'math';
-    const targetSubj: SubjectType = ctx?.subject || fallbackSubj;
-    setActiveTutorTier('basic');
-    setProTutorSession((prev) => ({ ...prev, visible: false }));
-    setBasicTutorSession({ mounted: true, visible: true });
-    setTutorContext(
-      ctx || {
-        subject: targetSubj
-      }
-    );
-    navigate({
-      tutorOpen: true,
-      tutorSubject: targetSubj,
-      tutorTab: ctx?.tutorTab || 'chat'
+    const targetDomain = ctx?.subject
+      ? mapSubjectToProDomain(ctx.subject)
+      : mapSubjectToProDomain(currentSubject);
+    const hasSeed = Boolean(ctx?.problemStatement || ctx?.topicTitle);
+    const nextSeed = hasSeed
+      ? {
+          nonce: ++synContextNonceRef.current,
+          problemStatement: ctx?.problemStatement,
+          topicLabel: ctx?.topicTitle
+        }
+      : undefined;
+    handleOpenProTutor({
+      mode: ctx?.tutorTab === 'motion_reel' ? 'motion_reel' : 'pro_turbo',
+      domain: targetDomain,
+      contextSeed: nextSeed
     });
   };
 
@@ -312,8 +306,6 @@ function MainApp() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isPortfolioOpen, setIsPortfolioOpen] = useState(false);
-  const { hasPremiumAccess } = usePremium();
-  const [synDockMode, setSynDockMode] = useState<'basic' | 'pro'>('pro');
   const [isVoiceOSOpen, setIsVoiceOSOpen] = useState(false);
   const { completedSessions } = useFocusTimer();
   const prevPomodoroRef = useRef<number>(completedSessions);
@@ -340,42 +332,17 @@ function MainApp() {
     }
     prevPomodoroRef.current = completedSessions;
   }, [completedSessions, user?.uid, firebaseUser?.uid]);
-  const isPreWebGLStage =
-    (currentSubject === 'synapse_v2' || currentSubject === 'future_lab') &&
-    (location.futureTab === 'galaxy3d' ||
-      location.futureTab === 'audio_fft' ||
-      location.futureTab === 'dual_hand_sandbox' ||
-      location.futureTab === 'cannon_ballistics_3d' ||
-      location.futureTab === 'rocket_launch_3d' ||
-      location.futureTab === 'jet_engine_3d' ||
-      location.futureTab === 'four_d_lectures' ||
-      location.futureTab === 'robotics_ik_3d' ||
-      location.futureTab === 'quantum_holodeck_3d' ||
-      location.futureTab === 'universe_forge_3d' ||
-      location.futureTab === 'nanobot_bioswarm_4d' ||
-      location.futureTab === 'chem_reaction_3d' ||
-      location.futureTab === 'chem_orbital_vsepr_3d' ||
-      location.futureTab === 'bio_cell_atlas_3d' ||
-      location.futureTab === 'bio_dna_crispr_3d' ||
-      location.futureTab === 'timemachine_holo_3d' ||
-      location.futureTab === 'spatial_gesture_3d' ||
-      location.futureTab === 'tech_teardown_3d' ||
-      location.futureTab === 'assembly_3d' ||
-      location.futureTab === 'text_to_sim' ||
-      location.futureTab === 'paper_to_sim' ||
-      location.futureTab === 'silicon_neural' ||
-      location.futureTab === 'phone_sensor_lab' ||
-      location.futureTab === 'typing_parroto_sandbox' ||
-      location.futureTab === 'math_sandbox_suite' ||
-      location.futureTab === 'chem_future_periodic_sandbox' ||
-      location.futureTab === 'chem_free_research_3d' ||
-      location.futureTab === 'bio_anatomy_explorer_3d' ||
-      ((!location.futureTab || location.futureTab === 'megastructures') &&
-        location.synapseMode === 'stage'));
   const isHeavy3DActive =
-    currentSubject === 'spatial_3d' ||
-    isPreWebGLStage ||
-    (currentSubject === 'cs_sims' && location.csSimTab === 'viz3d');
+    (currentSubject === 'math_sims' &&
+      (location.mathTab === 'math3d' || location.mathTab === 'labs4d')) ||
+    (currentSubject === 'physics_sims' &&
+      (location.physicsView === 'sim3d_hub' || location.physicsView === 'pro_labs')) ||
+    (currentSubject === 'chemistry_sims' &&
+      (location.chemistryView === 'sim3d_hub' || location.chemistryView === 'sandbox')) ||
+    (currentSubject === 'biology_sims' &&
+      (location.biologyView === 'sim3d_hub' || location.biologyView === 'sandbox')) ||
+    (currentSubject === 'cs_sims' &&
+      (location.csSimTab === 'viz3d' || location.csSimTab === 'labs3d'));
 
   // Guest explore mode state: allows unauthenticated visitors to explore the classroom
   const [isGuestExploring, setIsGuestExploring] = useState<boolean>(() => {
@@ -486,12 +453,15 @@ function MainApp() {
         } catch {}
       }
 
-      setActiveTutorTier('basic');
-      setProTutorSession((prev) => ({ ...prev, visible: false }));
-      setBasicTutorSession({ mounted: true, visible: true });
-      setTutorContext((prev) => ({ ...prev, subject: targetSubj! }));
+      setProTutorSession((prev) => ({
+        ...prev,
+        mounted: true,
+        visible: true,
+        mode: prev.mode === 'motion_reel' ? 'pro_turbo' : prev.mode,
+        domain: targetSubj!
+      }));
       navigate(
-        { tutorOpen: true, tutorSubject: targetSubj },
+        { tutorOpen: true, tutorSubject: targetSubj, tutorTab: 'chat' },
         { replace: isTutorOpenRef.current }
       );
     };
@@ -600,7 +570,7 @@ function MainApp() {
               onOpenMobileMenu={() => setMobileMenuOpen(true)}
               onOpenInstallApp={() => setIsInstallModalOpen(true)}
               onOpenPortfolio={() => setIsPortfolioOpen(true)}
-              onOpenVoiceOS={hasPremiumAccess ? () => setIsVoiceOSOpen(true) : undefined}
+              onOpenVoiceOS={() => setIsVoiceOSOpen(true)}
             />
 
             {/* Main Viewport Container */}
@@ -623,7 +593,7 @@ function MainApp() {
                         }
                         onOpenSettings={() => setIsSettingsOpen(true)}
                         onOpenInstallApp={() => setIsInstallModalOpen(true)}
-                        onOpenVoiceOS={hasPremiumAccess ? () => setIsVoiceOSOpen(true) : undefined}
+                        onOpenVoiceOS={() => setIsVoiceOSOpen(true)}
                       />
                     )}
 
@@ -657,7 +627,7 @@ function MainApp() {
                     )}
 
                     {currentSubject === 'math_sims' && (
-                      <MathSimulationsPage onBack={goBack} />
+                      <MathSimulationsPage onBack={goBack} onEarnXP={handleEarnXP} />
                     )}
 
                     {currentSubject === 'physics' && (
@@ -665,7 +635,7 @@ function MainApp() {
                     )}
 
                     {currentSubject === 'physics_sims' && (
-                      <PhysicsDomainsPage onBack={goBack} />
+                      <PhysicsDomainsPage onBack={goBack} onEarnXP={handleEarnXP} />
                     )}
 
                     {currentSubject === 'chemistry' && (
@@ -673,7 +643,7 @@ function MainApp() {
                     )}
 
                     {currentSubject === 'chemistry_sims' && (
-                      <ChemistrySimulationsPage onBack={goBack} />
+                      <ChemistrySimulationsPage onBack={goBack} onEarnXP={handleEarnXP} />
                     )}
 
                     {currentSubject === 'biology' && (
@@ -681,7 +651,7 @@ function MainApp() {
                     )}
 
                     {currentSubject === 'biology_sims' && (
-                      <BiologySimulationsPage onBack={goBack} />
+                      <BiologySimulationsPage onBack={goBack} onEarnXP={handleEarnXP} />
                     )}
 
                     {currentSubject === 'cs' && (
@@ -689,7 +659,7 @@ function MainApp() {
                     )}
 
                     {currentSubject === 'cs_sims' && (
-                      <CodeSimulationsPage onBack={goBack} />
+                      <CodeSimulationsPage onBack={goBack} onEarnXP={handleEarnXP} />
                     )}
 
                     {currentSubject === 'exams' && (
@@ -715,27 +685,6 @@ function MainApp() {
 
                     {currentSubject === 'forum' && (
                       <StudyForum onBack={goBack} />
-                    )}
-
-                    {(currentSubject === 'synapse_v2' || currentSubject === 'future_lab') && (
-                      <FutureLabWorkspace
-                        onBack={goBack}
-                        onNavigateSubject={selectSubject}
-                        onEarnXP={handleEarnXP}
-                      />
-                    )}
-
-                    {currentSubject === 'spatial_3d' && (
-                      <SpatialGesture3DLab
-                        onBack={goBack}
-                        onNavigate={selectSubject}
-                        onEarnXP={handleEarnXP}
-                        initialCoopRoomCode={location.coopRoomCode}
-                        coopInviteMeta={location.coopInviteMeta}
-                        onConsumeCoopRoom={() =>
-                          navigate({ coopRoomCode: null, coopInviteMeta: null }, { replace: true })
-                        }
-                      />
                     )}
 
                     {currentSubject === 'growth_hub' && (
@@ -856,13 +805,6 @@ function MainApp() {
                       : `Đề Thi (${CURRICULUM_COUNTS.totalExams})`}
                   </button>
                   <button
-                    onClick={() => selectSubject('synapse_v2')}
-                    className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold cursor-pointer"
-                  >
-                    <Orbit className="w-3.5 h-3.5 shrink-0" />
-                    <span>Synapse Pre</span>
-                  </button>
-                  <button
                     onClick={() => setIsSettingsOpen(true)}
                     className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold cursor-pointer"
                   >
@@ -890,15 +832,8 @@ function MainApp() {
             onOpenPortfolio={() => setIsPortfolioOpen(true)}
           />
 
-          {/* Global 3-Subject x 3-Mode Syn AI Drawer & Compact Bottom-Right Syn AI Mini-Chat */}
+          {/* Global Unified Syn AI Pro Drawer & Compact Bottom-Right Dock */}
           {!isTutorOpen &&
-            !(
-              (currentSubject === 'synapse_v2' || currentSubject === 'future_lab') &&
-              ((location.synapseMode === 'stage' &&
-                (!location.futureTab || location.futureTab === 'megastructures')) ||
-                location.futureTab === 'spatial_gesture_3d')
-            ) &&
-            currentSubject !== 'spatial_3d' &&
             !(currentSubject === 'arena' && isArenaMatchActive) && (
             <div
               ref={(el) => {
@@ -911,7 +846,7 @@ function MainApp() {
                   : undefined
               }
               className={`fixed z-[85] select-none ${
-                ['math_sims', 'physics_sims', 'chemistry_sims', 'biology_sims', 'cs_sims', 'synapse_v2', 'future_lab', 'spatial_3d', 'exams', 'arena'].includes(
+                ['math_sims', 'physics_sims', 'chemistry_sims', 'biology_sims', 'cs_sims', 'exams', 'arena'].includes(
                   currentSubject
                 ) ||
                 (currentSubject === 'physics' && location.physicsView !== 'catalog') ||
@@ -926,7 +861,7 @@ function MainApp() {
             >
               {isSynDockOpen && (
                 <div
-                  className={`absolute w-[min(256px,calc(100vw-24px))] rounded-md bg-slate-950 border border-cyan-500/45 shadow-[0_24px_60px_-14px_rgba(6,182,212,0.45)] overflow-hidden ${
+                  className={`absolute w-[min(264px,calc(100vw-24px))] rounded-md bg-slate-950 border border-cyan-500/45 shadow-[0_24px_60px_-14px_rgba(6,182,212,0.45)] overflow-hidden ${
                     synWidget.isBottomHalf ? 'bottom-full mb-2' : 'top-full mt-2'
                   } ${synWidget.isRightHalf ? 'right-0' : 'left-0'}`}
                 >
@@ -935,13 +870,12 @@ function MainApp() {
                     className={`px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 touch-none ${
                       synWidget.isDragging ? 'cursor-grabbing' : 'cursor-grab'
                     }`}
-                    title={isEn ? 'Drag to reposition Syn AI' : 'Kéo để di chuyển vị trí Syn AI'}
+                    title={isEn ? 'Drag to reposition Syn AI Pro' : 'Kéo để di chuyển vị trí Syn AI Pro'}
                   >
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono font-extrabold tracking-wider text-cyan-300 uppercase">
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono font-extrabold tracking-wider text-amber-300 uppercase">
                       <GripVertical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="w-2 h-2 rounded-sm bg-cyan-400" />
-                      <Cpu className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Syn AI Suite</span>
+                      <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>Syn AI Pro · 5 Môn</span>
                     </div>
                     <div className="flex items-center gap-1">
                       {synWidget.isCustomPositioned && (
@@ -998,23 +932,13 @@ function MainApp() {
                       </button>
                     </div>
 
-                    {/* Quick Resume when a minichat was paused (Tạm đóng) */}
-                    {((basicTutorSession.mounted && !basicTutorSession.visible) ||
-                      (proTutorSession.mounted && !proTutorSession.visible)) && (
+                    {/* Quick Resume when Syn AI Pro minichat was paused */}
+                    {proTutorSession.mounted && !proTutorSession.visible && (
                       <button
                         type="button"
                         onClick={() => {
                           setIsSynDockOpen(false);
-                          if (activeTutorTier === 'pro' && proTutorSession.mounted) {
-                            handleOpenProTutor();
-                          } else if (basicTutorSession.mounted) {
-                            setActiveTutorTier('basic');
-                            setProTutorSession((prev) => ({ ...prev, visible: false }));
-                            setBasicTutorSession({ mounted: true, visible: true });
-                            navigate({ tutorOpen: true });
-                          } else if (proTutorSession.mounted) {
-                            handleOpenProTutor();
-                          }
+                          handleOpenProTutor();
                         }}
                         className="w-full px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 text-xs font-extrabold flex items-center justify-between gap-2 cursor-pointer transition-colors"
                       >
@@ -1025,174 +949,94 @@ function MainApp() {
                           </span>
                         </span>
                         <span className="px-1.5 py-0.5 rounded bg-emerald-500/25 font-mono text-[9px] text-emerald-200 shrink-0">
-                          {activeTutorTier === 'pro' && proTutorSession.mounted ? 'PRO' : 'AI'}
+                          PRO
                         </span>
                       </button>
                     )}
 
-                    {/* 2-Mode Switcher in Premium: AI Học Tập Cơ Bản vs AI Syn Pro */}
-                    {hasPremiumAccess && (
-                      <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-slate-900/90 p-1">
-                        <button
-                          type="button"
-                          onClick={() => setSynDockMode('basic')}
-                          className={`rounded-md px-2 py-1 text-[10px] font-bold transition cursor-pointer ${
-                            synDockMode === 'basic'
-                              ? 'bg-slate-700 text-white'
-                              : 'text-slate-400 hover:text-slate-200'
-                          }`}
-                        >
-                          AI Cơ Bản
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSynDockMode('pro')}
-                          className={`rounded-md px-2 py-1 text-[10px] font-extrabold transition cursor-pointer ${
-                            synDockMode === 'pro'
-                              ? 'bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950'
-                              : 'text-amber-300/80 hover:text-amber-200'
-                          }`}
-                        >
-                          AI Syn Pro ★
-                        </button>
-                      </div>
-                    )}
+                    <div className="space-y-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsSynDockOpen(false);
+                          handleOpenProTutor({ mode: 'pro_turbo', domain: 'all' });
+                        }}
+                        className="cs-deck-btn w-full px-3 py-2 rounded bg-gradient-to-r from-amber-500/25 via-cyan-500/25 to-blue-600/30 hover:brightness-125 border border-amber-400/60 text-white text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Crown className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                          <span>{isEn ? 'Syn AI Pro · All 5 STEM' : 'Syn AI Pro · Cả 5 Môn'}</span>
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 font-mono text-[9px] text-amber-200">
+                          PRO
+                        </span>
+                      </button>
 
-                    {(!hasPremiumAccess || synDockMode === 'basic') ? (
-                      <div className="space-y-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSynDockOpen(false);
-                            handleOpenTutor({ subject: 'math' });
-                          }}
-                          className="cs-deck-btn w-full px-3 py-2 rounded bg-blue-600 hover:bg-blue-500 border border-blue-400/35 text-white text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Compass className="w-3.5 h-3.5 shrink-0" />
-                            <span>Syn Math</span>
-                          </span>
-                          <kbd className="px-1.5 py-0.5 rounded bg-blue-950/70 border border-blue-300/30 font-mono text-[9px] text-blue-100">
-                            Ctrl+D
-                          </kbd>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSynDockOpen(false);
-                            handleOpenTutor({ subject: 'physics' });
-                          }}
-                          className="cs-deck-btn w-full px-3 py-2 rounded bg-amber-500 hover:bg-amber-400 border border-amber-300/45 text-slate-950 text-xs font-extrabold flex items-center justify-between gap-2 transition-all cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Zap className="w-3.5 h-3.5 shrink-0" />
-                            <span>Syn Physics</span>
-                          </span>
-                          <kbd className="px-1.5 py-0.5 rounded bg-amber-950/20 border border-amber-950/30 font-mono text-[9px] text-slate-950">
-                            Ctrl+F
-                          </kbd>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSynDockOpen(false);
-                            handleOpenTutor({ subject: 'chemistry' });
-                          }}
-                          className="cs-deck-btn w-full px-3 py-2 rounded bg-violet-600 hover:bg-violet-500 border border-violet-400/35 text-white text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <FlaskConical className="w-3.5 h-3.5 shrink-0" />
-                            <span>Syn Chem</span>
-                          </span>
-                          <kbd className="px-1.5 py-0.5 rounded bg-violet-950/70 border border-violet-300/30 font-mono text-[9px] text-violet-100">
-                            Ctrl+H
-                          </kbd>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSynDockOpen(false);
-                            handleOpenTutor({ subject: 'biology' });
-                          }}
-                          className="cs-deck-btn w-full px-3 py-2 rounded bg-teal-600 hover:bg-teal-500 border border-teal-400/35 text-white text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Dna className="w-3.5 h-3.5 shrink-0" />
-                            <span>Syn Bio</span>
-                          </span>
-                          <kbd className="px-1.5 py-0.5 rounded bg-teal-950/70 border border-teal-300/30 font-mono text-[9px] text-teal-100">
-                            Ctrl+B
-                          </kbd>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSynDockOpen(false);
-                            handleOpenTutor({ subject: 'cs' });
-                          }}
-                          className="cs-deck-btn w-full px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/35 text-white text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Code2 className="w-3.5 h-3.5 shrink-0" />
-                            <span>Syn Code</span>
-                          </span>
-                          <kbd className="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-300/30 font-mono text-[9px] text-emerald-100">
-                            Ctrl+G
-                          </kbd>
-                        </button>
+                      {/* 5 Subject Domain Shortcuts inside Unified Syn AI Pro */}
+                      <div className="grid grid-cols-1 gap-1 pt-0.5">
+                        {[
+                          { domain: 'math' as SynProDomain, labelVi: 'Toán học', labelEn: 'Math', kbd: 'Ctrl+D', icon: Compass, cls: 'bg-blue-600/20 hover:bg-blue-600/35 border-blue-400/40 text-blue-100' },
+                          { domain: 'physics' as SynProDomain, labelVi: 'Vật lí', labelEn: 'Physics', kbd: 'Ctrl+F', icon: Zap, cls: 'bg-amber-500/20 hover:bg-amber-500/35 border-amber-400/40 text-amber-100' },
+                          { domain: 'chemistry' as SynProDomain, labelVi: 'Hóa học', labelEn: 'Chemistry', kbd: 'Ctrl+H', icon: FlaskConical, cls: 'bg-violet-600/20 hover:bg-violet-600/35 border-violet-400/40 text-violet-100' },
+                          { domain: 'biology' as SynProDomain, labelVi: 'Sinh học', labelEn: 'Biology', kbd: 'Ctrl+B', icon: Dna, cls: 'bg-teal-600/20 hover:bg-teal-600/35 border-teal-400/40 text-teal-100' },
+                          { domain: 'cs' as SynProDomain, labelVi: 'Tin học', labelEn: 'CS & Algo', kbd: 'Ctrl+G', icon: Code2, cls: 'bg-emerald-600/20 hover:bg-emerald-600/35 border-emerald-400/40 text-emerald-100' }
+                        ].map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <button
+                              key={item.domain}
+                              type="button"
+                              onClick={() => {
+                                setIsSynDockOpen(false);
+                                handleOpenProTutor({ mode: 'pro_turbo', domain: item.domain });
+                              }}
+                              className={`w-full px-2.5 py-1.5 rounded border text-xs font-semibold flex items-center justify-between gap-2 transition-all cursor-pointer ${item.cls}`}
+                            >
+                              <span className="flex items-center gap-2">
+                                <Icon className="w-3.5 h-3.5 shrink-0" />
+                                <span>Syn Pro · {isEn ? item.labelEn : item.labelVi}</span>
+                              </span>
+                              <kbd className="px-1.5 py-0.5 rounded bg-slate-950/70 border border-white/15 font-mono text-[9px] opacity-85">
+                                {item.kbd}
+                              </kbd>
+                            </button>
+                          );
+                        })}
                       </div>
-                    ) : (
-                      <div className="space-y-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSynDockOpen(false);
-                            handleOpenProTutor({ mode: 'pro_turbo' });
-                          }}
-                          className="cs-deck-btn w-full px-3 py-2 rounded bg-gradient-to-r from-amber-500/25 via-cyan-500/25 to-blue-600/30 hover:brightness-125 border border-amber-400/60 text-white text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Crown className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                            <span>Syn AI Pro · Siêu Trợ Lý</span>
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 font-mono text-[9px] text-amber-200">
-                            PRO
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSynDockOpen(false);
-                            handleOpenProTutor({ mode: 'motion_reel' });
-                          }}
-                          className="cs-deck-btn w-full px-3 py-2 rounded bg-gradient-to-r from-amber-500 via-orange-500 to-sky-600 hover:brightness-110 border border-amber-300/60 text-white text-xs font-extrabold flex items-center justify-between gap-2 transition-all cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Film className="w-3.5 h-3.5 shrink-0" />
-                            <span>Syn Reel · Video 3B1B AI</span>
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded bg-slate-950/60 border border-amber-300/40 font-mono text-[9px] text-amber-200">
-                            3B1B
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSynDockOpen(false);
-                            handleOpenProTutor({ mode: 'pro_roadmap' });
-                          }}
-                          className="cs-deck-btn w-full px-3 py-2 rounded bg-slate-900 hover:bg-slate-800 border border-emerald-400/50 text-emerald-200 text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Compass className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            <span>Phân Tích & Sơ Đồ Pro</span>
-                          </span>
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 font-mono text-[9px] text-emerald-300">
-                            MAP
-                          </span>
-                        </button>
-                      </div>
-                    )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsSynDockOpen(false);
+                          handleOpenProTutor({ mode: 'motion_reel' });
+                        }}
+                        className="cs-deck-btn w-full px-3 py-2 rounded bg-gradient-to-r from-amber-500 via-orange-500 to-sky-600 hover:brightness-110 border border-amber-300/60 text-white text-xs font-extrabold flex items-center justify-between gap-2 transition-all cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Film className="w-3.5 h-3.5 shrink-0" />
+                          <span>Syn Reel · Video 3B1B AI</span>
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-950/60 border border-amber-300/40 font-mono text-[9px] text-amber-200">
+                          3B1B
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsSynDockOpen(false);
+                          handleOpenProTutor({ mode: 'pro_roadmap' });
+                        }}
+                        className="cs-deck-btn w-full px-3 py-2 rounded bg-slate-900 hover:bg-slate-800 border border-emerald-400/50 text-emerald-200 text-xs font-bold flex items-center justify-between gap-2 transition-all cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Compass className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <span>Phân Tích & Sơ Đồ Pro</span>
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 font-mono text-[9px] text-emerald-300">
+                          MAP
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -1220,24 +1064,20 @@ function MainApp() {
                     setIsSynDockOpen((prev) => !prev);
                   }}
                   aria-expanded={isSynDockOpen}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md bg-slate-950 hover:bg-slate-900 border ${
-                    hasPremiumAccess
-                      ? 'border-amber-400/75 text-amber-200 shadow-[0_16px_44px_-10px_rgba(245,158,11,0.5)]'
-                      : 'border-cyan-500/45 text-white shadow-[0_16px_40px_-10px_rgba(6,182,212,0.42)]'
-                  } text-xs font-bold transition-colors touch-none ${
+                  className={`flex items-center gap-2 px-3 py-2 rounded-md bg-slate-950 hover:bg-slate-900 border border-amber-400/75 text-amber-200 shadow-[0_16px_44px_-10px_rgba(245,158,11,0.5)] text-xs font-bold transition-colors touch-none ${
                     synWidget.isDragging ? 'cursor-grabbing' : 'cursor-grab'
                   }`}
                   title={
                     isEn
-                      ? 'Click to open Syn AI · Drag to move anywhere'
-                      : 'Bấm mở Syn AI · Kéo thả để di chuyển vị trí bất kỳ'
+                      ? 'Click to open Syn AI Pro · Drag to move anywhere'
+                      : 'Bấm mở Syn AI Pro · Kéo thả để di chuyển vị trí bất kỳ'
                   }
                 >
                   <GripVertical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span className="w-2 h-2 rounded-sm bg-cyan-400 shrink-0" />
                   <Cpu className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                  <span className="font-mono font-extrabold tracking-wider text-cyan-200 uppercase">
-                    Syn AI
+                  <span className="font-mono font-extrabold tracking-wider text-amber-200 uppercase">
+                    Syn AI Pro
                   </span>
                   <span
                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 font-mono text-[10px] font-bold text-amber-300 tabular-nums"
@@ -1248,8 +1088,7 @@ function MainApp() {
                     <span className="hidden sm:inline text-slate-500">·</span>
                     <span className="hidden sm:inline">{activeXP} XP</span>
                   </span>
-                  {((basicTutorSession.mounted && !basicTutorSession.visible) ||
-                    (proTutorSession.mounted && !proTutorSession.visible)) && (
+                  {proTutorSession.mounted && !proTutorSession.visible && (
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[9px] font-bold text-emerald-300">
                       {isEn ? 'Paused' : 'Tiếp tục'}
                     </span>
@@ -1264,72 +1103,13 @@ function MainApp() {
             </div>
           )}
 
-          {/* Standalone Quick Voice Trigger when Syn AI dock is hidden (full-stage 3D / mobile sim) */}
-          {!isTutorOpen &&
-            !isVoiceOSOpen &&
-            !(currentSubject === 'arena' && isArenaMatchActive) &&
-            (
-              ((currentSubject === 'synapse_v2' || currentSubject === 'future_lab') &&
-                ((location.synapseMode === 'stage' &&
-                  (!location.futureTab || location.futureTab === 'megastructures')) ||
-                  location.futureTab === 'spatial_gesture_3d')) ||
-              currentSubject === 'spatial_3d'
-            ) && (
-              <div className="fixed z-[85] bottom-[74px] right-3 sm:right-4 lg:bottom-5 lg:right-5">
-                <QuickVoiceWidget
-                  isDark={isDark}
-                  onToggleTheme={handleToggleTheme}
-                  onOpenTutor={(subj, promptText) =>
-                    handleOpenTutor({
-                      subject: subj || 'math',
-                      problemStatement: promptText
-                    })
-                  }
-                  onOpenFullVoiceOS={() => setIsVoiceOSOpen(true)}
-                />
-              </div>
-            )}
-          {basicTutorSession.mounted && (
-            <Suspense fallback={null}>
-              <SocraticAITutor
-                isOpen={isTutorOpen && basicTutorSession.visible && activeTutorTier === 'basic'}
-                onMinimize={() => {
-                  setBasicTutorSession((prev) => ({ ...prev, visible: false }));
-                  navigate({ tutorOpen: false }, { replace: true });
-                }}
-                onClose={() => {
-                  setBasicTutorSession({ mounted: false, visible: false });
-                  goBack();
-                }}
-                onBack={goBack}
-                context={{
-                  ...tutorContext,
-                  subject:
-                    location.tutorSubject === 'physics' ||
-                    location.tutorSubject === 'chemistry' ||
-                    location.tutorSubject === 'biology' ||
-                    location.tutorSubject === 'cs' ||
-                    location.tutorSubject === 'math'
-                      ? location.tutorSubject
-                      : tutorContext.subject
-                }}
-                onChangeSubject={(subj) => {
-                  setTutorContext((prev) => ({ ...prev, subject: subj }));
-                  navigate({ tutorSubject: subj }, { replace: true });
-                }}
-                onNavigateSubject={(subj) => {
-                  selectSubject(subj);
-                }}
-              />
-            </Suspense>
-          )}
-
           {proTutorSession.mounted && (
             <Suspense fallback={null}>
               <SynAIProChat
-                isOpen={isTutorOpen && proTutorSession.visible && activeTutorTier === 'pro'}
+                isOpen={isTutorOpen && proTutorSession.visible}
                 initialMode={proTutorSession.mode}
                 initialDomain={proTutorSession.domain}
+                contextSeed={proTutorSession.contextSeed}
                 onMinimize={() => {
                   setProTutorSession((prev) => ({ ...prev, visible: false }));
                   navigate({ tutorOpen: false }, { replace: true });
@@ -1418,9 +1198,11 @@ function MainApp() {
           onOpenTutor={(subj) => handleOpenTutor({ subject: subj || 'math' })}
           isHidden={
             isTutorOpen ||
-            currentSubject === 'spatial_3d' ||
-            location.futureTab === 'spatial_gesture_3d' ||
-            ((currentSubject === 'synapse_v2' || currentSubject === 'future_lab') &&
+            (currentSubject === 'math_sims' &&
+              location.mathTab === 'labs4d' &&
+              location.futureTab === 'spatial_gesture_3d') ||
+            (currentSubject === 'physics_sims' &&
+              location.physicsView === 'pro_labs' &&
               (!location.futureTab || location.futureTab === 'megastructures') &&
               location.synapseMode === 'stage') ||
             (currentSubject === 'arena' && isArenaMatchActive)

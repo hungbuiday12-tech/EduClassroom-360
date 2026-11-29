@@ -259,8 +259,8 @@ export const AuthModal: React.FC = () => {
               </h2>
               <p className="text-xs text-indigo-200/85 mt-2 leading-relaxed">
                 {isEn
-                  ? `Specialized STEM platform with real-time 2D/3D simulations, ${PRE_STUDIOS.length} Synapse Pre labs, automated C++/Python judge, ${CURRICULUM_COUNTS.totalExams} exams, and dual-tier Syn AI.`
-                  : `Nền tảng học tập STEM chuyên sâu: mô phỏng 2D/3D 60 FPS, ${PRE_STUDIOS.length} Phòng Lab Synapse Pre, chấm code Olympic, ${CURRICULUM_COUNTS.totalExams} đề thi và hệ thống AI 2 tầng (3 AI Cơ Bản & Syn AI Pro).`}
+                  ? `Specialized STEM platform with real-time 2D/3D simulations, ${PRE_STUDIOS.length} integrated 3D/4D labs, automated C++/Python judge, ${CURRICULUM_COUNTS.totalExams} exams, and unified Syn AI Pro across 5 subjects.`
+                  : `Nền tảng học tập STEM chuyên sâu: mô phỏng 2D/3D 60 FPS, ${PRE_STUDIOS.length} Phòng Lab & Sandbox tích hợp theo 5 môn, chấm code Olympic, ${CURRICULUM_COUNTS.totalExams} đề thi và trợ lý Syn AI Pro cho cả 5 môn.`}
               </p>
             </div>
 
@@ -288,8 +288,8 @@ export const AuthModal: React.FC = () => {
                 <div>
                   <span className="font-semibold text-white block">
                     {isEn
-                      ? `5 Physics Domains & ${PRE_STUDIOS.length} Pre Labs`
-                      : `Vật Lí 5 Chuyên Đề & ${PRE_STUDIOS.length} Lab Pre`}
+                      ? `10 Physics Domains & ${PRE_STUDIOS.length} 3D/4D Labs`
+                      : `Vật Lí 10 Chuyên Đề & ${PRE_STUDIOS.length} Lab 3D/4D`}
                   </span>
                   <span className="text-[11px] text-slate-300">
                     {isEn

@@ -21,6 +21,7 @@ import {
   yearToJulianCenturies,
 } from './solar/solarEphemeris';
 import { captureCanvasPng } from '../common/SimProToolkit';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface SolarSystem3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -65,6 +66,9 @@ export const SolarSystem3DLab: React.FC<SolarSystem3DLabProps> = ({ onEarnXP }) 
   const [hohmannOpen, setHohmannOpen] = useState<boolean>(false);
   const [depPlanetId, setDepPlanetId] = useState<string>('earth');
   const [arrPlanetId, setArrPlanetId] = useState<string>('mars');
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const epochYearRef = useRef<number>(epochYear);
   const isPlayingRef = useRef<boolean>(isPlaying);
@@ -456,7 +460,13 @@ export const SolarSystem3DLab: React.FC<SolarSystem3DLabProps> = ({ onEarnXP }) 
   }, []);
 
   return (
-    <div className="relative w-full h-[520px] sm:h-[660px] rounded-xl overflow-hidden border border-slate-800 bg-[#03050c] text-slate-100 select-none">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] overflow-hidden bg-[#03050c] text-slate-100 select-none'
+          : 'relative w-full h-[520px] sm:h-[660px] rounded-xl overflow-hidden border border-slate-800 bg-[#03050c] text-slate-100 select-none'
+      }
+    >
       {/* Isolated WebGL mount */}
       <div ref={mountRef} className="w-full h-full" />
 
@@ -509,6 +519,12 @@ export const SolarSystem3DLab: React.FC<SolarSystem3DLabProps> = ({ onEarnXP }) 
               <Camera className="w-3.5 h-3.5" />
               <span>PNG</span>
             </button>
+            <SimFullscreenButton
+              isFullscreen={isFullscreen}
+              onToggle={() => setIsFullscreen((v) => !v)}
+              isEn={isEn}
+              compact
+            />
           </div>
 
           {hohmannOpen && (

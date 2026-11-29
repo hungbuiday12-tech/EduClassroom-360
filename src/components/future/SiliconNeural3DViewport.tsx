@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RotateCcw } from 'lucide-react';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 export interface NeuralGraphSnapshot {
   sizes: number[];
@@ -62,7 +63,10 @@ export const SiliconNeural3DViewport: React.FC<SiliconNeural3DViewportProps> = (
   siliconRef.current = siliconSnap;
 
   const [contextLost, setContextLost] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const resetCamRef = useRef<(() => void) | null>(null);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   useEffect(() => {
     const container = mountRef.current;
@@ -498,7 +502,13 @@ export const SiliconNeural3DViewport: React.FC<SiliconNeural3DViewportProps> = (
   }, [neuralSnapRef, perfMode]);
 
   return (
-    <div className="relative w-full h-[340px] sm:h-[380px] rounded-lg overflow-hidden border border-cyan-500/30 bg-[#050a18] select-none">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] overflow-hidden bg-[#050a18] select-none'
+          : 'relative w-full h-[340px] sm:h-[380px] rounded-lg overflow-hidden border border-cyan-500/30 bg-[#050a18] select-none'
+      }
+    >
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
       {contextLost && (
@@ -513,14 +523,21 @@ export const SiliconNeural3DViewport: React.FC<SiliconNeural3DViewportProps> = (
           : '3D SILICON DIE · 4-BIT ALU & LOGIC GATES'}
       </div>
 
-      <button
-        type="button"
-        onClick={() => resetCamRef.current?.()}
-        className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded border border-slate-700 bg-slate-950/88 text-slate-200 cursor-pointer"
-        title="Reset 3D Camera"
-      >
-        <RotateCcw className="w-3.5 h-3.5" />
-      </button>
+      <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => resetCamRef.current?.()}
+          className="p-1.5 rounded border border-slate-700 bg-slate-950/88 text-slate-200 cursor-pointer"
+          title="Reset 3D Camera"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+        </button>
+        <SimFullscreenButton
+          isFullscreen={isFullscreen}
+          onToggle={() => setIsFullscreen((v) => !v)}
+          compact
+        />
+      </div>
     </div>
   );
 };

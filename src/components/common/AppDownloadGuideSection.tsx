@@ -92,7 +92,7 @@ export const AppDownloadGuideSection: React.FC<AppDownloadGuideSectionProps> = (
         { icon: <FlaskConical className="w-3.5 h-3.5 text-teal-400" />, label: 'Chemistry: 2006/2018/Chuyen · 2D & 3D' },
         { icon: <Dna className="w-3.5 h-3.5 text-emerald-400" />, label: 'Biology: Cell, DNA & Genetics 2D/3D' },
         { icon: <Code2 className="w-3.5 h-3.5 text-indigo-400" />, label: 'CS: 5 Paths · Sublime 4 & Judge' },
-        { icon: <Orbit className="w-3.5 h-3.5 text-cyan-400" />, label: `Synapse Pre · ${PRE_STUDIOS.length} Labs & 30 Builds` }
+        { icon: <Orbit className="w-3.5 h-3.5 text-cyan-400" />, label: `3D/4D Labs · ${PRE_STUDIOS.length} Studios & 30 Mega` }
       ]
     : [
         { icon: <Compass className="w-3.5 h-3.5 text-sky-400" />, label: 'Toán: Đồ thị 2D & 11 Oxyz 3D' },
@@ -100,7 +100,7 @@ export const AppDownloadGuideSection: React.FC<AppDownloadGuideSectionProps> = (
         { icon: <FlaskConical className="w-3.5 h-3.5 text-teal-400" />, label: 'Hóa học: 2006/2018/Chuyên · 2D/3D' },
         { icon: <Dna className="w-3.5 h-3.5 text-emerald-400" />, label: 'Sinh học: Tế bào, ADN & Di truyền 2D/3D' },
         { icon: <Code2 className="w-3.5 h-3.5 text-indigo-400" />, label: 'Tin học: 5 Lộ trình + Sublime 4 Judge' },
-        { icon: <Orbit className="w-3.5 h-3.5 text-cyan-400" />, label: `Synapse Pre · ${PRE_STUDIOS.length} Lab & 30 Công trình` }
+        { icon: <Orbit className="w-3.5 h-3.5 text-cyan-400" />, label: `Lab 3D/4D · ${PRE_STUDIOS.length} Studio & 30 Công trình` }
       ];
 
   return (
@@ -127,8 +127,8 @@ export const AppDownloadGuideSection: React.FC<AppDownloadGuideSectionProps> = (
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
               {isEn
-                ? 'Run all 5 STEM subjects (Math, Physics, Chemistry, Biology, CS), subject-separated Sandboxes, Synapse Pre 3D labs, and the Exam Bank in a standalone window.'
-                : 'Cài đặt trọn bộ 5 môn học Toán · Vật lí · Hóa học · Sinh học · Tin học, các khu Sandbox & Phòng Lab riêng từng môn và Synapse Pre thành ứng dụng độc lập trên mọi thiết bị.'}
+                ? 'Run all 5 STEM subjects (Math, Physics, Chemistry, Biology, CS), integrated 3D/4D Labs & Sandboxes, Syn AI Pro, and the Exam Bank in a standalone window.'
+                : 'Cài đặt trọn bộ 5 môn học Toán · Vật lí · Hóa học · Sinh học · Tin học cùng toàn bộ Phòng Lab 3D/4D, Sandbox từng môn và Syn AI Pro thành ứng dụng độc lập trên mọi thiết bị.'}
             </p>
 
             {/* Included Capabilities inside the Installed App */}

@@ -40,6 +40,7 @@ interface ChemistryApparatusWorkbenchProps {
   simTimeRef?: React.MutableRefObject<number>;
   simTime?: number;
   stageClassName?: string;
+  rootClassName?: string;
   onPlacedToolsChange?: (tools: PlacedChemApparatusInstance[]) => void;
   children: React.ReactNode;
 }
@@ -212,6 +213,7 @@ export const ChemistryApparatusWorkbench: React.FC<ChemistryApparatusWorkbenchPr
   simTimeRef,
   simTime = 0,
   stageClassName = '',
+  rootClassName = '',
   onPlacedToolsChange,
   children
 }) => {
@@ -332,7 +334,7 @@ export const ChemistryApparatusWorkbench: React.FC<ChemistryApparatusWorkbenchPr
   };
 
   return (
-    <div className="space-y-1.5">
+    <div className={rootClassName || 'space-y-1.5'}>
       <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/95 px-2.5 py-2 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Atom,
@@ -31,7 +31,23 @@ import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { getStudioDpr } from '../common/studio2DCanvasKit';
 import { useCanvasModelDrag } from '../../hooks/useCanvasModelDrag';
 
-export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+const ChemReaction3DLab = lazy(() =>
+  import('../future/ChemReaction3DLab').then((m) => ({ default: m.ChemReaction3DLab }))
+);
+const ChemOrbitalVsepr3DLab = lazy(() =>
+  import('../future/ChemOrbitalVsepr3DLab').then((m) => ({ default: m.ChemOrbitalVsepr3DLab }))
+);
+const ChemFreeResearch3DSandbox = lazy(() =>
+  import('../future/ChemFreeResearch3DSandbox').then((m) => ({ default: m.ChemFreeResearch3DSandbox }))
+);
+const ChemFuturePeriodicSandbox = lazy(() =>
+  import('../future/ChemFuturePeriodicSandbox').then((m) => ({ default: m.ChemFuturePeriodicSandbox }))
+);
+
+export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp: number) => void }> = ({
+  onBack,
+  onEarnXP
+}) => {
   const { language } = useLanguage();
   const isEn = language === 'en';
   const { location, navigate, goBack } = useNavigation();
@@ -52,7 +68,12 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void }> = ({ on
   const [catalogExpanded, setCatalogExpanded] = useState(true);
   const [activeSimId, setActiveSimId] = useState<ChemistrySimType>(CHEMISTRY_2D_SIMS[0].id);
   const [active3DId, setActive3DId] = useState<Chemistry3DMode>(CHEMISTRY_3D_SIMS[0].id);
-  const [sandboxSuiteMode, setSandboxSuiteMode] = useState<'open' | 'classic'>('open');
+  const [sim3DSubTab, setSim3DSubTab] = useState<'classic3d' | 'chem_reaction_3d' | 'chem_orbital_vsepr_3d'>(
+    location.chemistrySimSubTab || 'classic3d'
+  );
+  const [sandboxSuiteMode, setSandboxSuiteMode] = useState<
+    'open' | 'chem_free_research_3d' | 'chem_future_periodic_sandbox' | 'classic'
+  >(location.chemistrySandboxTab || 'open');
 
   useEffect(() => {
     if (location.chemistryView === 'sandbox') {
@@ -63,6 +84,18 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void }> = ({ on
       setZone('sim2d');
     }
   }, [location.chemistryView]);
+
+  useEffect(() => {
+    if (location.chemistrySimSubTab) {
+      setSim3DSubTab(location.chemistrySimSubTab);
+    }
+  }, [location.chemistrySimSubTab]);
+
+  useEffect(() => {
+    if (location.chemistrySandboxTab) {
+      setSandboxSuiteMode(location.chemistrySandboxTab);
+    }
+  }, [location.chemistrySandboxTab]);
 
   const selectZone = (nextZone: 'sim2d' | 'sim3d' | 'sandbox') => {
     setZone(nextZone);
@@ -236,7 +269,7 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void }> = ({ on
               }`}
             >
               <Box className="w-3.5 h-3.5" />
-              <span>Phòng Lab 3D ({CHEMISTRY_3D_SIMS.length})</span>
+              <span>Phòng Lab 3D ({CHEMISTRY_3D_SIMS.length + 2})</span>
             </button>
             <button
               type="button"
@@ -247,7 +280,7 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void }> = ({ on
               }`}
             >
               <FlaskConical className="w-3.5 h-3.5 icon-anim-flask" />
-              <span>Sandbox Hóa học (Tự do &amp; 6 Phòng)</span>
+              <span>Sandbox Hóa học (Tự do 3D · Tuần hoàn 118 · 6 Phòng)</span>
             </button>
           </div>
 
@@ -490,83 +523,130 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void }> = ({ on
         </div>
       )}
 
-      {/* ZONE 2: CHEMISTRY 3D WEBGL LAB (TOP DIRECTORY + EXPANDED FULL-WIDTH VIEWPORT) */}
+      {/* ZONE 2: CHEMISTRY 3D WEBGL LAB */}
       {zone === 'sim3d' && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <List className="w-4 h-4 text-amber-500 shrink-0" />
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  Mục lục Phòng Lab 3D Hóa học ({filtered3D.length}/{CHEMISTRY_3D_SIMS.length})
-                </span>
-                <span className="hidden sm:inline-block text-xs text-slate-400">·</span>
-                <span className="hidden sm:inline-block text-xs font-semibold text-amber-600 dark:text-amber-400 truncate max-w-xs">
-                  Đang mở: {active3DSpec.title}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCatalogExpanded((v) => !v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap shrink-0"
-              >
-                {catalogExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                <span>{catalogExpanded ? 'Thu gọn mục lục' : 'Mở rộng mục lục'}</span>
-              </button>
-            </div>
-
-            {catalogExpanded && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 max-h-[220px] overflow-y-auto pr-1">
-                {filtered3D.map((spec) => {
-                  const isAct = spec.id === active3DSpec.id;
-                  return (
-                    <button
-                      key={spec.id}
-                      type="button"
-                      onClick={() => setActive3DId(spec.id)}
-                      className={`w-full text-left p-2.5 rounded-xl border cursor-pointer transition-colors ${
-                        isAct
-                          ? 'bg-amber-500 text-slate-950 border-amber-500'
-                          : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-amber-400'
-                      }`}
-                    >
-                      <div className="text-[10px] font-mono opacity-80">{spec.grades.join(' · ')}</div>
-                      <div className="text-xs font-bold mt-0.5 line-clamp-1">{spec.title}</div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            <Chemistry3DView
-              mode={active3DSpec.id}
-              title={active3DSpec.title}
-              heightClass="h-[560px] sm:h-[650px]"
-              isEn={isEn}
-            />
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div>
-                <span className="font-bold">{active3DSpec.title}</span> · <span className="text-slate-500">{active3DSpec.subtitle}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  navigate({
-                    subject: 'chemistry',
-                    chemistryView: 'lecture',
-                    chemistryLessonId: active3DSpec.linkedLessonId,
-                    chemistryTab: 'theory'
-                  })
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5">
+            {(
+              [
+                {
+                  id: 'classic3d',
+                  label: isEn ? `3D Molecular Models (${CHEMISTRY_3D_SIMS.length})` : `16 Mô hình Hóa học 3D (${CHEMISTRY_3D_SIMS.length})`
+                },
+                {
+                  id: 'chem_reaction_3d',
+                  label: isEn ? '3D Reaction & Kinetics Lab' : 'Lò Phản Ứng & Động Hóa 3D'
+                },
+                {
+                  id: 'chem_orbital_vsepr_3d',
+                  label: isEn ? '3D Orbital & VSEPR Atlas' : 'Orbital Lượng Tử & VSEPR 3D'
                 }
-                className="inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:underline cursor-pointer"
+              ] as const
+            ).map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => {
+                  setSim3DSubTab(sub.id);
+                  navigate({ chemistrySimSubTab: sub.id }, { replace: true });
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
+                  sim3DSubTab === sub.id
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
               >
-                <Atom className="w-3.5 h-3.5" />
-                <span>Mở bài giảng liên quan →</span>
+                {sub.label}
               </button>
-            </div>
+            ))}
           </div>
+
+          {sim3DSubTab === 'chem_reaction_3d' ? (
+            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-amber-300 font-mono">Loading Chemistry Reaction 3D...</div>}>
+              <ChemReaction3DLab onEarnXP={onEarnXP} />
+            </Suspense>
+          ) : sim3DSubTab === 'chem_orbital_vsepr_3d' ? (
+            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-sky-300 font-mono">Loading Orbitals &amp; VSEPR 3D...</div>}>
+              <ChemOrbitalVsepr3DLab onEarnXP={onEarnXP} />
+            </Suspense>
+          ) : (
+            <>
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <List className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                      Mục lục Phòng Lab 3D Hóa học ({filtered3D.length}/{CHEMISTRY_3D_SIMS.length})
+                    </span>
+                    <span className="hidden sm:inline-block text-xs text-slate-400">·</span>
+                    <span className="hidden sm:inline-block text-xs font-semibold text-amber-600 dark:text-amber-400 truncate max-w-xs">
+                      Đang mở: {active3DSpec.title}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCatalogExpanded((v) => !v)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    {catalogExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    <span>{catalogExpanded ? 'Thu gọn mục lục' : 'Mở rộng mục lục'}</span>
+                  </button>
+                </div>
+
+                {catalogExpanded && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 max-h-[220px] overflow-y-auto pr-1">
+                    {filtered3D.map((spec) => {
+                      const isAct = spec.id === active3DSpec.id;
+                      return (
+                        <button
+                          key={spec.id}
+                          type="button"
+                          onClick={() => setActive3DId(spec.id)}
+                          className={`w-full text-left p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                            isAct
+                              ? 'bg-amber-500 text-slate-950 border-amber-500'
+                              : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-amber-400'
+                          }`}
+                        >
+                          <div className="text-[10px] font-mono opacity-80">{spec.grades.join(' · ')}</div>
+                          <div className="text-xs font-bold mt-0.5 line-clamp-1">{spec.title}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <Chemistry3DView
+                  mode={active3DSpec.id}
+                  title={active3DSpec.title}
+                  heightClass="h-[560px] sm:h-[650px]"
+                  isEn={isEn}
+                />
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span className="font-bold">{active3DSpec.title}</span> · <span className="text-slate-500">{active3DSpec.subtitle}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate({
+                        subject: 'chemistry',
+                        chemistryView: 'lecture',
+                        chemistryLessonId: active3DSpec.linkedLessonId,
+                        chemistryTab: 'theory'
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:underline cursor-pointer"
+                  >
+                    <Atom className="w-3.5 h-3.5" />
+                    <span>Mở bài giảng liên quan →</span>
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -575,41 +655,54 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void }> = ({ on
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSandboxSuiteMode('open')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
-                  sandboxSuiteMode === 'open'
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-                }`}
-              >
-                Sandbox Tự Do (Pha chế · Phân tử 3D · Hạt · Sinh tồn)
-              </button>
-              <button
-                type="button"
-                onClick={() => setSandboxSuiteMode('classic')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
-                  sandboxSuiteMode === 'classic'
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-                }`}
-              >
-                6 Phòng Hóa học Chuyên đề
-              </button>
+              {(
+                [
+                  { id: 'open', label: 'Sandbox Tự Do (Pha chế · Phân tử 3D · Hạt)' },
+                  { id: 'chem_free_research_3d', label: 'Thí Nghiệm Hóa Ảo 3D (Kéo thả & Buret)' },
+                  { id: 'chem_future_periodic_sandbox', label: 'Bảng Tuần Hoàn 118 & Liên Kết 3D' },
+                  { id: 'classic', label: '6 Phòng Hóa học Chuyên đề' }
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setSandboxSuiteMode(tab.id);
+                    navigate({ chemistrySandboxTab: tab.id }, { replace: true });
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
+                    sandboxSuiteMode === tab.id
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
             <span className="text-xs text-slate-500">
               {sandboxSuiteMode === 'open'
                 ? 'Tự do pha chế, lắp ráp 3D & điều chế không kịch bản'
+                : sandboxSuiteMode === 'chem_free_research_3d'
+                ? 'Thực hành kéo thả dụng cụ thủy tinh, chuẩn độ Buret 3D & ngọn lửa ion'
+                : sandboxSuiteMode === 'chem_future_periodic_sandbox'
+                ? 'Khám phá 118 nguyên tố hóa học & cấu trúc liên kết nguyên tử 3D'
                 : 'Bảng tuần hoàn, Cân bằng PTHH, Chuẩn độ & Trò chơi'}
             </span>
           </div>
 
-          {sandboxSuiteMode === 'open' ? (
-            <ChemistryOpenSandboxLab isEn={isEn} />
-          ) : (
-            <ChemistrySandboxes isEn={isEn} />
+          {sandboxSuiteMode === 'open' && <ChemistryOpenSandboxLab isEn={isEn} />}
+          {sandboxSuiteMode === 'chem_free_research_3d' && (
+            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-emerald-300 font-mono">Loading Virtual 3D Chemistry Lab...</div>}>
+              <ChemFreeResearch3DSandbox onEarnXP={onEarnXP} />
+            </Suspense>
           )}
+          {sandboxSuiteMode === 'chem_future_periodic_sandbox' && (
+            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-cyan-300 font-mono">Loading Future Periodic Table 118...</div>}>
+              <ChemFuturePeriodicSandbox onEarnXP={onEarnXP} />
+            </Suspense>
+          )}
+          {sandboxSuiteMode === 'classic' && <ChemistrySandboxes isEn={isEn} />}
         </div>
       )}
     </div>

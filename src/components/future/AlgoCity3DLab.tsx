@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { AlertTriangle, Cpu, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface AlgoCity3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -107,6 +108,9 @@ export const AlgoCity3DLab: React.FC<AlgoCity3DLabProps> = ({ onEarnXP }) => {
   const [stepIdx, setStepIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [simulateOverflow, setSimulateOverflow] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const steps = useMemo(() => {
     if (mode === 'dp2d') return buildDp2DSteps();
@@ -377,9 +381,15 @@ export const AlgoCity3DLab: React.FC<AlgoCity3DLabProps> = ({ onEarnXP }) => {
       : 'O(log N) / truy vấn';
 
   return (
-    <div className="space-y-4">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#050914] p-3 flex flex-col gap-3 overflow-hidden'
+          : 'space-y-4'
+      }
+    >
       {/* Top Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 p-3 shrink-0">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
@@ -450,11 +460,22 @@ export const AlgoCity3DLab: React.FC<AlgoCity3DLabProps> = ({ onEarnXP }) => {
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
+          <SimFullscreenButton
+            isFullscreen={isFullscreen}
+            onToggle={() => setIsFullscreen((v) => !v)}
+            isEn={isEn}
+          />
         </div>
       </div>
 
       {/* 3D City Stage (HUD stacked above canvas on phones, floating on sm+) */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[#050914] flex flex-col sm:block">
+      <div
+        className={
+          isFullscreen
+            ? 'relative overflow-hidden rounded-2xl border border-slate-800 bg-[#050914] flex flex-col flex-1 min-h-0'
+            : 'relative overflow-hidden rounded-2xl border border-slate-800 bg-[#050914] flex flex-col sm:block'
+        }
+      >
         {/* Top-Left HUD */}
         <div className="relative sm:pointer-events-none sm:absolute sm:left-3 sm:top-3 z-10 w-full sm:w-auto sm:max-w-md sm:rounded-xl border-b sm:border border-slate-700/80 bg-slate-950/94 px-3.5 py-2.5 text-xs">
           <div className="flex items-center justify-between gap-3">
@@ -475,7 +496,14 @@ export const AlgoCity3DLab: React.FC<AlgoCity3DLabProps> = ({ onEarnXP }) => {
           </div>
         </div>
 
-        <div ref={mountRef} className="h-[300px] sm:h-[400px] lg:h-[460px] w-full cursor-grab active:cursor-grabbing touch-none" />
+        <div
+          ref={mountRef}
+          className={
+            isFullscreen
+              ? 'flex-1 min-h-0 w-full cursor-grab active:cursor-grabbing touch-none'
+              : 'h-[300px] sm:h-[400px] lg:h-[460px] w-full cursor-grab active:cursor-grabbing touch-none'
+          }
+        />
       </div>
     </div>
   );

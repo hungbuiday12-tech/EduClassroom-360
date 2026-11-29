@@ -48,7 +48,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useNavigation } from '../../context/NavigationContext';
 import { FormattedText } from '../common/MathRenderer';
 import { db, doc, getDoc, setDoc, handleFirestoreError, OperationType } from '../../lib/firebase';
-import { AI_ROADMAPS_STORAGE_KEY } from '../tutor/SocraticAITutor';
+import { AI_ROADMAPS_STORAGE_KEY } from '../../lib/aiConstants';
 import {
   CloudLessonAssessmentSummary,
   fetchCloudLessonAssessments,

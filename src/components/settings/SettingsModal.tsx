@@ -1121,12 +1121,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Sparkles className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-slate-900 dark:text-white block mb-0.5">
-                    {isEn ? 'Syn AI Keyboard Shortcuts' : 'Phím tắt mở nhanh Syn AI'}
+                    {isEn ? 'Syn AI Pro Keyboard Shortcuts' : 'Phím tắt mở nhanh Syn AI Pro'}
                   </span>
                   <span>
                     {isEn
-                      ? 'Left Ctrl + D (Syn Math) · Left Ctrl + F (Syn Physics) · Left Ctrl + G (Syn Code)'
-                      : 'Ctrl trái + D (Syn Math) · Ctrl trái + F (Syn Physics) · Ctrl trái + G (Syn Code)'}
+                      ? 'Left Ctrl + D (Math) · F (Physics) · H (Chemistry) · B (Biology) · G (CS)'
+                      : 'Ctrl trái + D (Toán) · F (Vật lí) · H (Hóa học) · B (Sinh học) · G (Tin học)'}
                   </span>
                 </div>
               </div>

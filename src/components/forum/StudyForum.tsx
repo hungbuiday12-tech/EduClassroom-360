@@ -2585,7 +2585,9 @@ export const StudyForum: React.FC<StudyForumProps> = ({ onBack }) => {
                                           type="button"
                                           onClick={() =>
                                             navigate({
-                                              subject: 'spatial_3d',
+                                              subject: 'math_sims',
+                                              mathTab: 'labs4d',
+                                              futureTab: 'spatial_gesture_3d',
                                               coopRoomCode: invite.roomId,
                                               coopInviteMeta: invite,
                                               tutorOpen: false

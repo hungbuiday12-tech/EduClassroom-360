@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Atom, Camera, Cpu, Download, Play, RotateCcw, Volume2, VolumeX, Zap } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { captureCanvasPng, exportJsonFile } from '../common/SimProToolkit';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface QuantumHolodeck3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -100,7 +101,10 @@ export const QuantumHolodeck3DLab: React.FC<QuantumHolodeck3DLabProps> = ({ onEa
   const [showCryostat, setShowCryostat] = useState<boolean>(true);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [rotAngleDeg, setRotAngleDeg] = useState<number>(45);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const snapRef = useRef<(() => void) | null>(null);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const bloch = useMemo(() => blochFromState(qubit), [qubit]);
   const stateRef = useRef({ bloch, entangled: qubit.entangled, showCryostat, collapseFlash: 0 });
@@ -672,7 +676,13 @@ export const QuantumHolodeck3DLab: React.FC<QuantumHolodeck3DLabProps> = ({ onEa
   const totalCounts = counts.k00 + counts.k01 + counts.k10 + counts.k11 || 1;
 
   return (
-    <div className="relative w-full lg:h-[700px] rounded-2xl overflow-hidden border border-cyan-500/40 bg-[#040816] text-white shadow-2xl flex flex-col lg:block">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#040816] text-white overflow-hidden flex flex-col lg:block'
+          : 'relative w-full lg:h-[700px] rounded-2xl overflow-hidden border border-cyan-500/40 bg-[#040816] text-white shadow-2xl flex flex-col lg:block'
+      }
+    >
       {/* Top Quantum Telemetry & Measurement Header (Stacked on < lg, floating on lg+) */}
       <div className="relative z-20 p-2.5 sm:p-3 lg:pointer-events-none lg:absolute lg:top-3 lg:left-3 lg:right-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2 bg-[#040816]/95 lg:bg-transparent border-b border-cyan-500/20 lg:border-b-0 shrink-0">
         <div className="pointer-events-auto rounded-lg bg-[#050b1d]/92 border border-cyan-500/35 px-3.5 py-2.5 space-y-1 shadow-lg max-w-full sm:max-w-md">
@@ -721,6 +731,12 @@ export const QuantumHolodeck3DLab: React.FC<QuantumHolodeck3DLabProps> = ({ onEa
               >
                 {soundOn ? <Volume2 className="w-3.5 h-3.5 text-cyan-300" /> : <VolumeX className="w-3.5 h-3.5" />}
               </button>
+              <SimFullscreenButton
+                isFullscreen={isFullscreen}
+                onToggle={() => setIsFullscreen((v) => !v)}
+                isEn={isEn}
+                compact
+              />
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono tabular-nums text-slate-200">
@@ -773,7 +789,13 @@ export const QuantumHolodeck3DLab: React.FC<QuantumHolodeck3DLabProps> = ({ onEa
       </div>
 
       {/* Isolated 3D WebGL Viewport */}
-      <div className="relative w-full h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full">
+      <div
+        className={
+          isFullscreen
+            ? 'relative w-full flex-1 min-h-0 lg:absolute lg:inset-0 lg:h-full'
+            : 'relative w-full h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'
+        }
+      >
         <div ref={mountRef} className="w-full h-full touch-none" />
       </div>
 

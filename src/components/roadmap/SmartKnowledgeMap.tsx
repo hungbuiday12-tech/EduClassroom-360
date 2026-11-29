@@ -153,8 +153,8 @@ const GRAPH_NODES: GraphNodeDef[] = [
     yPct: 82,
     labelVi: 'Phòng Lab 3D & Judge',
     labelEn: '3D Labs & IDE',
-    subVi: `Synapse Pre · ${PRE_STUDIOS.length} Labs`,
-    subEn: `Synapse Pre · ${PRE_STUDIOS.length} Labs`,
+    subVi: `5 Môn · ${PRE_STUDIOS.length} Lab 3D/4D`,
+    subEn: `5 Subjects · ${PRE_STUDIOS.length} 3D/4D Labs`,
     tone: 'indigo'
   },
   {
@@ -458,13 +458,13 @@ export const SmartKnowledgeMap: React.FC<SmartKnowledgeMapProps> = ({
         };
       case 'practice_labs':
         return {
-          title: isEn ? 'Synapse Pre · Spatial 3D & Sublime Judge' : 'Thực Hành Trực Quan · Synapse Pre & Cảm Giác 3D',
+          title: isEn ? '3D/4D Labs · Spatial 3D & Sublime Judge' : 'Thực Hành Trực Quan · Lab 3D/4D & Cảm Giác 3D',
           metric: '30 Công trình · 15 Mô hình 3D · 16 Algos',
           desc: isEn
-            ? 'Reinforce abstract concepts via 10-finger 3D manipulation, 2D freehand drawing, and Sublime Text 4 C++/Python grading.'
-            : 'Củng cố trực giác bằng 30 đại công trình tương lai Synapse Pre, 10 đầu ngón tay + vẽ 2D tự do và chấm code Sublime Text 4.',
-          ctaLabel: isEn ? 'Open Spatial 3D Lab' : 'Mở Học Cảm Giác 3D',
-          onLaunch: () => onNavigateSubject('spatial_3d'),
+            ? 'Reinforce abstract concepts via 30 megastructures, 10-finger 3D manipulation, 2D freehand drawing, and Sublime Text 4 C++/Python grading.'
+            : 'Củng cố trực giác bằng 30 đại công trình 3D, điều khiển 10 đầu ngón tay + vẽ 2D tự do và chấm code Sublime Text 4.',
+          ctaLabel: isEn ? 'Open 30 Megastructures' : 'Mở 30 Đại Công Trình 3D',
+          onLaunch: () => onNavigateSubject('physics_sims'),
           onInspect: () => nextPhys && onSelectRoadmapNode(nextPhys.id)
         };
       case 'mastery_goal':

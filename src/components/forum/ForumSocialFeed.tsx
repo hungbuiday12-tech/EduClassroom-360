@@ -150,7 +150,7 @@ function getKindText(kind: ForumExperienceKind, isEn: boolean): string {
     case 'sandbox':
       return 'Sandbox Lab';
     case 'pre_lab':
-      return 'Synapse Pre 3D';
+      return 'Lab 3D/4D';
     default:
       return isEn ? 'Lecture' : 'Bài giảng';
   }

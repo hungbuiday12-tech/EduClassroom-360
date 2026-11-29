@@ -42,7 +42,7 @@ import {
 import { Biology3DMode } from '../../types';
 import { BIOLOGY_3D_CONFIGS } from './biology3DControlsData';
 import { captureCanvasPng, MiniTelemetryChart, RecordVideoButton, useCanvasRecorder } from '../common/SimProToolkit';
-import { ViewportPortal } from '../common/ViewportPortal';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import { HologramModeControls } from '../common/HologramModeControls';
 import {
   applyOffAxisProjection,
@@ -389,14 +389,7 @@ const LegacyBiology3DView: React.FC<Biology3DViewProps> = ({
     setHuntClickedLabelVi('');
   }, [mode]);
 
-  useEffect(() => {
-    if (!isFullscreen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullscreen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFullscreen]);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const pausedRef = useRef(paused);
   const speedRef = useRef(speed);
@@ -1851,7 +1844,9 @@ const LegacyBiology3DView: React.FC<Biology3DViewProps> = ({
       <div
         className={
           mode === 'human_anatomy_3d' && studyMode !== 'explore'
-            ? 'grid grid-cols-1 xl:grid-cols-12 bg-slate-950'
+            ? `grid grid-cols-1 xl:grid-cols-12 bg-slate-950 ${isFullscreen ? 'flex-1 min-h-0' : ''}`
+            : isFullscreen
+            ? 'flex-1 min-h-0 flex flex-col bg-slate-950'
             : ''
         }
       >
@@ -1861,7 +1856,7 @@ const LegacyBiology3DView: React.FC<Biology3DViewProps> = ({
           data-selected-part-id={selectedPartId}
           className={`relative w-full ${
             mode === 'human_anatomy_3d' && studyMode !== 'explore' ? 'xl:col-span-8' : ''
-          } ${isFullscreen ? 'flex-1 min-h-[260px]' : heightClass}`}
+          } ${isFullscreen ? 'flex-1 min-h-0 h-full' : heightClass}`}
         >
           <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
 
@@ -2360,32 +2355,30 @@ const LegacyBiology3DView: React.FC<Biology3DViewProps> = ({
   );
 
   return (
-    <ViewportPortal active={isFullscreen}>
-      <div
-        className={
-          isFullscreen
-            ? 'fixed inset-0 z-[100] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col gap-2 overflow-y-auto'
-            : embedded
-            ? 'space-y-2'
-            : 'space-y-2'
-        }
-      >
-        {stageContent}
-        {telemetrySection}
-        <AnatomySearchModal
-          open={searchModalOpen}
-          onClose={() => setSearchModalOpen(false)}
-          onSelectStructure={handleSelectAtlasStructure}
-        />
-        <AnatomyAssetManagerModal
-          open={assetModalOpen}
-          onClose={() => setAssetModalOpen(false)}
-          bundledFiles={bundledAnatomyFiles}
-          sessionUploadedSlots={sessionUploadedSlots}
-          onUploadSlotFile={handleUploadAnatomyGltf}
-          onRestoreSlot={handleRestoreAnatomySlot}
-        />
-      </div>
-    </ViewportPortal>
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col gap-2 overflow-hidden'
+          : embedded
+          ? 'space-y-2'
+          : 'space-y-2'
+      }
+    >
+      {stageContent}
+      {!isFullscreen && telemetrySection}
+      <AnatomySearchModal
+        open={searchModalOpen}
+        onClose={() => setSearchModalOpen(false)}
+        onSelectStructure={handleSelectAtlasStructure}
+      />
+      <AnatomyAssetManagerModal
+        open={assetModalOpen}
+        onClose={() => setAssetModalOpen(false)}
+        bundledFiles={bundledAnatomyFiles}
+        sessionUploadedSlots={sessionUploadedSlots}
+        onUploadSlotFile={handleUploadAnatomyGltf}
+        onRestoreSlot={handleRestoreAnatomySlot}
+      />
+    </div>
   );
 };

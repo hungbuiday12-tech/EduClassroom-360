@@ -35,7 +35,7 @@ import { ChemApparatus3DInstance, createChem3DApparatusModel } from './chemistry
 import { ChemistryApparatusWorkbench, PlacedChemApparatusInstance } from './ChemistryApparatusWorkbench';
 import { CHEMISTRY_3D_CONFIGS } from './chemistry3DControlsData';
 import { captureCanvasPng, MiniTelemetryChart, RecordVideoButton, useCanvasRecorder } from '../common/SimProToolkit';
-import { ViewportPortal } from '../common/ViewportPortal';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import { HologramModeControls } from '../common/HologramModeControls';
 import {
   applyOffAxisProjection,
@@ -349,14 +349,7 @@ export const Chemistry3DView: React.FC<Chemistry3DViewProps> = ({
     setSelectedPart('');
   }, [mode]);
 
-  useEffect(() => {
-    if (!isFullscreen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullscreen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFullscreen]);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const pausedRef = useRef(paused);
   const speedRef = useRef(speed);
@@ -2302,7 +2295,7 @@ export const Chemistry3DView: React.FC<Chemistry3DViewProps> = ({
       </div>
 
       {/* WEBGL CANVAS STAGE */}
-      <div className={`relative w-full ${isFullscreen ? 'flex-1 min-h-[260px]' : heightClass}`}>
+      <div className={`relative w-full ${isFullscreen ? 'flex-1 min-h-0' : heightClass}`}>
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
         {selectedPart && (
           <div className="absolute top-3 left-3 z-10 rounded-lg bg-slate-900/95 border border-sky-500/40 px-3 py-1.5 text-xs text-sky-200 font-semibold">
@@ -2584,32 +2577,32 @@ export const Chemistry3DView: React.FC<Chemistry3DViewProps> = ({
   );
 
   return (
-    <ViewportPortal active={isFullscreen}>
-      <div
-        className={
-          isFullscreen
-            ? 'fixed inset-0 z-[100] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col gap-2 overflow-y-auto'
-            : embedded
-            ? ''
-            : 'space-y-2'
-        }
-      >
-        {showApparatusBench ? (
-          <ChemistryApparatusWorkbench
-            dimension="3d"
-            simId={mode}
-            domainId={domainId}
-            simParams={probeParams}
-            simTime={simClock}
-            onPlacedToolsChange={setPlacedTools}
-          >
-            {stageContent}
-          </ChemistryApparatusWorkbench>
-        ) : (
-          stageContent
-        )}
-        {telemetrySection}
-      </div>
-    </ViewportPortal>
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col gap-2 overflow-hidden'
+          : embedded
+          ? ''
+          : 'space-y-2'
+      }
+    >
+      {showApparatusBench ? (
+        <ChemistryApparatusWorkbench
+          dimension="3d"
+          simId={mode}
+          domainId={domainId}
+          simParams={probeParams}
+          simTime={simClock}
+          onPlacedToolsChange={setPlacedTools}
+          rootClassName={isFullscreen ? 'flex-1 min-h-0 flex flex-col gap-1.5' : ''}
+          stageClassName={isFullscreen ? 'flex-1 min-h-0 flex flex-col' : ''}
+        >
+          {stageContent}
+        </ChemistryApparatusWorkbench>
+      ) : (
+        stageContent
+      )}
+      {!isFullscreen && telemetrySection}
+    </div>
   );
 };

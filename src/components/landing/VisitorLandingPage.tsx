@@ -51,7 +51,6 @@ import {
   UploadCloud,
   Layers,
   Download,
-  Crown,
   HelpCircle,
   Users,
   FlaskConical,
@@ -148,13 +147,13 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
   }, []);
 
   const handleEnterSynapseV2 = () => {
-    navigate({ subject: 'synapse_v2', futureTab: 'what_if_physics_3d', synapseMode: 'catalog', tutorOpen: false });
+    navigate({ subject: 'physics_sims', physicsView: 'pro_labs', futureTab: 'megastructures', tutorOpen: false });
     onEnterAsGuest();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleEnterSpatial3D = () => {
-    navigate({ subject: 'synapse_v2', futureTab: 'spatial_gesture_3d', synapseMode: 'catalog', tutorOpen: false });
+    navigate({ subject: 'math_sims', mathTab: 'labs4d', futureTab: 'spatial_gesture_3d', tutorOpen: false });
     onEnterAsGuest();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -350,25 +349,25 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
     }
   > = {
     synapse_v2: {
-      label: isEn ? `Synapse Pre · ${preTotal} Labs & AI Pro` : `Synapse Pre · ${preTotal} Lab & AI Pro`,
+      label: isEn ? `3D/4D Labs & Syn AI Pro` : `Lab 3D/4D & Syn AI Pro`,
       badge: isEn
-        ? `${preTotal} Pre Studios (5 Subject Zones) · Syn AI Pro · Voice OS`
-        : `${preTotal} Không Gian (5 Khu Môn) · Syn AI Pro · Voice OS`,
+        ? `${preTotal} Studios Integrated in 5 Subjects · Syn AI Pro · Voice OS`
+        : `${preTotal} Lab Tích Hợp 5 Môn · Syn AI Pro · Voice OS`,
       headline: isEn
-        ? `Synapse Pre: ${preTotal} Subject-Partitioned 3D/4D Labs, Dedicated Syn AI Pro & Voice OS`
-        : `Synapse Pre: ${preTotal} Phòng Lab / Mô Phỏng / Sandboxes Phân Khu 5 Môn & Syn AI Pro`,
+        ? `${preTotal} Subject-Integrated 3D/4D Labs, 30 Megastructures & Unified Syn AI Pro`
+        : `${preTotal} Lab 3D/4D, 30 Đại Công Trình Tích Hợp 5 Môn & Syn AI Pro Duy Nhất`,
       summary: isEn
-        ? `Organizes all ${preTotal} advanced WebGL studios by subject zone across 3 sidebar menus (${preLabsCount} Labs, ${preSimsCount} Simulations including 3D Chem Reaction, Orbital VSEPR, Cell Atlas, DNA CRISPR & Mechanical Assembly, ${preSandboxesCount} Sandboxes) alongside exclusive Syn AI Pro & Voice OS.`
-        : `Phân tách rành mạch ${preTotal} không gian 3D/4D theo từng môn (Toán, Lí, Hóa, Sinh, Tin) và 3 nhóm menu trái (${preLabsCount} Phòng Lab, ${preSimsCount} Mô phỏng gồm Lò Phản Ứng Hóa, Orbital VSEPR, Atlas Tế Bào, CRISPR 3D & Lắp Ráp Cơ Khí, ${preSandboxesCount} Sandboxes) cùng Syn AI Pro riêng biệt & Voice OS.`,
+        ? `All ${preTotal} interactive WebGL studios, sandboxes and 30 3D megastructures are integrated directly into Math, Physics, Chemistry, Biology & CS — completely open with unified Syn AI Pro & Voice OS.`
+        : `Toàn bộ ${preTotal} phòng Lab 3D/4D, Sandboxes GPU và 30 Đại công trình được tích hợp trực tiếp vào từng môn Toán, Lí, Hóa, Sinh, Tin — mở miễn phí cùng trợ lý duy nhất Syn AI Pro & Voice OS.`,
       highlights: isEn
         ? [
-            `3 Sidebar Menus × 5 Subjects: ${preLabsCount} Labs · ${preSimsCount} Sims · ${preSandboxesCount} Sandboxes`,
-            'Dedicated Syn AI Pro + Pause/Resume Minichat + 3B1B Video Studio',
+            `Embedded directly in 5 subjects (${preLabsCount} Labs · ${preSimsCount} Sims · ${preSandboxesCount} Sandboxes)`,
+            'Unified Syn AI Pro for all 5 subjects + Pause/Resume + 3B1B Video Studio',
             'Hands-free Synapse Voice OS (Alt+Space) & Multi-User Shared Syn Meet 3D',
           ]
         : [
-            `3 Nhóm Menu Trái × 5 Môn: ${preLabsCount} Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes`,
-            'Syn AI Pro độc quyền (3 tầng, Sơ đồ Pro, Video 3B1B) & Tạm đóng giữ hội thoại',
+            `Tích hợp thẳng vào 5 môn học (${preLabsCount} Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes)`,
+            'Syn AI Pro duy nhất cho cả 5 môn (Giải 3 tầng, Video 3B1B) & Tạm đóng giữ hội thoại',
             'Voice OS ra lệnh giọng nói (Alt+Space) & Syn Meet chiếu 3D nhiều người',
           ],
       accentClass: 'text-amber-700 dark:text-amber-300 border-amber-500/35 bg-amber-500/10',
@@ -456,14 +455,14 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
         : `Trọn bộ ${chemistryCount} bài giảng Lớp 6–12 (GDPT 2006, 2018 & Chuyên HSG) cùng ${CHEMISTRY_2D_SIMS.length} thí nghiệm 2D, ${CHEMISTRY_3D_SIMS.length} mô hình VSEPR/Tinh thể 3D, 4 Sandbox tách riêng và 350 đề thi Hóa.`,
       highlights: isEn
         ? [
-            `${chemistryCount} lessons + Syn Chem AI (Ctrl+H) & 350 Chem exams`,
+            `${chemistryCount} lessons + Syn AI Pro (Ctrl+H) & 350 Chem exams`,
             `${CHEMISTRY_2D_SIMS.length} 2D + ${CHEMISTRY_3D_SIMS.length} 3D molecular labs & 4 Chemistry Sandboxes`,
-            'Pre 3D Chem Reaction Potential Surface & Quantum Orbital Labs',
+            'Integrated 3D Chem Reaction Potential Surface & Quantum Orbital Labs',
           ]
         : [
-            `${chemistryCount} bài 2006/2018/Chuyên · Syn Chem AI (Ctrl+H) & 350 Đề Hóa`,
-            `${CHEMISTRY_2D_SIMS.length} Lab 2D + ${CHEMISTRY_3D_SIMS.length} Lab 3D & 4 Sandbox Hóa tách riêng`,
-            'Bổ trợ Pre: Lò Phản Ứng Ea 3D & Orbital Lai Hóa VSEPR 3D',
+            `${chemistryCount} bài 2006/2018/Chuyên · Syn AI Pro (Ctrl+H) & 350 Đề Hóa`,
+            `${CHEMISTRY_2D_SIMS.length} Lab 2D + ${CHEMISTRY_3D_SIMS.length} Lab 3D & 4 Sandbox Hóa tích hợp`,
+            'Tích hợp Lò Phản Ứng Ea 3D & Orbital Lai Hóa VSEPR 3D',
           ],
       accentClass: 'text-violet-700 dark:text-violet-300 border-violet-500/35 bg-violet-500/10',
     },
@@ -480,14 +479,14 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
         : `Đủ ${biologyCount} bài giảng Lớp 6–12 (GDPT 2006, 2018 & Chuyên HSG) cùng ${BIOLOGY_2D_SIMS.length} mô phỏng 2D, ${BIOLOGY_3D_SIMS.length} mô hình Tế bào/ADN 3D, 4 Sandbox tách riêng và 350 đề Sinh.`,
       highlights: isEn
         ? [
-            `${biologyCount} lessons + Syn Bio AI (Ctrl+B) & 350 Biology exams`,
+            `${biologyCount} lessons + Syn AI Pro (Ctrl+B) & 350 Biology exams`,
             `${BIOLOGY_2D_SIMS.length} 2D + ${BIOLOGY_3D_SIMS.length} 3D cellular labs & 4 Biology Sandboxes`,
-            'Pre 3D Eukaryotic Cell Atlas & 4-Stage CRISPR-Cas9 Cutaway',
+            'Integrated 3D Eukaryotic Cell Atlas & 4-Stage CRISPR-Cas9 Cutaway',
           ]
         : [
-            `${biologyCount} bài 2006/2018/Chuyên · Syn Bio AI (Ctrl+B) & 350 Đề Sinh`,
-            `${BIOLOGY_2D_SIMS.length} Lab 2D + ${BIOLOGY_3D_SIMS.length} Lab 3D & 4 Sandbox Sinh tách riêng`,
-            'Bổ trợ Pre: Atlas Tế Bào Nhân Thực 3D & Cắt Chỉnh Gen CRISPR 3D',
+            `${biologyCount} bài 2006/2018/Chuyên · Syn AI Pro (Ctrl+B) & 350 Đề Sinh`,
+            `${BIOLOGY_2D_SIMS.length} Lab 2D + ${BIOLOGY_3D_SIMS.length} Lab 3D & 4 Sandbox Sinh tích hợp`,
+            'Tích hợp Atlas Tế Bào Nhân Thực 3D & Cắt Chỉnh Gen CRISPR 3D',
           ],
       accentClass: 'text-teal-700 dark:text-teal-300 border-teal-500/35 bg-teal-500/10',
     },
@@ -516,25 +515,25 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
       accentClass: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
     },
     exams: {
-      label: isEn ? `${totalExams} Exams & 5+1 AI` : `${totalExams} Đề Thi & 5+1 AI`,
+      label: isEn ? `${totalExams} Exams & Syn AI Pro` : `${totalExams} Đề Thi & Syn AI Pro`,
       badge: isEn
-        ? `${chuyenExams} Spec · 5 Subject AIs + Syn AI Pro · Pause/Resume`
-        : `${chuyenExams} Chuyên · 5 AI Chuyên Môn & Syn AI Pro`,
+        ? `${chuyenExams} Spec · Unified Syn AI Pro (5 Subjects) · Pause/Resume`
+        : `${chuyenExams} Chuyên · Syn AI Pro Duy Nhất 5 Môn`,
       headline: isEn
-        ? `${totalExams} Exam Bank (5 Subjects) + Dual-Tier AI (5 Base Tutors & Syn AI Pro)`
-        : `Kho ${totalExams} Đề Thi 5 Môn + Hệ AI 2 Tầng (5 AI Chuyên Môn & Syn AI Pro)`,
+        ? `${totalExams} Exam Bank (5 Subjects) + Unified Syn AI Pro`
+        : `Kho ${totalExams} Đề Thi 5 Môn + Trợ Lý Syn AI Pro Duy Nhất`,
       summary: isEn
-        ? 'Free users get 5 subject tutors (Math, Physics, Chem, Bio, Code) with Live Vision & Pause/Resume continuity; Synapse Pre unlocks standalone Syn AI Pro with 3-Layer Fast Solve, Deep Reasoning, Pro Flowchart & 3B1B Video.'
-        : 'Bản Free có đủ 5 AI chuyên môn (Toán · Lí · Hóa · Sinh · Tin) kèm Mắt Thần & nút Tạm đóng giữ hội thoại; Synapse Pre mở khóa trợ lý riêng Syn AI Pro (Giải 3 tầng siêu tốc, Suy luận sâu, Sơ đồ Pro & Dựng Video 3B1B).',
+        ? 'One unified Syn AI Pro serves Math, Physics, Chemistry, Biology & CS with 3-Layer Fast Solve, Deep Olympiad Reasoning, Live Vision Co-Pilot, Pause/Resume & 3B1B Video — completely open for every learner.'
+        : 'Một trợ lý Syn AI Pro duy nhất phục vụ cả 5 môn (Toán · Lí · Hóa · Sinh · Tin) với Giải 3 tầng siêu tốc, Suy luận sâu, Mắt Thần Co-Pilot, Tạm đóng giữ hội thoại & Dựng Video 3B1B.',
       highlights: isEn
         ? [
             'Pause button keeps your active conversation ready to resume anytime',
-            'Free: 5 Subject AIs (Ctrl+D/F/H/B/G) · Pre: Standalone Syn AI Pro',
+            'Unified Syn AI Pro across 5 subjects (Ctrl+D/F/H/B/G) + 3B1B Video',
             `350 exams × 5 subjects (${totalExams} total) + Drag-Drop / Ctrl+V / AI grading`,
           ]
         : [
             'Nút Tạm đóng giữ nguyên nội dung chat để mở lại trò chuyện tiếp',
-            'Free: 5 AI Môn (Ctrl+D/F/H/B/G) · Pre: Syn AI Pro & Video 3B1B',
+            'Syn AI Pro duy nhất cả 5 môn (Ctrl+D/F/H/B/G) & Dựng Video 3B1B',
             `Đủ 350 đề × 5 môn (${totalExams} đề) + Up ảnh/Ctrl+V & Chấm 0–10`,
           ],
       accentClass: 'text-cyan-700 dark:text-cyan-300 border-cyan-500/30 bg-cyan-500/10',
@@ -902,23 +901,23 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
               {isEn ? (
                 <>
                   Complete Grades 6–12 THCS/THPT &amp; Olympiad STEM workspace (Math–Physics–CS spearhead) featuring{' '}
-                  <strong className="font-semibold text-slate-900 dark:text-white">Free Base Classroom ({totalLessons} lessons across Math, Physics, Chem, Bio 6–12 &amp; standalone CS · {totalExams} exams · 2D/3D Labs &amp; Sandboxes · Sublime 4 Code Trace 1-1)</strong>{' '}
-                  and{' '}
-                  <strong className="font-semibold text-slate-900 dark:text-white">Synapse Pre ({preTotal} 3D/4D Studios split by subject · Dedicated Syn AI Pro &amp; 3B1B Video · Voice OS · Shared Syn Meet 3D)</strong>, plus{' '}
-                  <strong className="font-semibold text-slate-900 dark:text-white">Holo Atlas 58-part 3D &amp; WebAR Desk Pro</strong>.
+                  <strong className="font-semibold text-slate-900 dark:text-white">{totalLessons} lessons across Math, Physics, Chem, Bio 6–12 &amp; standalone CS · {totalExams} exams · Sublime 4 Code Trace 1-1</strong>,{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-white">{preTotal} 3D/4D Studios &amp; 30 Megastructures integrated directly in every subject</strong>,{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-white">Unified Syn AI Pro (5 Subjects) &amp; Voice OS</strong>, and{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-white">Holo Atlas 58-part 3D &amp; WebAR</strong>.
                 </>
               ) : (
                 <>
                   Hệ sinh thái học tập toàn diện cho THCS, THPT &amp; Đội tuyển Chuyên:{' '}
-                  <strong className="font-semibold text-slate-900 dark:text-white">Bản Miễn Phí ({totalLessons} bài giảng 5 môn · {totalExams} đề thi · Hóa &amp; Sinh 2D/3D + Sandbox tách riêng · IDE Sublime 4 Trace 1-1 · 5 AI Chuyên Môn có nút Tạm đóng)</strong>{' '}
-                  và{' '}
-                  <strong className="font-semibold text-slate-900 dark:text-white">Synapse Pre ({preTotal} Lab, Mô phỏng &amp; Sandboxes phân khu 5 môn · Syn AI Pro độc quyền &amp; Video 3B1B · Voice OS · Meet 3D)</strong>, cùng{' '}
-                  <strong className="font-semibold text-slate-900 dark:text-white">Học Cảm Giác 3D Holo Atlas 58 bộ phận &amp; WebAR Pro</strong>.
+                  <strong className="font-semibold text-slate-900 dark:text-white">{totalLessons} bài giảng 5 môn · {totalExams} đề thi · IDE Sublime 4 Trace 1-1</strong>,{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-white">{preTotal} Lab 3D/4D, Sandbox GPU &amp; 30 Đại công trình tích hợp ngay trong từng môn học</strong>,{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-white">Syn AI Pro duy nhất cho cả 5 môn · Voice OS · Meet 3D</strong>, cùng{' '}
+                  <strong className="font-semibold text-slate-900 dark:text-white">Học Cảm Giác 3D Holo Atlas 58 bộ phận &amp; WebAR</strong>.
                 </>
               )}
             </p>
 
-            {/* Interactive 8-Pillar Quick Cards (5 Subjects + Pre + Atlas + Exams/AI) */}
+            {/* Interactive 8-Pillar Quick Cards (5 Subjects + 3D/4D Labs + Atlas + Exams/AI) */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
               <button
                 type="button"
@@ -930,12 +929,12 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                     : 'bg-white/85 dark:bg-white/5 border-slate-200 dark:border-white/10 hover:border-amber-400/60'
                 }`}
               >
-                <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400 mb-1.5" />
+                <Orbit className="w-5 h-5 text-amber-600 dark:text-amber-400 mb-1.5" />
                 <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-                  {isEn ? 'Synapse Pre · AI Pro' : 'Synapse Pre · AI Pro'}
+                  {isEn ? 'Lab 3D/4D · AI Pro' : 'Lab 3D/4D · AI Pro'}
                 </h4>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums truncate">
-                  {isEn ? `${preTotal} Labs · 5 Zones` : `${preTotal} Lab · 5 Khu Môn`}
+                  {isEn ? `${preTotal} Labs · 5 Subjects` : `${preTotal} Lab · Tích Hợp 5 Môn`}
                 </p>
               </button>
 
@@ -1067,10 +1066,10 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
               >
                 <Award className="w-5 h-5 text-cyan-600 dark:text-cyan-400 mb-1.5 icon-anim-award" />
                 <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate tabular-nums">
-                  {isEn ? `${totalExams} Exams & AI` : `${totalExams} Đề & 5+1 AI`}
+                  {isEn ? `${totalExams} Exams & AI` : `${totalExams} Đề & AI Pro`}
                 </h4>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums truncate">
-                  {isEn ? '5 AIs + Syn AI Pro' : '5 AI Môn · AI Pro'}
+                  {isEn ? 'Unified Syn AI Pro' : 'Syn AI Pro 5 Môn'}
                 </p>
               </button>
             </div>
@@ -1194,11 +1193,11 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="w-8 h-8 rounded-[4px] bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0">
-                        <Crown className="w-4 h-4 text-amber-300" />
+                        <Orbit className="w-4 h-4 text-amber-300" />
                       </span>
                       <div className="min-w-0">
                         <div className="font-display text-xs sm:text-[13px] font-bold leading-snug">
-                          {isEn ? `Synapse Pre · ${preTotal} Labs & Syn AI Pro` : `Synapse Pre · ${preTotal} Lab & Syn AI Pro`}
+                          {isEn ? `3D/4D Labs · ${preTotal} Studios & AI Pro` : `Lab 3D/4D · ${preTotal} Studio & Syn AI Pro`}
                         </div>
                         <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-200/95">
                           {isEn ? `${preLabsCount} Labs · ${preSimsCount} Sims · ${preSandboxesCount} Sandboxes` : `${preLabsCount} Phòng Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes`}
@@ -1209,8 +1208,8 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   </div>
                   <p className="text-[11px] leading-relaxed text-sky-50/90">
                     {isEn
-                      ? `${preTotal} 3D/4D labs (Chem Ea, VSEPR, Cell, CRISPR, 3D Assembly) split by 5 subjects, standalone Syn AI Pro & Meet 3D.`
-                      : `Mở ${preTotal} Lab 3D/4D phân khu 5 môn (Hóa Ea, VSEPR, Tế Bào, CRISPR, Lắp Ráp 3D), Syn AI Pro độc quyền & Meet 3D.`}
+                      ? `${preTotal} 3D/4D labs (Chem Ea, VSEPR, Cell, CRISPR, 3D Assembly) integrated into 5 subjects + unified Syn AI Pro & Meet 3D.`
+                      : `Mở ${preTotal} Lab 3D/4D tích hợp trong 5 môn (Hóa Ea, VSEPR, Tế Bào, CRISPR, Lắp Ráp 3D), Syn AI Pro 5 môn & Meet 3D.`}
                   </p>
                 </button>
 
@@ -1963,61 +1962,61 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
         </section>
         </ScrollReveal>
 
-        {/* GRAND ANIMATED OVERVIEW SHOWCASE: FREE VS SYNAPSE PRE · LABS · HOLO ATLAS 3D */}
+        {/* GRAND ANIMATED OVERVIEW SHOWCASE: INTEGRATED 3D/4D LABS · SYN AI PRO · HOLO ATLAS 3D */}
         <ScrollReveal direction="up" className="mt-10 sm:mt-14">
         <section
-          aria-label={isEn ? `Free vs Synapse Pre, ${preTotal} 3D/4D Labs and Holo Atlas Overview` : `Giới thiệu Miễn phí & Synapse Pre, ${preTotal} Phòng Lab 3D/4D và Học tương tác 3D`}
+          aria-label={isEn ? `Integrated ${preTotal} 3D/4D Labs, Syn AI Pro and Holo Atlas Overview` : `Giới thiệu ${preTotal} Phòng Lab 3D/4D Tích Hợp 5 Môn, Syn AI Pro và Học tương tác 3D`}
           className="space-y-6"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-widest text-sky-700 dark:text-sky-400">
                 <Orbit className="w-4 h-4 icon-anim-cosmos" />
-                <span>{isEn ? 'PLATFORM ARCHITECTURE · FREE VS SYNAPSE PRE' : 'GIỚI THIỆU CẬP NHẬT · BẢN MIỄN PHÍ & SYNAPSE PRE'}</span>
+                <span>{isEn ? 'PLATFORM ARCHITECTURE · ALL LABS OPEN IN 5 SUBJECTS' : 'KIẾN TRÚC NỀN TẢNG · MỞ TOÀN BỘ LAB 3D/4D & SYN AI PRO'}</span>
               </div>
               <h3 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight text-balance">
                 {isEn
-                  ? `Free Classroom (5 Subjects) · Synapse Pre (${preTotal} Labs & AI Pro) · Holo Atlas`
-                  : `Lớp Học Free (5 Môn) · Synapse Pre (${preTotal} Lab & Syn AI Pro) · Holo Atlas`}
+                  ? `Unified Syn AI Pro (5 Subjects) · ${preTotal} Subject 3D/4D Labs · Holo Atlas`
+                  : `Syn AI Pro (5 Môn) · ${preTotal} Lab 3D/4D Tích Hợp · Holo Atlas`}
               </h3>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md">
               {isEn
-                ? 'Compare Free and Synapse Pre tiers clearly, switch preview domains, or enter the classroom directly.'
-                : 'Xem rõ quyền lợi từng phiên bản, khám phá 3 nhóm phòng Lab bản Pre trước khi đăng nhập hoặc vào học thử ngay.'}
+                ? 'Every simulation, GPU sandbox, 3D/4D studio, Voice OS and Syn AI Pro is now open inside each subject with zero paywalls.'
+                : 'Toàn bộ phòng Lab 3D/4D, Sandbox, Voice OS và Syn AI Pro đều tích hợp sẵn trong từng môn học để trải nghiệm tự do.'}
             </p>
           </div>
 
-          {/* FRAME 0: BẢNG GIỚI THIỆU MINH BẠCH BẢN FREE VS SYNAPSE PRE */}
+          {/* FRAME 0: 2 TRỤ CỘT CHÍNH: LỚP HỌC 5 MÔN + SYN AI PRO & LAB 3D/4D */}
           <div
             id="visitor-plans-comparison"
             className="grid grid-cols-1 lg:grid-cols-2 gap-5"
           >
-            {/* FREE TIER INTRO CARD */}
+            {/* PILLAR 1: CURRICULUM & SYN AI PRO */}
             <div className="sci-frame rounded-xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 p-6 space-y-4 shadow-sm">
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800">
                 <div>
                   <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                    {isEn ? 'STANDARD TIER · ALWAYS OPEN' : 'PHIÊN BẢN CƠ BẢN · MỞ RỘNG'}
+                    {isEn ? 'CURRICULUM & AI · OPEN FOR ALL' : 'CHƯƠNG TRÌNH 6–12 & SYN AI PRO'}
                   </span>
                   <h4 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">
-                    {isEn ? 'Synapse Free (All Students)' : 'Bản Miễn Phí (Free)'}
+                    {isEn ? 'Unified Syn AI Pro + 5 Subjects' : 'Syn AI Pro Duy Nhất Cho Cả 5 Môn'}
                   </h4>
                 </div>
                 <span className="font-mono text-xs font-bold px-2.5 py-1 rounded bg-emerald-500/12 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 whitespace-nowrap tabular-nums">
-                  {isEn ? '0đ · Forever' : '0đ · Vĩnh viễn'}
+                  {isEn ? '100% Open' : 'Mở 100%'}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-1">
                   <div className="font-bold text-slate-900 dark:text-white">
-                    {isEn ? '5 Subject AI Tutors + Pause' : '5 Trợ Lý AI Môn · Tạm Đóng'}
+                    {isEn ? 'Syn AI Pro (Math·Phy·Chem·Bio·CS)' : 'Syn AI Pro · 5 Môn STEM'}
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isEn
-                      ? 'Syn Math (Ctrl+D), Syn Physics (Ctrl+F), Syn Chem (Ctrl+H), Syn Bio (Ctrl+B) & Syn Code (Ctrl+G) with Pause/Resume.'
-                      : 'Syn Math, Physics, Chem, Bio & Code kèm Mắt Thần và nút Tạm đóng giữ hội thoại để mở lại trò chuyện tiếp.'}
+                      ? 'One AI Pro for all 5 subjects (Ctrl+D/F/H/B/G): 3-Layer Fast Solve, Deep Reasoning, Vision & Pause/Resume.'
+                      : 'Một trợ lý Syn AI Pro duy nhất cho Toán, Lí, Hóa, Sinh, Tin (Ctrl+D/F/H/B/G): Giải 3 tầng, Mắt Thần & Tạm đóng.'}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-1">
@@ -2032,90 +2031,90 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                 </div>
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-1">
                   <div className="font-bold text-slate-900 dark:text-white">
-                    {isEn ? 'Syn Meet · Screen Share' : 'Syn Meet · Chia Sẻ Màn Hình'}
+                    {isEn ? 'Syn Meet & 3B1B Reels' : 'Syn Meet & Tạo Video 3B1B'}
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isEn
-                      ? 'Create 6-char rooms for WebRTC video/voice, screen sharing & group discussion.'
-                      : 'Gọi Video/Thoại WebRTC, chia sẻ màn hình bài giảng, chat & giơ tay phát biểu nhóm.'}
+                      ? 'WebRTC video/voice rooms, screen sharing, and 16:9 3Blue1Brown animated lecture reels.'
+                      : 'Gọi Video/Thoại WebRTC, chia sẻ màn hình, chat nhóm & dựng video bài giảng 3B1B .webm.'}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-1">
                   <div className="font-bold text-slate-900 dark:text-white">
-                    {isEn ? 'Holo Atlas 3D & WebAR' : 'Holo Atlas 3D & Toàn Màn Hình'}
+                    {isEn ? 'Holo Atlas 3D & Fullscreen' : 'Holo Atlas 3D & Toàn Màn Hình'}
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isEn
-                      ? '58-part Atlas 3D & hand control with full toolbar kept active in Fullscreen.'
-                      : 'Atlas mô hình 58 bộ phận chi tiết, X-Quang, WebAR & giữ đủ thanh công cụ khi Toàn màn hình.'}
+                      ? '58-part Atlas 3D & hand control with full toolbar kept active cleanly in Fullscreen.'
+                      : 'Atlas mô hình 58 bộ phận chi tiết, X-Quang, WebAR & Toàn màn hình chuẩn cho mọi bài 3D.'}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* SYNAPSE PRE TIER INTRO CARD */}
-            <div className="sci-frame rounded-xl bg-gradient-to-br from-slate-950 via-[#0e1933] to-slate-950 text-white border border-amber-400/55 p-6 space-y-4 shadow-xl shadow-amber-950/15">
+            {/* PILLAR 2: SUBJECT-INTEGRATED 3D/4D LABS & SANDBOXES */}
+            <div className="sci-frame rounded-xl bg-gradient-to-br from-slate-950 via-[#0e1933] to-slate-950 text-white border border-cyan-400/55 p-6 space-y-4 shadow-xl shadow-cyan-950/15">
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
                 <div>
-                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-amber-300">
-                    {isEn ? 'PRO EDITION · ADMIN APPROVED ACCESS' : 'PHIÊN BẢN CAO CẤP · CẤP QUYỀN ADMIN'}
+                  <span className="text-xs font-mono font-semibold uppercase tracking-wider text-cyan-300">
+                    {isEn ? 'EMBEDDED DIRECTLY IN SUBJECT WORKSPACES' : 'TÍCH HỢP TRỰC TIẾP VÀO TỪNG MÔN HỌC'}
                   </span>
                   <h4 className="font-display text-lg sm:text-xl font-bold text-white mt-0.5 flex items-center gap-2">
-                    <Crown className="w-5 h-5 text-amber-300 shrink-0" />
-                    <span>{isEn ? 'Synapse Pre (Premium)' : 'Synapse Pre (Bản Quyền Pro)'}</span>
+                    <Orbit className="w-5 h-5 text-cyan-300 shrink-0" />
+                    <span>{isEn ? `${preTotal} 3D/4D Studios & 30 Megastructures` : `${preTotal} Lab 3D/4D & 30 Đại Công Trình`}</span>
                   </h4>
                 </div>
-                <span className="font-mono text-xs font-extrabold px-2.5 py-1 rounded bg-amber-400 text-slate-950 whitespace-nowrap tabular-nums">
-                  {isEn ? '120k VND / 3 mo' : '120.000đ / 3 tháng'}
+                <span className="font-mono text-xs font-extrabold px-2.5 py-1 rounded bg-cyan-400 text-slate-950 whitespace-nowrap tabular-nums">
+                  {isEn ? '5 Subjects' : '5 Môn STEM'}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <div className="p-3 rounded-lg bg-white/5 border border-amber-400/30 space-y-1">
                   <div className="font-bold text-amber-300">
-                    {isEn ? 'Standalone Syn AI Pro' : 'Syn AI Pro Độc Quyền Riêng'}
+                    {isEn ? 'Physics & 30 Megastructures' : 'Vật Lí · 30 Đại Công Trình & GPU'}
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     {isEn
-                      ? 'Separated from base tutors: 3-Layer Fast Solve, Deep Olympiad Reasoning, Pro Flowchart & 3B1B Video.'
-                      : 'Tách riêng hoàn toàn cho bản Pre: Giải Siêu Tốc 3 Tầng, Suy Luận Sâu, Sơ Đồ Pro & Tạo Video 3B1B.'}
+                      ? 'LHC, Webb, ITER, 28K GPU Dual-Hand Particle Sandbox, QR Phone Sensor & 3D Rocket/Jet labs.'
+                      : 'LHC, Webb, ITER, Hộp cát 28K hạt 2 tay GPU, Cảm biến QR điện thoại & Tên lửa/Phản lực 3D.'}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-white/5 border border-cyan-400/30 space-y-1">
                   <div className="font-bold text-cyan-300">
-                    {isEn ? `${preTotal} Labs Across 5 Subjects` : `${preTotal} Lab Phân Khu 5 Môn`}
+                    {isEn ? 'Chemistry & Biology 3D Labs' : 'Hóa & Sinh · Lab 3D & Sandbox'}
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     {isEn
-                      ? `${preLabsCount} Pre Labs (incl. Chem Reaction Ea, Cell Atlas), ${preSimsCount} Sims & ${preSandboxesCount} Sandboxes.`
-                      : `${preLabsCount} Phòng Lab (có Lò Hóa Ea, Atlas Tế Bào, CRISPR), ${preSimsCount} Mô phỏng & ${preSandboxesCount} Sandboxes.`}
+                      ? 'Chem Reaction Ea 3D, VSEPR Orbitals, 118-Element Table, Eukaryotic Cell Atlas & CRISPR-Cas9 3D.'
+                      : 'Lò Phản Ứng Ea, Orbital VSEPR, Bảng 118 nguyên tố, Atlas Tế Bào & Chỉnh Gen CRISPR-Cas9 3D.'}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-white/5 border border-emerald-400/30 space-y-1">
                   <div className="font-bold text-emerald-300">
-                    {isEn ? 'Multi-User Shared 3D Meet' : 'Meet Chiếu Mô Hình 3D Chung'}
+                    {isEn ? 'Math 4D & CS Robotics 3D' : 'Toán 4D & Tin Học Robot/Chip'}
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     {isEn
-                      ? 'Collaboratively rotate, explode parts, inspect layers & upload .glb/.gltf/.obj in real time.'
-                      : 'Cùng xoay, tách lớp, soi từng bộ phận mô hình 3D đồng bộ nhiều người & tải lên file .glb/.obj.'}
+                      ? '4D Tesseract lectures, Holo WebAR 10-finger control, 6-DOF IK Robotics, PCB Teardown & AlgoCity.'
+                      : 'Bài giảng không gian 4D, Holo WebAR 10 ngón, Cánh tay Robot 6-DOF, Mổ mạch 3D & AlgoCity.'}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-white/5 border border-sky-400/30 space-y-1">
                   <div className="font-bold text-sky-300">
-                    {isEn ? 'Voice OS & Plan Tracking' : 'Voice OS & Theo Dõi Hạn Gói'}
+                    {isEn ? 'Voice OS & Shared 3D Meet' : 'Voice OS & Meet Chiếu 3D Chung'}
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     {isEn
-                      ? 'Hands-free Voice OS (Alt+Space), transparent registration/expiry dates & instant renewal requests.'
-                      : 'Ra lệnh giọng nói toàn hệ thống (Alt+Space), hiển thị rõ ngày đăng ký/hết hạn & Gia hạn gói.'}
+                      ? 'Hands-free Voice OS (Alt+Space) plus multi-user Shared 3D Stage with .glb/.gltf/.obj uploads.'
+                      : 'Ra lệnh giọng nói toàn hệ thống (Alt+Space) & cùng xoay, tách lớp mô hình 3D trong Syn Meet.'}
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* FRAME 1: SYNAPSE PRE */}
+          {/* FRAME 1: SUBJECT-INTEGRATED 3D/4D STUDIOS */}
           <div
             id="visitor-synapse-overview"
             style={{ ['--holo-accent' as string]: '#38bdf8', ['--holo-secondary' as string]: '#f59e0b' }}
@@ -2140,32 +2139,32 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
               />
 
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-                {/* Left Content & Interactive 4-Domain Preview matching 3 Sidebar Groups + AI Pro */}
+                {/* Left Content & Interactive 4-Domain Preview */}
                 <div className="lg:col-span-7 space-y-4">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-400/40 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-amber-300">
-                      <Crown className="w-4 h-4" />
-                      <span>{isEn ? `SYNAPSE PRE · ${preTotal} LABS IN 5 SUBJECT ZONES` : `SYNAPSE PRE · ${preTotal} LAB 3D/4D PHÂN KHU 5 MÔN`}</span>
+                      <Orbit className="w-4 h-4" />
+                      <span>{isEn ? `${preTotal} LABS INTEGRATED IN 5 SUBJECTS + SYN AI PRO` : `${preTotal} LAB 3D/4D TÍCH HỢP 5 MÔN + SYN AI PRO`}</span>
                     </span>
                   </div>
 
                   <h4 className="font-display text-xl sm:text-2xl lg:text-[1.75rem] font-semibold tracking-tight text-white leading-snug">
                     {isEn
-                      ? `${preTotal} WebGL Labs Separated by Subject Zone + Dedicated Syn AI Pro`
-                      : `${preTotal} Không Gian Lab, Mô Phỏng & Sandboxes Phân Khu 5 Môn + Syn AI Pro`}
+                      ? `${preTotal} WebGL Labs Integrated in Subject Workspaces + Unified Syn AI Pro`
+                      : `${preTotal} Không Gian Lab, Mô Phỏng & Sandboxes Trong 5 Môn + Syn AI Pro`}
                   </h4>
 
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
                     {isEn
-                      ? `When Synapse Pre is active, all ${preTotal} interactive chambers appear neatly by subject across 3 sidebar groups (${preLabsCount} Pre Labs, ${preSimsCount} Simulations, ${preSandboxesCount} Sandboxes) — paired with Syn AI Pro, Voice OS, and transparent subscription dates.`
-                      : `Khi kích hoạt Synapse Pre, toàn bộ ${preTotal} không gian được tách theo từng môn trong 3 nhóm menu trái (${preLabsCount} Phòng Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes), đi cùng Syn AI Pro riêng biệt, Voice OS (Alt+Space) & thẻ theo dõi ngày hết hạn gói.`}
+                      ? `All ${preTotal} interactive chambers (${preLabsCount} Labs, ${preSimsCount} Simulations, ${preSandboxesCount} Sandboxes) are now embedded directly inside Math, Physics, Chemistry, Biology & CS alongside unified Syn AI Pro & Voice OS.`
+                      : `Toàn bộ ${preTotal} không gian tương tác (${preLabsCount} Phòng Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes) đã được đưa thẳng vào từng môn Toán, Lí, Hóa, Sinh, Tin — đi cùng Syn AI Pro duy nhất cho cả 5 môn & Voice OS.`}
                   </p>
 
                   {/* Interactive Domain Tabs */}
                   <div className="flex flex-wrap gap-2 pt-1">
                     {(
                       [
-                        { id: 'physics', vi: `${preLabsCount} Phòng Lab`, en: `${preLabsCount} Pre Labs` },
+                        { id: 'physics', vi: `${preLabsCount} Phòng Lab`, en: `${preLabsCount} Labs` },
                         { id: 'space', vi: `${preSimsCount} Mô Phỏng 3D/4D`, en: `${preSimsCount} Simulations` },
                         { id: 'cs', vi: `${preSandboxesCount} Sandboxes AI/GPU`, en: `${preSandboxesCount} Sandboxes` },
                         { id: 'math', vi: 'Syn AI Pro & Voice OS', en: 'Syn AI Pro & Voice' },
@@ -2209,7 +2208,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                           { title: isEn ? 'What-If Physics, AlgoCity & 28K GPU' : 'Vũ Trụ What-If, AlgoCity & 28K GPU', desc: isEn ? 'Dual-hand GLSL, Dijkstra 3D & Math Oxyz' : '2 tay điều khiển hạt, Thành phố thuật toán & Toán' },
                         ],
                         math: [
-                          { title: isEn ? '3-Layer Fast AI Pro' : 'Syn AI Pro · Giải 3 Tầng', desc: isEn ? 'Summary, strategy & proof' : 'Tóm tắt, chiến lược & đáp án chuẩn' },
+                          { title: isEn ? 'Unified Syn AI Pro (5 Subjects)' : 'Syn AI Pro · Giải 3 Tầng (5 Môn)', desc: isEn ? 'Summary, strategy & proof across 5 subjects' : 'Tóm tắt, chiến lược & đáp án 5 môn' },
                           { title: isEn ? 'Deep Reasoning & 3B1B Reel' : 'Suy Luận Sâu & Video 3B1B', desc: isEn ? 'Olympiad checks & .webm export' : 'Bẫy điều kiện biên & dựng video' },
                           { title: isEn ? 'Voice OS & Pause/Resume' : 'Voice OS & Tạm Đóng Chat', desc: isEn ? 'Alt+Space control & keep thread' : 'Điều khiển giọng nói & giữ chat' },
                         ],
@@ -2233,12 +2232,12 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                       onClick={handleEnterSynapseV2}
                       className="group/btn cs-deck-btn cta-beacon-glow px-6 py-3 rounded-md bg-gradient-to-r from-amber-400 via-orange-400 to-cyan-400 hover:from-amber-300 hover:to-cyan-300 text-slate-950 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <Crown className="w-4 h-4" />
-                      <span>{isEn ? 'Explore Synapse Pre Workspace' : 'Xem Không Gian Synapse Pre'}</span>
+                      <Orbit className="w-4 h-4" />
+                      <span>{isEn ? 'Explore Integrated 3D/4D Labs' : 'Khám Phá Khu Lab 3D/4D Trong 5 Môn'}</span>
                       <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
                     </button>
                     <span className="text-xs text-slate-400">
-                      {isEn ? `${preTotal} Labs across 5 Subject Zones · 120k/3 mo` : `${preLabsCount} Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes · Mở qua Admin`}
+                      {isEn ? `${preTotal} Labs Open Across 5 Subjects` : `${preLabsCount} Lab · ${preSimsCount} Mô phỏng · ${preSandboxesCount} Sandboxes · Mở Tự Do`}
                     </span>
                   </div>
                 </div>
@@ -2256,12 +2255,12 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                     />
 
                     <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-sky-300/95">
-                      <span>SYNAPSE PRE · {preTotal} LABS</span>
+                      <span>3D/4D SUBJECT LABS · {preTotal}</span>
                       <span className="tabular-nums px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-amber-200">
-                        {synapsePreviewDomain === 'physics' && `${preLabsCount} PRE LABS`}
+                        {synapsePreviewDomain === 'physics' && `${preLabsCount} LABS`}
                         {synapsePreviewDomain === 'space' && `${preSimsCount} SIMULATIONS`}
                         {synapsePreviewDomain === 'cs' && `${preSandboxesCount} SANDBOXES`}
-                        {synapsePreviewDomain === 'math' && 'AI PRO + VOICE'}
+                        {synapsePreviewDomain === 'math' && 'SYN AI PRO + VOICE'}
                       </span>
                     </div>
 
@@ -2327,12 +2326,12 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
 
                     <div className="relative z-10 flex items-center justify-between gap-2 text-[11px] text-slate-300 border-t border-white/10 pt-2.5">
                       <span>
-                        {synapsePreviewDomain === 'physics' && (isEn ? 'Sidebar Group 1: 7 Interactive Pre Labs' : 'Nhóm 1: 7 Phòng Lab 3D/4D Chuyên Sâu')}
-                        {synapsePreviewDomain === 'space' && (isEn ? 'Sidebar Group 2: 8 Engineering & Space Sims' : 'Nhóm 2: 8 Mô Phỏng Hàng Không & Vũ Trụ')}
-                        {synapsePreviewDomain === 'cs' && (isEn ? 'Sidebar Group 3: 6 AI & Physics Sandboxes' : 'Nhóm 3: 6 Sandboxes AI, Code & Hạt GPU')}
-                        {synapsePreviewDomain === 'math' && (isEn ? 'Standalone Syn AI Pro + Voice OS + Meet 3D' : 'Syn AI Pro riêng · Voice OS · Meet 3D')}
+                        {synapsePreviewDomain === 'physics' && (isEn ? 'Integrated Labs: 3D/4D Interactive Chambers' : 'Tích Hợp: Các Phòng Lab 3D/4D Chuyên Sâu')}
+                        {synapsePreviewDomain === 'space' && (isEn ? 'Integrated Sims: Engineering & Space 3D' : 'Tích Hợp: Mô Phỏng Hàng Không & Vũ Trụ 3D')}
+                        {synapsePreviewDomain === 'cs' && (isEn ? 'Integrated Sandboxes: AI, Code & 28K GPU' : 'Tích Hợp: Sandboxes AI, Code & Hạt GPU')}
+                        {synapsePreviewDomain === 'math' && (isEn ? 'Unified Syn AI Pro + Voice OS + Meet 3D' : 'Syn AI Pro (5 Môn) · Voice OS · Meet 3D')}
                       </span>
-                      <span className="font-mono text-amber-300 font-semibold tabular-nums">22 / 22</span>
+                      <span className="font-mono text-amber-300 font-semibold tabular-nums">{preTotal} / {preTotal}</span>
                     </div>
                   </div>
                 </div>
@@ -2863,7 +2862,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {/* 01: Synapse Pre */}
+            {/* 01: Integrated 3D/4D Labs & 30 Megastructures */}
             {(featureCategory === 'all' || featureCategory === 'simulation') && (
               <div
                 data-ripple="true"
@@ -2885,19 +2884,19 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                 <div className="relative z-10 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="w-11 h-11 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                      <Crown className="w-6 h-6" />
+                      <Orbit className="w-6 h-6" />
                     </div>
                     <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                      01 · SYNAPSE PRE
+                      01 · 3D/4D SUBJECT LABS
                     </span>
                   </div>
                   <h4 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors">
-                    {isEn ? `Synapse Pre · ${preTotal} Labs (5 Subject Zones)` : `Synapse Pre · ${preTotal} Lab (Phân Khu 5 Môn)`}
+                    {isEn ? `Subject 3D/4D Labs · ${preTotal} Studios` : `Lab 3D/4D Tích Hợp · ${preTotal} Studio`}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isEn
-                      ? `Separated by 5 subjects & 3 sidebar groups: ${preLabsCount} Pre Labs (incl. Chem Reaction Ea, Orbital VSEPR, Cell Atlas, DNA CRISPR), ${preSimsCount} Simulations & ${preSandboxesCount} Sandboxes.`
-                      : `Tách riêng 5 khu môn học trên thanh điều hướng: ${preLabsCount} Phòng Lab (có Lò Phản Ứng Hóa, VSEPR, Tế Bào, CRISPR 3D), ${preSimsCount} Mô phỏng & ${preSandboxesCount} Sandboxes GPU.`}
+                      ? `Embedded inside 5 subjects: ${preLabsCount} Labs (incl. Chem Reaction Ea, Orbital VSEPR, Cell Atlas, DNA CRISPR), ${preSimsCount} Simulations & ${preSandboxesCount} Sandboxes.`
+                      : `Tích hợp thẳng vào 5 môn: ${preLabsCount} Phòng Lab (Lò Hóa Ea, VSEPR, Tế Bào, CRISPR 3D), ${preSimsCount} Mô phỏng & ${preSandboxesCount} Sandboxes GPU.`}
                   </p>
                   <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
                     <li className="flex items-center gap-1.5">
@@ -2906,7 +2905,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                     </li>
                     <li className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      <span>{isEn ? 'Voice OS (Alt+Space) + QR Telemetry + Admin Plan' : 'Voice OS (Alt+Space) + QR Cảm biến & Gia hạn gói'}</span>
+                      <span>{isEn ? 'Voice OS (Alt+Space) + QR Telemetry (Open)' : 'Voice OS (Alt+Space) + Cảm biến QR mở hoàn toàn'}</span>
                     </li>
                   </ul>
                 </div>
@@ -2918,7 +2917,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   }}
                   className="cs-deck-btn relative z-10 w-full py-2.5 px-4 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                 >
-                  <span>{isEn ? `Explore ${preTotal} Synapse Pre Labs` : `Khám phá ${preTotal} Lab Synapse Pre`}</span>
+                  <span>{isEn ? `Explore ${preTotal} 3D/4D Labs` : `Khám phá ${preTotal} Lab 3D/4D`}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
@@ -3377,16 +3376,16 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                       <Mic className="w-6 h-6 icon-anim-wave" />
                     </div>
                     <span className="font-mono text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-                      07 · DUAL AI &amp; PAUSE
+                      07 · SYN AI PRO (5 MÔN)
                     </span>
                   </div>
                   <h4 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
-                    {isEn ? '5 Base AIs + Standalone Syn AI Pro & Pause' : '5 AI Chuyên Môn · Syn AI Pro & Tạm Đóng'}
+                    {isEn ? 'Unified Syn AI Pro (5 Subjects) & Pause' : 'Syn AI Pro Duy Nhất 5 Môn · Tạm Đóng'}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isEn
-                      ? 'Free includes 5 subject tutors (Math/Physics/Chem/Bio/Code · Ctrl+D/F/H/B/G) with Live Vision & Pause/Resume; Synapse Pre unlocks Syn AI Pro with 3-Layer Solve & 3B1B Video.'
-                      : 'Bản Free có đủ 5 AI (Syn Math · Physics · Chem · Bio · Code) kèm Mắt Thần & nút Tạm đóng giữ hội thoại; Synapse Pre mở khóa Syn AI Pro giải 3 tầng, Suy luận sâu & Video 3B1B.'}
+                      ? 'One unified Syn AI Pro across Math, Physics, Chem, Bio & CS (Ctrl+D/F/H/B/G) with 3-Layer Fast Solve, Deep Reasoning, Live Vision, Pause/Resume & 3B1B Video.'
+                      : 'Một trợ lý Syn AI Pro duy nhất cho cả 5 môn (Toán · Lí · Hóa · Sinh · Tin) với Giải 3 tầng, Suy luận sâu, Mắt Thần Co-Pilot, Tạm đóng giữ hội thoại & Video 3B1B.'}
                   </p>
                   <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
                     <li className="flex items-center gap-1.5">
@@ -3408,7 +3407,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   }}
                   className="cs-deck-btn relative z-10 w-full py-2.5 px-4 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                 >
-                  <span>{isEn ? 'Open Syn AI Chat Studio' : 'Mở Syn AI & Syn AI Pro'}</span>
+                  <span>{isEn ? 'Open Syn AI Pro Studio' : 'Mở Syn AI Pro (5 Môn)'}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
@@ -3631,13 +3630,13 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
               : 'Synapse · Hệ thống giáo dục mô phỏng vũ trụ học thuật'}
           </span>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px]">
-            <span>{isEn ? `Synapse Pre (${preTotal} Labs · 5 Subject Zones)` : `Synapse Pre (${preTotal} Lab · 5 Khu Môn)`}</span>
+            <span>{isEn ? `Subject 3D/4D Labs (${preTotal} Studios)` : `Lab 3D/4D Tích Hợp 5 Môn (${preTotal} Studio)`}</span>
             <span aria-hidden="true">·</span>
             <span>{isEn ? 'Holo Atlas 3D (58 Parts)' : 'Holo Atlas 3D (58 Bộ Phận)'}</span>
             <span aria-hidden="true">·</span>
-            <span>{isEn ? '5 Subject AIs + Syn AI Pro' : '5 AI Môn + Syn AI Pro'}</span>
+            <span>{isEn ? 'Unified Syn AI Pro (5 Subjects)' : 'Syn AI Pro (Cả 5 Môn)'}</span>
             <span aria-hidden="true">·</span>
-            <span>{isEn ? 'Syn Meet Free & 3D Pre' : 'Syn Meet & Meet 3D'}</span>
+            <span>{isEn ? 'Syn Meet & Shared 3D' : 'Syn Meet & Meet 3D'}</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
               {isEn ? `${totalExams} Official Exams` : `${totalExams} Đề Khảo Thí`}

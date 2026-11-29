@@ -1,13 +1,15 @@
 import React from 'react';
-import { ArrowLeft, BookOpen, Box, Code2, Home, Layers } from 'lucide-react';
+import { ArrowLeft, BookOpen, Box, Code2, Cpu, Home, Layers } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNavigation } from '../../context/NavigationContext';
 import { AlgorithmVisualizer } from './AlgorithmVisualizer';
 import { CS3DVisualizer, CS3DSimMode } from './CS3DVisualizer';
 import { AlgoId } from './visualizer/types';
+import { SubjectProLabsPanel } from '../future/SubjectProLabsPanel';
 
 interface CodeSimulationsPageProps {
   onBack?: () => void;
+  onEarnXP?: (xp: number) => void;
 }
 
 const VALID_CS3D_MODES: CS3DSimMode[] = [
@@ -23,18 +25,21 @@ const VALID_CS3D_MODES: CS3DSimMode[] = [
   'spatial_octree_3d'
 ];
 
-export const CodeSimulationsPage: React.FC<CodeSimulationsPageProps> = ({ onBack }) => {
+export const CodeSimulationsPage: React.FC<CodeSimulationsPageProps> = ({ onBack, onEarnXP }) => {
   const { language } = useLanguage();
   const isEn = language === 'en';
   const { location, navigate, goBack, goClassroom } = useNavigation();
 
-  const activeTab: 'viz2d' | 'viz3d' = location.csSimTab === 'viz3d' ? 'viz3d' : 'viz2d';
+  const activeTab: 'viz2d' | 'viz3d' | 'labs3d' =
+    location.csSimTab === 'viz3d' || location.csSimTab === 'labs3d'
+      ? location.csSimTab
+      : 'viz2d';
   const initial3DMode =
     location.csAlgoId && VALID_CS3D_MODES.includes(location.csAlgoId as CS3DSimMode)
       ? (location.csAlgoId as CS3DSimMode)
       : undefined;
 
-  const setActiveTab = (tab: 'viz2d' | 'viz3d') => {
+  const setActiveTab = (tab: 'viz2d' | 'viz3d' | 'labs3d') => {
     navigate({ subject: 'cs_sims', csSimTab: tab });
   };
 
@@ -81,18 +86,18 @@ export const CodeSimulationsPage: React.FC<CodeSimulationsPageProps> = ({ onBack
               <Code2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>
                 {isEn
-                  ? 'Code & Algorithm 2D/3D Simulations Studio'
-                  : 'Phòng Mô Phỏng Code & Thuật Toán 2D/3D (Tin Học)'}
+                  ? 'Code, Algorithm & Hardware 2D/3D Studio'
+                  : 'Phòng Mô Phỏng Code, Thuật Toán & Phần Cứng 2D/3D'}
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
               {isEn
-                ? 'Interactive 2D trace canvases (16 algorithms: Oxy, Strings, DP, Binary Search, Graphs) paired with 10 real-time 3D WebGL data structure & pathfinding visualizations.'
-                : 'Không gian chuyên biệt gồm 16 mô phỏng thuật toán 2D (Tọa độ Oxy, Xâu, Mảng, DP, Chặt nhị phân, Đồ thị, Cây) kết hợp 10 sân khấu WebGL 3D tương tác trực tiếp từng dòng code.'}
+                ? 'Interactive 2D trace canvases (16 algorithms), 10 real-time 3D WebGL data structure visualizations, and 5 Hardware, Robotics 6-DOF, Neural Silicon & Typing Sandboxes.'
+                : 'Không gian chuyên biệt gồm 16 mô phỏng thuật toán 2D, 10 sân khấu WebGL 3D cấu trúc dữ liệu, cùng 5 phòng Lab Phần cứng, Cánh tay Robot 6-DOF, Chip Neural & Đấu trường Gõ phím.'}
             </p>
           </div>
 
-          {/* 2D / 3D Switcher Tabs */}
+          {/* 2D / 3D / Hardware Labs Switcher Tabs */}
           <div className="flex flex-nowrap overflow-x-auto lg:overflow-visible items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/90 border border-slate-300/80 dark:border-slate-700 rounded-[4px] w-full lg:w-auto scrollbar-none">
             <button
               type="button"
@@ -118,19 +123,40 @@ export const CodeSimulationsPage: React.FC<CodeSimulationsPageProps> = ({ onBack
               <Box className="w-4 h-4 shrink-0" />
               <span>{isEn ? '3D Data & Code Hologram (10)' : 'Mô phỏng Code 3D (10)'}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('labs3d')}
+              className={`min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-[3px] border whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'labs3d'
+                  ? 'bg-indigo-600 border-indigo-300/70 text-white shadow-sm'
+                  : 'border-transparent text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700'
+              }`}
+            >
+              <Cpu className="w-4 h-4 shrink-0" />
+              <span>{isEn ? 'Hardware, Robot & Sandbox (5)' : 'Lab Phần Cứng, Robot & Sandbox (5)'}</span>
+            </button>
           </div>
         </div>
       </section>
 
-      {activeTab === 'viz2d' ? (
+      {activeTab === 'viz2d' && (
         <AlgorithmVisualizer
           initialAlgoId={location.csAlgoId as AlgoId | undefined}
           onBack={onBack || goBack}
         />
-      ) : (
+      )}
+      {activeTab === 'viz3d' && (
         <CS3DVisualizer
           initialMode={initial3DMode}
           onBack={onBack || goBack}
+        />
+      )}
+      {activeTab === 'labs3d' && (
+        <SubjectProLabsPanel
+          subjectZone="cs"
+          onEarnXP={onEarnXP}
+          titleVi="Phòng Lab Phần Cứng 3D, Robot 6-DOF, Neural Chip & Sandbox Tin Học"
+          titleEn="CS 3D Hardware, 6-DOF Robotics, Neural Silicon & Sandboxes"
         />
       )}
     </div>

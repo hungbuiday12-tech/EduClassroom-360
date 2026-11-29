@@ -147,7 +147,7 @@ export const RemoteControllerModal: React.FC = () => {
             <ul className="list-disc pl-5 space-y-1 text-[11px] sm:text-xs">
               <li>
                 {isEn
-                  ? 'Tilt Gyroscope or swipe Touchpad to orbit & zoom any 3D model (Math Oxyz, Physics, Code, Synapse Pre, Spatial 3D).'
+                  ? 'Tilt Gyroscope or swipe Touchpad to orbit & zoom any 3D model (Math Oxyz, Physics, Chem, Bio, Code & 30 Megastructures).'
                   : 'Nghiêng con quay (Gyro) hoặc vuốt cảm ứng để xoay 360° & thu phóng mọi mô hình 3D.'}
               </li>
               <li>

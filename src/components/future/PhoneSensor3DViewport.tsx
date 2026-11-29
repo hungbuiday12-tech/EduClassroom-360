@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RotateCcw } from 'lucide-react';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 export interface LivePhoneTelemetry {
   ax: number;
@@ -44,7 +45,10 @@ export const PhoneSensor3DViewport: React.FC<PhoneSensor3DViewportProps> = ({
   expModeRef.current = expMode;
 
   const [contextLost, setContextLost] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const resetCamRef = useRef<(() => void) | null>(null);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   useEffect(() => {
     const container = mountRef.current;
@@ -305,7 +309,13 @@ export const PhoneSensor3DViewport: React.FC<PhoneSensor3DViewportProps> = ({
   }, [perfMode, telemetryRef]);
 
   return (
-    <div className="relative w-full h-[290px] sm:h-[320px] rounded-lg overflow-hidden border border-emerald-500/30 bg-[#060c1a] select-none">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] overflow-hidden bg-[#060c1a] select-none'
+          : 'relative w-full h-[290px] sm:h-[320px] rounded-lg overflow-hidden border border-emerald-500/30 bg-[#060c1a] select-none'
+      }
+    >
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
       {contextLost && (
@@ -318,14 +328,21 @@ export const PhoneSensor3DViewport: React.FC<PhoneSensor3DViewportProps> = ({
         3D DIGITAL TWIN · PHONE GYRO &amp; PHYSICS RIG
       </div>
 
-      <button
-        type="button"
-        onClick={() => resetCamRef.current?.()}
-        className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded border border-slate-700 bg-slate-950/88 text-slate-200 cursor-pointer"
-        title="Reset Camera"
-      >
-        <RotateCcw className="w-3.5 h-3.5" />
-      </button>
+      <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => resetCamRef.current?.()}
+          className="p-1.5 rounded border border-slate-700 bg-slate-950/88 text-slate-200 cursor-pointer"
+          title="Reset Camera"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+        </button>
+        <SimFullscreenButton
+          isFullscreen={isFullscreen}
+          onToggle={() => setIsFullscreen((v) => !v)}
+          compact
+        />
+      </div>
     </div>
   );
 };

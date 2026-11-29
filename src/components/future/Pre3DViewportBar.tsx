@@ -1,6 +1,6 @@
 import React from 'react';
 import * as THREE from 'three';
-import { Activity, Bookmark, BookmarkCheck, Camera, Compass, RotateCcw, Scissors } from 'lucide-react';
+import { Activity, Bookmark, BookmarkCheck, Camera, Compass, Maximize2, Minimize2, RotateCcw, Scissors } from 'lucide-react';
 
 export type SliceAxis = 'x' | 'y' | 'z';
 export type QuickCamPreset = 'iso' | 'top' | 'front';
@@ -133,6 +133,8 @@ interface Pre3DProControlsProps {
   onRecallBookmark: () => void;
   onCameraPreset: (preset: QuickCamPreset) => void;
   onResetCamera: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export const Pre3DProControlsBar: React.FC<Pre3DProControlsProps> = ({
@@ -152,6 +154,8 @@ export const Pre3DProControlsBar: React.FC<Pre3DProControlsProps> = ({
   onRecallBookmark,
   onCameraPreset,
   onResetCamera,
+  isFullscreen,
+  onToggleFullscreen,
 }) => {
   return (
     <div className="px-4 py-2 border-b border-slate-800/80 bg-slate-900/75 flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -264,6 +268,21 @@ export const Pre3DProControlsBar: React.FC<Pre3DProControlsProps> = ({
           <Compass className="w-3 h-3" />
           360° Orbit
         </span>
+        {onToggleFullscreen && (
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+              isFullscreen
+                ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+                : 'bg-slate-800 border-slate-700 text-slate-200 hover:border-cyan-400/60'
+            }`}
+            title={isFullscreen ? (isEn ? 'Exit Fullscreen (Esc)' : 'Thoát Toàn Màn Hình (Esc)') : (isEn ? 'Fullscreen' : 'Toàn màn hình')}
+          >
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            <span>{isFullscreen ? (isEn ? 'Exit' : 'Thu nhỏ') : (isEn ? 'Fullscreen' : 'Toàn màn hình')}</span>
+          </button>
+        )}
       </div>
     </div>
   );

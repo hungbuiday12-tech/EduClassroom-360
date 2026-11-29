@@ -92,7 +92,7 @@ export const PhoneSensorPhysicsLab: React.FC<PhoneSensorPhysicsLabProps> = ({ in
 
   const pairUrl = useMemo(() => {
     if (typeof window === 'undefined') return '';
-    return `${window.location.origin}/?subject=synapse_v2&futureTab=phone_sensor_lab&sensorRoom=${encodeURIComponent(
+    return `${window.location.origin}/?subject=physics_sims&physicsView=pro_labs&futureTab=phone_sensor_lab&sensorRoom=${encodeURIComponent(
       roomCode
     )}`;
   }, [roomCode]);

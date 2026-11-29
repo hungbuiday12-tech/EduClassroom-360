@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { MiniTelemetryChart, RecordVideoButton, useCanvasRecorder } from '../common/SimProToolkit';
-import { ViewportPortal } from '../common/ViewportPortal';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import { PHYSICS_3D_SIMS, getDomainFor3DSim } from '../../data/physicsDomainsData';
 import { Physics3DMode as SharedPhysics3DMode } from '../../types';
 import { EXTRA_3D_SCENE_CONFIGS, ExtraPhysics3DModeId } from '../../data/physicsExtraSimsData';
@@ -218,6 +218,7 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
   const [isRunning, setIsRunning] = useState(true);
   const [simSpeed, setSimSpeed] = useState<number>(1.0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
   const [isControlsExpanded, setIsControlsExpanded] = useState(true);
   const [showGrid3D, setShowGrid3D] = useState(true);
   const [showCutaway3D, setShowCutaway3D] = useState(false);
@@ -3009,38 +3010,38 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
   };
 
   return (
-    <ViewportPortal active={isFullscreen}>
-      <div
-        className={
-          isFullscreen
-            ? 'sim-physics-scope fixed inset-0 z-[100] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col gap-2 overflow-y-auto'
-            : embedded
-            ? 'sim-physics-scope'
-            : 'sim-physics-scope space-y-2'
-        }
+    <div
+      className={
+        isFullscreen
+          ? 'sim-physics-scope fixed inset-0 z-[220] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col gap-2 overflow-hidden'
+          : embedded
+          ? 'sim-physics-scope'
+          : 'sim-physics-scope space-y-2'
+      }
+    >
+      <PhysicsApparatusWorkbench
+        dimension="3d"
+        simId={mode}
+        domainId={getDomainFor3DSim(mode)}
+        simParams={active3DProbeParams}
+        simTime={simStateRef.current.time}
+        onPlacedToolsChange={setPlaced3DTools}
+        rootClassName={isFullscreen ? 'flex-1 min-h-0 flex flex-col gap-1.5' : ''}
+        stageClassName={isFullscreen ? 'flex-1 min-h-0 flex flex-col' : ''}
       >
-        <PhysicsApparatusWorkbench
-          dimension="3d"
-          simId={mode}
-          domainId={getDomainFor3DSim(mode)}
-          simParams={active3DProbeParams}
-          simTime={simStateRef.current.time}
-          onPlacedToolsChange={setPlaced3DTools}
-          stageClassName={isFullscreen ? 'flex-1 min-h-0 flex flex-col' : ''}
+        <div
+          className={`relative w-full overflow-hidden border border-slate-200/80 dark:border-slate-800/80 bg-slate-950 shadow-2xl transition-all flex flex-col ${
+            isFullscreen
+              ? 'flex-1 min-h-0 rounded-xl'
+              : embedded
+              ? 'rounded-xl'
+              : 'lg:block rounded-xl min-h-[560px] lg:min-h-0 lg:h-[640px]'
+          }`}
         >
-          <div
-            className={`relative w-full overflow-hidden border border-slate-200/80 dark:border-slate-800/80 bg-slate-950 shadow-2xl transition-all flex flex-col ${
-              isFullscreen
-                ? 'lg:block flex-1 min-h-[420px] rounded-xl'
-                : embedded
-                ? 'rounded-xl'
-                : 'lg:block rounded-xl min-h-[560px] lg:min-h-0 lg:h-[640px]'
-            }`}
-          >
-        {/* TOP HEADER OVERLAY (Stacked in embedded mode so nothing clips or covers the 3D subject) */}
+        {/* TOP HEADER OVERLAY (Stacked in embedded & fullscreen so nothing clips or covers the 3D subject) */}
         <div
           className={`relative z-20 p-2.5 sm:p-3 flex flex-col justify-between gap-2 bg-slate-900/95 border-b border-slate-800/80 shrink-0 ${
-            embedded && !isFullscreen
+            embedded || isFullscreen
               ? ''
               : 'lg:p-0 lg:absolute lg:top-4 lg:left-4 lg:right-4 sm:flex-row sm:items-center lg:bg-transparent lg:border-b-0 lg:pointer-events-none'
           }`}
@@ -3229,7 +3230,7 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
         <div
           className={`relative w-full ${
             isFullscreen
-              ? 'flex-1 min-h-[240px] lg:h-full'
+              ? 'flex-1 min-h-0'
               : embedded
               ? 'h-[310px] sm:h-[360px]'
               : 'h-[280px] sm:h-[360px] lg:h-full'
@@ -3260,17 +3261,21 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
           )}
         </div>
 
-        {/* ERGONOMIC COLLAPSIBLE CONTROL DOCK (No backdrop-blur over WebGL; stacked below canvas in embedded mode) */}
+        {/* ERGONOMIC COLLAPSIBLE CONTROL DOCK (No backdrop-blur over WebGL; stacked below canvas in embedded & fullscreen mode) */}
         <div
           className={`relative z-20 p-2.5 sm:p-3 w-full bg-slate-950/95 border-t border-slate-800/80 shrink-0 ${
-            embedded && !isFullscreen
+            embedded || isFullscreen
               ? ''
               : 'lg:p-0 lg:absolute lg:bottom-4 lg:left-1/2 lg:-translate-x-1/2 lg:w-[96%] lg:max-w-3xl lg:pointer-events-none lg:bg-transparent lg:border-t-0'
           }`}
         >
           <div
             className={`pointer-events-auto bg-slate-900/95 border border-slate-700/80 rounded-lg shadow-2xl p-3 sm:p-4 text-white space-y-2.5 sm:space-y-3 overflow-y-auto ${
-              embedded && !isFullscreen ? '' : 'max-h-[34dvh] sm:max-h-[260px] lg:max-h-none'
+              embedded
+                ? ''
+                : isFullscreen
+                ? 'max-h-[30dvh]'
+                : 'max-h-[34dvh] sm:max-h-[260px] lg:max-h-none'
             }`}
           >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
@@ -3997,7 +4002,6 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
         simTitle={current3DSpec?.title || mode}
         params={active3DProbeParams}
       />
-      </div>
-    </ViewportPortal>
+    </div>
   );
 };

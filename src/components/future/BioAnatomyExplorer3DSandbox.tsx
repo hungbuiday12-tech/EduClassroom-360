@@ -42,6 +42,7 @@ import {
   SliceAxis,
   updateClipPlaneFromState,
 } from './Pre3DViewportBar';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import {
   createLeaderArrowLabel,
   GPUParticlePool,
@@ -1024,6 +1025,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
   const [telemetryHistory, setTelemetryHistory] = useState<number[]>([72, 95, 118, 86, 65, 74, 112, 82]);
 
   const [isFullscreen, setIsFullscreen] = useState(false);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
   const [autoRotate, setAutoRotate] = useState(false);
   const [hiddenOrganIds, setHiddenOrganIds] = useState<string[]>([]);
   const [skinOpacity, setSkinOpacity] = useState(0.24);
@@ -2138,7 +2140,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[100] bg-slate-950 p-3 sm:p-4 overflow-y-auto space-y-4'
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-slate-950 p-3 sm:p-4 overflow-y-auto space-y-4'
           : 'space-y-4'
       }
     >
@@ -2509,7 +2511,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{ onEarnXP?: (xp: number) => 
 
           <div
             className={`relative w-full bg-[#040914] ${
-              isFullscreen ? 'h-[620px] sm:h-[74vh]' : 'h-[560px] sm:h-[650px]'
+              isFullscreen ? 'h-[62dvh] min-h-[540px]' : 'h-[560px] sm:h-[650px]'
             }`}
           >
             <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />

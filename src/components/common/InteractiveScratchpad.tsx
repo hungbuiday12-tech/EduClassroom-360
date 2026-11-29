@@ -18,7 +18,7 @@ interface InteractiveScratchpadProps {
   onClose: () => void;
   defaultSubject?: GrowthSubject;
   contextTitle?: string;
-  /** Optional direct callback when opened inside SocraticAITutor */
+  /** Optional direct callback when opened inside SynAIProChat */
   onAttachToTutor?: (imageBase64: string, latexNote: string) => void;
 }
 

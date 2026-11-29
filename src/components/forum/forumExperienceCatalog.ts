@@ -335,7 +335,7 @@ export function getExperienceCatalog(): ExperienceCatalogItem[] {
     });
   }
 
-  // 6. Synapse Pre 3D Studios & Sandboxes
+  // 6. Subject-Integrated 3D/4D Studios & Sandboxes
   for (const studio of PRE_STUDIOS) {
     items.push({
       key: `pre_lab:pre:${studio.id}`,
@@ -343,14 +343,14 @@ export function getExperienceCatalog(): ExperienceCatalogItem[] {
       subject: 'pre',
       targetId: studio.id,
       title: studio.titleVi,
-      subtitle: `Synapse Pre · ${studio.metaVi}`,
+      subtitle: `Lab 3D/4D · ${studio.metaVi}`,
       gradeLabel:
         studio.sandboxDivision === 'khtn'
-          ? 'Synapse Pre · Sandbox KHTN'
+          ? 'Sandbox KHTN'
           : studio.sandboxDivision === 'khkt'
-          ? 'Synapse Pre · Sandbox KHKT'
-          : 'Synapse Pre · Studio 3D',
-      keywords: `${studio.titleVi} ${studio.metaVi} ${studio.keywords} synapse pre`.toLowerCase()
+          ? 'Sandbox KHKT'
+          : 'Studio 3D/4D',
+      keywords: `${studio.titleVi} ${studio.metaVi} ${studio.keywords} lab 3d 4d`.toLowerCase()
     });
   }
 

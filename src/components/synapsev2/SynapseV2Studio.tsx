@@ -86,6 +86,7 @@ import {
   exportRowsToCsv,
   useCanvasRecorder
 } from '../common/SimProToolkit';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface SynapseV2StudioProps {
   onBack?: () => void;
@@ -441,7 +442,8 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
     if (openStage || studioMode === 'stage') {
       navigate(
         {
-          subject: 'synapse_v2',
+          subject: 'physics_sims',
+          physicsView: 'pro_labs',
           futureTab: 'megastructures',
           synapseMonumentId: nextId,
           synapseMode: openStage ? 'stage' : studioMode
@@ -450,7 +452,7 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
       );
     } else {
       navigate(
-        { subject: 'synapse_v2', futureTab: 'megastructures', synapseMonumentId: nextId },
+        { subject: 'physics_sims', physicsView: 'pro_labs', futureTab: 'megastructures', synapseMonumentId: nextId },
         { replace: true }
       );
     }
@@ -541,15 +543,15 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
     applyCameraPreset('drone');
   }, [activeDef]);
 
-  // Keyboard shortcuts ('H' toggle HUD, 'Space' play/pause, 'R' reset, 'Escape' exit fullscreen)
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
+
+  // Keyboard shortcuts ('H' toggle HUD, 'Space' play/pause, 'R' reset)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
         return;
       }
-      if (e.key === 'Escape' && isFullscreen) {
-        setIsFullscreen(false);
-      } else if (studioMode === 'stage') {
+      if (studioMode === 'stage') {
         const lower = e.key.toLowerCase();
         if (lower === 'h') {
           setIsDockOpen((prev) => !prev);
@@ -563,7 +565,7 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFullscreen, studioMode, resetCurrentMonument]);
+  }, [studioMode, resetCurrentMonument]);
 
   // Persistent Three.js Scene & Renderer Refs
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -1994,7 +1996,7 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
       }
       case 'back_catalog':
         setIsFullscreen(false);
-        navigate({ subject: 'synapse_v2', futureTab: 'megastructures', synapseMode: 'catalog' });
+        navigate({ subject: 'physics_sims', physicsView: 'pro_labs', futureTab: 'megastructures', synapseMode: 'catalog' });
         break;
       case 'camera': {
         const mapPreset: Record<NonNullable<typeof cmd.cameraPreset>, CameraPresetId> = {
@@ -2042,7 +2044,7 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
       <div
         className={
           isFullscreen
-            ? 'fixed inset-y-0 right-0 left-0 lg:left-[var(--sidebar-w,272px)] z-[45] bg-[#07102a] text-white flex flex-col overflow-hidden'
+            ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#07102a] text-white flex flex-col overflow-hidden'
             : 'relative z-10 w-full flex flex-col lg:block lg:min-h-[680px] lg:h-[calc(100vh-146px)] rounded-xl overflow-hidden border border-sky-400/50 bg-[#07102a] text-white shadow-[0_28px_90px_-14px_rgba(2,132,199,0.45)]'
         }
       >
@@ -2056,7 +2058,7 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
                 onClick={() => {
                   stopRecording3D();
                   setIsFullscreen(false);
-                  navigate({ subject: 'synapse_v2', futureTab: 'megastructures', synapseMode: 'catalog' });
+                  navigate({ subject: 'physics_sims', physicsView: 'pro_labs', futureTab: 'megastructures', synapseMode: 'catalog' });
                 }}
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title={
@@ -2284,7 +2286,7 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
               {/* Integrated 3D Voice Mentor right inside top bar */}
               <SpatialVoiceMentor
                 compactButton
-                spaceName="Synapse Pre · Đại công trình tương lai"
+                spaceName="Vật lí · Đại công trình tương lai 3D"
                 modelTitle={isEn ? activeDef.titleEn : activeDef.titleVi}
                 partName={activeDef.code}
                 partDescription={isEn ? activeDef.descriptionEn : activeDef.descriptionVi}
@@ -2515,7 +2517,7 @@ export const SynapseV2Studio: React.FC<SynapseV2StudioProps> = ({
       <div
         className={
           isFullscreen
-            ? 'relative flex-1 min-h-[260px] w-full'
+            ? 'relative flex-1 min-h-0 w-full lg:absolute lg:inset-0 lg:h-full'
             : 'relative w-full h-[300px] sm:h-[390px] lg:absolute lg:inset-0 lg:h-full'
         }
       >

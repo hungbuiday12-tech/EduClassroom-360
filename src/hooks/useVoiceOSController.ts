@@ -113,7 +113,8 @@ export function useVoiceOSController({
           break;
         case 'navigate_monument':
           navigate({
-            subject: 'synapse_v2',
+            subject: 'physics_sims',
+            physicsView: 'pro_labs',
             futureTab: 'megastructures',
             synapseMode: 'stage',
             synapseMonumentId: plan.targetMonumentId || 'dyson',

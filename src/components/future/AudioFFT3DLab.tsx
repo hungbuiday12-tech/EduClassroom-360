@@ -12,6 +12,7 @@ import {
   VolumeX,
   Waves
 } from 'lucide-react';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface AudioFFT3DLabProps {
   language?: 'vi' | 'en';
@@ -59,6 +60,9 @@ export const AudioFFT3DLab: React.FC<AudioFFT3DLabProps> = ({ language = 'vi' })
   const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
   const [micActive, setMicActive] = useState<boolean>(false);
   const [micError, setMicError] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
   const [telemetry, setTelemetry] = useState({
     peakHz: 220,
     note: 'A3',
@@ -590,9 +594,15 @@ export const AudioFFT3DLab: React.FC<AudioFFT3DLabProps> = ({ language = 'vi' })
   }, [soundEnabled]);
 
   return (
-    <div className="space-y-4">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#040914] p-3 flex flex-col gap-3 overflow-hidden'
+          : 'space-y-4'
+      }
+    >
       {/* Top Control & Telemetry Header */}
-      <div className="rounded-md border border-slate-700/80 bg-slate-900 text-slate-100 p-4">
+      <div className="rounded-md border border-slate-700/80 bg-slate-900 text-slate-100 p-3 sm:p-4 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-300">
@@ -671,6 +681,12 @@ export const AudioFFT3DLab: React.FC<AudioFFT3DLabProps> = ({ language = 'vi' })
               <RotateCcw className="w-3.5 h-3.5" />
               {isEn ? 'Reset View' : 'Đặt lại góc nhìn'}
             </button>
+
+            <SimFullscreenButton
+              isFullscreen={isFullscreen}
+              onToggle={() => setIsFullscreen((v) => !v)}
+              isEn={isEn}
+            />
           </div>
         </div>
 
@@ -682,8 +698,17 @@ export const AudioFFT3DLab: React.FC<AudioFFT3DLabProps> = ({ language = 'vi' })
       </div>
 
       {/* 3D Viewport Container - Isolated from backdrop-filter */}
-      <div className="relative rounded-md border border-slate-700 bg-[#040914] overflow-hidden">
-        <div ref={mountRef} className="w-full h-[420px] sm:h-[460px]" />
+      <div
+        className={
+          isFullscreen
+            ? 'relative rounded-md border border-slate-700 bg-[#040914] overflow-hidden flex flex-col flex-1 min-h-0'
+            : 'relative rounded-md border border-slate-700 bg-[#040914] overflow-hidden'
+        }
+      >
+        <div
+          ref={mountRef}
+          className={isFullscreen ? 'w-full flex-1 min-h-0' : 'w-full h-[420px] sm:h-[460px]'}
+        />
 
         {/* Live Telemetry Corner Strips (solid slate, no backdrop-blur over WebGL) */}
         <div className="border-t border-slate-800 bg-slate-950 px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3">

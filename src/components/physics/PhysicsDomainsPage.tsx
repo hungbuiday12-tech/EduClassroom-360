@@ -25,6 +25,8 @@ import { useNavigation } from '../../context/NavigationContext';
 import { FreeformOpticsRayLab } from './FreeformOpticsRayLab';
 import { ChladniPlateLab } from './ChladniPlateLab';
 import { FormattedText } from '../common/MathRenderer';
+import { PRE_STUDIOS } from '../../data/preLabsData';
+import { SubjectProLabsPanel } from '../future/SubjectProLabsPanel';
 
 type GradeFilter = 'all' | 'Lớp 6' | 'Lớp 7' | 'Lớp 8' | 'Lớp 9' | 'Lớp 10' | 'Lớp 11' | 'Lớp 12';
 type DimFilter = 'all' | '2d' | '3d';
@@ -242,15 +244,23 @@ const DomainPhysicsAnimation: React.FC<{ domainId: PhysicsDomainId }> = ({ domai
   }
 };
 
-export const PhysicsDomainsPage: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp: number) => void }> = ({
+  onBack,
+  onEarnXP
+}) => {
   const { language } = useLanguage();
   const isEn = language === 'en';
-  const { navigate, goBack } = useNavigation();
+  const { location, navigate, goBack } = useNavigation();
 
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('all');
   const [dimFilter, setDimFilter] = useState<DimFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeStudioLab, setActiveStudioLab] = useState<'none' | 'optics_ray' | 'chladni'>('optics_ray');
+  const isProLabsMode = location.physicsView === 'pro_labs';
+  const physicsProStudios = useMemo(
+    () => PRE_STUDIOS.filter((s) => s.subjectZone === 'physics'),
+    []
+  );
 
   const total2DCount = Object.keys(PHYSICS_2D_SIMS).length;
   const total3DCount = Object.keys(PHYSICS_3D_SIMS).length;
@@ -378,86 +388,123 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void }> = ({ onBack }
               </span>
               <span>{isEn ? `All 3D (${total3DCount})` : `Phòng 3D (${total3DCount})`}</span>
             </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  subject: 'physics_sims',
+                  physicsView: isProLabsMode ? 'catalog' : 'pro_labs',
+                  futureTab: location.futureTab || 'what_if_physics_3d'
+                })
+              }
+              className={`group sim-btn-phy sim-btn-hero flex items-center gap-2 px-4 py-2 rounded-[3px] border text-xs font-bold cursor-pointer whitespace-nowrap ${
+                isProLabsMode
+                  ? 'sim-btn-active bg-indigo-600 border-indigo-300 text-white'
+                  : 'border-indigo-400/70 bg-indigo-600/15 hover:bg-indigo-600 hover:text-white text-indigo-700 dark:text-indigo-200'
+              }`}
+            >
+              {isProLabsMode && <span className="sim-led-square text-indigo-200" />}
+              <span className="icon-anim-3d-cube">
+                <Layers className="w-4 h-4" />
+              </span>
+              <span>
+                {isEn
+                  ? `3D Labs, Sandbox & 30 Megastructures (${physicsProStudios.length})`
+                  : `Phòng Lab 3D, Sandbox & 30 Đại Công Trình (${physicsProStudios.length})`}
+              </span>
+            </button>
           </div>
         </div>
 
         {/* Grade, Search & Dimension Filter Bar */}
-        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1.5 max-w-full scrollbar-none pb-0.5 sm:pb-0">
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1 shrink-0">
-              <Sliders className="w-3.5 h-3.5" />
-              {isEn ? 'Grade:' : 'Khối lớp:'}
-            </span>
-            {(['all', 'Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9', 'Lớp 10', 'Lớp 11', 'Lớp 12'] as GradeFilter[]).map((g) => {
-              const active = gradeFilter === g;
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGradeFilter(g)}
-                  className={`sim-btn-phy min-h-[38px] px-3 py-1.5 rounded-[3px] text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'sim-btn-active bg-slate-900 dark:bg-sky-600 text-white border-sky-400/70'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
-                  }`}
-                >
-                  {active && <span className="sim-led-square mr-1.5 text-cyan-300 align-middle" />}
-                  {g === 'all' ? (isEn ? 'All Grades' : 'Tất cả (6–12)') : g}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 flex-1 sm:flex-initial justify-end min-w-0">
-            <div className="relative w-full sm:w-64 min-w-0">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isEn ? `Search ${totalSimCount} labs or formula...` : `Tìm ${totalSimCount} mô phỏng hoặc công thức...`}
-                className="w-full min-h-[38px] pl-8 pr-8 py-1.5 rounded-[3px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div className="sim-seg-box flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-[4px] border border-slate-200/80 dark:border-slate-700 overflow-x-auto scrollbar-none">
-              {(
-                [
-                  { id: 'all', label: isEn ? '2D + 3D' : 'Cả 2D & 3D' },
-                  { id: '2d', label: isEn ? '2D Only' : 'Chỉ 2D' },
-                  { id: '3d', label: isEn ? '3D Only' : 'Chỉ 3D' }
-                ] as { id: DimFilter; label: string }[]
-              ).map((f) => {
-                const active = dimFilter === f.id;
+        {!isProLabsMode && (
+          <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1.5 max-w-full scrollbar-none pb-0.5 sm:pb-0">
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1 shrink-0">
+                <Sliders className="w-3.5 h-3.5" />
+                {isEn ? 'Grade:' : 'Khối lớp:'}
+              </span>
+              {(['all', 'Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9', 'Lớp 10', 'Lớp 11', 'Lớp 12'] as GradeFilter[]).map((g) => {
+                const active = gradeFilter === g;
                 return (
                   <button
-                    key={f.id}
+                    key={g}
                     type="button"
-                    onClick={() => setDimFilter(f.id)}
-                    className={`sim-btn-phy min-h-[34px] px-3 py-1 rounded-[3px] text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+                    onClick={() => setGradeFilter(g)}
+                    className={`sim-btn-phy min-h-[38px] px-3 py-1.5 rounded-[3px] text-xs font-bold border cursor-pointer whitespace-nowrap shrink-0 ${
                       active
-                        ? 'sim-btn-active bg-slate-900 dark:bg-sky-600 text-white border border-sky-400/60 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        ? 'sim-btn-active bg-slate-900 dark:bg-sky-600 text-white border-sky-400/70'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
-                    {f.label}
+                    {active && <span className="sim-led-square mr-1.5 text-cyan-300 align-middle" />}
+                    {g === 'all' ? (isEn ? 'All Grades' : 'Tất cả (6–12)') : g}
                   </button>
                 );
               })}
             </div>
+
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 flex-1 sm:flex-initial justify-end min-w-0">
+              <div className="relative w-full sm:w-64 min-w-0">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={isEn ? `Search ${totalSimCount} labs or formula...` : `Tìm ${totalSimCount} mô phỏng hoặc công thức...`}
+                  className="w-full min-h-[38px] pl-8 pr-8 py-1.5 rounded-[3px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="sim-seg-box flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-[4px] border border-slate-200/80 dark:border-slate-700 overflow-x-auto scrollbar-none">
+                {(
+                  [
+                    { id: 'all', label: isEn ? '2D + 3D' : 'Cả 2D & 3D' },
+                    { id: '2d', label: isEn ? '2D Only' : 'Chỉ 2D' },
+                    { id: '3d', label: isEn ? '3D Only' : 'Chỉ 3D' }
+                  ] as { id: DimFilter; label: string }[]
+                ).map((f) => {
+                  const active = dimFilter === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setDimFilter(f.id)}
+                      className={`sim-btn-phy min-h-[34px] px-3 py-1 rounded-[3px] text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'sim-btn-active bg-slate-900 dark:bg-sky-600 text-white border border-sky-400/60 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </section>
+
+      {isProLabsMode ? (
+        <SubjectProLabsPanel
+          subjectZone="physics"
+          onEarnXP={onEarnXP}
+          titleVi="Phòng Lab 3D Chuyên Sâu, Sandbox & 30 Đại Công Trình Vật Lí"
+          titleEn="Advanced Physics 3D Labs, Sandboxes & 30 Megastructures"
+        />
+      ) : (
+        <>
 
       {/* Next-Gen Interactive Physics Workbenches (Freeform Optics Raytracing & Chladni Acoustic Plate) */}
       <section className="space-y-3">
@@ -504,6 +551,68 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void }> = ({ onBack }
 
         {activeStudioLab === 'optics_ray' && <FreeformOpticsRayLab embedded />}
         {activeStudioLab === 'chladni' && <ChladniPlateLab />}
+      </section>
+
+      {/* Quick Launch Grid for Physics 3D Labs, Sandboxes & 30 Megastructures */}
+      <section className="sci-frame rounded-lg bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+              {isEn
+                ? `3D Physics Labs, Sandboxes & 30 Megastructures (${physicsProStudios.length})`
+                : `Kho Phòng Lab 3D, Sandbox & 30 Đại Công Trình Vật Lí (${physicsProStudios.length})`}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {isEn
+                ? 'Launch What-If Universe, Quantum Holodeck, Rocket Launch, Jet Engine, Solar System, Assembly 3D, QR Sensor Twin & 30 Megastructures directly inside Physics.'
+                : 'Khởi chạy Vũ trụ Định luật, Máy tính Lượng tử, Tên lửa đa tầng, Động cơ Phản lực, Hệ Mặt Trời, Lắp ráp 3D, Cảm biến QR 3D & 30 Đại Công Trình ngay trong Vật lí.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              navigate({
+                subject: 'physics_sims',
+                physicsView: 'pro_labs',
+                futureTab: 'megastructures'
+              })
+            }
+            className="px-3 py-1.5 rounded-[3px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+          >
+            {isEn ? 'Open 30 Megastructures →' : 'Mở 30 Đại Công Trình →'}
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+          {physicsProStudios.map((studio) => {
+            const Icon = studio.icon;
+            return (
+              <button
+                key={studio.id}
+                type="button"
+                onClick={() =>
+                  navigate({
+                    subject: 'physics_sims',
+                    physicsView: 'pro_labs',
+                    futureTab: studio.id
+                  })
+                }
+                className="text-left p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <span className={`w-7 h-7 rounded-md border flex items-center justify-center shrink-0 ${studio.iconBgClass}`}>
+                    <Icon className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
+                    {isEn ? studio.shortEn : studio.shortVi}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">
+                  {isEn ? studio.titleEn : studio.titleVi}
+                </p>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {/* Empty Filter State */}
@@ -676,6 +785,8 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void }> = ({ onBack }
           {isEn ? 'Switch to Physics Lecture Library →' : 'Chuyển sang Thư viện Bài giảng Vật lí →'}
         </button>
       </div>
+        </>
+      )}
     </div>
   );
 };

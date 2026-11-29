@@ -33,6 +33,7 @@ import {
   RecordVideoButton,
   useCanvasRecorder
 } from '../common/SimProToolkit';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { useRemoteController } from '../../context/RemoteControllerContext';
@@ -1262,33 +1263,8 @@ export const CS3DVisualizer: React.FC<CS3DVisualizerProps> = ({ onBack, initialM
     return () => window.clearInterval(id);
   }, [isPlaying, mode, speedMult, steps.length]);
 
-  // Fullscreen ESC & native sync
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.documentElement.classList.toggle('pre-fullscreen-active', isFullscreen);
-    const onFsChange = () => {
-      if (!document.fullscreenElement && enteredNativeFsRef.current) {
-        enteredNativeFsRef.current = false;
-        setIsFullscreen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isFullscreen) {
-        enteredNativeFsRef.current = false;
-        setIsFullscreen(false);
-        try {
-          if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-        } catch {}
-      }
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.documentElement.classList.remove('pre-fullscreen-active');
-      document.removeEventListener('fullscreenchange', onFsChange);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [isFullscreen]);
+  // Zero-unmount fullscreen controller
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   // Three.js WebGL 3D Stage (10 Modes with Studio PBR & Soft Shadows)
   useEffect(() => {
@@ -2626,23 +2602,7 @@ export const CS3DVisualizer: React.FC<CS3DVisualizerProps> = ({ onBack, initialM
   const activeMeta = MODE_CATALOG.find((c) => c.id === mode) || MODE_CATALOG[0];
 
   const handleToggleFullscreen = () => {
-    if (!isFullscreen) {
-      setIsFullscreen(true);
-      try {
-        const req = stageRef.current?.requestFullscreen?.();
-        if (req && typeof req.then === 'function') {
-          req.then(() => {
-            enteredNativeFsRef.current = true;
-          }).catch(() => {});
-        }
-      } catch {}
-    } else {
-      enteredNativeFsRef.current = false;
-      setIsFullscreen(false);
-      try {
-        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-      } catch {}
-    }
+    setIsFullscreen((prev) => !prev);
   };
 
   return (
@@ -2650,7 +2610,7 @@ export const CS3DVisualizer: React.FC<CS3DVisualizerProps> = ({ onBack, initialM
       ref={stageRef}
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[140] w-screen h-screen overflow-y-auto bg-slate-950 p-3 sm:p-5 flex flex-col gap-3'
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] overflow-hidden bg-slate-950 p-3 sm:p-4 flex flex-col gap-3'
           : 'sci-frame rounded-xl bg-slate-950 text-slate-100 border border-emerald-500/35 overflow-hidden shadow-lg'
       }
     >
@@ -2725,11 +2685,11 @@ export const CS3DVisualizer: React.FC<CS3DVisualizerProps> = ({ onBack, initialM
       </div>
 
       {/* Main Split: 3D Stage + Controls & Code Trace */}
-      <div className={`p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 ${isFullscreen ? 'flex-1 min-h-0' : ''}`}>
-        <div className="lg:col-span-8 flex flex-col gap-3 min-h-0">
+      <div className={`p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 ${isFullscreen ? 'flex-1 min-h-0 overflow-hidden' : ''}`}>
+        <div className={`lg:col-span-8 flex flex-col gap-3 min-h-0 ${isFullscreen ? 'h-full' : ''}`}>
           <div
             className={`relative w-full rounded-lg overflow-hidden border border-emerald-500/30 bg-[#040915] ${
-              isFullscreen ? 'flex-1 min-h-[260px] sm:min-h-[380px]' : 'h-[280px] sm:h-[380px] lg:h-[430px]'
+              isFullscreen ? 'flex-1 min-h-0' : 'h-[280px] sm:h-[380px] lg:h-[430px]'
             }`}
           >
             <div ref={mountRef} className="absolute inset-0 w-full h-full touch-none" />
@@ -2941,7 +2901,7 @@ export const CS3DVisualizer: React.FC<CS3DVisualizerProps> = ({ onBack, initialM
         </div>
 
         {/* Right: Parameters & Live Code Trace */}
-        <div className="lg:col-span-4 space-y-3 text-xs">
+        <div className={`lg:col-span-4 space-y-3 text-xs ${isFullscreen ? 'overflow-y-auto min-h-0 pr-1' : ''}`}>
           {mode === 'sort_3d' && (
             <div className="p-3 rounded-lg bg-slate-900/90 border border-slate-800 space-y-2">
               <div className="font-bold text-emerald-300 flex items-center justify-between">

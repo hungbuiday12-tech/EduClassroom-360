@@ -148,14 +148,14 @@ export const LiveMeetShowcaseCard: React.FC<LiveMeetShowcaseCardProps> = ({
 
           <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
             {isEn
-              ? 'Study Together Live: Free Video/Screen Share & Pre Shared 3D Stage'
-              : 'Học nhóm trực tuyến WebRTC: Free chia sẻ màn hình · Synapse Pre chiếu 3D chung'}
+              ? 'Study Together Live: Video, Screen Share & Interactive Shared 3D Stage'
+              : 'Học nhóm trực tuyến WebRTC: Chia sẻ màn hình & Chiếu mô hình 3D tương tác'}
           </h2>
 
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {isEn
-              ? 'Create a 6-character room in one click. Free accounts enjoy WebRTC video/audio calls, screen sharing, and group chat; Synapse Pre unlocks collaborative multi-user 3D rotation, layer explode & .glb/.gltf/.obj uploads.'
-              : 'Tạo phòng học bằng mã 6 ký tự chỉ với 1 chạm: bản Miễn phí (Free) hỗ trợ gọi Video/Thoại WebRTC, chia sẻ màn hình bài giảng và chat nhóm; nâng cấp Synapse Pre mở khóa sân khấu mô hình 3D tương tác đồng bộ nhiều người & tải lên file .glb/.gltf/.obj.'}
+              ? 'Create a 6-character room in one click for WebRTC video/audio calls, screen sharing, group chat, multi-user collaborative 3D model inspection, and .glb/.gltf/.obj uploads.'
+              : 'Tạo phòng học bằng mã 6 ký tự chỉ với 1 chạm để gọi Video/Thoại WebRTC, chia sẻ màn hình, chat nhóm và cùng xoay, tách lớp, tải lên mô hình 3D (.glb/.gltf/.obj) đồng bộ nhiều người.'}
           </p>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -175,7 +175,7 @@ export const LiveMeetShowcaseCard: React.FC<LiveMeetShowcaseCardProps> = ({
               <Box className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <div>
                 <div className="text-xs font-bold text-slate-900 dark:text-white">
-                  {isEn ? 'Pre · Multi-User Shared 3D Stage' : 'Bản Pre · Chiếu Mô Hình 3D Nhiều Người'}
+                  {isEn ? 'Multi-User Shared 3D Stage' : 'Chiếu Mô Hình 3D Nhiều Người'}
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {isEn ? 'Sync rotate, zoom, wireframe, explode & click-to-inspect.' : 'Cùng xoay, tách lớp, soi chi tiết mô hình 3D theo thời gian thực.'}
@@ -187,10 +187,10 @@ export const LiveMeetShowcaseCard: React.FC<LiveMeetShowcaseCardProps> = ({
               <Upload className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <div>
                 <div className="text-xs font-bold text-slate-900 dark:text-white">
-                  {isEn ? 'Pre · Upload .glb/.obj & 3D Library' : 'Bản Pre · Up file .glb/.obj & Kho 3D'}
+                  {isEn ? 'Upload .glb/.obj & 3D Library' : 'Up file .glb/.obj & Kho 3D'}
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {isEn ? 'Upload your own 3D files or pick models from Spatial 3D.' : 'Tải mô hình 3D riêng lên phòng học hoặc lấy từ Học tương tác.'}
+                  {isEn ? 'Upload your own 3D files or pick models from the 3D Lab.' : 'Tải mô hình 3D riêng lên phòng học hoặc lấy từ Lab 3D.'}
                 </div>
               </div>
             </div>

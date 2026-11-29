@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface TechTeardown3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -933,10 +934,13 @@ export const TechTeardown3DLab: React.FC<TechTeardown3DLabProps> = ({ onEarnXP }
   const [drawerCollapsed, setDrawerCollapsed] = useState<boolean>(false);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [soundOn, setSoundOn] = useState<boolean>(true);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [repairFeedback, setRepairFeedback] = useState<{
     ok: boolean;
     text: string;
   } | null>(null);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const device = useMemo(
     () => DEVICES.find((d) => d.id === deviceId) || DEVICES[0],
@@ -1901,7 +1905,13 @@ export const TechTeardown3DLab: React.FC<TechTeardown3DLabProps> = ({ onEarnXP }
   const displayValue = vomMode === 'V' ? pinReading.V : vomMode === 'R' ? pinReading.R : pinReading.A;
 
   return (
-    <div className="relative w-full lg:h-[720px] rounded overflow-hidden border border-amber-500/45 bg-[#060b16] text-white shadow-2xl select-none flex flex-col lg:block">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#060b16] text-white select-none overflow-hidden flex flex-col lg:block'
+          : 'relative w-full lg:h-[720px] rounded overflow-hidden border border-amber-500/45 bg-[#060b16] text-white shadow-2xl select-none flex flex-col lg:block'
+      }
+    >
       {/* Top-Left Device Switcher & Active Case Status (Stacked on < lg, floating on lg+) */}
       <div className="relative z-20 p-2.5 sm:p-3 lg:pointer-events-none lg:absolute lg:top-3 lg:left-3 flex flex-col gap-2 max-w-full lg:max-w-[min(560px,calc(100vw-24px))] bg-[#060b16]/95 lg:bg-transparent border-b border-amber-500/20 lg:border-b-0 shrink-0">
         <div className="pointer-events-auto rounded bg-[#050b1d]/94 border border-amber-500/40 px-3 py-2.5 space-y-2 shadow-xl">
@@ -1930,6 +1940,12 @@ export const TechTeardown3DLab: React.FC<TechTeardown3DLabProps> = ({ onEarnXP }
               >
                 {soundOn ? <Volume2 className="w-3.5 h-3.5 text-amber-300" /> : <VolumeX className="w-3.5 h-3.5" />}
               </button>
+              <SimFullscreenButton
+                isFullscreen={isFullscreen}
+                onToggle={() => setIsFullscreen((v) => !v)}
+                isEn={isEn}
+                compact
+              />
             </div>
           </div>
 
@@ -1991,7 +2007,13 @@ export const TechTeardown3DLab: React.FC<TechTeardown3DLabProps> = ({ onEarnXP }
       </div>
 
       {/* Isolated 3D WebGL Workbench Viewport */}
-      <div className="relative w-full h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full">
+      <div
+        className={
+          isFullscreen
+            ? 'relative w-full flex-1 min-h-0 lg:absolute lg:inset-0 lg:h-full'
+            : 'relative w-full h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'
+        }
+      >
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
       </div>
 

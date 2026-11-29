@@ -66,7 +66,7 @@ import {
 import { SubjectType } from '../../types';
 import { FormattedText } from '../common/MathRenderer';
 import { RemoteControllerModal } from '../common/RemoteControllerModal';
-import { ViewportPortal } from '../common/ViewportPortal';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAudio } from '../../context/AudioContext';
 import { useAuth } from '../../context/AuthContext';
@@ -5911,62 +5911,20 @@ export const SpatialGesture3DLab: React.FC<SpatialGesture3DLabProps> = ({
     }
   }, [bgSound, isBgPlaying, isEn, setBgSound, showToast, toggleBgPlaying]);
 
-  useEffect(() => {
-    const onFsChange = () => {
-      const el = stageContainerRef.current;
-      const isNative = Boolean(el && document.fullscreenElement === el);
-      setNativeFullscreenActive(isNative);
-      if (isNative) {
-        setIsFullscreen(true);
-        setFallbackPortalFullscreen(false);
-      } else if (!fallbackPortalFullscreen) {
-        setIsFullscreen(false);
-      }
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, [fallbackPortalFullscreen]);
-
-  useEffect(() => {
-    if (!fallbackPortalFullscreen) return;
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setFallbackPortalFullscreen(false);
-        setIsFullscreen(false);
-      }
-    };
-    window.addEventListener('keydown', onEsc);
-    return () => window.removeEventListener('keydown', onEsc);
-  }, [fallbackPortalFullscreen]);
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.documentElement.classList.toggle(
-      'spatial-fullscreen-active',
-      isFullscreen || fallbackPortalFullscreen
-    );
-    return () => {
-      document.documentElement.classList.remove('spatial-fullscreen-active');
-    };
-  }, [isFullscreen, fallbackPortalFullscreen]);
+  useSimFullscreen(isFullscreen || fallbackPortalFullscreen, () => {
+    setFallbackPortalFullscreen(false);
+    setNativeFullscreenActive(false);
+    setIsFullscreen(false);
+  });
 
   const handleToggleFullscreen = useCallback(() => {
-    if (!isFullscreen) {
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.().catch(() => {});
-      }
+    setIsFullscreen((prev) => {
+      const next = !prev;
+      setFallbackPortalFullscreen(next);
       setNativeFullscreenActive(false);
-      setFallbackPortalFullscreen(true);
-      setIsFullscreen(true);
-    } else {
-      setIsFullscreen(false);
-      setFallbackPortalFullscreen(false);
-      setNativeFullscreenActive(false);
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    }
-  }, [isFullscreen]);
+      return next;
+    });
+  }, []);
 
   const handleApplyQuickPreset = useCallback(
     (preset: QuickObsPresetId) => {
@@ -6605,19 +6563,16 @@ export const SpatialGesture3DLab: React.FC<SpatialGesture3DLabProps> = ({
         </>
       )}
 
-      <ViewportPortal active={fallbackPortalFullscreen}>
-        <div
-          ref={stageContainerRef}
-          className={`relative w-full overflow-hidden rounded-xl border border-cyan-500/30 bg-[#020710] text-slate-100 shadow-2xl select-none ${
-            entryView === 'hub'
-              ? 'hidden'
-              : fallbackPortalFullscreen
-              ? 'fixed inset-0 z-[200] h-[100dvh] w-screen rounded-none border-0'
-              : isFullscreen
-              ? 'h-[100dvh] w-full rounded-none border-0'
-              : 'h-[calc(100dvh-76px)] min-h-[540px] sm:min-h-[620px]'
-          }`}
-        >
+      <div
+        ref={stageContainerRef}
+        className={`relative w-full overflow-hidden rounded-xl border border-cyan-500/30 bg-[#020710] text-slate-100 shadow-2xl select-none ${
+          entryView === 'hub'
+            ? 'hidden'
+            : fallbackPortalFullscreen || isFullscreen
+            ? 'fixed inset-0 z-[220] h-[100dvh] w-screen rounded-none border-0'
+            : 'h-[calc(100dvh-76px)] min-h-[540px] sm:min-h-[620px]'
+        }`}
+      >
         {/* Persistent offscreen webcam capture element so 10-finger & head/eye tracking stay alive in any HUD layout */}
         <video
           ref={videoRef}
@@ -8777,9 +8732,8 @@ export const SpatialGesture3DLab: React.FC<SpatialGesture3DLabProps> = ({
         </div>
       )}
         {entryView === 'studio' && studioModals}
-        {(nativeFullscreenActive || fallbackPortalFullscreen) && <RemoteControllerModal />}
-        </div>
-      </ViewportPortal>
+        {(nativeFullscreenActive || fallbackPortalFullscreen || isFullscreen) && <RemoteControllerModal />}
+      </div>
     </>
   );
 };

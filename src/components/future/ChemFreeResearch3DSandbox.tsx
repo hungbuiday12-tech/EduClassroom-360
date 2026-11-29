@@ -34,6 +34,7 @@ import {
   updateBillboardLabels,
 } from '../../lib/three3DEnhancements';
 import { captureCanvasPng, MiniTelemetryChart } from '../common/SimProToolkit';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 
 type VesselType =
   | 'beaker'
@@ -527,7 +528,10 @@ export const ChemFreeResearch3DSandbox: React.FC<{
   const [sliceOffset, setSliceOffset] = useState(0.5);
   const [showTelemetry, setShowTelemetry] = useState(true);
   const [hasBookmark, setHasBookmark] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [phHistory, setPhHistory] = useState<number[]>([6.6]);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
   const [notebookLog, setNotebookLog] = useState<
     { time: string; action: string; summary: string }[]
   >([
@@ -1122,9 +1126,15 @@ export const ChemFreeResearch3DSandbox: React.FC<{
   );
 
   return (
-    <div className="space-y-4">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-slate-950 p-3 flex flex-col gap-3 overflow-hidden'
+          : 'space-y-4'
+      }
+    >
       {/* Header Bar */}
-      <div className="rounded-2xl border border-emerald-500/35 bg-slate-950/95 p-4 text-white flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-emerald-500/35 bg-slate-950/95 p-3 sm:p-4 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
             <FlaskConical className="w-5 h-5 text-emerald-300" />
@@ -1176,9 +1186,21 @@ export const ChemFreeResearch3DSandbox: React.FC<{
       </div>
 
       {/* Main Split: 3D Lab Bench + Researcher Reagent Rack */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+      <div
+        className={
+          isFullscreen
+            ? 'grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-0 overflow-hidden'
+            : 'grid grid-cols-1 xl:grid-cols-12 gap-4 items-start'
+        }
+      >
         {/* Left/Center 3D Viewport + Vessel & Instrument Controls */}
-        <div className="xl:col-span-8 rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col">
+        <div
+          className={
+            isFullscreen
+              ? 'xl:col-span-8 h-full min-h-0 rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col'
+              : 'xl:col-span-8 rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden flex flex-col'
+          }
+        >
           {/* Vessel Selector Row */}
           <div className="p-2.5 border-b border-slate-800 bg-slate-900/90 flex flex-wrap items-center gap-1.5">
             {VESSELS.map((vs) => (
@@ -1228,6 +1250,8 @@ export const ChemFreeResearch3DSandbox: React.FC<{
             }}
             onCameraPreset={setCameraPreset}
             onResetCamera={() => setCameraPreset('iso')}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={() => setIsFullscreen((v) => !v)}
           />
 
           {/* 3D Canvas with Drag & Drop Reagent Target + Safety Alert Overlay */}
@@ -1244,7 +1268,7 @@ export const ChemFreeResearch3DSandbox: React.FC<{
               const reagent = REAGENTS.find((r) => r.id === rid);
               if (reagent) handleAddReagent(reagent);
             }}
-            className={`relative w-full h-[520px] sm:h-[580px] bg-[#060d1a] transition-all ${
+            className={`relative w-full ${isFullscreen ? 'flex-1 min-h-0' : 'h-[520px] sm:h-[580px]'} bg-[#060d1a] transition-all ${
               isDragOverBench ? 'ring-4 ring-inset ring-emerald-400/80' : ''
             }`}
           >

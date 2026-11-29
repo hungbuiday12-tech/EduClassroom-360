@@ -51,7 +51,7 @@ import {
 } from './engine/bioCameraFocus';
 import { normalizeAnatomyText } from './engine/humanAnatomyAtlasData';
 import { captureCanvasPng } from '../common/SimProToolkit';
-import { ViewportPortal } from '../common/ViewportPortal';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import { applySphericalOrbitDelta } from '../../lib/remoteControlBus';
 import { AnatomyAssetManagerModal } from './AnatomyAssetManagerModal';
 import {
@@ -214,14 +214,7 @@ export const HumanAnatomyAtlasStudio: React.FC<HumanAnatomyAtlasStudioProps> = (
     return () => ac.abort();
   }, []);
 
-  useEffect(() => {
-    if (!isFullscreen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullscreen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isFullscreen]);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   // Helper to focus camera precisely on any AtlasStructureRecord's exact Box3
   const focusRecord = (rec: AtlasStructureRecord) => {
@@ -1533,7 +1526,7 @@ export const HumanAnatomyAtlasStudio: React.FC<HumanAnatomyAtlasStudioProps> = (
       {/* Main 3-Column Atlas Workspace */}
       <div
         className={`flex flex-col lg:flex-row min-h-0 overflow-hidden ${
-          isFullscreen ? 'flex-1 min-h-[480px]' : heightClass
+          isFullscreen ? 'flex-1 min-h-0' : heightClass
         }`}
       >
         <div
@@ -1802,33 +1795,15 @@ export const HumanAnatomyAtlasStudio: React.FC<HumanAnatomyAtlasStudioProps> = (
     </div>
   );
 
-  if (embedded) {
-    return (
-      <ViewportPortal active={isFullscreen}>
-        <div
-          className={
-            isFullscreen
-              ? 'fixed inset-0 z-[100] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col'
-              : 'w-full'
-          }
-        >
-          {stageContent}
-        </div>
-      </ViewportPortal>
-    );
-  }
-
   return (
-    <ViewportPortal active={isFullscreen}>
-      <div
-        className={
-          isFullscreen
-            ? 'fixed inset-0 z-[100] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col'
-            : 'w-full'
-        }
-      >
-        {stageContent}
-      </div>
-    </ViewportPortal>
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] h-[100dvh] w-screen bg-slate-950 p-2 sm:p-3 flex flex-col overflow-hidden'
+          : 'w-full'
+      }
+    >
+      {stageContent}
+    </div>
   );
 };

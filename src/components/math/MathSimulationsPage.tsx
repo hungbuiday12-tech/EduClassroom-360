@@ -13,12 +13,14 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useNavigation } from '../../context/NavigationContext';
+import { SubjectProLabsPanel } from '../future/SubjectProLabsPanel';
 
 interface MathSimulationsPageProps {
   onBack?: () => void;
+  onEarnXP?: (xp: number) => void;
 }
 
-export const MathSimulationsPage: React.FC<MathSimulationsPageProps> = ({ onBack }) => {
+export const MathSimulationsPage: React.FC<MathSimulationsPageProps> = ({ onBack, onEarnXP }) => {
   const { language } = useLanguage();
   const isEn = language === 'en';
   const {
@@ -31,12 +33,12 @@ export const MathSimulationsPage: React.FC<MathSimulationsPageProps> = ({ onBack
     mathGeoPreset
   } = useNavigation();
 
-  const activeTab: 'grapher' | 'geometry' | 'math3d' =
-    location.mathTab === 'geometry' || location.mathTab === 'math3d'
+  const activeTab: 'grapher' | 'geometry' | 'math3d' | 'labs4d' =
+    location.mathTab === 'geometry' || location.mathTab === 'math3d' || location.mathTab === 'labs4d'
       ? location.mathTab
       : 'grapher';
 
-  const setActiveTab = (tab: 'grapher' | 'geometry' | 'math3d') => {
+  const setActiveTab = (tab: 'grapher' | 'geometry' | 'math3d' | 'labs4d') => {
     navigate({ subject: 'math_sims', mathTab: tab });
   };
 
@@ -139,6 +141,21 @@ export const MathSimulationsPage: React.FC<MathSimulationsPageProps> = ({ onBack
               </span>
               <span>{isEn ? '3D Oxyz & Hologram' : 'Mô phỏng 3D · Oxyz'}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('labs4d')}
+              className={`group sim-btn-math sim-btn-hero min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-[3px] border whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'labs4d'
+                  ? 'sim-btn-active bg-violet-600 border-violet-300/70 text-white shadow-sm'
+                  : 'border-transparent text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700'
+              }`}
+            >
+              {activeTab === 'labs4d' && <span className="sim-led-square text-violet-200" />}
+              <span className="icon-anim-3d-cube">
+                <Compass className="w-4 h-4 shrink-0" />
+              </span>
+              <span>{isEn ? '3D/4D Labs & Sandbox (5)' : 'Lab 3D/4D & Sandbox (5)'}</span>
+            </button>
           </div>
         </div>
       </section>
@@ -150,6 +167,14 @@ export const MathSimulationsPage: React.FC<MathSimulationsPageProps> = ({ onBack
       {activeTab === 'geometry' && <GeometryStudio initialPreset={mathGeoPreset} onBack={goBack} />}
       {activeTab === 'math3d' && (
         <Math3DView initialMode={math3DMode} onBack={goBack} />
+      )}
+      {activeTab === 'labs4d' && (
+        <SubjectProLabsPanel
+          subjectZone="math"
+          onEarnXP={onEarnXP}
+          titleVi="Phòng Lab 3D/4D, WebAR & Sandbox Toán Học"
+          titleEn="Math 3D/4D, WebAR Labs & Sandboxes"
+        />
       )}
     </div>
   );

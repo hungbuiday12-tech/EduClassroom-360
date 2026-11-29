@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface JetPropulsion3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -176,23 +177,8 @@ export const JetPropulsion3DLab: React.FC<JetPropulsion3DLabProps> = ({ onEarnXP
     }
   }, [throttle, afterburner, muted]);
 
-  const toggleFullscreen = () => {
-    const el = rootRef.current;
-    if (!el) return;
-    if (!document.fullscreenElement) {
-      el.requestFullscreen?.().catch(() => setIsFullscreen((f) => !f));
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen?.().catch(() => setIsFullscreen(false));
-      setIsFullscreen(false);
-    }
-  };
-
-  useEffect(() => {
-    const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', onFs);
-    return () => document.removeEventListener('fullscreenchange', onFs);
-  }, []);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
+  const toggleFullscreen = () => setIsFullscreen((f) => !f);
 
   useEffect(() => {
     return () => {
@@ -707,7 +693,7 @@ export const JetPropulsion3DLab: React.FC<JetPropulsion3DLabProps> = ({ onEarnXP
     <div
       ref={rootRef}
       className={`flex flex-col lg:block lg:relative w-full rounded-xl overflow-hidden border border-amber-500/35 bg-[#060c1a] shadow-2xl select-none ${
-        isFullscreen ? 'fixed inset-0 z-[140] h-[100dvh] rounded-none border-0 overflow-y-auto lg:overflow-hidden' : 'lg:h-[700px]'
+        isFullscreen ? 'fixed inset-0 z-[220] w-screen h-[100dvh] rounded-none border-0 overflow-hidden' : 'lg:h-[700px]'
       }`}
     >
       {/* Top-Left Live Thermodynamic Telemetry + Brayton P-V Diagram */}
@@ -754,7 +740,7 @@ export const JetPropulsion3DLab: React.FC<JetPropulsion3DLabProps> = ({ onEarnXP
       </div>
 
       {/* Unobstructed 3D Viewport */}
-      <div className={`relative w-full ${isFullscreen ? 'flex-1 min-h-[260px] lg:absolute lg:inset-0 lg:h-full' : 'h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'}`}>
+      <div className={`relative w-full ${isFullscreen ? 'flex-1 min-h-0 lg:absolute lg:inset-0 lg:h-full' : 'h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'}`}>
         <div ref={mountRef} className="w-full h-full" />
         {contextLost && (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/90 text-amber-300 text-sm font-mono">

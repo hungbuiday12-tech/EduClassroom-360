@@ -210,19 +210,19 @@ const GUIDE_SCENES: GuideSceneDef[] = [
     stepsVi: [
       'Học đầy đủ bài giảng Hóa học GDPT 2006, 2018 và Chuyên HSG (Lớp 9–12).',
       'Thực hành 8+ mô phỏng chuẩn độ, tốc độ phản ứng, điện phân và cân bằng Le Chatelier kèm dữ liệu đo CSV.',
-      'Chuyển sang khu Synapse Pre Hóa học để soi mặt cắt bề mặt thế năng Ea và Orbital lai hóa sp–sp³d².'
+      'Chuyển sang tab Mô phỏng 3D Hóa học để soi mặt cắt bề mặt thế năng Ea và Orbital lai hóa sp–sp³d².'
     ],
     stepsEn: [
       'Study complete Chemistry tracks across GDPT 2006, 2018, and Olympiad tiers (Grades 9–12).',
       'Experiment with live titration, reaction rate, electrolysis, and equilibrium sandboxes.',
-      'Inspect 3D Potential Energy Surfaces (Ea) and VSEPR/hybrid orbital lobes inside Synapse Pre.'
+      'Inspect 3D Potential Energy Surfaces (Ea) and VSEPR/hybrid orbital lobes right inside the Chemistry 3D tab.'
     ],
     blueprintTitleVi: 'Phòng Lab & Sandbox Hóa học',
     blueprintTitleEn: 'Chemistry Lab & Sandbox Spec',
     blueprintSpecs: [
       { labelVi: 'Bài giảng & Đề thi', labelEn: 'Lessons & Exams', value: '2006 · 2018 · 350 Đề' },
       { labelVi: 'Mô phỏng 2D / 3D', labelEn: '2D & 3D Models', value: 'Chuẩn độ · VSEPR · Điện phân' },
-      { labelVi: 'Khu vực riêng', labelEn: 'Dedicated Zone', value: 'Sandbox Hóa + 2 Lab Pre 3D' },
+      { labelVi: 'Khu vực riêng', labelEn: 'Dedicated Zone', value: 'Sandbox Hóa + 4 Lab 3D' },
     ],
     blueprintNotesVi: [
       'Phòng thí nghiệm Hóa học có khu Sandbox và mô phỏng tách riêng hoàn toàn.',
@@ -253,19 +253,19 @@ const GUIDE_SCENES: GuideSceneDef[] = [
     stepsVi: [
       'Học đầy đủ Sinh học tế bào, Sinh lý học, Di truyền & Tiến hóa theo GDPT 2006, 2018 và Chuyên.',
       'Khám phá mô phỏng 2D/3D nhân đôi ADN, chuỗi truyền electron ATP, phân bào nguyên phân/giảm phân và lai Mendel.',
-      'Mở Synapse Pre Sinh học để tách lớp 6 bào quan tế bào nhân thực và mô phỏng 4 bước cắt chỉnh gen CRISPR-Cas9.'
+      'Mở tab Mô phỏng 3D Sinh học để tách lớp 6 bào quan tế bào nhân thực và mô phỏng 4 bước cắt chỉnh gen CRISPR-Cas9.'
     ],
     stepsEn: [
       'Master Cell Biology, Physiology, Genetics, and Ecology across GDPT 2006, 2018, and Olympiad tracks.',
       'Manipulate 2D/3D DNA replication, ATP synthase, mitosis/meiosis phases, and Hardy-Weinberg populations.',
-      'Dissect the 3D Eukaryotic Cell cutaway and step through 4-stage CRISPR-Cas9 editing in Synapse Pre.'
+      'Dissect the 3D Eukaryotic Cell cutaway and step through 4-stage CRISPR-Cas9 editing inside Biology 3D Labs.'
     ],
     blueprintTitleVi: 'Phòng Lab & Sandbox Sinh học',
     blueprintTitleEn: 'Biology Lab & Sandbox Spec',
     blueprintSpecs: [
       { labelVi: 'Bài giảng & Đề thi', labelEn: 'Lessons & Exams', value: '2006 · 2018 · 350 Đề' },
       { labelVi: 'Mô phỏng 2D / 3D', labelEn: '2D & 3D Models', value: 'Tế bào · ADN · Mendel · Sinh thái' },
-      { labelVi: 'Khu vực riêng', labelEn: 'Dedicated Zone', value: 'Sandbox Sinh + 2 Lab Pre 3D' },
+      { labelVi: 'Khu vực riêng', labelEn: 'Dedicated Zone', value: 'Sandbox Sinh + 4 Lab 3D' },
     ],
     blueprintNotesVi: [
       'Khu vực Sinh học tách riêng bài giảng, Sandbox di truyền và kính hiển vi 3D.',
@@ -367,30 +367,30 @@ const GUIDE_SCENES: GuideSceneDef[] = [
   {
     id: 'pre_cad',
     chapterNumber: '08',
-    shortTitleVi: 'Synapse Pre & 3D',
-    shortTitleEn: 'Synapse Pre & 3D',
-    titleVi: `Synapse Pre: ${PRE_STUDIOS.length} Phòng Lab & Sandbox 5 Môn, 30 Đại Công Trình`,
-    titleEn: `Synapse Pre: ${PRE_STUDIOS.length} Subject Labs & Sandboxes, 30 Megastructures`,
+    shortTitleVi: '30 Đại Công Trình & Lab 3D',
+    shortTitleEn: '30 Megastructures & 3D',
+    titleVi: `Hệ thống ${PRE_STUDIOS.length} Phòng Lab & Sandbox 5 Môn, 30 Đại Công Trình`,
+    titleEn: `Integrated ${PRE_STUDIOS.length} Subject Labs & Sandboxes, 30 Megastructures`,
     subtitleVi:
-      'Kéo thanh "Tách lớp CAD" và bật "Mặt cắt tiết diện" ngay bên cạnh để xem cách hệ thống Synapse Pre mổ xẻ kết cấu 3D thời gian thực.',
+      'Kéo thanh "Tách lớp CAD" và bật "Mặt cắt tiết diện" ngay bên cạnh để xem cách phòng Lab Vật lí 3D mổ xẻ kết cấu thời gian thực.',
     subtitleEn:
-      'Scrub the CAD Explode slider and toggle Cross-Section Cutaway to preview how Synapse Pre dissects 3D megastructures in real time.',
+      'Scrub the CAD Explode slider and toggle Cross-Section Cutaway to preview real-time 3D megastructure dissection inside Physics 3D Labs.',
     kind: 'pre_cad',
-    targetSubject: 'synapse_v2',
-    actionLabelVi: 'Khám phá Synapse Pre',
-    actionLabelEn: 'Explore Synapse Pre',
+    targetSubject: 'physics_sims',
+    actionLabelVi: 'Khám phá 30 Đại Công Trình',
+    actionLabelEn: 'Explore 30 Megastructures',
     stepsVi: [
-      `Khám phá ${PRE_STUDIOS.length} phòng Lab & Sandbox Pre phân khu theo 5 môn: Vật lí, Hóa học (Bảng Tuần Hoàn Tương Lai 118, Thí Nghiệm Hóa 3D Tự Do, Lò Phản Ứng Ea & VSEPR), Sinh học (Giải Phẫu Cơ Thể Người & Động Vật 3D, Tế Bào & CRISPR), Toán và Tin học.`,
+      `Khám phá ${PRE_STUDIOS.length} phòng Lab & Sandbox tích hợp trực tiếp trong 5 môn: Vật lí, Hóa học (Bảng Tuần Hoàn 118, Thí Nghiệm Hóa 3D Tự Do, Lò Phản Ứng Ea & VSEPR), Sinh học (Giải Phẫu Cơ Thể Người & Động Vật 3D, Tế Bào & CRISPR), Toán và Tin học.`,
       'Trong 30 Đại Công Trình: dùng Thước đo 3D, Mặt cắt X/Y/Z, Outliner từng khối, Chế độ Nhiệt/Ứng suất/Từ thông, Auto-Tour và xuất Hồ sơ .md.',
       'Quét mã QR để biến điện thoại thành tay cầm xoay 3D hoặc tham gia phòng Syn Meet cùng bạn học.',
     ],
     stepsEn: [
-      `Launch ${PRE_STUDIOS.length} Pre Labs & Sandboxes by subject zone: Physics, Chemistry (Future Periodic 118, Free 3D Chem Lab, Ea Surface & Orbitals), Biology (3D Human & Animal Anatomy, Cell & CRISPR), Math, and CS.`,
+      `Launch ${PRE_STUDIOS.length} integrated 3D/4D Labs & Sandboxes inside each subject: Physics, Chemistry (Periodic 118, Free 3D Chem Lab, Ea Surface & Orbitals), Biology (3D Human & Animal Anatomy, Cell & CRISPR), Math, and CS.`,
       'Inside 30 Megastructures: use 3D Ruler, X/Y/Z Cutaways, Sub-Assembly Outliner, Thermal/Stress/Flux shaders, Camera Tour, and .md Engineering Dossier export.',
       'Scan QR to turn your phone into a 3D controller or collaborate live inside Syn Meet.',
     ],
-    blueprintTitleVi: 'Bộ công cụ Kỹ thuật Synapse Pre',
-    blueprintTitleEn: 'Synapse Pre Engineering Suite',
+    blueprintTitleVi: 'Bộ công cụ Kỹ thuật 3D STEM',
+    blueprintTitleEn: '3D STEM Engineering Suite',
     blueprintSpecs: [
       { labelVi: 'Đại công trình 3D', labelEn: 'Megastructures', value: '30 Công trình WebGL' },
       { labelVi: 'Công cụ đo CAD', labelEn: 'CAD Inspection', value: 'Thước 3D · Cắt X/Y/Z' },
@@ -1969,11 +1969,11 @@ export const GuideTourPage: React.FC<GuideTourPageProps> = ({
             {
               num: '04',
               icon: Box,
-              titleVi: `Synapse Pre: ${PRE_STUDIOS.length} Lab & 30 Công Trình`,
-              titleEn: `Synapse Pre: ${PRE_STUDIOS.length} Labs & 30 Builds`,
-              descVi: `30 Đại Công Trình 3D kèm thước đo 3D, mặt cắt X/Y/Z, chế độ Nhiệt/Ứng suất và ${PRE_STUDIOS.length} Lab & Sandbox Pre phân khu theo 5 môn.`,
-              descEn: `30 WebGL megastructures with 3D ruler, X/Y/Z cutaways, thermal/stress modes, and ${PRE_STUDIOS.length} subject-zoned Pre labs & sandboxes.`,
-              subject: 'synapse_v2' as SubjectType,
+              titleVi: `${PRE_STUDIOS.length} Lab 3D/4D & 30 Công Trình`,
+              titleEn: `${PRE_STUDIOS.length} 3D/4D Labs & 30 Builds`,
+              descVi: `30 Đại Công Trình 3D kèm thước đo 3D, mặt cắt X/Y/Z, chế độ Nhiệt/Ứng suất và ${PRE_STUDIOS.length} Lab & Sandbox tích hợp thẳng vào 5 môn học.`,
+              descEn: `30 WebGL megastructures with 3D ruler, X/Y/Z cutaways, thermal/stress modes, and ${PRE_STUDIOS.length} subject-integrated labs & sandboxes.`,
+              subject: 'physics_sims' as SubjectType,
             },
           ].map((card, idx) => {
             const Icon = card.icon;

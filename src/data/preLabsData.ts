@@ -150,7 +150,7 @@ export const PRE_SIDEBAR_GROUPS: {
   {
     id: 'labs',
     labelVi: 'Phòng Lab',
-    labelEn: 'Pre Labs',
+    labelEn: '3D Labs',
     idleClass:
       'bg-cyan-50/85 dark:bg-slate-900/85 border border-cyan-300/80 dark:border-cyan-500/35 text-slate-900 dark:text-cyan-100 hover:border-cyan-400',
     activeClass:

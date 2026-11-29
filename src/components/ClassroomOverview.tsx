@@ -1,8 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { LiveMeetShowcaseCard } from './meet/LiveMeetShowcaseCard';
-import { SynapsePremiumGateModal } from './premium/SynapsePremiumGateModal';
-import { SynapsePremiumHome } from './premium/SynapsePremiumHome';
-import { usePremium } from '../context/PremiumContext';
 import { AITutorMode, SubjectType } from '../types';
 import {
   Compass,
@@ -40,7 +37,6 @@ import {
   ClipboardCheck,
   Images,
   Cpu,
-  Crown,
   Wand2,
   Camera,
   Grid3X3,
@@ -50,9 +46,6 @@ import {
   PenTool,
   LineChart,
   Binary,
-  CalendarCheck,
-  CalendarClock,
-  RefreshCw,
   HelpCircle,
   Users,
   FlaskConical,
@@ -296,24 +289,6 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
   onOpenVoiceOS
 }) => {
   const { user, openAuthModal } = useAuth();
-  const {
-    hasPremiumAccess,
-    isAdmin,
-    mySubscription,
-    pendingRequestsCount,
-    dailyQuotaRemaining,
-    dailyQuotaLimit,
-  } = usePremium();
-  const formatPreDate = (iso?: string) => {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString(language === 'en' ? 'en-GB' : 'vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-  };
   const { t, language } = useLanguage();
   const {
     reviewScrollTick,
@@ -327,7 +302,6 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
   const [selectedGradeTrack, setSelectedGradeTrack] = useState<'khong_chuyen' | 'gdpt_2006'>('khong_chuyen');
   const [growthTick, setGrowthTick] = useState(0);
   const [downloadingDocx, setDownloadingDocx] = useState(false);
-  const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [showProStudioDrawer, setShowProStudioDrawer] = useState(false);
 
   useEffect(() => {
@@ -553,7 +527,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
     {
       subj: 'math' as const,
       shortcut: isEn ? 'Left Ctrl+D' : 'Ctrl(trái)+D',
-      title: 'Syn Math',
+      title: isEn ? 'Syn AI Pro · Math' : 'Syn AI Pro · Toán',
       sub: isEn
         ? 'Algebra · Calculus · Plane & Oxyz 3D Geometry'
         : 'Đại số · Giải tích · Hình học & Oxyz 3D',
@@ -566,7 +540,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
     {
       subj: 'physics' as const,
       shortcut: isEn ? 'Left Ctrl+F' : 'Ctrl(trái)+F',
-      title: 'Syn Physics',
+      title: isEn ? 'Syn AI Pro · Physics' : 'Syn AI Pro · Vật lí',
       sub: isEn
         ? 'Mechanics · Thermodynamics · RLC · Waves & Nuclear'
         : 'Cơ · Nhiệt · Điện RLC · Sóng & Hạt nhân',
@@ -579,7 +553,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
     {
       subj: 'chemistry' as const,
       shortcut: isEn ? 'Left Ctrl+H' : 'Ctrl(trái)+H',
-      title: 'Syn Chem',
+      title: isEn ? 'Syn AI Pro · Chem' : 'Syn AI Pro · Hóa học',
       sub: isEn
         ? 'Redox · Equilibrium · Titration · Electrochem · Organic'
         : 'Oxi hóa khử · Cân bằng · Chuẩn độ · Điện hóa · Hữu cơ',
@@ -592,7 +566,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
     {
       subj: 'biology' as const,
       shortcut: isEn ? 'Left Ctrl+B' : 'Ctrl(trái)+B',
-      title: 'Syn Bio',
+      title: isEn ? 'Syn AI Pro · Bio' : 'Syn AI Pro · Sinh học',
       sub: isEn
         ? 'Cell Atlas · DNA/CRISPR · Genetics · Physiology & Ecology'
         : 'Tế bào · ADN/CRISPR · Di truyền · Sinh lí & Sinh thái',
@@ -605,7 +579,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
     {
       subj: 'cs' as const,
       shortcut: isEn ? 'Left Ctrl+G' : 'Ctrl(trái)+G',
-      title: 'Syn Code',
+      title: isEn ? 'Syn AI Pro · Code' : 'Syn AI Pro · Tin học',
       sub: isEn
         ? 'Competitive Algorithms · C++20 · Python 3 · Debug'
         : 'Thuật toán CP · C++20 · Python 3 · Debug',
@@ -650,98 +624,15 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
   return (
     <div className="space-y-10">
       <ScrollProgressBar />
-      {/* SYNAPSE PREMIUM HOLOGRAPHIC PRO SHOWCASE (Trang chính Pre nâng cấp vượt bật) */}
-      {hasPremiumAccess && (
-        <section className="relative overflow-hidden rounded-3xl border border-amber-400/60 bg-slate-950/95 p-5 sm:p-7 text-white shadow-[0_0_70px_rgba(245,158,11,0.22)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-30"
-            style={{
-              background:
-                'radial-gradient(circle at 12% 20%, rgba(251,191,36,0.45), transparent 45%), radial-gradient(circle at 88% 80%, rgba(34,211,238,0.4), transparent 48%), linear-gradient(to right, rgba(251,191,36,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.12) 1px, transparent 1px)',
-              backgroundSize: '100% 100%, 100% 100%, 36px 36px, 36px 36px',
-            }}
-          />
-
-          <div className="relative z-10 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/70 bg-gradient-to-r from-amber-500/25 to-orange-500/25 px-3 py-1 text-xs font-extrabold text-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.3)]">
-                  <Crown className="w-3.5 h-3.5 text-amber-300" />
-                  <span>SYNAPSE PREMIUM · PRO EDITION</span>
-                </span>
-                <span className="rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-cyan-200">
-                  Astra AI Quota: {dailyQuotaRemaining}/{dailyQuotaLimit} lượt hôm nay
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {isAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => setShowPremiumModal(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/60 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 cursor-pointer"
-                  >
-                    <span>Admin: Cấp quyền Pre</span>
-                    {pendingRequestsCount > 0 && (
-                      <span className="ml-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-mono font-extrabold">
-                        {pendingRequestsCount} chờ duyệt
-                      </span>
-                    )}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Khung Giới Thiệu 3 Trụ Cột Độc Quyền Bản Pre */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-amber-400/35 bg-slate-900/80 p-4 space-y-1.5 backdrop-blur-md">
-                <div className="flex items-center gap-2 text-xs font-extrabold text-amber-300">
-                  <Sparkles className="w-4 h-4" />
-                  <span>AI Syn Pro & AI Cơ Bản (5 Môn)</span>
-                </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Chuyển đổi tức thì trong Minichat Syn AI giữa 5 AI học tập cơ bản (Toán · Lí · Hóa · Sinh · Tin) và <strong>AI Syn Pro</strong> giải siêu tốc 3 tầng & <strong>Video 3B1B</strong>.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-cyan-400/35 bg-slate-900/80 p-4 space-y-1.5 backdrop-blur-md">
-                <div className="flex items-center gap-2 text-xs font-extrabold text-cyan-300">
-                  <Cpu className="w-4 h-4" />
-                  <span>Mô Phỏng Chuẩn Astra AI · {preTotal} Lab 3D</span>
-                </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Mở khóa {preLabsCount} Phòng Lab, {preSimsCount} Mô phỏng (có Lò Phản Ứng Hóa, Orbital VSEPR, Atlas Tế Bào, CRISPR 3D) & {preSandboxesCount} Sandboxes 28K GPU + 30 Công trình.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-emerald-400/35 bg-slate-900/80 p-4 space-y-1.5 backdrop-blur-md">
-                <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-300">
-                  <Mic className="w-4 h-4" />
-                  <span>Voice OS · QR Điều Khiển 3D · Syn Reel</span>
-                </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  Độc quyền điều khiển giọng nói Voice OS, quét QR dùng điện thoại xoay mô hình 3D từ xa và xuất video bài giảng 3Blue1Brown.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* FRAMELESS BLENDED HERO STAGE: Typography floats directly over the animated scene */}
       <section className="relative bg-transparent border-0 shadow-none px-2 sm:px-6 pt-4 pb-8 sm:pt-8 sm:pb-12">
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
           <div className="text-xs sm:text-sm font-semibold tracking-wider text-accent-gradient hero-blend-shadow">
-            {hasPremiumAccess
-              ? isEn
-                ? '★ SYNAPSE PREMIUM EDITION · Grades 6–12 STEM Academy · Math–Physics–CS Core'
-                : '★ PHIÊN BẢN SYNAPSE PREMIUM · Học viện STEM Lớp 6–12 · Mũi nhọn Toán – Lý – Tin'
-              : t(
-                  'overview.badge',
-                  'Học viện STEM Liên thông Lớp 6 – 12 · Mũi nhọn Toán – Lý – Tin · Hóa & Sinh THCS/THPT',
-                  'Interactive Grades 6–12 STEM Academy · Math–Physics–CS Spearhead & Chem/Bio'
-                )}
+            {t(
+              'overview.badge',
+              'Học viện STEM Liên thông Lớp 6 – 12 · Tích Hợp Lab 3D/4D & Syn AI Pro 5 Môn',
+              'Interactive Grades 6–12 STEM Academy · Subject 3D/4D Labs & Unified Syn AI Pro'
+            )}
           </div>
 
           <CursorDodgeText
@@ -954,7 +845,14 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
 
               <button
                 type="button"
-                onClick={() => onNavigate('synapse_v2')}
+                onClick={() =>
+                  navigate({
+                    subject: 'physics_sims',
+                    physicsView: 'pro_labs',
+                    futureTab: 'megastructures',
+                    tutorOpen: false
+                  })
+                }
                 className="min-h-[48px] flex items-center gap-2.5 p-2.5 rounded-[4px] bg-white/85 dark:bg-slate-900/85 border border-cyan-500/35 hover:border-cyan-400 text-left shadow-xs cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-[4px] bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
@@ -962,17 +860,24 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    Synapse Pre
+                    {isEn ? '30 Megastructures' : 'Lab 3D & 30 ĐCT'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                    {isEn ? `${preTotal} 3D/4D Labs` : `${preTotal} Lab 3D/4D`}
+                    {isEn ? `${preTotal} Subject 3D Labs` : `${preTotal} Lab Tích Hợp`}
                   </div>
                 </div>
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigate('spatial_3d')}
+                onClick={() =>
+                  navigate({
+                    subject: 'math_sims',
+                    mathTab: 'labs4d',
+                    futureTab: 'spatial_gesture_3d',
+                    tutorOpen: false
+                  })
+                }
                 className="min-h-[48px] col-span-2 sm:col-span-1 flex items-center gap-2.5 p-2.5 rounded-[4px] bg-white/85 dark:bg-slate-900/85 border border-teal-500/35 hover:border-teal-400 text-left shadow-xs cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-[4px] bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
@@ -980,10 +885,10 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    {isEn ? 'Spatial 3D & AR' : 'Cảm Giác 3D & AR'}
+                    {isEn ? 'Spatial 4D & AR' : 'Toán 4D & WebAR'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                    {isEn ? 'Hand & Scan 3D' : 'Quét vật & Tay'}
+                    {isEn ? 'Hand & Holo Atlas' : 'Cử chỉ & Holo Atlas'}
                   </div>
                 </div>
               </button>
@@ -1363,7 +1268,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
       </section>
       </ScrollReveal>
 
-      {/* FLAGSHIP GATEWAY: SYNAPSE PRE (ĐẠI CÔNG TRÌNH TƯƠNG LAI & PHÒNG LAB AI 3D) */}
+      {/* SUBJECT-INTEGRATED 3D/4D LABS, 30 MEGASTRUCTURES & SANDBOXES */}
       <ScrollReveal direction="up" delay={0.04}>
       <section className="group sci-frame relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-950 via-[#0a1a36] to-[#0f172a] text-white p-6 sm:p-8 border border-sky-400/50 shadow-[0_20px_55px_-16px_rgba(2,132,199,0.38)] space-y-5">
         <div className="absolute inset-0 sci-blueprint-bg opacity-35 pointer-events-none" />
@@ -1390,37 +1295,19 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             <div className="space-y-1.5 min-w-0">
               <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-cyan-300">
                 {isEn
-                  ? 'SYNAPSE PRE · 30 MEGASTRUCTURES · PHONE SENSOR LAB · 28K GPU SANDBOX'
-                  : 'SYNAPSE PRE · 30 ĐẠI CÔNG TRÌNH · CẢM BIẾN QR · HỘP CÁT GPU 28K'}
+                  ? 'INTEGRATED IN 5 SUBJECTS · 30 MEGASTRUCTURES · PHONE SENSOR LAB · 28K GPU SANDBOX'
+                  : 'TÍCH HỢP 5 MÔN HỌC · 30 ĐẠI CÔNG TRÌNH · CẢM BIẾN QR · HỘP CÁT GPU 28K'}
               </div>
               <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-white">
                 {isEn
-                  ? '30 Futuristic 3D Megastructures, Phone Sensor QR Telemetry, Dual-Hand 28K GPU Particles & AI Labs'
-                  : '30 Đại Công Trình 3D, Cảm Biến Điện Thoại QR Live, Hộp Cát Hạt 28K GPU & Sinh Mô Phỏng AI'}
+                  ? '30 3D Megastructures, Phone Sensor QR Telemetry, Dual-Hand 28K GPU & Subject Labs'
+                  : '30 Đại Công Trình 3D, Cảm Biến Điện Thoại QR Live, Hộp Cát Hạt 28K GPU & Lab Từng Môn'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
                 {isEn
-                  ? 'Pair your smartphone via QR WebSocket oscilloscope, sculpt 28,000 WebGL particles with both hands, alongside 30 3D Megastructures, 3D Galaxy, Text-to-Sim, Paper-to-Sim & FFT Acoustics.'
-                  : 'Kết nối cảm biến gia tốc điện thoại qua QR WebSocket đo dao động thực, điều khiển 28.000 hạt lực trường GPU bằng 2 tay cùng 30 Đại công trình 3D, Vũ trụ Tri thức, Sinh Mô Phỏng AI & Quét Nháp.'}
+                  ? 'Every advanced 3D/4D lab, GPU sandbox, and megastructure now lives directly inside Math, Physics, Chemistry, Biology & CS workspaces — completely open for every learner.'
+                  : 'Toàn bộ phòng Lab 3D/4D, Sandbox GPU, Lắp ráp cơ khí và 30 Đại công trình đã được tích hợp thẳng vào khu mô phỏng & lab của từng môn học để mọi học sinh tự do trải nghiệm.'}
               </p>
-              {hasPremiumAccess && mySubscription && (
-                <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
-                    <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isEn ? 'Registered:' : 'Ngày đăng ký:'}</span>
-                    <strong className="text-white font-mono tabular-nums">
-                      {formatPreDate(mySubscription.activatedAt)}
-                    </strong>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-amber-300 font-semibold">
-                    <CalendarClock className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isEn ? 'Expires:' : 'Hết hạn:'}</span>
-                    <strong className="text-amber-200 font-mono tabular-nums">
-                      {formatPreDate(mySubscription.expiresAt)}
-                    </strong>
-                  </span>
-                </div>
-              )}
             </div>
           </div>
 
@@ -1446,19 +1333,18 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             <button
               type="button"
               data-ripple="true"
-              onClick={() => setShowPremiumModal(true)}
-              className="group/btn cs-deck-btn px-5 py-3 rounded bg-gradient-to-r from-amber-400 via-orange-400 to-cyan-400 hover:from-amber-300 hover:to-cyan-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+              onClick={() =>
+                navigate({
+                  subject: 'physics_sims',
+                  physicsView: 'pro_labs',
+                  futureTab: 'megastructures',
+                  tutorOpen: false
+                })
+              }
+              className="group/btn cs-deck-btn px-5 py-3 rounded bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
             >
-              {hasPremiumAccess ? <RefreshCw className="w-4 h-4" /> : <Crown className="w-4 h-4" />}
-              <span>
-                {hasPremiumAccess
-                  ? isEn
-                    ? 'Renew Plan'
-                    : 'Gia hạn gói'
-                  : isEn
-                  ? 'Subscribe · 120k / 3 mo'
-                  : 'Đăng ký · 120k / 3 tháng'}
-              </span>
+              <Orbit className="w-4 h-4" />
+              <span>{isEn ? 'Open 3D/4D Labs' : 'Vào Lab 3D & 30 ĐCT'}</span>
               <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
             </button>
           </div>
@@ -1468,52 +1354,50 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
           {(
             [
               {
-                tab: 'megastructures',
-                titleVi: 'Đại công trình tương lai',
-                titleEn: 'Futuristic Megastructures',
-                descVi: '30 mô hình WebGL 3D',
+                nav: { subject: 'physics_sims' as const, physicsView: 'pro_labs' as const, futureTab: 'megastructures' as const },
+                titleVi: '30 Đại công trình 3D',
+                titleEn: '30 3D Megastructures',
+                descVi: 'Vật lí · 30 mô hình WebGL',
                 icon: Building2
               },
               {
-                tab: 'galaxy3d',
-                titleVi: 'Vũ trụ Tri thức 3D',
-                titleEn: '3D Knowledge Galaxy',
-                descVi: 'Bản sao năng lực + hành tinh lỗi',
+                nav: { subject: 'math_sims' as const, mathTab: 'labs4d' as const, futureTab: 'four_d_lectures' as const },
+                titleVi: 'Toán 4D & Holo WebAR',
+                titleEn: '4D Math & Holo WebAR',
+                descVi: 'Toán học · Không-thời gian 4D',
                 icon: Orbit
               },
               {
-                tab: 'text_to_sim',
-                titleVi: 'Sinh Mô Phỏng AI',
-                titleEn: 'Text → Simulation',
-                descVi: 'Gõ đề bài → đồ họa 60fps',
-                icon: Wand2
+                nav: { subject: 'chemistry_sims' as const, chemistryView: 'sim3d_hub' as const, futureTab: 'chem_reaction_3d' as const },
+                titleVi: 'Lò Phản Ứng & VSEPR',
+                titleEn: 'Chem Ea & VSEPR 3D',
+                descVi: 'Hóa học · Lab 3D & Bảng 118',
+                icon: FlaskConical
               },
               {
-                tab: 'paper_to_sim',
-                titleVi: 'Giấy Nháp → Sim',
-                titleEn: 'Paper → Sim Vision',
-                descVi: 'Chụp vở → mô phỏng & soi lỗi',
-                icon: Camera
+                nav: { subject: 'biology_sims' as const, biologyView: 'sim3d_hub' as const, futureTab: 'bio_cell_atlas_3d' as const },
+                titleVi: 'Atlas Tế Bào & CRISPR',
+                titleEn: 'Cell Atlas & CRISPR 3D',
+                descVi: 'Sinh học · Giải phẫu 3D PBR',
+                icon: Dna
               },
               {
-                tab: 'audio_fft',
-                titleVi: 'Sóng Âm FFT 3D',
-                titleEn: 'Audio FFT 3D Lab',
-                descVi: 'Micro / Doppler giao thoa 3D',
-                icon: Waves
+                nav: { subject: 'cs_sims' as const, csSimTab: 'labs3d' as const, futureTab: 'robotics_ik_3d' as const },
+                titleVi: 'Robot 6-DOF & Chip 3D',
+                titleEn: '6-DOF Robot & Chip 3D',
+                descVi: 'Tin học · Phần cứng & AlgoCity',
+                icon: Cpu
               }
-            ] as const
-          ).map((item) => {
+            ]
+          ).map((item, idx) => {
             const Icon = item.icon;
             return (
               <button
-                key={item.tab}
+                key={idx}
                 type="button"
                 onClick={() =>
                   navigate({
-                    subject: 'synapse_v2',
-                    futureTab: item.tab,
-                    synapseMode: 'catalog',
+                    ...item.nav,
                     tutorOpen: false
                   })
                 }
@@ -1531,15 +1415,15 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
           })}
         </div>
 
-        {/* Highlighted New Hardware & GPU Physics Labs inside Synapse Pre */}
+        {/* Highlighted Hardware & GPU Physics Labs */}
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() =>
               navigate({
-                subject: 'synapse_v2',
+                subject: 'physics_sims',
+                physicsView: 'pro_labs',
                 futureTab: 'phone_sensor_lab',
-                synapseMode: 'catalog',
                 tutorOpen: false
               })
             }
@@ -1548,7 +1432,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-300">
                 <Waves className="w-4 h-4 shrink-0" />
-                <span>{isEn ? 'NEW · Phone Sensor QR Telemetry Lab' : 'MỚI · Cảm Biến Điện Thoại QR Live Oscilloscope'}</span>
+                <span>{isEn ? 'Phone Sensor QR Telemetry Lab' : 'Cảm Biến Điện Thoại QR Live Oscilloscope'}</span>
               </div>
               <p className="text-[11px] text-slate-300 mt-1">
                 {isEn
@@ -1563,9 +1447,9 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             type="button"
             onClick={() =>
               navigate({
-                subject: 'synapse_v2',
+                subject: 'physics_sims',
+                physicsView: 'pro_labs',
                 futureTab: 'dual_hand_sandbox',
-                synapseMode: 'catalog',
                 tutorOpen: false
               })
             }
@@ -1574,7 +1458,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs font-extrabold text-cyan-300">
                 <Hand className="w-4 h-4 shrink-0" />
-                <span>{isEn ? 'NEW · Dual-Hand 28K GPU Particle Sandbox' : 'MỚI · Hộp Cát Hạt Lực Trường 2 Tay GPU 28.000 Hạt'}</span>
+                <span>{isEn ? 'Dual-Hand 28K GPU Particle Sandbox' : 'Hộp Cát Hạt Lực Trường 2 Tay GPU 28.000 Hạt'}</span>
               </div>
               <p className="text-[11px] text-slate-300 mt-1">
                 {isEn
@@ -1587,13 +1471,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              if (hasPremiumAccess && onOpenVoiceOS) {
-                onOpenVoiceOS();
-              } else {
-                setShowPremiumModal(true);
-              }
-            }}
+            onClick={() => onOpenVoiceOS?.()}
             className="md:col-span-2 text-left p-3.5 rounded border border-amber-400/50 bg-amber-950/30 hover:bg-amber-900/40 hover:border-amber-300 transition cursor-pointer flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
@@ -1601,14 +1479,14 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 <Mic className="w-4 h-4 shrink-0" />
                 <span>
                   {isEn
-                    ? 'PRO · Synapse Voice OS — Hands-Free Voice Command System'
-                    : 'PRO · Synapse Voice OS — Điều Khiển Toàn Hệ Thống Bằng Giọng Nói'}
+                    ? 'Synapse Voice OS — Hands-Free Voice Command System'
+                    : 'Synapse Voice OS — Điều Khiển Toàn Hệ Thống Bằng Giọng Nói'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-300 mt-1">
                 {isEn
-                  ? 'Control lectures, switch 3D labs, launch AI Pro & adjust simulation parameters hands-free with natural Vietnamese/English voice commands (Alt+Space).'
-                  : 'Ra lệnh bằng giọng nói tiếng Việt/Anh tự nhiên để mở bài giảng, chuyển phòng thí nghiệm 3D, kích hoạt AI Pro & điều khiển mô phỏng hoàn toàn rảnh tay (Alt+Space).'}
+                  ? 'Control lectures, switch 3D labs, launch Syn AI Pro & adjust simulation parameters hands-free with natural Vietnamese/English voice commands (Alt+Space).'
+                  : 'Ra lệnh bằng giọng nói tiếng Việt/Anh tự nhiên để mở bài giảng, chuyển phòng thí nghiệm 3D, kích hoạt Syn AI Pro & điều khiển mô phỏng hoàn toàn rảnh tay (Alt+Space).'}
               </p>
             </div>
             <ArrowRight className="w-4 h-4 text-amber-300 shrink-0" />
@@ -2199,12 +2077,12 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 <Sparkles className="w-6 h-6 icon-anim-star" />
               </div>
               <h3 className="font-display text-lg sm:text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
-                {isEn ? 'Syn AI Live Co-Pilot & Syn Reel (5 Engines)' : 'Syn AI Live Co-Pilot & Syn Reel (5 Động Cơ)'}
+                {isEn ? 'Syn AI Pro · Live Co-Pilot & Syn Reel (5 Subjects)' : 'Syn AI Pro · Live Co-Pilot & Syn Reel (Cả 5 Môn)'}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isEn
-                  ? 'Live Voice + Screen/Canvas Vision Co-Pilot with instant Voice Barge-In, plus Syn Reel 3B1B Motion Video across Syn Math, Syn Physics, Syn Chem, Syn Bio & Syn Code.'
-                  : 'Hợp nhất Mắt Thần AI (nhìn trực tiếp màn hình/canvas + ngắt lời Voice Barge-In) và Syn Reel Video 3B1B trên cả 5 AI: Math · Physics · Chem · Bio · Code.'}
+                  ? 'One unified Syn AI Pro engine serving Math, Physics, Chemistry, Biology & CS with Live Screen/Canvas Vision, Voice Barge-In, 3-Layer Solve & Syn Reel 3B1B Video.'
+                  : 'Một trợ lý Syn AI Pro duy nhất phục vụ cả 5 môn (Toán · Lí · Hóa · Sinh · Tin), tích hợp Mắt Thần Co-Pilot, ngắt lời Voice Barge-In, Giải 3 tầng & Syn Reel Video 3B1B.'}
               </p>
             </div>
 
@@ -2219,7 +2097,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 className="cs-deck-btn w-full px-5 py-3 rounded bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 text-white text-sm font-semibold shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 icon-anim-star" />
-                <span>{t('overview.openTutor', 'Mở Trung Tâm Syn AI & Syn Reel', 'Launch Syn AI & Syn Reel')}</span>
+                <span>{t('overview.openTutor', 'Mở Syn AI Pro (5 Môn) & Syn Reel', 'Launch Syn AI Pro & Syn Reel')}</span>
                 <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
               </button>
             </div>
@@ -2228,7 +2106,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
       </section>
       </ScrollReveal>
 
-      {/* SECTION 3: Dedicated Syn AI (5 Subject AIs) × Live Co-Pilot & Syn Reel */}
+      {/* SECTION 3: Unified Syn AI Pro (5 Subjects) × Live Co-Pilot & Syn Reel */}
       {onOpenTutor && (
         <ScrollReveal direction="up">
         <section className="sci-frame sci-scan-bar rounded-md bg-white/90 dark:bg-slate-900/80 backdrop-blur-md ring-1 ring-inset ring-white/60 dark:ring-white/10 border border-slate-200/90 dark:border-white/10 p-6 sm:p-7 shadow-[0_14px_42px_-16px_rgba(15,23,42,0.12)] space-y-5">
@@ -2238,33 +2116,31 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 <Sparkles className="w-4 h-4 icon-anim-star" />
                 <span>
                   {isEn
-                    ? 'Syn AI Neural Suite (5 Subjects) · Live Vision Co-Pilot & Syn Reel 3B1B Studio'
-                    : 'Syn AI Neural Suite (5 Môn) · Mắt Thần Co-Pilot & Dựng Video 3B1B (Syn Reel)'}
+                    ? 'Syn AI Pro (Unified 5-Subject AI) · Live Vision Co-Pilot & Syn Reel 3B1B Studio'
+                    : 'Syn AI Pro (Trợ Lý Duy Nhất 5 Môn) · Mắt Thần Co-Pilot & Dựng Video 3B1B (Syn Reel)'}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
                 {isEn
-                  ? 'Live Canvas/Screen Vision + Instant Voice Barge-In & 16:9 3Blue1Brown Motion Reels. Shortcuts: Left Ctrl+D/F/H/B/G.'
-                  : 'Hỗ trợ Mắt Thần nhìn trực tiếp bài/màn hình + Voice Ngắt lời tức thì & Syn Reel xuất video .webm 3B1B. Mở nhanh: Ctrl(trái)+D/F/H/B/G.'}
+                  ? 'One Syn AI Pro across all 5 subjects: 3-Layer Fast Solve, Deep Reasoning, Live Canvas/Screen Vision + Voice Barge-In & 16:9 3Blue1Brown Reels. Shortcuts: Left Ctrl+D/F/H/B/G.'
+                  : 'Syn AI Pro thống nhất cả 5 môn: Giải siêu tốc 3 tầng, Suy luận sâu, Mắt Thần nhìn trực tiếp màn hình + Voice Ngắt lời & Syn Reel xuất video 3B1B. Mở nhanh: Ctrl(trái)+D/F/H/B/G.'}
               </p>
             </div>
-            {hasPremiumAccess && (
-              <button
-                type="button"
-                onClick={() =>
-                  navigate({
-                    subject: 'overview',
-                    tutorOpen: true,
-                    tutorSubject: 'math',
-                    tutorTab: 'motion_reel'
-                  })
-                }
-                className="cs-deck-btn px-3.5 py-2 rounded bg-gradient-to-r from-amber-500 via-orange-500 to-sky-600 hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{isEn ? 'Open Syn Reel Mini-Chat' : 'Mở Syn Reel · Tạo Video 3B1B'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  subject: 'overview',
+                  tutorOpen: true,
+                  tutorSubject: 'math',
+                  tutorTab: 'motion_reel'
+                })
+              }
+              className="cs-deck-btn px-3.5 py-2 rounded bg-gradient-to-r from-amber-500 via-orange-500 to-sky-600 hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Open Syn Reel Mini-Chat' : 'Mở Syn Reel · Tạo Video 3B1B'}</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
@@ -2767,21 +2643,6 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
       <ScrollReveal direction="up">
         <PlatformReviews id="platform-reviews" />
       </ScrollReveal>
-
-      {/* Synapse Pre (120k / 3 tháng) Registration & Admin Approval Modal */}
-      <SynapsePremiumGateModal
-        isOpen={showPremiumModal}
-        onClose={() => setShowPremiumModal(false)}
-        onEnterPremium={() => {
-          setShowPremiumModal(false);
-          navigate({
-            subject: 'synapse_v2',
-            futureTab: 'what_if_physics_3d',
-            synapseMode: 'catalog',
-            tutorOpen: false,
-          });
-        }}
-      />
     </div>
   );
 };

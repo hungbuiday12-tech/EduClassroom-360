@@ -38,6 +38,7 @@ import {
   syncLine2Resolution,
   updateBillboardLabels,
 } from '../../lib/three3DEnhancements';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface MeetShared3DStageProps {
   isEn: boolean;
@@ -460,6 +461,8 @@ export const MeetShared3DStage: React.FC<MeetShared3DStageProps> = ({
   const [inspectedPart, setInspectedPart] = useState<InspectedPartInfo | null>(null);
   const [uploadingModel, setUploadingModel] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   useEffect(() => {
     let active = true;
@@ -1311,8 +1314,20 @@ export const MeetShared3DStage: React.FC<MeetShared3DStageProps> = ({
       : MEET_3D_MODELS[0].subjectVi;
 
   return (
-    <div className="relative w-full h-full min-h-[360px] rounded-xl overflow-hidden bg-[#060b16] border border-slate-700/80">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#060b16] overflow-hidden'
+          : 'relative w-full h-full min-h-[360px] rounded-xl overflow-hidden bg-[#060b16] border border-slate-700/80'
+      }
+    >
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+      <SimFullscreenButton
+        isFullscreen={isFullscreen}
+        onToggle={() => setIsFullscreen((v) => !v)}
+        isEn={isEn}
+        className="absolute top-3 right-3 z-20"
+      />
 
       {/* Top-Left Model Spec & Graphics Tier Tag (no backdrop-blur over WebGL) */}
       <div className="absolute top-3 left-3 z-10 pointer-events-none max-w-[310px] rounded-lg bg-slate-950/92 border border-slate-700/80 px-3 py-2">
@@ -1346,7 +1361,7 @@ export const MeetShared3DStage: React.FC<MeetShared3DStageProps> = ({
 
       {/* Top-Right Clicked Part Inspection Card */}
       {(inspectedPart || uploadError) && (
-        <div className="absolute top-3 right-3 z-10 max-w-[240px] rounded-lg bg-slate-950/95 border border-sky-500/40 px-3 py-2 text-xs">
+        <div className="absolute top-14 right-3 z-10 max-w-[240px] rounded-lg bg-slate-950/95 border border-sky-500/40 px-3 py-2 text-xs">
           {uploadError ? (
             <div className="text-rose-300">{uploadError}</div>
           ) : (

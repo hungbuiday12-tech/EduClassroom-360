@@ -26,7 +26,7 @@ import {
 import { captureCanvasPng, RecordVideoButton, useCanvasRecorder } from '../common/SimProToolkit';
 import { useLanguage } from '../../context/LanguageContext';
 import { MathFormula } from '../common/MathRenderer';
-import { ViewportPortal } from '../common/ViewportPortal';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import {
   applyOffAxisProjection,
   HologramDisplayMode,
@@ -194,15 +194,8 @@ export const Math3DView: React.FC<Math3DViewProps> = ({
     `synapse-math3d-${mode}`
   );
 
-  // Escape key to exit fullscreen
-  useEffect(() => {
-    if (!isFullscreen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullscreen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFullscreen]);
+  // Zero-unmount fullscreen controller
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   // Initialize Three.js scene once
   useEffect(() => {
@@ -2412,24 +2405,23 @@ export const Math3DView: React.FC<Math3DViewProps> = ({
   const crossZ = ux * vy - uy * vx;
 
   return (
-    <ViewportPortal active={isFullscreen}>
+    <div
+      className={`sim-math-scope relative w-full overflow-hidden border border-slate-200/80 dark:border-slate-800/80 bg-slate-950 shadow-2xl transition-all flex flex-col ${
+        isFullscreen
+          ? 'fixed inset-0 z-[220] h-[100dvh] w-screen rounded-none'
+          : embedded
+          ? 'rounded-xl'
+          : 'rounded-[4px] min-h-[540px] lg:min-h-0 lg:h-[620px] lg:block'
+      }`}
+    >
+      {/* TOP HEADER OVERLAY (Stacked when embedded or < lg, floating on lg+ standalone) */}
       <div
-        className={`sim-math-scope relative w-full overflow-hidden border border-slate-200/80 dark:border-slate-800/80 bg-slate-950 shadow-2xl transition-all flex flex-col ${
-          isFullscreen
-            ? 'fixed inset-0 z-[100] h-[100dvh] w-screen rounded-none lg:block'
-            : embedded
-            ? 'rounded-xl'
-            : 'rounded-[4px] min-h-[540px] lg:min-h-0 lg:h-[620px] lg:block'
+        className={`relative z-20 p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900/95 border-b border-slate-800/80 shrink-0 ${
+          embedded || isFullscreen
+            ? ''
+            : 'lg:p-0 lg:absolute lg:top-4 lg:left-4 lg:right-4 lg:bg-transparent lg:border-b-0 lg:pointer-events-none'
         }`}
       >
-        {/* TOP HEADER OVERLAY (Stacked when embedded or < lg, floating on lg+ standalone) */}
-        <div
-          className={`relative z-20 p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900/95 border-b border-slate-800/80 shrink-0 ${
-            embedded && !isFullscreen
-              ? ''
-              : 'lg:p-0 lg:absolute lg:top-4 lg:left-4 lg:right-4 lg:bg-transparent lg:border-b-0 lg:pointer-events-none'
-          }`}
-        >
           <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-[4px] bg-slate-800/80 lg:bg-slate-900/95 border border-slate-700/80 text-white shadow-lg max-w-full">
             {(isFullscreen || onBack) && (
               <button
@@ -2609,7 +2601,7 @@ export const Math3DView: React.FC<Math3DViewProps> = ({
         <div
           className={`relative w-full ${
             isFullscreen
-              ? 'flex-1 min-h-[240px] lg:h-full'
+              ? 'flex-1 min-h-0'
               : embedded
               ? heightClass
               : 'h-[270px] sm:h-[340px] lg:h-full'
@@ -2629,15 +2621,17 @@ export const Math3DView: React.FC<Math3DViewProps> = ({
         {/* ERGONOMIC COLLAPSIBLE CONTROL DOCK */}
         <div
           className={`relative z-20 p-2.5 sm:p-3 w-full bg-slate-950/95 border-t border-slate-800/80 shrink-0 ${
-            embedded && !isFullscreen
+            embedded || isFullscreen
               ? ''
               : 'lg:p-0 lg:absolute lg:bottom-4 lg:left-1/2 lg:-translate-x-1/2 lg:w-[96%] lg:max-w-3xl lg:pointer-events-none lg:bg-transparent lg:border-t-0'
           }`}
         >
           <div
             className={`pointer-events-auto bg-slate-900/96 border border-slate-800 shadow-2xl p-3 sm:p-4 text-white space-y-2.5 sm:space-y-3 overflow-y-auto transition-all duration-300 ${
-              embedded && !isFullscreen
+              embedded
                 ? 'rounded-xl max-h-[260px]'
+                : isFullscreen
+                ? 'rounded-xl max-h-[30dvh]'
                 : 'rounded-2xl sm:rounded-3xl max-h-[34dvh] sm:max-h-[240px] lg:max-h-none'
             }`}
           >
@@ -3406,6 +3400,5 @@ export const Math3DView: React.FC<Math3DViewProps> = ({
         </div>
       </div>
     </div>
-    </ViewportPortal>
   );
 };

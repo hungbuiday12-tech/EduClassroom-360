@@ -21,6 +21,7 @@ import {
   PeriodicElement118,
 } from '../../data/periodicElements118';
 import { detectSoftwareGl, scheduleSyncedGlFrame } from './Pre3DViewportBar';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 type TableColorMode = 'category' | 'electronegativity' | 'radius' | 'block';
 type ElementStageMode = 'hybrid' | 'atom' | 'reaction' | 'bond3d';
@@ -175,6 +176,9 @@ export const ChemFuturePeriodicSandbox: React.FC<{
   const [reactionPulseTick, setReactionPulseTick] = useState(1);
   const [animSpeed, setAnimSpeed] = useState(1);
   const [waveTick, setWaveTick] = useState(0);
+  const [isStageFullscreen, setIsStageFullscreen] = useState(false);
+
+  useSimFullscreen(isStageFullscreen, () => setIsStageFullscreen(false));
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bondMountRef = useRef<HTMLDivElement | null>(null);
@@ -1317,7 +1321,13 @@ export const ChemFuturePeriodicSandbox: React.FC<{
           </div>
 
           {/* Element-Specific Chemical Animation Stage */}
-          <div className="p-3 bg-[#030712] border-b border-slate-800 space-y-2.5">
+          <div
+            className={
+              isStageFullscreen
+                ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#030712] p-3 flex flex-col gap-2.5 overflow-hidden'
+                : 'p-3 bg-[#030712] border-b border-slate-800 space-y-2.5'
+            }
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-[11px]">
                 {(
@@ -1360,12 +1370,17 @@ export const ChemFuturePeriodicSandbox: React.FC<{
                 >
                   {animSpeed}x
                 </button>
+                <SimFullscreenButton
+                  isFullscreen={isStageFullscreen}
+                  onToggle={() => setIsStageFullscreen((v) => !v)}
+                  compact
+                />
               </div>
             </div>
 
             {stageMode === 'bond3d' ? (
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap gap-1.5">
+              <div className={isStageFullscreen ? 'flex flex-col flex-1 min-h-0 gap-2.5' : 'space-y-2.5'}>
+                <div className="flex flex-wrap gap-1.5 shrink-0">
                   {BOND_3D_SPECS.map((sp) => (
                     <button
                       key={sp.id}
@@ -1384,10 +1399,14 @@ export const ChemFuturePeriodicSandbox: React.FC<{
                 <div
                   ref={bondMountRef}
                   className={`w-full rounded-xl border border-slate-800 cursor-grab active:cursor-grabbing touch-none ${
-                    showTable ? 'h-[310px] sm:h-[340px]' : 'h-[380px] sm:h-[440px]'
+                    isStageFullscreen
+                      ? 'flex-1 min-h-0'
+                      : showTable
+                      ? 'h-[310px] sm:h-[340px]'
+                      : 'h-[380px] sm:h-[440px]'
                   }`}
                 />
-                <div className="rounded-xl border border-sky-500/35 bg-slate-900/80 p-3 space-y-1 text-xs">
+                <div className="rounded-xl border border-sky-500/35 bg-slate-900/80 p-3 space-y-1 text-xs shrink-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-extrabold text-sky-300">{activeBondSpec.titleVi}</span>
                     <span className="font-mono text-[11px] text-amber-300">{activeBondSpec.deltaChi}</span>
@@ -1404,7 +1423,11 @@ export const ChemFuturePeriodicSandbox: React.FC<{
               <canvas
                 ref={canvasRef}
                 className={`w-full block rounded-xl border border-slate-800 ${
-                  showTable ? 'h-[300px] sm:h-[330px]' : 'h-[360px] sm:h-[420px]'
+                  isStageFullscreen
+                    ? 'flex-1 min-h-0'
+                    : showTable
+                    ? 'h-[300px] sm:h-[330px]'
+                    : 'h-[360px] sm:h-[420px]'
                 }`}
               />
             )}

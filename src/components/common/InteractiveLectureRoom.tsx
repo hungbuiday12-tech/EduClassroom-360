@@ -1051,7 +1051,7 @@ export const InteractiveLectureRoom: React.FC<InteractiveLectureRoomProps> = ({
         step: 2,
         title:
           subject === 'cs'
-            ? 'Thảo luận test biên với Syn Code (Syn AI)'
+            ? 'Thảo luận test biên với Syn AI Pro'
             : 'Thực hành Mô phỏng 2D/3D để khắc sâu bản chất',
         action:
           subject === 'cs'

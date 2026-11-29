@@ -37,7 +37,7 @@ import {
 } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { FormattedText } from '../common/MathRenderer';
-import { ViewportPortal } from '../common/ViewportPortal';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 import { safeFetchJson, streamTutorChat } from '../../lib/apiClient';
 import { useNavigation, getLocationLabel } from '../../context/NavigationContext';
 import { VoiceMicButton } from '../common/VoiceMicButton';
@@ -50,7 +50,7 @@ import {
   speakCoPilotReply,
   useLiveWorkspaceContext
 } from '../../lib/liveCoPilotBridge';
-import { AI_ROADMAPS_STORAGE_KEY } from './SocraticAITutor';
+import { AI_ROADMAPS_STORAGE_KEY } from '../../lib/aiConstants';
 
 export type SynProMode = 'pro_turbo' | 'pro_deep' | 'pro_roadmap' | 'motion_reel';
 export type SynProDomain = 'all' | 'math' | 'physics' | 'chemistry' | 'biology' | 'cs';
@@ -62,6 +62,12 @@ interface SynAIProChatProps {
   onBack?: () => void;
   initialMode?: SynProMode;
   initialDomain?: SynProDomain;
+  contextSeed?: {
+    nonce: number;
+    problemStatement?: string;
+    solutionGuide?: string;
+    topicLabel?: string;
+  };
   onNavigateSubject?: (subj: SubjectType) => void;
 }
 
@@ -122,6 +128,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
   onBack,
   initialMode = 'pro_turbo',
   initialDomain = 'all',
+  contextSeed,
   onNavigateSubject
 }) => {
   const { language } = useLanguage();
@@ -178,6 +185,8 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  useSimFullscreen(isFullscreen && isOpen, () => setIsFullscreen(false));
+
   useEffect(() => {
     setProMode(initialMode);
   }, [initialMode]);
@@ -185,6 +194,18 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
   useEffect(() => {
     setProDomain(initialDomain);
   }, [initialDomain]);
+
+  useEffect(() => {
+    if (!contextSeed?.nonce) return;
+    const parts: string[] = [];
+    if (contextSeed.topicLabel) parts.push(`[${contextSeed.topicLabel}]`);
+    if (contextSeed.problemStatement) parts.push(contextSeed.problemStatement);
+    if (contextSeed.solutionGuide) parts.push(`Gợi ý đáp án tham khảo: ${contextSeed.solutionGuide}`);
+    const combined = parts.join('\n').trim();
+    if (combined) {
+      setInputText(combined);
+    }
+  }, [contextSeed]);
 
   useEffect(() => {
     setDiagMajor(PRO_MAJORS_VI[apiSubject][0]);
@@ -256,8 +277,8 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
         id: `welcome_pro_deep_${proDomain}`,
         role: 'tutor',
         text: isEn
-          ? `Welcome to **Syn AI Pro · Deep Olympiad Reasoning** (${domainLabel}).\n\nI provide multi-approach proofs, subtle boundary conditions, and structural insights beyond standard textbooks. Share any challenging problem or screenshot below.`
-          : `Chào mừng em đến với **Syn AI Pro · Suy Luận Chuyên Sâu** (${domainLabel}).\n\nĐây là trợ lý riêng độc quyền của **Synapse Pre**: AI sẽ phân tích đa hướng giải, chỉ ra bẫy điều kiện biên và bản chất sâu nhất của bài toán. Hãy gửi đề bài hoặc ảnh chụp ngay bên dưới!`,
+          ? `Welcome to **Syn AI Pro · Deep Olympiad Reasoning** (${domainLabel}).\n\nI am the unified AI assistant for all 5 STEM subjects (Math, Physics, Chemistry, Biology, CS) — delivering multi-approach proofs, subtle boundary conditions, and structural insights. Share any challenging problem or screenshot below.`
+          : `Chào mừng em đến với **Syn AI Pro · Suy Luận Chuyên Sâu** (${domainLabel}).\n\nMình là trợ lý AI hợp nhất cho cả **5 môn STEM (Toán · Lí · Hóa · Sinh · Tin)**: phân tích đa hướng giải, chỉ ra bẫy điều kiện biên và bản chất sâu nhất của bài toán. Hãy gửi đề bài hoặc ảnh chụp ngay bên dưới!`,
         timestamp: 'PRO'
       };
     }
@@ -277,8 +298,8 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
       id: `welcome_pro_turbo_${proDomain}`,
       role: 'tutor',
       text: isEn
-        ? `Hello! I am **Syn AI Pro** — the dedicated flagship assistant for **Synapse Pre** (${domainLabel}).\n\nEvery solution uses a crystal-clear **3-Layer Scientific Layout**:\n1. **Core Summary & Intuition**\n2. **Optimal Strategy**\n3. **Verified Step-by-Step Solution & Final Answer**`
-        : `Chào em! Mình là **Syn AI Pro** — trợ lý AI độc quyền dành riêng cho **Synapse Pre** (${domainLabel}).\n\nMỗi câu trả lời được trình bày theo **Bố cục 3 Tầng Khoa Học** tốc độ cao:\n1. **Tóm tắt giả thiết & Bản chất bài toán**\n2. **Chiến lược / Phương pháp giải tối ưu**\n3. **Lời giải chuẩn từng bước & Kết quả kiểm chứng**`,
+        ? `Hello! I am **Syn AI Pro** — the unified AI engine across all 5 subjects: Math, Physics, Chemistry, Biology & CS (${domainLabel}).\n\nEvery solution uses a crystal-clear **3-Layer Scientific Layout**:\n1. **Core Summary & Intuition**\n2. **Optimal Strategy**\n3. **Verified Step-by-Step Solution & Final Answer**`
+        : `Chào em! Mình là **Syn AI Pro** — trợ lý AI hợp nhất toàn năng cho cả **5 môn Toán · Lí · Hóa · Sinh · Tin** (${domainLabel}).\n\nMỗi câu trả lời được trình bày theo **Bố cục 3 Tầng Khoa Học** tốc độ cao:\n1. **Tóm tắt giả thiết & Bản chất bài toán**\n2. **Chiến lược / Phương pháp giải tối ưu**\n3. **Lời giải chuẩn từng bước & Kết quả kiểm chứng**`,
       timestamp: 'PRO'
     };
   }, [proDomain, proMode, isEn]);
@@ -468,7 +489,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
           context: {
             subject: apiSubject,
             mode: mappedMode,
-            topicTitle: 'Syn AI Pro · Synapse Pre'
+            topicTitle: 'Syn AI Pro · 5 Môn STEM'
           },
           language
         },
@@ -610,7 +631,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
   const shellClass = !isOpen
     ? 'hidden'
     : isFullscreen
-    ? 'fixed inset-0 z-[115] w-screen h-[100dvh] bg-[#050b18] text-slate-100 flex flex-col overflow-hidden'
+    ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#050b18] text-slate-100 flex flex-col overflow-hidden'
     : `fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-[95] w-[calc(100vw-1.5rem)] ${
         proMode === 'motion_reel' ? 'sm:w-[680px] lg:w-[860px]' : 'sm:w-[580px] md:w-[650px]'
       } h-[min(780px,90dvh)] bg-[#050b18] text-slate-100 border ${
@@ -675,13 +696,13 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
                 SYN AI PRO
               </span>
               <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
-                {isEn ? 'Synapse Pre Neural Engine' : 'Siêu Trợ Lý Synapse Pre'}
+                {isEn ? 'Syn AI Pro · 5-Subject Neural Tutor' : 'Syn AI Pro · Trợ Lý AI 5 Môn'}
               </h3>
             </div>
             <p className="text-[11px] text-amber-200/80 truncate">
               {isEn
-                ? '3-Layer Fast Solver · Deep Proof · 3B1B Video Studio'
-                : 'Giải Siêu Tốc 3 Tầng · Biện Luận Sâu · Dựng Video 3B1B'}
+                ? 'Toán · Vật lí · Hóa học · Sinh học · Tin học · Video 3B1B'
+                : 'Toán · Vật lí · Hóa học · Sinh học · Tin học · Video 3B1B'}
             </p>
           </div>
         </div>
@@ -1255,10 +1276,6 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
       />
     </div>
   );
-
-  if (isFullscreen && isOpen) {
-    return <ViewportPortal active={true}>{proWindow}</ViewportPortal>;
-  }
 
   return proWindow;
 };

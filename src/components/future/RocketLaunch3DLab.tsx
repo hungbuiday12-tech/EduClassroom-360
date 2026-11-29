@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface RocketLaunch3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -169,23 +170,8 @@ export const RocketLaunch3DLab: React.FC<RocketLaunch3DLabProps> = ({ onEarnXP }
   const camPresetRef = useRef<CameraPreset>('pad');
   camPresetRef.current = camPreset;
 
-  const toggleFullscreen = () => {
-    const el = rootRef.current;
-    if (!el) return;
-    if (!document.fullscreenElement) {
-      el.requestFullscreen?.().catch(() => setIsFullscreen((f) => !f));
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen?.().catch(() => setIsFullscreen(false));
-      setIsFullscreen(false);
-    }
-  };
-
-  useEffect(() => {
-    const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', onFs);
-    return () => document.removeEventListener('fullscreenchange', onFs);
-  }, []);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
+  const toggleFullscreen = () => setIsFullscreen((f) => !f);
 
   const [webglError, setWebglError] = useState(false);
   const [contextLost, setContextLost] = useState(false);
@@ -1131,7 +1117,7 @@ export const RocketLaunch3DLab: React.FC<RocketLaunch3DLabProps> = ({ onEarnXP }
     <div
       ref={rootRef}
       className={`flex flex-col lg:block lg:relative w-full rounded-xl overflow-hidden border border-sky-500/35 bg-[#050b18] shadow-2xl select-none ${
-        isFullscreen ? 'fixed inset-0 z-[140] h-[100dvh] rounded-none border-0 overflow-y-auto lg:overflow-hidden' : 'lg:h-[700px]'
+        isFullscreen ? 'fixed inset-0 z-[220] w-screen h-[100dvh] rounded-none border-0 overflow-hidden' : 'lg:h-[700px]'
       }`}
     >
       {/* Top-Left Mission Telemetry Strip */}
@@ -1189,7 +1175,7 @@ export const RocketLaunch3DLab: React.FC<RocketLaunch3DLabProps> = ({ onEarnXP }
       </div>
 
       {/* Unobstructed 3D Mount */}
-      <div className={`relative w-full ${isFullscreen ? 'flex-1 min-h-[260px] lg:absolute lg:inset-0 lg:h-full' : 'h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'}`}>
+      <div className={`relative w-full ${isFullscreen ? 'flex-1 min-h-0 lg:absolute lg:inset-0 lg:h-full' : 'h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'}`}>
         <div ref={mountRef} className="w-full h-full" />
         {contextLost && (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/90 text-amber-300 text-sm font-mono">

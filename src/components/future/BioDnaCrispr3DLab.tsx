@@ -12,6 +12,7 @@ import {
   useCanvasRecorder
 } from '../common/SimProToolkit';
 import { SimAnalysisProBar } from '../common/SimAnalysisProBar';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import {
   applyClipPlaneToObject,
   CameraBookmarkPose,
@@ -47,7 +48,10 @@ export const BioDnaCrispr3DLab: React.FC<BioDnaCrispr3DLabProps> = ({ onEarnXP }
   const [showTelemetry, setShowTelemetry] = useState<boolean>(false);
   const [telemetryRows, setTelemetryRows] = useState<{ t: string; tm: number; hBonds: number; hdr: number }[]>([]);
   const [bookmark, setBookmark] = useState<CameraBookmarkPose | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isSoftwareGl] = useState(() => detectSoftwareGl());
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -404,7 +408,13 @@ export const BioDnaCrispr3DLab: React.FC<BioDnaCrispr3DLabProps> = ({ onEarnXP }
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden shadow-lg">
+      <div
+        className={
+          isFullscreen
+            ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-slate-950 flex flex-col overflow-hidden'
+            : 'rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden shadow-lg'
+        }
+      >
         <div className="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90">
           <div className="flex items-center gap-2">
             <Dna className="w-4 h-4 text-cyan-400" />
@@ -466,9 +476,11 @@ export const BioDnaCrispr3DLab: React.FC<BioDnaCrispr3DLabProps> = ({ onEarnXP }
           onRecallBookmark={handleRecallBookmark}
           onCameraPreset={applyCameraPreset}
           onResetCamera={resetCamera}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={() => setIsFullscreen((v) => !v)}
         />
 
-        <div className="px-4 py-2.5 border-b border-slate-800/80 bg-slate-900/60 flex flex-wrap gap-1.5">
+        <div className="px-4 py-2 border-b border-slate-800/80 bg-slate-900/60 flex flex-wrap gap-1.5 shrink-0">
           {(
             [
               { id: 'scan', vi: '1. Dò PAM (5′-NGG-3′)', en: '1. PAM Scan' },
@@ -493,11 +505,11 @@ export const BioDnaCrispr3DLab: React.FC<BioDnaCrispr3DLabProps> = ({ onEarnXP }
           ))}
         </div>
 
-        <div className="relative h-[420px] sm:h-[470px] w-full bg-[#070d1b]">
+        <div className={isFullscreen ? 'relative flex-1 min-h-0 w-full bg-[#070d1b]' : 'relative h-[420px] sm:h-[470px] w-full bg-[#070d1b]'}>
           <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
         </div>
 
-        <div className="p-4 border-t border-slate-800 bg-slate-900/90 space-y-4">
+        <div className={isFullscreen ? 'p-3 border-t border-slate-800 bg-slate-900/95 space-y-3 max-h-[34dvh] overflow-y-auto shrink-0' : 'p-4 border-t border-slate-800 bg-slate-900/90 space-y-4'}>
           {showTelemetry && (
             <MiniTelemetryChart
               title={isEn ? 'CRISPR-Cas9 Thermodynamic Telemetry' : 'Dao động ký Nhiệt động CRISPR & ADN'}

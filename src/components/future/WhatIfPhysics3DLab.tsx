@@ -6,6 +6,7 @@ import { AlertTriangle, Atom, Camera, Orbit, Pause, Play, RotateCcw, Sparkles } 
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { MiniTelemetryChart, captureCanvasPng, exportRowsToCsv } from '../common/SimProToolkit';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface WhatIfPhysics3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -76,6 +77,9 @@ export const WhatIfPhysics3DLab: React.FC<WhatIfPhysics3DLabProps> = ({ onEarnXP
     status: 'stable' as 'stable' | 'collapse' | 'escape' | 'quantum',
   });
   const [orbitLog, setOrbitLog] = useState<{ t: number; speed: number; radius: number }[]>([]);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const paramsRef = useRef<SimParams>(params);
@@ -452,9 +456,15 @@ export const WhatIfPhysics3DLab: React.FC<WhatIfPhysics3DLabProps> = ({ onEarnXP
   }, [resetTick, perfMode]);
 
   return (
-    <div className="space-y-4">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#040712] p-3 flex flex-col gap-3 overflow-hidden'
+          : 'space-y-4'
+      }
+    >
       {/* Preset Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 p-3 shrink-0">
         <div className="flex flex-wrap items-center gap-1.5">
           {(Object.keys(PRESETS) as PresetId[]).map((id) => (
             <button
@@ -526,14 +536,31 @@ export const WhatIfPhysics3DLab: React.FC<WhatIfPhysics3DLabProps> = ({ onEarnXP
             <RotateCcw className="w-3.5 h-3.5" />
             {isEn ? 'Reset' : 'Đặt lại'}
           </button>
+          <SimFullscreenButton
+            isFullscreen={isFullscreen}
+            onToggle={() => setIsFullscreen((v) => !v)}
+            isEn={isEn}
+          />
         </div>
       </div>
 
       {/* Main 3D Stage + Constant Control Panel */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div
+        className={
+          isFullscreen
+            ? 'grid grid-cols-1 gap-3 lg:grid-cols-12 flex-1 min-h-0 overflow-hidden'
+            : 'grid grid-cols-1 gap-4 lg:grid-cols-12'
+        }
+      >
         {/* 3D Viewport (Stacked HUD above canvas on phones, floating on sm+) */}
-        <div className="lg:col-span-8 space-y-3">
-          <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[#040712] flex flex-col sm:block">
+        <div className={isFullscreen ? 'lg:col-span-8 flex flex-col gap-3 min-h-0 h-full' : 'lg:col-span-8 space-y-3'}>
+          <div
+            className={
+              isFullscreen
+                ? 'relative overflow-hidden rounded-2xl border border-slate-800 bg-[#040712] flex flex-col flex-1 min-h-0'
+                : 'relative overflow-hidden rounded-2xl border border-slate-800 bg-[#040712] flex flex-col sm:block'
+            }
+          >
             {/* Telemetry HUD */}
             <div className="relative sm:pointer-events-none sm:absolute sm:left-3 sm:top-3 z-10 sm:rounded-xl border-b sm:border border-slate-700/80 bg-slate-950/94 px-3 py-2 text-xs">
               <div className="flex items-center gap-1.5 font-bold text-sky-300">
@@ -580,7 +607,14 @@ export const WhatIfPhysics3DLab: React.FC<WhatIfPhysics3DLabProps> = ({ onEarnXP
               ))}
             </div>
 
-            <div ref={mountRef} className="h-[300px] sm:h-[400px] lg:h-[460px] w-full cursor-grab active:cursor-grabbing touch-none" />
+            <div
+              ref={mountRef}
+              className={
+                isFullscreen
+                  ? 'flex-1 min-h-0 w-full cursor-grab active:cursor-grabbing touch-none'
+                  : 'h-[300px] sm:h-[400px] lg:h-[460px] w-full cursor-grab active:cursor-grabbing touch-none'
+              }
+            />
           </div>
 
           <MiniTelemetryChart

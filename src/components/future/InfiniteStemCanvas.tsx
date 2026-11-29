@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { InfiniteCanvasEdge, InfiniteCanvasNode } from '../../types';
 import { FormattedText } from '../common/MathRenderer';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 
 const STORAGE_KEY = 'synapse_infinite_canvas_v1';
 
@@ -230,6 +231,8 @@ export const InfiniteStemCanvas: React.FC<{ language?: 'vi' | 'en' }> = () => {
   const [connectFromId, setConnectFromId] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
 
+  useSimFullscreen(fullscreen, () => setFullscreen(false));
+
   const dragRef = useRef<{
     type: 'none' | 'pan' | 'node';
     nodeId?: string;
@@ -363,7 +366,7 @@ export const InfiniteStemCanvas: React.FC<{ language?: 'vi' | 'en' }> = () => {
     <div
       className={
         fullscreen
-          ? 'fixed inset-0 z-[110] bg-slate-950 p-3 flex flex-col gap-2'
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] overflow-hidden bg-slate-950 p-3 flex flex-col gap-2'
           : 'sci-frame rounded-md bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 p-3 space-y-2.5'
       }
     >

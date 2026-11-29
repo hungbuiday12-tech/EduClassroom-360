@@ -8,7 +8,6 @@ import {
   Zap,
   Atom,
   Code2,
-  Orbit,
   FileText,
   Trophy,
   MessageSquare,
@@ -25,10 +24,8 @@ import {
   ChevronDown,
   ChevronRight,
   GraduationCap,
-  Crown,
   FlaskConical,
   Dna,
-  Sparkles,
   Video,
   HelpCircle,
   Users
@@ -36,12 +33,10 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useBackgroundTheme } from '../context/BackgroundContext';
 import { CatalogGradeFilter, useNavigation } from '../context/NavigationContext';
-import { usePremium } from '../context/PremiumContext';
 import { BrandLogo } from './common/BrandLogo';
 import { getPhysicsSimCounts } from '../data/physicsDomainsData';
 import { CHEMISTRY_2D_SIMS, CHEMISTRY_3D_SIMS } from '../data/chemistryDomainsData';
 import { BIOLOGY_2D_SIMS, BIOLOGY_3D_SIMS } from '../data/biologyDomainsData';
-import { PRE_SANDBOX_DIVISIONS, PRE_SIDEBAR_GROUPS, PRE_STUDIOS, PRE_SUBJECT_ZONES, PreSidebarGroupId } from '../data/preLabsData';
 
 interface SidebarProps {
   currentSubject: SubjectType;
@@ -255,7 +250,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { language } = useLanguage();
   const isEn = language === 'en';
   const { perfMode } = useBackgroundTheme();
-  const { hasPremiumAccess, dailyQuotaRemaining, dailyQuotaLimit } = usePremium();
   const { location, navigate, requestScrollToReviews, requestScrollToDirectory } = useNavigation();
   const [physicsSimTotal, setPhysicsSimTotal] = useState<number>(() => getPhysicsSimCounts().total);
 
@@ -420,11 +414,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       currentSubject === 'biology_sims' ||
       currentSubject === 'cs_sims'
   );
-  const [openPreGroups, setOpenPreGroups] = useState<Record<PreSidebarGroupId, boolean>>({
-    labs: false,
-    simulations: false,
-    sandboxes: false,
-  });
 
   useEffect(() => {
     if (!isGradeFlyoutOpen) return;
@@ -475,13 +464,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ) {
       setIsVirtualLabsOpen(true);
     }
-    if ((currentSubject === 'synapse_v2' || currentSubject === 'future_lab') && location.futureTab) {
-      const matched = PRE_STUDIOS.find((s) => s.id === location.futureTab);
-      if (matched) {
-        setOpenPreGroups((prev) => ({ ...prev, [matched.sidebarGroup]: true }));
-      }
-    }
-  }, [currentSubject, location.futureTab]);
+  }, [currentSubject]);
 
   useEffect(() => {
     const syncSimCount = () => {
@@ -722,18 +705,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           aria-label={isEn ? 'Primary sidebar navigation' : 'Thanh điều hướng bên trái'}
           className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-5 scrollbar-none"
         >
-          {hasPremiumAccess && !isRail && (
-            <div className="rounded-xl border border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-cyan-500/15 px-3 py-2 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-600 dark:text-amber-300">
-                <Crown className="w-3.5 h-3.5 shrink-0" />
-                <span>SYNAPSE PREMIUM</span>
-              </span>
-              <span className="text-[10px] font-mono font-bold text-cyan-700 dark:text-cyan-300">
-                {dailyQuotaRemaining}/{dailyQuotaLimit}
-              </span>
-            </div>
-          )}
-
           {navGroups.map((group) => (
             <div key={group.titleEn} className="space-y-1.5">
               {!isRail ? (
@@ -745,9 +716,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
 
               {group.items.map((item) => {
-                const isActive =
-                  currentSubject === item.id ||
-                  (item.id === 'synapse_v2' && currentSubject === 'future_lab');
+                const isActive = currentSubject === item.id;
                 return (
                   <button
                     key={item.id}
@@ -842,22 +811,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {[
                         {
                           id: 'physics_sims' as SubjectType,
-                          label: isEn ? 'Physics 2D/3D Labs' : 'Mô phỏng Lí 2D/3D',
-                          badge: String(physicsSimTotal),
+                          label: isEn ? 'Physics 2D/3D & 30 Mega' : 'Mô phỏng Lí 2D/3D',
+                          badge: `${physicsSimTotal}+14`,
                           icon: <Atom className="w-4 h-4 shrink-0 text-orange-400" />,
                           chips: [
                             { label: '2D', onClick: () => navigate({ subject: 'physics_sims', physicsView: 'sim2d_hub', tutorOpen: false }) },
                             { label: '3D', onClick: () => navigate({ subject: 'physics_sims', physicsView: 'sim3d_hub', tutorOpen: false }) },
+                            { label: isEn ? 'Labs & 30 Mega' : 'Lab & 30ĐCT', onClick: () => navigate({ subject: 'physics_sims', physicsView: 'pro_labs', tutorOpen: false }) },
                           ],
                         },
                         {
                           id: 'math_sims' as SubjectType,
-                          label: isEn ? 'Math 2D/3D & Draw' : 'Mô phỏng & Vẽ Toán',
-                          badge: '2D·3D',
+                          label: isEn ? 'Math 2D/3D/4D & AR' : 'Mô phỏng & Vẽ Toán',
+                          badge: '2D·3D·4D',
                           icon: <Compass className="w-4 h-4 shrink-0 text-blue-400" />,
                           chips: [
                             { label: isEn ? 'Graph 2D' : 'Đồ thị 2D', onClick: () => navigate({ subject: 'math_sims', mathTab: 'grapher', tutorOpen: false }) },
                             { label: '3D', onClick: () => navigate({ subject: 'math_sims', mathTab: 'math3d', tutorOpen: false }) },
+                            { label: isEn ? '4D & AR' : 'Lab 4D & AR', onClick: () => navigate({ subject: 'math_sims', mathTab: 'labs4d', tutorOpen: false }) },
                           ],
                         },
                         {
@@ -884,11 +855,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         },
                         {
                           id: 'cs_sims' as SubjectType,
-                          label: isEn ? 'Code 2D/3D Sims' : 'Mô phỏng Code',
-                          badge: '2D·3D',
+                          label: isEn ? 'Code 2D/3D & Robotics' : 'Mô phỏng Code & Robot',
+                          badge: '2D·3D·AI',
                           icon: <Code2 className="w-4 h-4 shrink-0 text-emerald-400" />,
                           chips: [
                             { label: '2D/3D', onClick: () => navigate({ subject: 'cs_sims', csViewMode: 'visualizer', csSimTab: 'viz3d', tutorOpen: false }) },
+                            { label: isEn ? 'Robot & Chip' : 'Robot & Chip', onClick: () => navigate({ subject: 'cs_sims', csViewMode: 'visualizer', csSimTab: 'labs3d', tutorOpen: false }) },
                             { label: 'IDE', onClick: () => navigate({ subject: 'cs_sims', csViewMode: 'custom', tutorOpen: false }) },
                           ],
                         },
@@ -1075,196 +1047,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </div>
           ))}
-
-          {/* Synapse Pre Left Sidebar Groups (Phòng Lab, Mô phỏng, Sandboxes) — 22 Labs Directly in Left Nav when Pre is Active */}
-          {hasPremiumAccess && (
-            <div className="space-y-1.5 pt-2 border-t border-amber-400/35 dark:border-amber-500/25">
-              {!isRail && (
-                <div className="px-2.5 pb-1 flex items-center justify-between text-[11px] font-bold tracking-wide text-amber-700 dark:text-amber-300">
-                  <span>
-                    {isEn
-                      ? `Synapse Pre · ${PRE_STUDIOS.length} Spaces`
-                      : `Synapse Pre · ${PRE_STUDIOS.length} Không gian`}
-                  </span>
-                  <span className="font-mono text-[10px] opacity-80">3D/4D</span>
-                </div>
-              )}
-
-              {PRE_SIDEBAR_GROUPS.map((grp) => {
-                const groupLabs = PRE_STUDIOS.filter((s) => s.sidebarGroup === grp.id);
-                const isGroupActive =
-                  (currentSubject === 'synapse_v2' || currentSubject === 'future_lab') &&
-                  groupLabs.some((lab) => lab.id === location.futureTab);
-                const isOpen = openPreGroups[grp.id];
-                const GroupIcon =
-                  grp.id === 'labs'
-                    ? FlaskConical
-                    : grp.id === 'simulations'
-                    ? Orbit
-                    : Sparkles;
-
-                return (
-                  <div key={grp.id} className="space-y-1">
-                    <button
-                      type="button"
-                      data-ripple="true"
-                      aria-expanded={isOpen}
-                      onClick={() => {
-                        if (isRail) {
-                          onToggleCollapse();
-                          setOpenPreGroups((prev) => ({ ...prev, [grp.id]: true }));
-                        } else {
-                          setOpenPreGroups((prev) => ({ ...prev, [grp.id]: !prev[grp.id] }));
-                        }
-                      }}
-                      title={`${isEn ? grp.labelEn : grp.labelVi} (${groupLabs.length})`}
-                      className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
-                        isRail
-                          ? 'justify-center px-2.5 py-2.5'
-                          : 'justify-between gap-2.5 px-3 py-2'
-                      } rounded text-[13.5px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
-                        isGroupActive ? grp.activeClass : grp.idleClass
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <GroupIcon className="w-5 h-5 shrink-0" />
-                        {!isRail && (
-                          <span className="truncate">{isEn ? grp.labelEn : grp.labelVi}</span>
-                        )}
-                      </span>
-                      {!isRail && (
-                        <span className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[11px] font-mono opacity-80">
-                            {groupLabs.length}
-                          </span>
-                          <ChevronDown
-                            className={`w-4 h-4 transition-transform duration-150 ${
-                              isOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </span>
-                      )}
-                    </button>
-
-                    {!isRail && isOpen && (
-                      <div className={`pl-2.5 space-y-2 border-l-2 ${grp.borderLineClass} ml-3`}>
-                        {grp.id === 'sandboxes'
-                          ? PRE_SANDBOX_DIVISIONS.map((div) => {
-                              const divLabs = groupLabs.filter((lab) => lab.sandboxDivision === div.id);
-                              if (divLabs.length === 0) return null;
-                              return (
-                                <div key={div.id} className="space-y-1.5 pt-1">
-                                  <div
-                                    className={`px-2 py-1 rounded border text-[10px] font-extrabold uppercase tracking-wider ${div.badgeClass}`}
-                                  >
-                                    {isEn ? div.labelEn : div.labelVi}
-                                  </div>
-                                  {PRE_SUBJECT_ZONES.filter((z) => div.subjectZones.includes(z.id)).map((zone) => {
-                                    const zoneLabs = divLabs.filter((lab) => lab.subjectZone === zone.id);
-                                    if (zoneLabs.length === 0) return null;
-                                    const ZoneIcon = zone.icon;
-                                    return (
-                                      <div key={zone.id} className="space-y-1">
-                                        <div className="flex items-center gap-1.5 px-1.5 pt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                          <ZoneIcon className="w-3 h-3 shrink-0" />
-                                          <span>{isEn ? zone.labelEn : zone.labelVi}</span>
-                                        </div>
-                                        {zoneLabs.map((lab) => {
-                                          const LabIcon = lab.icon;
-                                          const labActive =
-                                            (currentSubject === 'synapse_v2' || currentSubject === 'future_lab') &&
-                                            location.futureTab === lab.id;
-                                          return (
-                                            <button
-                                              key={lab.id}
-                                              type="button"
-                                              onClick={() => {
-                                                navigate({
-                                                  subject: 'synapse_v2',
-                                                  futureTab: lab.id,
-                                                  synapseMode: 'catalog',
-                                                  tutorOpen: false,
-                                                });
-                                                onCloseMobile();
-                                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                                              }}
-                                              title={isEn ? lab.titleEn : lab.titleVi}
-                                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-semibold transition cursor-pointer ${
-                                                labActive
-                                                  ? 'bg-gradient-to-r from-amber-500/25 to-cyan-500/20 border border-amber-400/70 text-slate-950 dark:text-amber-200 shadow-xs'
-                                                  : 'bg-white/75 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-cyan-400/60 hover:bg-white dark:hover:bg-slate-900'
-                                              }`}
-                                            >
-                                              <span className="flex items-center gap-2 min-w-0">
-                                                <LabIcon className={`w-3.5 h-3.5 shrink-0 ${lab.accentTextClass}`} />
-                                                <span className="truncate">
-                                                  {isEn ? lab.shortEn : lab.shortVi}
-                                                </span>
-                                              </span>
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              );
-                            })
-                          : PRE_SUBJECT_ZONES.map((zone) => {
-                              const zoneLabs = groupLabs.filter((lab) => lab.subjectZone === zone.id);
-                              if (zoneLabs.length === 0) return null;
-                              const ZoneIcon = zone.icon;
-                              return (
-                                <div key={zone.id} className="space-y-1">
-                                  <div className="flex items-center gap-1.5 px-1.5 pt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                    <ZoneIcon className="w-3 h-3 shrink-0" />
-                                    <span>{isEn ? zone.labelEn : zone.labelVi}</span>
-                                  </div>
-                                  {zoneLabs.map((lab) => {
-                                    const LabIcon = lab.icon;
-                                    const labActive =
-                                      (currentSubject === 'synapse_v2' || currentSubject === 'future_lab') &&
-                                      location.futureTab === lab.id;
-                                    return (
-                                      <button
-                                        key={lab.id}
-                                        type="button"
-                                        onClick={() => {
-                                          navigate({
-                                            subject: 'synapse_v2',
-                                            futureTab: lab.id,
-                                            synapseMode: 'catalog',
-                                            tutorOpen: false,
-                                          });
-                                          onCloseMobile();
-                                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                                        }}
-                                        title={isEn ? lab.titleEn : lab.titleVi}
-                                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-semibold transition cursor-pointer ${
-                                          labActive
-                                            ? 'bg-gradient-to-r from-amber-500/25 to-cyan-500/20 border border-amber-400/70 text-slate-950 dark:text-amber-200 shadow-xs'
-                                            : 'bg-white/75 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-cyan-400/60 hover:bg-white dark:hover:bg-slate-900'
-                                        }`}
-                                      >
-                                        <span className="flex items-center gap-2 min-w-0">
-                                          <LabIcon className={`w-3.5 h-3.5 shrink-0 ${lab.accentTextClass}`} />
-                                          <span className="truncate">
-                                            {isEn ? lab.shortEn : lab.shortVi}
-                                          </span>
-                                        </span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              );
-                            })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
 
           {/* Quick Jump Actions */}
           <div className="space-y-1.5 pt-1 border-t border-slate-200/80 dark:border-slate-800/80">

@@ -16,6 +16,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { HandGestureTracker } from '../spatial3d/handGestureTracker';
 import { setLiveWorkspaceContext } from '../../lib/liveCoPilotBridge';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 type FieldSandboxMode = 'binary_gravity' | 'lorentz_b' | 'wave_interference' | 'rutherford_scatter';
 type ManualForceAction = 'attract' | 'repel';
@@ -45,10 +46,13 @@ export const DualHandGPUParticleLab: React.FC = () => {
   const [damping, setDamping] = useState(0.982);
   const [cameraActive, setCameraActive] = useState(false);
   const [hudExpanded, setHudExpanded] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeHandsBadge, setActiveHandsBadge] = useState<{
     count: number;
     action: 'idle' | 'attract' | 'repel' | 'bipolar';
   }>({ count: 0, action: 'idle' });
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -762,9 +766,15 @@ export const DualHandGPUParticleLab: React.FC = () => {
     : 'border-cyan-400/70 text-cyan-200';
 
   return (
-    <div className="space-y-3">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] bg-[#050914] p-3 flex flex-col gap-3 overflow-hidden'
+          : 'space-y-3'
+      }
+    >
       {/* Top Mode Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 sm:p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 sm:p-3 shrink-0">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -851,11 +861,22 @@ export const DualHandGPUParticleLab: React.FC = () => {
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
+          <SimFullscreenButton
+            isFullscreen={isFullscreen}
+            onToggle={() => setIsFullscreen((v) => !v)}
+            isEn={isEn}
+          />
         </div>
       </div>
 
       {/* 3D WebGL Canvas Stage with Docked Translucent-Free Bottom Control Strip */}
-      <div className="relative rounded-xl overflow-hidden border border-sky-500/40 bg-[#050914] h-[360px] sm:h-[460px] lg:h-[520px]">
+      <div
+        className={
+          isFullscreen
+            ? 'relative rounded-xl overflow-hidden border border-sky-500/40 bg-[#050914] flex-1 min-h-0'
+            : 'relative rounded-xl overflow-hidden border border-sky-500/40 bg-[#050914] h-[360px] sm:h-[460px] lg:h-[520px]'
+        }
+      >
         <div ref={mountRef} className="w-full h-full" />
 
         {/* Webcam PIP preview when active */}

@@ -166,7 +166,7 @@ export const CommunityShowcaseView: React.FC<CommunityShowcaseViewProps> = ({
       await persistCustomSpatialModel(cloned);
       onEarnXP(15);
       setStatusBanner(`Đã nhân bản mô hình "${item.title}" vào Xưởng 3D của bạn!`);
-      onNavigateSubject('spatial_3d');
+      navigate({ subject: 'math_sims', mathTab: 'labs4d', futureTab: 'spatial_gesture_3d' });
       return;
     }
 
@@ -180,7 +180,7 @@ export const CommunityShowcaseView: React.FC<CommunityShowcaseViewProps> = ({
 
     onEarnXP(10);
     setStatusBanner(`Đã mở chế độ Tự do tạo 2D để bạn vẽ theo ý tưởng "${item.title}"!`);
-    onNavigateSubject('spatial_3d');
+    navigate({ subject: 'math_sims', mathTab: 'labs4d', futureTab: 'spatial_gesture_3d' });
   };
 
   const handlePublishSubmit = async (e: React.FormEvent) => {

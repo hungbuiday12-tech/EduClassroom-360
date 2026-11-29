@@ -586,7 +586,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['synapse pre', 'dai cong trinh', '30 cong trinh', 'cong trinh tuong lai', 'phong lab tuong lai'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở Synapse Pre · 30 Đại Công Trình Tương Lai 3D.',
+      replyVi: 'Đang mở Khu 30 Đại Công Trình & Lab 3D Vật lí.',
       actionType: 'navigate_future',
       targetFutureTab: 'megastructures'
     }
@@ -595,7 +595,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['cam giac 3d', 'webar', 'ban tay 3d', 'ar camera', '10 ngon tay'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở Học cảm giác 3D & WebAR.',
+      replyVi: 'Đang mở Học cảm giác 3D & WebAR trong Khu Lab 4D Toán học.',
       actionType: 'navigate',
       targetSubject: 'spatial_3d'
     }
@@ -712,7 +712,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['hat gpu', 'hai tay hat', 'dual hand', 'truong hat gpu', 'particle sandbox'],
     minScore: 0.48,
     plan: {
-      replyVi: 'Đang mở Sandbox Trường Hạt GPU Hai Tay trong Synapse Pre.',
+      replyVi: 'Đang mở Sandbox Trường Hạt GPU Hai Tay trong Khu Lab 3D Vật lí.',
       actionType: 'navigate_future',
       targetFutureTab: 'dual_hand_sandbox'
     }
@@ -721,7 +721,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['ban phao', 'phao 3d', 'quy dao dan dao', 'duong bay ban phao', 'artillery', 'cannon'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Mô Phỏng Quỹ Đạo Bắn Pháo 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Phòng Lab Mô Phỏng Quỹ Đạo Bắn Pháo 3D trong Khu Lab Vật lí.',
       actionType: 'navigate_future',
       targetFutureTab: 'cannon_ballistics_3d'
     }
@@ -730,7 +730,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['ten lua', 'phong ten lua', 'rocket launch', 'quy dao ten lua', 'tach tang'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Mô Phỏng Phóng Tên Lửa Đa Tầng & Quỹ Đạo 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Mô Phỏng Phóng Tên Lửa Đa Tầng & Quỹ Đạo 3D trong Khu Lab Vật lí.',
       actionType: 'navigate_future',
       targetFutureTab: 'rocket_launch_3d'
     }
@@ -739,7 +739,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['phan luc', 'dong co phan luc', 'jet engine', 'turbofan', 'tuabin phan luc'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Mô Hình Động Cơ Phản Lực Turbofan 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Mô Hình Động Cơ Phản Lực Turbofan 3D trong Khu Lab Vật lí.',
       actionType: 'navigate_future',
       targetFutureTab: 'jet_engine_3d'
     }
@@ -748,7 +748,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['4d', 'bai giang 4d', 'sieu lap phuong 4d', 'khong thoi gian 4d', 'tesseract 4d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Bài Giảng Hình Học & Không-Thời Gian 4D trong Synapse Pre.',
+      replyVi: 'Đang mở Phòng Bài Giảng Hình Học & Không-Thời Gian 4D trong Khu Lab Toán học.',
       actionType: 'navigate_future',
       targetFutureTab: 'four_d_lectures'
     }
@@ -757,7 +757,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['canh tay robot', 'robot 6 dof', 'dong hoc nguoc', 'robotics ik'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Cánh Tay Robot 6-DOF & Động Học Ngược 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Phòng Lab Cánh Tay Robot 6-DOF & Động Học Ngược 3D trong Khu Lab Tin học.',
       actionType: 'navigate_future',
       targetFutureTab: 'robotics_ik_3d'
     }
@@ -773,7 +773,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     ],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở Xưởng Lắp Ráp Cơ Khí 3D Tương Tác (Động cơ V4, Tourbillon, Drone & Hộp số) trong Synapse Pre.',
+      replyVi: 'Đang mở Xưởng Lắp Ráp Cơ Khí 3D Tương Tác (Động cơ V4, Tourbillon, Drone & Hộp số) trong Khu Lab Vật lí.',
       actionType: 'navigate_future',
       targetFutureTab: 'assembly_3d'
     }
@@ -782,7 +782,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['phau thuat phan cung', 'mo may 3d', 'teardown', 'sua chua 3d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Phẫu Thuật & Sửa Chữa Phần Cứng 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Phòng Lab Phẫu Thuật & Sửa Chữa Phần Cứng 3D trong Khu Lab Tin học.',
       actionType: 'navigate_future',
       targetFutureTab: 'tech_teardown_3d'
     }
@@ -791,7 +791,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['phan ung hoa hoc 3d', 'lo phan ung hoa 3d', 'can bang nhiet hoa 3d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Phản ứng & Nhiệt động Hóa học 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Phòng Lab Phản ứng & Nhiệt động Hóa học 3D trong Khu Lab Hóa học.',
       actionType: 'navigate_future',
       targetFutureTab: 'chem_reaction_3d'
     }
@@ -800,7 +800,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['orbital 3d', 'vsepr 3d', 'phan tu hoa 3d', 'lai hoa orbital'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Orbital & Hình học Phân tử VSEPR 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Phòng Lab Orbital & Hình học Phân tử VSEPR 3D trong Khu Lab Hóa học.',
       actionType: 'navigate_future',
       targetFutureTab: 'chem_orbital_vsepr_3d'
     }
@@ -809,7 +809,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['te bao 3d', 'atlas te bao', 'bao quan 3d', 'ti the luc lap 3d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Atlas Tế bào Nhân thực 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Atlas Tế bào Nhân thực 3D trong Khu Lab Sinh học.',
       actionType: 'navigate_future',
       targetFutureTab: 'bio_cell_atlas_3d'
     }
@@ -818,7 +818,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['crispr 3d', 'dna 3d', 'chinh sua gen 3d', 'adn 3d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab DNA & Chỉnh sửa Gen CRISPR-Cas9 3D trong Synapse Pre.',
+      replyVi: 'Đang mở Phòng Lab DNA & Chỉnh sửa Gen CRISPR-Cas9 3D trong Khu Lab Sinh học.',
       actionType: 'navigate_future',
       targetFutureTab: 'bio_dna_crispr_3d'
     }
@@ -883,7 +883,7 @@ const VOICE_FILLER_OR_AMBIGUOUS = new Set([
 const DEFAULT_CLARIFY_OPTIONS: VoiceOSClarifyOption[] = [
   { label: 'Bài giảng Vật lí', command: 'Mở Bài giảng Vật lí' },
   { label: 'Mô phỏng Toán 3D', command: 'Mở Mô phỏng Toán 3D' },
-  { label: 'Danh sách Đại công trình', command: 'Mở Synapse Pre Đại công trình' }
+  { label: 'Danh sách Đại công trình', command: 'Mở 30 Đại công trình 3D' }
 ];
 
 export function buildVoiceClarifyPlan(

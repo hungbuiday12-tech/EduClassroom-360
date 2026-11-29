@@ -49,6 +49,7 @@ import {
   AssemblyPartSpec,
   PartRuntimeNode,
 } from './assembly/assemblyTypes';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 type WorkshopToolMode = 'hand' | 'wrench' | 'screwdriver';
 
@@ -156,10 +157,13 @@ export const AssemblyStudio3DLab: React.FC<AssemblyStudio3DLabProps> = ({ onEarn
   const [calibratedIds, setCalibratedIds] = useState<string[]>([]);
   const [auxParts, setAuxParts] = useState<SpawnedAuxPartState[]>([]);
   const [selectedAuxUid, setSelectedAuxUid] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [feedbackBanner, setFeedbackBanner] = useState<{
     type: 'ok' | 'warn' | 'complete';
     text: string;
   } | null>(null);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   // Speedrun / Accuracy telemetry
   const [elapsedMs, setElapsedMs] = useState<number>(0);
@@ -1709,11 +1713,21 @@ export const AssemblyStudio3DLab: React.FC<AssemblyStudio3DLabProps> = ({ onEarn
       </div>
 
       {/* Main Unobstructed 3D Interactive Workbench Viewport */}
-      <div className="relative rounded-2xl border border-slate-300 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-slate-950 shadow-xl">
+      <div
+        className={
+          isFullscreen
+            ? 'fixed inset-0 z-[220] w-screen h-[100dvh] overflow-hidden bg-slate-100 dark:bg-slate-950 flex flex-col'
+            : 'relative rounded-2xl border border-slate-300 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-slate-950 shadow-xl'
+        }
+      >
         {/* Isolated WebGL Mount Container */}
         <div
           ref={canvasMountRef}
-          className="w-full h-[540px] sm:h-[620px] select-none touch-none"
+          className={
+            isFullscreen
+              ? 'w-full flex-1 min-h-0 select-none touch-none'
+              : 'w-full h-[540px] sm:h-[620px] select-none touch-none'
+          }
         />
 
         {/* Top-Left Compact Telemetry & Progress HUD */}
@@ -1824,6 +1838,12 @@ export const AssemblyStudio3DLab: React.FC<AssemblyStudio3DLabProps> = ({ onEarn
                 <Scissors className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Section' : 'Mặt cắt'}</span>
               </button>
+              <SimFullscreenButton
+                isFullscreen={isFullscreen}
+                onToggle={() => setIsFullscreen((v) => !v)}
+                isEn={isEn}
+                compact
+              />
             </div>
 
             {sectionEnabled && (

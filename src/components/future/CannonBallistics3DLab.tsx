@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 
 interface CannonBallistics3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -272,6 +273,7 @@ export const CannonBallistics3DLab: React.FC<CannonBallistics3DLabProps> = ({ on
 
   const [controlsVisible, setControlsVisible] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
   const [showVacuumArc, setShowVacuumArc] = useState(true);
   const showVacuumArcRef = useRef(true);
   showVacuumArcRef.current = showVacuumArc;
@@ -1617,7 +1619,7 @@ export const CannonBallistics3DLab: React.FC<CannonBallistics3DLabProps> = ({ on
     <div
       className={`relative w-full overflow-hidden border border-sky-400/45 bg-[#050b18] text-white shadow-[0_28px_80px_-16px_rgba(2,132,199,0.4)] select-none flex flex-col lg:block ${
         isFullscreen
-          ? 'fixed inset-0 z-[140] h-[100dvh] rounded-none border-0 overflow-y-auto lg:overflow-hidden'
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] rounded-none border-0 overflow-hidden'
           : 'rounded-xl lg:h-[700px]'
       }`}
     >
@@ -1743,7 +1745,7 @@ export const CannonBallistics3DLab: React.FC<CannonBallistics3DLabProps> = ({ on
       {/* Live WebGL 3D Viewport */}
       <div
         className={`relative w-full ${
-          isFullscreen ? 'flex-1 min-h-[280px] lg:h-full' : 'h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'
+          isFullscreen ? 'flex-1 min-h-0 lg:absolute lg:inset-0 lg:h-full' : 'h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full'
         }`}
       >
         <div

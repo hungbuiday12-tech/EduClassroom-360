@@ -6,6 +6,7 @@ import { Camera, Grid3X3, Orbit, RotateCcw } from 'lucide-react';
 import { PaperSimKind, PaperToSimParam, SimEngineKind } from '../../types';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { captureCanvasPng } from '../common/SimProToolkit';
+import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 
 export type UnifiedSimKind = SimEngineKind | PaperSimKind;
 
@@ -71,6 +72,9 @@ export const StemSim3DViewport: React.FC<StemSim3DViewportProps> = ({
 
   const [hudReadout, setHudReadout] = useState('WEBGL 3D');
   const [contextLost, setContextLost] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useSimFullscreen(isFullscreen, () => setIsFullscreen(false));
 
   const simTimeRef = useRef(0);
   const resetCamRef = useRef<((preset?: 'iso' | 'front' | 'top') => void) | null>(null);
@@ -621,7 +625,13 @@ export const StemSim3DViewport: React.FC<StemSim3DViewportProps> = ({
   }, [perfMode]);
 
   return (
-    <div className={`relative w-full ${heightClass} rounded-lg overflow-hidden border border-slate-800 bg-[#060f1f] select-none`}>
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-[220] w-screen h-[100dvh] overflow-hidden bg-[#060f1f] select-none'
+          : `relative w-full ${heightClass} rounded-lg overflow-hidden border border-slate-800 bg-[#060f1f] select-none`
+      }
+    >
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
       {contextLost && (
@@ -703,6 +713,11 @@ export const StemSim3DViewport: React.FC<StemSim3DViewportProps> = ({
         >
           <RotateCcw className="w-3 h-3" />
         </button>
+        <SimFullscreenButton
+          isFullscreen={isFullscreen}
+          onToggle={() => setIsFullscreen((f) => !f)}
+          compact
+        />
       </div>
     </div>
   );

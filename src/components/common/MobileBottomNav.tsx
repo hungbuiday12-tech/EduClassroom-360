@@ -61,10 +61,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     'physics_sims',
     'chemistry_sims',
     'biology_sims',
-    'cs_sims',
-    'synapse_v2',
-    'future_lab',
-    'spatial_3d'
+    'cs_sims'
   ].includes(currentSubject);
   const isSubjectsActive = ['math', 'physics', 'chemistry', 'biology', 'cs', 'exams', 'roadmap'].includes(
     currentSubject
@@ -151,17 +148,18 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       }
     },
     {
-      id: 'synapse_v2',
-      titleVi: 'Synapse Pre · 30 Đại Công Trình & Lab 3D/4D',
-      titleEn: 'Synapse Pre · 30 Mega & 3D/4D Labs',
-      subVi: 'Hố đen, Lượng tử, Y sinh 4D, Phóng tên lửa',
-      subEn: 'Quantum, Bio-Swarm 4D, Rocket Launch',
+      id: 'physics_pro_labs',
+      titleVi: 'Vật lí Pro · 30 Đại Công Trình & Lab 3D',
+      titleEn: 'Physics Pro · 30 Mega & 3D Labs',
+      subVi: 'Hố đen, Lượng tử, Phóng tên lửa & Vũ trụ 3D',
+      subEn: '30 Megastructures, Quantum & Rocket Launch',
       icon: Cpu,
       accentClass: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/35',
       onClick: () => {
         setActiveSheet(null);
         navigate({
-          subject: 'synapse_v2',
+          subject: 'physics_sims',
+          physicsView: 'pro_labs',
           futureTab: 'megastructures',
           synapseMode: 'catalog',
           tutorOpen: false
@@ -169,16 +167,21 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       }
     },
     {
-      id: 'spatial_3d',
-      titleVi: 'Học Cảm Giác 3D, Tay 10 Ngón & WebAR',
-      titleEn: 'Spatial 3D, Hand Gesture & WebAR',
-      subVi: 'Chạm xoay 3D, Camera quét vật thật & Point-Ask',
+      id: 'math_labs4d',
+      titleVi: 'Toán 4D, Tay 10 Ngón & WebAR',
+      titleEn: 'Math 4D, Hand Gesture & WebAR',
+      subVi: 'Chạm xoay 3D, Cảm biến camera & Point-Ask',
       subEn: 'Touch 3D, Real Object Scan & Point-Ask',
       icon: Hand,
       accentClass: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/35',
       onClick: () => {
         setActiveSheet(null);
-        navigate({ subject: 'spatial_3d', tutorOpen: false });
+        navigate({
+          subject: 'math_sims',
+          mathTab: 'labs4d',
+          futureTab: 'spatial_gesture_3d',
+          tutorOpen: false
+        });
       }
     }
   ];
@@ -282,10 +285,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     },
     {
       id: 'tutor',
-      titleVi: 'Syn AI Gia Sư Tương Tác',
-      titleEn: 'Syn AI Interactive Tutor',
-      subVi: 'Giải thích từng bước Toán · Lí · Hóa · Sinh · Tin',
-      subEn: 'Step-by-step Math, Physics, Chem, Bio & CS',
+      titleVi: 'Syn AI Pro · Gia Sư 5 Môn',
+      titleEn: 'Syn AI Pro · 5-Subject Tutor',
+      subVi: 'Một AI duy nhất cho Toán · Lí · Hóa · Sinh · Tin',
+      subEn: 'Unified AI for Math, Physics, Chem, Bio & CS',
       icon: Bot,
       accentClass: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/30',
       onClick: () => {

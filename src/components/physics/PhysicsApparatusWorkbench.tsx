@@ -40,6 +40,7 @@ interface PhysicsApparatusWorkbenchProps {
   simTimeRef?: React.MutableRefObject<number>;
   simTime?: number;
   stageClassName?: string;
+  rootClassName?: string;
   onPlacedToolsChange?: (tools: PlacedApparatusInstance[]) => void;
   children: React.ReactNode;
 }
@@ -684,6 +685,7 @@ export const PhysicsApparatusWorkbench: React.FC<PhysicsApparatusWorkbenchProps>
   simTimeRef,
   simTime = 0,
   stageClassName = '',
+  rootClassName = '',
   onPlacedToolsChange,
   children
 }) => {
@@ -872,7 +874,7 @@ export const PhysicsApparatusWorkbench: React.FC<PhysicsApparatusWorkbenchProps>
   );
 
   return (
-    <div className="sim-physics-scope space-y-2">
+    <div className={`sim-physics-scope ${rootClassName || 'space-y-2'}`}>
       {/* RECOMMENDED TOOLS STRIP + APPARATUS DRAWER TOGGLE */}
       <div className="rounded-[4px] border border-slate-200/90 dark:border-slate-800 bg-slate-50/95 dark:bg-slate-900/95 px-3 py-2 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

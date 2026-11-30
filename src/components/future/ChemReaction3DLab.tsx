@@ -13,6 +13,7 @@ import {
 } from '../common/SimProToolkit';
 import { SimAnalysisProBar } from '../common/SimAnalysisProBar';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 import {
   applyClipPlaneToObject,
   CameraBookmarkPose,
@@ -605,37 +606,69 @@ export const ChemReaction3DLab: React.FC<ChemReaction3DLabProps> = ({ onEarnXP }
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'Temperature T' : 'Nhiệt độ T'}</span>
-                <span className="font-mono font-bold text-sky-300 tabular-nums">{tempK} K</span>
-              </div>
-              <input type="range" min={220} max={700} step={5} value={tempK} onChange={(e) => setTempK(Number(e.target.value))} className="w-full accent-sky-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'Temperature T' : 'Nhiệt độ T'}
+                value={tempK}
+                min={220}
+                max={700}
+                step={5}
+                precision={0}
+                unit="K"
+                accentClassName="accent-sky-400"
+                valueClassName="text-sky-300"
+                onChange={setTempK}
+              />
+            </div>
 
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'Base Ea' : 'Ngưỡng Ea gốc'}</span>
-                <span className="font-mono font-bold text-rose-300 tabular-nums">{eaKj} kJ/mol</span>
-              </div>
-              <input type="range" min={25} max={120} step={1} value={eaKj} onChange={(e) => setEaKj(Number(e.target.value))} className="w-full accent-rose-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'Base Ea' : 'Ngưỡng Ea gốc'}
+                value={eaKj}
+                min={25}
+                max={120}
+                step={1}
+                precision={0}
+                unit="kJ"
+                accentClassName="accent-rose-400"
+                valueClassName="text-rose-300"
+                onChange={setEaKj}
+              />
+            </div>
 
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'Catalyst ΔEa' : 'Hạ rào xúc tác ΔEa'}</span>
-                <span className="font-mono font-bold text-emerald-300 tabular-nums">-{catalystDrop} kJ/mol</span>
-              </div>
-              <input type="range" min={0} max={50} step={1} value={catalystDrop} onChange={(e) => setCatalystDrop(Number(e.target.value))} className="w-full accent-emerald-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'Catalyst ΔEa' : 'Hạ rào xúc tác ΔEa'}
+                value={catalystDrop}
+                min={0}
+                max={50}
+                step={1}
+                precision={0}
+                unit="kJ"
+                accentClassName="accent-emerald-400"
+                valueClassName="text-emerald-300"
+                onChange={setCatalystDrop}
+              />
+            </div>
 
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'Enthalpy ΔH' : 'Hiệu ứng nhiệt ΔH'}</span>
-                <span className="font-mono font-bold text-amber-300 tabular-nums">{deltaHKj} kJ/mol</span>
-              </div>
-              <input type="range" min={-80} max={60} step={2} value={deltaHKj} onChange={(e) => setDeltaHKj(Number(e.target.value))} className="w-full accent-amber-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'Enthalpy ΔH' : 'Hiệu ứng nhiệt ΔH'}
+                value={deltaHKj}
+                min={-80}
+                max={60}
+                step={2}
+                precision={0}
+                unit="kJ"
+                accentClassName="accent-amber-400"
+                valueClassName="text-amber-300"
+                onChange={setDeltaHKj}
+              />
+            </div>
           </div>
         </div>
       </div>

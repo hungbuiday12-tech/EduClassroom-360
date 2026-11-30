@@ -18,6 +18,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 interface RoboticsIK3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -776,82 +777,78 @@ export const RoboticsIK3DLab: React.FC<RoboticsIK3DLabProps> = ({ onEarnXP }) =>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px]">
-                  <span className="text-slate-300 flex items-center gap-1">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="flex items-center gap-1">
                     <Gauge className="w-3 h-3 text-amber-400" /> {isEn ? 'Servo Speed' : 'Tốc độ Servo'}
                   </span>
-                  <span className="text-amber-300 font-bold tabular-nums">{speedMult.toFixed(1)}x</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.5}
-                  max={2.5}
-                  step={0.1}
-                  value={speedMult}
-                  onChange={(e) => setSpeedMult(Number(e.target.value))}
-                  className="w-full accent-amber-400 cursor-pointer"
-                />
-              </label>
+                }
+                value={speedMult}
+                min={0.5}
+                max={2.5}
+                step={0.1}
+                precision={1}
+                unit="x"
+                accentClassName="accent-amber-400"
+                valueClassName="text-amber-300"
+                onChange={setSpeedMult}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px]">
-                  <span className="text-slate-300 flex items-center gap-1">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="flex items-center gap-1">
                     <Crosshair className="w-3 h-3 text-rose-400" /> Target X
                   </span>
-                  <span className="text-rose-300 font-bold tabular-nums">{targetPos.x.toFixed(1)} m</span>
-                </div>
-                <input
-                  type="range"
-                  min={-3.2}
-                  max={3.2}
-                  step={0.1}
-                  value={targetPos.x}
-                  onChange={(e) => {
-                    setTrajectoryMode('manual');
-                    setTargetPos((p) => ({ ...p, x: Number(e.target.value) }));
-                  }}
-                  className="w-full accent-rose-500 cursor-pointer"
-                />
-              </label>
+                }
+                value={targetPos.x}
+                min={-3.2}
+                max={3.2}
+                step={0.1}
+                precision={1}
+                unit="m"
+                accentClassName="accent-rose-500"
+                valueClassName="text-rose-300"
+                onChange={(x) => {
+                  setTrajectoryMode('manual');
+                  setTargetPos((p) => ({ ...p, x }));
+                }}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px]">
-                  <span className="text-slate-300">Target Y (Alt)</span>
-                  <span className="text-emerald-300 font-bold tabular-nums">{targetPos.y.toFixed(1)} m</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.5}
-                  max={4.2}
-                  step={0.1}
-                  value={targetPos.y}
-                  onChange={(e) => {
-                    setTrajectoryMode('manual');
-                    setTargetPos((p) => ({ ...p, y: Number(e.target.value) }));
-                  }}
-                  className="w-full accent-emerald-500 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label="Target Y (Alt)"
+                value={targetPos.y}
+                min={0.5}
+                max={4.2}
+                step={0.1}
+                precision={1}
+                unit="m"
+                accentClassName="accent-emerald-500"
+                valueClassName="text-emerald-300"
+                onChange={(y) => {
+                  setTrajectoryMode('manual');
+                  setTargetPos((p) => ({ ...p, y }));
+                }}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px]">
-                  <span className="text-slate-300">Target Z (Depth)</span>
-                  <span className="text-sky-300 font-bold tabular-nums">{targetPos.z.toFixed(1)} m</span>
-                </div>
-                <input
-                  type="range"
-                  min={-3.2}
-                  max={3.2}
-                  step={0.1}
-                  value={targetPos.z}
-                  onChange={(e) => {
-                    setTrajectoryMode('manual');
-                    setTargetPos((p) => ({ ...p, z: Number(e.target.value) }));
-                  }}
-                  className="w-full accent-sky-500 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label="Target Z (Depth)"
+                value={targetPos.z}
+                min={-3.2}
+                max={3.2}
+                step={0.1}
+                precision={1}
+                unit="m"
+                accentClassName="accent-sky-500"
+                valueClassName="text-sky-300"
+                onChange={(z) => {
+                  setTrajectoryMode('manual');
+                  setTargetPos((p) => ({ ...p, z }));
+                }}
+              />
             </div>
           </div>
         )}

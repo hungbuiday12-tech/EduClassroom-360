@@ -13,6 +13,7 @@ import {
   Waves
 } from 'lucide-react';
 import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 interface AudioFFT3DLabProps {
   language?: 'vi' | 'en';
@@ -791,59 +792,49 @@ export const AudioFFT3DLab: React.FC<AudioFFT3DLabProps> = ({ language = 'vi' })
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-            <div className="flex justify-between mb-1">
-              <span>{isEn ? 'Base Frequency (f₀)' : 'Tần số cơ bản (f₀)'}</span>
-              <span className="font-bold text-cyan-600 dark:text-cyan-400 tabular-nums">
-                {baseFreq} Hz
-              </span>
-            </div>
-            <input
-              type="range"
-              min={80}
-              max={1000}
-              step={10}
-              value={baseFreq}
-              onChange={(e) => setBaseFreq(Number(e.target.value))}
-              className="w-full accent-cyan-600 cursor-pointer"
-            />
-          </label>
+          <NumericParamInput
+            compact
+            darkSurface={false}
+            label={isEn ? 'Base Frequency (f₀)' : 'Tần số cơ bản (f₀)'}
+            value={baseFreq}
+            min={80}
+            max={1000}
+            step={10}
+            precision={0}
+            unit="Hz"
+            accentClassName="accent-cyan-600"
+            valueClassName="text-cyan-600 dark:text-cyan-400"
+            onChange={setBaseFreq}
+          />
 
-          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-            <div className="flex justify-between mb-1">
-              <span>{isEn ? 'Doppler Speed Ratio (v/c)' : 'Tỉ số vận tốc nguồn (v/v_s)'}</span>
-              <span className="font-bold text-violet-600 dark:text-violet-400 tabular-nums">
-                {dopplerSpeed.toFixed(2)}
-              </span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={0.75}
-              step={0.02}
-              value={dopplerSpeed}
-              onChange={(e) => setDopplerSpeed(Number(e.target.value))}
-              className="w-full accent-violet-600 cursor-pointer"
-            />
-          </label>
+          <NumericParamInput
+            compact
+            darkSurface={false}
+            label={isEn ? 'Doppler Speed Ratio (v/c)' : 'Tỉ số vận tốc nguồn (v/v_s)'}
+            value={dopplerSpeed}
+            min={0}
+            max={0.75}
+            step={0.02}
+            precision={2}
+            accentClassName="accent-violet-600"
+            valueClassName="text-violet-600 dark:text-violet-400"
+            onChange={setDopplerSpeed}
+          />
 
-          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-            <div className="flex justify-between mb-1">
-              <span>{isEn ? 'Amplitude / Gain' : 'Biên độ khuếch đại sóng'}</span>
-              <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                {gainScale.toFixed(2)}x
-              </span>
-            </div>
-            <input
-              type="range"
-              min={0.4}
-              max={2.2}
-              step={0.05}
-              value={gainScale}
-              onChange={(e) => setGainScale(Number(e.target.value))}
-              className="w-full accent-emerald-600 cursor-pointer"
-            />
-          </label>
+          <NumericParamInput
+            compact
+            darkSurface={false}
+            label={isEn ? 'Amplitude / Gain' : 'Biên độ khuếch đại sóng'}
+            value={gainScale}
+            min={0.4}
+            max={2.2}
+            step={0.05}
+            precision={2}
+            unit="×"
+            accentClassName="accent-emerald-600"
+            valueClassName="text-emerald-600 dark:text-emerald-400"
+            onChange={setGainScale}
+          />
         </div>
       </div>
     </div>

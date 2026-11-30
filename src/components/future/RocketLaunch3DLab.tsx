@@ -18,6 +18,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 interface RocketLaunch3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -1304,72 +1305,65 @@ export const RocketLaunch3DLab: React.FC<RocketLaunch3DLabProps> = ({ onEarnXP }
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800">
-              <label className="space-y-1">
-                <div className="flex justify-between text-[11px] font-mono">
-                  <span className="text-slate-300">T/W Ratio</span>
-                  <span className="text-amber-300 font-bold">{params.thrustToWeight.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={1.15}
-                  max={2.1}
-                  step={0.05}
-                  value={params.thrustToWeight}
-                  onChange={(e) => setParams((prev) => ({ ...prev, thrustToWeight: Number(e.target.value) }))}
-                  className="w-full accent-amber-500 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label="T/W Ratio"
+                value={params.thrustToWeight}
+                min={1.15}
+                max={2.1}
+                step={0.05}
+                precision={2}
+                accentClassName="accent-amber-500"
+                valueClassName="text-amber-300"
+                onChange={(val) => setParams((prev) => ({ ...prev, thrustToWeight: val }))}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between text-[11px] font-mono">
-                  <span className="text-slate-300">{isEn ? 'Gravity Turn' : 'Góc bẻ'}</span>
-                  <span className="text-sky-300 font-bold">{params.pitchKickDeg}°</span>
-                </div>
-                <input
-                  type="range"
-                  min={10}
-                  max={38}
-                  step={1}
-                  value={params.pitchKickDeg}
-                  onChange={(e) => setParams((prev) => ({ ...prev, pitchKickDeg: Number(e.target.value) }))}
-                  className="w-full accent-sky-500 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Gravity Turn' : 'Góc bẻ'}
+                value={params.pitchKickDeg}
+                min={10}
+                max={38}
+                step={1}
+                precision={0}
+                unit="°"
+                accentClassName="accent-sky-500"
+                valueClassName="text-sky-300"
+                onChange={(val) => setParams((prev) => ({ ...prev, pitchKickDeg: val }))}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between text-[11px] font-mono">
-                  <span className="text-slate-300">{isEn ? 'Payload' : 'Tải'}</span>
-                  <span className="text-emerald-300 font-bold">{params.payloadMassTons.toFixed(1)} T</span>
-                </div>
-                <input
-                  type="range"
-                  min={2}
-                  max={18}
-                  step={0.5}
-                  value={params.payloadMassTons}
-                  onChange={(e) => setParams((prev) => ({ ...prev, payloadMassTons: Number(e.target.value) }))}
-                  className="w-full accent-emerald-500 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Payload' : 'Tải trọng'}
+                value={params.payloadMassTons}
+                min={2}
+                max={18}
+                step={0.5}
+                precision={1}
+                unit="T"
+                accentClassName="accent-emerald-500"
+                valueClassName="text-emerald-300"
+                onChange={(val) => setParams((prev) => ({ ...prev, payloadMassTons: val }))}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between text-[11px] font-mono">
-                  <span className="text-slate-300 flex items-center gap-1">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="inline-flex items-center gap-1">
                     <Orbit className="w-3 h-3" />
                     {isEn ? 'Speed' : 'Tốc độ'}
                   </span>
-                  <span className="text-violet-300 font-bold">{params.timeScale.toFixed(1)}x</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.5}
-                  max={2.5}
-                  step={0.25}
-                  value={params.timeScale}
-                  onChange={(e) => setParams((prev) => ({ ...prev, timeScale: Number(e.target.value) }))}
-                  className="w-full accent-violet-500 cursor-pointer"
-                />
-              </label>
+                }
+                value={params.timeScale}
+                min={0.5}
+                max={2.5}
+                step={0.25}
+                precision={2}
+                unit="×"
+                accentClassName="accent-violet-500"
+                valueClassName="text-violet-300"
+                onChange={(val) => setParams((prev) => ({ ...prev, timeScale: val }))}
+              />
             </div>
           </div>
         )}

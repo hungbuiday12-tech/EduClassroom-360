@@ -81,6 +81,11 @@ export interface NavLocation {
   tutorTab?: 'chat' | 'motion_reel';
   catalogGrade: CatalogGradeFilter;
   catalogTrack?: CurriculumTrack;
+  khtnSubject?: 'physics' | 'chemistry' | 'biology' | 'canvas';
+  khtnPhysicsMode?: 'domains' | 'sim2d' | 'sim3d' | 'pro_labs';
+  khtnChemMode?: 'sims' | 'pro_labs';
+  khtnBioMode?: 'sims' | 'pro_labs';
+  khvtZone?: 'math_sims' | 'cs_sims' | 'webcam_ar' | 'ai_tools';
 }
 
 const DEFAULT_LOCATION: NavLocation = {
@@ -128,26 +133,35 @@ const DEFAULT_LOCATION: NavLocation = {
   tutorSubject: 'math',
   tutorTab: 'chat',
   catalogGrade: 'all',
-  catalogTrack: undefined
+  catalogTrack: undefined,
+  khtnSubject: 'physics',
+  khtnPhysicsMode: 'domains',
+  khtnChemMode: 'sims',
+  khtnBioMode: 'sims',
+  khvtZone: 'cs_sims'
 };
 
 export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<NavLocation> {
   const safeTab: FutureLabTabId =
     !tab || tab === 'hub' || tab === 'infinite_canvas' ? 'what_if_physics_3d' : tab;
 
-  if (
-    safeTab === 'spatial_gesture_3d' ||
-    safeTab === 'four_d_lectures' ||
-    safeTab === 'galaxy3d' ||
-    safeTab === 'paper_to_sim' ||
-    safeTab === 'math_sandbox_suite'
-  ) {
-    return { subject: 'math_sims', mathTab: 'labs4d', futureTab: safeTab };
+  if (safeTab === 'spatial_gesture_3d' || safeTab === 'paper_to_sim') {
+    return { subject: 'khvt_box', khvtZone: 'webcam_ar', futureTab: safeTab };
+  }
+
+  if (safeTab === 'galaxy3d' || safeTab === 'text_to_sim' || safeTab === 'audio_fft') {
+    return { subject: 'khvt_box', khvtZone: 'ai_tools', futureTab: safeTab };
+  }
+
+  if (safeTab === 'four_d_lectures' || safeTab === 'math_sandbox_suite') {
+    return { subject: 'khvt_box', khvtZone: 'math_sims', mathTab: 'labs4d', futureTab: safeTab };
   }
 
   if (safeTab === 'chem_reaction_3d' || safeTab === 'chem_orbital_vsepr_3d') {
     return {
-      subject: 'chemistry_sims',
+      subject: 'khtn_box',
+      khtnSubject: 'chemistry',
+      khtnChemMode: 'sims',
       chemistryView: 'sim3d_hub',
       chemistrySimSubTab: safeTab,
       futureTab: safeTab
@@ -155,7 +169,9 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
   }
   if (safeTab === 'chem_free_research_3d' || safeTab === 'chem_future_periodic_sandbox') {
     return {
-      subject: 'chemistry_sims',
+      subject: 'khtn_box',
+      khtnSubject: 'chemistry',
+      khtnChemMode: 'sims',
       chemistryView: 'sandbox',
       chemistrySandboxTab: safeTab,
       futureTab: safeTab
@@ -168,7 +184,9 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
     safeTab === 'nanobot_bioswarm_4d'
   ) {
     return {
-      subject: 'biology_sims',
+      subject: 'khtn_box',
+      khtnSubject: 'biology',
+      khtnBioMode: 'sims',
       biologyView: 'sim3d_hub',
       biologySimSubTab: safeTab,
       futureTab: safeTab
@@ -176,7 +194,9 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
   }
   if (safeTab === 'bio_anatomy_explorer_3d' || safeTab === 'bio_animal_anatomy_3d') {
     return {
-      subject: 'biology_sims',
+      subject: 'khtn_box',
+      khtnSubject: 'biology',
+      khtnBioMode: 'sims',
       biologyView: 'sandbox',
       biologySandboxTab: safeTab,
       futureTab: safeTab
@@ -184,7 +204,9 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
   }
   if (safeTab === 'bio_sandbox_suite') {
     return {
-      subject: 'biology_sims',
+      subject: 'khtn_box',
+      khtnSubject: 'biology',
+      khtnBioMode: 'sims',
       biologyView: 'sandbox',
       biologySandboxTab: 'open',
       futureTab: safeTab
@@ -198,11 +220,13 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
     safeTab === 'silicon_neural' ||
     safeTab === 'typing_parroto_sandbox'
   ) {
-    return { subject: 'cs_sims', csSimTab: 'labs3d', futureTab: safeTab };
+    return { subject: 'khvt_box', khvtZone: 'cs_sims', csSimTab: 'labs3d', futureTab: safeTab };
   }
 
   return {
-    subject: 'physics_sims',
+    subject: 'khtn_box',
+    khtnSubject: 'physics',
+    khtnPhysicsMode: 'pro_labs',
     physicsView: 'pro_labs',
     futureTab: safeTab
   };
@@ -305,6 +329,38 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
       return isEn ? 'STEM 3D Labs & Sandboxes' : 'Phòng Lab 3D & Sandbox STEM';
     case 'roadmap':
       return isEn ? 'Study Roadmap' : 'Lộ trình học';
+    case 'khtn_box':
+      return loc.khtnSubject === 'chemistry'
+        ? isEn
+          ? 'Natural Sciences Box · Chemistry'
+          : 'Box KHTN · Hóa học 2D/3D'
+        : loc.khtnSubject === 'biology'
+        ? isEn
+          ? 'Natural Sciences Box · Biology'
+          : 'Box KHTN · Sinh học 2D/3D'
+        : loc.khtnSubject === 'canvas'
+        ? isEn
+          ? 'Natural Sciences Box · Infinite Canvas'
+          : 'Box KHTN · Bảng Vô Cực'
+        : isEn
+        ? 'Natural Sciences Box · Physics'
+        : 'Box KHTN · Vật lí 2D/3D';
+    case 'khvt_box':
+      return loc.khvtZone === 'math_sims'
+        ? isEn
+          ? 'Computing & Math Box · Mathematics'
+          : 'Box KHVT · Toán học 2D/3D/4D'
+        : loc.khvtZone === 'webcam_ar'
+        ? isEn
+          ? 'Computing & Math Box · WebCam 2D/3D & AR'
+          : 'Box KHVT · WebCam 2D/3D & AR'
+        : loc.khvtZone === 'ai_tools'
+        ? isEn
+          ? 'Computing & Math Box · Infinite Canvas & AI Labs'
+          : 'Box KHVT · Bảng Vô Cực & AI Lab'
+        : isEn
+        ? 'Computing & Math Box · CS Sims'
+        : 'Box KHVT · Khoa học Vi tính';
     case 'math':
       return loc.mathViewMode === 'lecture'
         ? isEn ? 'Math Lecture' : 'Bài giảng Toán'
@@ -426,7 +482,12 @@ function isSameLocation(a: NavLocation, b: NavLocation): boolean {
     a.tutorOpen === b.tutorOpen &&
     a.tutorSubject === b.tutorSubject &&
     a.catalogGrade === b.catalogGrade &&
-    a.catalogTrack === b.catalogTrack
+    a.catalogTrack === b.catalogTrack &&
+    a.khtnSubject === b.khtnSubject &&
+    a.khtnPhysicsMode === b.khtnPhysicsMode &&
+    a.khtnChemMode === b.khtnChemMode &&
+    a.khtnBioMode === b.khtnBioMode &&
+    a.khvtZone === b.khvtZone
   );
 }
 
@@ -519,6 +580,83 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         ...patch,
         ...mapFutureTabToNavPatch(targetTab)
       };
+    } else if (patch.subject === 'physics_sims') {
+      const pView = patch.physicsView;
+      const pMode: 'domains' | 'sim2d' | 'sim3d' | 'pro_labs' =
+        pView === 'sim2d_hub'
+          ? 'sim2d'
+          : pView === 'sim3d_hub'
+          ? 'sim3d'
+          : pView === 'pro_labs'
+          ? 'pro_labs'
+          : 'domains';
+      resolvedPatch = {
+        ...patch,
+        subject: 'khtn_box',
+        khtnSubject: 'physics',
+        khtnPhysicsMode: pMode,
+        physicsView: pView || 'catalog'
+      };
+    } else if (patch.subject === 'chemistry_sims') {
+      const fallbackChemView =
+        prev.chemistryView === 'sim2d_hub' ||
+        prev.chemistryView === 'sim3d_hub' ||
+        prev.chemistryView === 'sandbox'
+          ? prev.chemistryView
+          : 'sim2d_hub';
+      resolvedPatch = {
+        ...patch,
+        subject: 'khtn_box',
+        khtnSubject: 'chemistry',
+        khtnChemMode: 'sims',
+        chemistryView: patch.chemistryView || fallbackChemView
+      };
+    } else if (patch.subject === 'biology_sims') {
+      const fallbackBioView =
+        prev.biologyView === 'sim2d_hub' ||
+        prev.biologyView === 'sim3d_hub' ||
+        prev.biologyView === 'sandbox'
+          ? prev.biologyView
+          : 'sim2d_hub';
+      resolvedPatch = {
+        ...patch,
+        subject: 'khtn_box',
+        khtnSubject: 'biology',
+        khtnBioMode: 'sims',
+        biologyView: patch.biologyView || fallbackBioView
+      };
+    } else if (patch.subject === 'math_sims') {
+      const fallbackMathTab =
+        prev.mathTab === 'grapher' ||
+        prev.mathTab === 'geometry' ||
+        prev.mathTab === 'math3d' ||
+        prev.mathTab === 'labs4d'
+          ? prev.mathTab
+          : 'grapher';
+      resolvedPatch = {
+        ...patch,
+        subject: 'khvt_box',
+        khvtZone: 'math_sims',
+        mathTab: patch.mathTab || fallbackMathTab
+      };
+    } else if (patch.subject === 'cs_sims') {
+      if (patch.csViewMode === 'custom' || patch.csViewMode === 'judge') {
+        resolvedPatch = {
+          ...patch,
+          subject: 'cs'
+        };
+      } else {
+        const fallbackCsTab =
+          prev.csSimTab === 'viz2d' || prev.csSimTab === 'viz3d' || prev.csSimTab === 'labs3d'
+            ? prev.csSimTab
+            : 'viz2d';
+        resolvedPatch = {
+          ...patch,
+          subject: 'khvt_box',
+          khvtZone: 'cs_sims',
+          csSimTab: patch.csSimTab || fallbackCsTab
+        };
+      }
     }
 
     const next: NavLocation = { ...prev, ...resolvedPatch };
@@ -553,6 +691,8 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         patch.mathTab = 'lectures';
         patch.mathViewMode = 'catalog';
       } else if (subject === 'math_sims') {
+        patch.subject = 'khvt_box';
+        patch.khvtZone = 'math_sims';
         patch.mathTab =
           prev.mathTab === 'grapher' ||
           prev.mathTab === 'geometry' ||
@@ -564,8 +704,14 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         patch.physicsView = 'catalog';
         patch.physicsTab = 'theory';
       } else if (subject === 'physics_sims') {
+        patch.subject = 'khtn_box';
+        patch.khtnSubject = 'physics';
+        patch.khtnPhysicsMode = prev.physicsView === 'pro_labs' ? 'pro_labs' : 'domains';
         patch.physicsView = prev.physicsView === 'pro_labs' ? 'pro_labs' : 'catalog';
       } else if (subject === 'chemistry_sims') {
+        patch.subject = 'khtn_box';
+        patch.khtnSubject = 'chemistry';
+        patch.khtnChemMode = 'sims';
         patch.chemistryView =
           prev.chemistryView === 'sim2d_hub' || prev.chemistryView === 'sim3d_hub' || prev.chemistryView === 'sandbox'
             ? prev.chemistryView
@@ -574,6 +720,9 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         patch.chemistryView = 'catalog';
         patch.chemistryTab = 'theory';
       } else if (subject === 'biology_sims') {
+        patch.subject = 'khtn_box';
+        patch.khtnSubject = 'biology';
+        patch.khtnBioMode = 'sims';
         patch.biologyView =
           prev.biologyView === 'sim2d_hub' || prev.biologyView === 'sim3d_hub' || prev.biologyView === 'sandbox'
             ? prev.biologyView
@@ -586,10 +735,40 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         patch.csSubView = 'roadmap';
         patch.csLessonTab = 'lecture';
       } else if (subject === 'cs_sims') {
+        patch.subject = 'khvt_box';
+        patch.khvtZone = 'cs_sims';
         patch.csSimTab =
           prev.csSimTab === 'viz3d' || prev.csSimTab === 'labs3d' ? prev.csSimTab : 'viz2d';
       } else if (subject === 'exams') {
         patch.examId = null;
+      } else if (subject === 'khtn_box') {
+        patch.khtnSubject = prev.khtnSubject || 'physics';
+        patch.khtnPhysicsMode =
+          prev.khtnPhysicsMode === 'sim2d' ||
+          prev.khtnPhysicsMode === 'sim3d' ||
+          prev.khtnPhysicsMode === 'pro_labs'
+            ? prev.khtnPhysicsMode
+            : 'domains';
+        patch.khtnChemMode = prev.khtnChemMode === 'pro_labs' ? 'pro_labs' : 'sims';
+        patch.khtnBioMode = prev.khtnBioMode === 'pro_labs' ? 'pro_labs' : 'sims';
+      } else if (subject === 'khvt_box') {
+        patch.khvtZone =
+          prev.khvtZone === 'math_sims' ||
+          prev.khvtZone === 'webcam_ar' ||
+          prev.khvtZone === 'ai_tools'
+            ? prev.khvtZone
+            : 'cs_sims';
+        patch.mathTab =
+          prev.mathTab === 'grapher' ||
+          prev.mathTab === 'geometry' ||
+          prev.mathTab === 'math3d' ||
+          prev.mathTab === 'labs4d'
+            ? prev.mathTab
+            : 'grapher';
+        patch.csSimTab =
+          prev.csSimTab === 'viz2d' || prev.csSimTab === 'viz3d' || prev.csSimTab === 'labs3d'
+            ? prev.csSimTab
+            : 'viz2d';
       } else if (subject === 'synapse_v2' || subject === 'future_lab') {
         Object.assign(patch, mapFutureTabToNavPatch(prev.futureTab || 'what_if_physics_3d'));
       } else if (subject === 'spatial_3d') {

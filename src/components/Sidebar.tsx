@@ -32,14 +32,12 @@ import {
   MessageCircle
 } from 'lucide-react';
 import type { MiniForumDisplayState } from './forum/FloatingMiniForum';
+import type { MiniPeriodicDisplayState } from './chemistry/FloatingMiniPeriodicTable';
 import { useLanguage } from '../context/LanguageContext';
 import { useBackgroundTheme } from '../context/BackgroundContext';
 import { CatalogGradeFilter, useNavigation } from '../context/NavigationContext';
 import { BrandLogo } from './common/BrandLogo';
 import { SynFoxMascot } from './common/SynFoxMascot';
-import { getPhysicsSimCounts } from '../data/physicsDomainsData';
-import { CHEMISTRY_2D_SIMS, CHEMISTRY_3D_SIMS } from '../data/chemistryDomainsData';
-import { BIOLOGY_2D_SIMS, BIOLOGY_3D_SIMS } from '../data/biologyDomainsData';
 
 interface SidebarProps {
   currentSubject: SubjectType;
@@ -53,6 +51,8 @@ interface SidebarProps {
   pauseParticles?: boolean;
   miniForumState?: MiniForumDisplayState;
   onRestoreMiniForum?: () => void;
+  miniPeriodicState?: MiniPeriodicDisplayState;
+  onRestoreMiniPeriodic?: () => void;
 }
 
 interface NavItemDef {
@@ -252,13 +252,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenInstallApp,
   pauseParticles = false,
   miniForumState,
-  onRestoreMiniForum
+  onRestoreMiniForum,
+  miniPeriodicState,
+  onRestoreMiniPeriodic
 }) => {
   const { language } = useLanguage();
   const isEn = language === 'en';
   const { perfMode } = useBackgroundTheme();
   const { location, navigate, requestScrollToReviews, requestScrollToDirectory } = useNavigation();
-  const [physicsSimTotal, setPhysicsSimTotal] = useState<number>(() => getPhysicsSimCounts().total);
 
   const [isGradeFlyoutOpen, setIsGradeFlyoutOpen] = useState<boolean>(false);
   const [flyoutPos, setFlyoutPos] = useState<{ top: number; left: number }>({ top: 180, left: 282 });
@@ -413,14 +414,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       currentSubject === 'biology' ||
       currentSubject === 'cs'
   );
-  const [isVirtualLabsOpen, setIsVirtualLabsOpen] = useState<boolean>(
-    () =>
-      currentSubject === 'physics_sims' ||
-      currentSubject === 'math_sims' ||
-      currentSubject === 'chemistry_sims' ||
-      currentSubject === 'biology_sims' ||
-      currentSubject === 'cs_sims'
-  );
 
   useEffect(() => {
     if (!isGradeFlyoutOpen) return;
@@ -462,29 +455,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ) {
       setIsSubjectsOpen(true);
     }
-    if (
-      currentSubject === 'physics_sims' ||
-      currentSubject === 'math_sims' ||
-      currentSubject === 'chemistry_sims' ||
-      currentSubject === 'biology_sims' ||
-      currentSubject === 'cs_sims'
-    ) {
-      setIsVirtualLabsOpen(true);
-    }
   }, [currentSubject]);
-
-  useEffect(() => {
-    const syncSimCount = () => {
-      setPhysicsSimTotal(getPhysicsSimCounts().total);
-    };
-    syncSimCount();
-    window.addEventListener('educlassroom:physics-sims-updated', syncSimCount);
-    window.addEventListener('storage', syncSimCount);
-    return () => {
-      window.removeEventListener('educlassroom:physics-sims-updated', syncSimCount);
-      window.removeEventListener('storage', syncSimCount);
-    };
-  }, []);
 
   const navGroups: { titleVi: string; titleEn: string; items: NavItemDef[] }[] = [
     {
@@ -542,8 +513,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ]
     },
     {
-      titleVi: 'Môn học & Phòng lab ảo',
-      titleEn: 'Disciplines & Labs',
+      titleVi: 'Box Thực hành & Môn học',
+      titleEn: 'STEM Boxes & Subjects',
       items: []
     },
     {
@@ -769,165 +740,69 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 );
               })}
 
-              {/* Grouped "Phòng lab ảo" Folder Button (Physics · Math · Code) */}
-              {group.titleEn === 'Disciplines & Labs' && (
+              {/* Box KHTN & Box KHVT Integrated Shortcuts */}
+              {group.titleEn === 'STEM Boxes & Subjects' && (
                 <div className="space-y-1.5 pt-0.5">
                   <button
                     type="button"
                     data-ripple="true"
-                    aria-expanded={isVirtualLabsOpen}
                     onClick={() => {
-                      if (isRail) {
-                        onToggleCollapse();
-                        setIsVirtualLabsOpen(true);
-                      } else {
-                        setIsVirtualLabsOpen((v) => !v);
-                      }
+                      navigate({ subject: 'khtn_box', khtnSubject: 'physics', khtnPhysicsMode: 'domains', tutorOpen: false });
+                      onCloseMobile();
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    title={
-                      isEn
-                        ? 'Virtual Labs (Physics · Math · Chemistry · Biology · Code)'
-                        : 'Phòng lab ảo (Lí · Toán · Hóa · Sinh · Code)'
-                    }
-                    className={`group cs-deck-btn w-full min-h-[46px] flex items-center ${
+                    title={isEn ? 'Box KHTN (Physics · Chemistry · Biology)' : 'Box KHTN (Vật lí · Hóa học · Sinh học)'}
+                    className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
                       isRail
-                        ? 'justify-center px-2.5 py-3'
-                        : 'justify-between gap-2.5 px-3 py-2.5'
-                    } rounded text-[13.5px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
-                      currentSubject === 'physics_sims' ||
-                      currentSubject === 'math_sims' ||
-                      currentSubject === 'chemistry_sims' ||
-                      currentSubject === 'biology_sims' ||
-                      currentSubject === 'cs_sims'
-                        ? 'bg-gradient-to-r from-amber-500 to-cyan-600 border border-amber-300 text-white shadow-md'
-                        : 'bg-amber-50/85 dark:bg-slate-900/85 border border-amber-300/80 dark:border-amber-500/35 text-slate-900 dark:text-amber-100 hover:border-amber-400'
+                        ? 'justify-center px-2.5 py-2.5'
+                        : 'justify-between gap-2.5 px-3 py-2'
+                    } rounded text-[13px] font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                      currentSubject === 'khtn_box'
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 border border-emerald-300 text-white shadow-md'
+                        : 'bg-emerald-50/85 dark:bg-emerald-950/35 border border-emerald-300/80 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-200 hover:border-emerald-400'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <FlaskConical className="w-5 h-5 shrink-0" />
-                      {!isRail && (
-                        <span className="truncate">{isEn ? 'Virtual Labs' : 'Phòng lab ảo'}</span>
-                      )}
+                      <Atom className="w-5 h-5 shrink-0" />
+                      {!isRail && <span className="truncate">Box KHTN</span>}
                     </span>
                     {!isRail && (
-                      <span className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[11px] font-mono opacity-80">5</span>
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-150 ${
-                            isVirtualLabsOpen ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </span>
+                      <span className="text-[10px] font-mono opacity-85 shrink-0">Lí·Hóa·Sinh</span>
                     )}
                   </button>
 
-                  {!isRail && isVirtualLabsOpen && (
-                    <div className="pl-3 space-y-2 border-l-2 border-amber-400/40 ml-3">
-                      {[
-                        {
-                          id: 'physics_sims' as SubjectType,
-                          label: isEn ? 'Physics 2D/3D & 30 Mega' : 'Mô phỏng Lí 2D/3D',
-                          badge: `${physicsSimTotal}+14`,
-                          icon: <Atom className="w-4 h-4 shrink-0 text-orange-400" />,
-                          chips: [
-                            { label: '2D', onClick: () => navigate({ subject: 'physics_sims', physicsView: 'sim2d_hub', tutorOpen: false }) },
-                            { label: '3D', onClick: () => navigate({ subject: 'physics_sims', physicsView: 'sim3d_hub', tutorOpen: false }) },
-                            { label: isEn ? 'Labs & 30 Mega' : 'Lab & 30ĐCT', onClick: () => navigate({ subject: 'physics_sims', physicsView: 'pro_labs', tutorOpen: false }) },
-                          ],
-                        },
-                        {
-                          id: 'math_sims' as SubjectType,
-                          label: isEn ? 'Math 2D/3D/4D & AR' : 'Mô phỏng & Vẽ Toán',
-                          badge: '2D·3D·4D',
-                          icon: <Compass className="w-4 h-4 shrink-0 text-blue-400" />,
-                          chips: [
-                            { label: isEn ? 'Graph 2D' : 'Đồ thị 2D', onClick: () => navigate({ subject: 'math_sims', mathTab: 'grapher', tutorOpen: false }) },
-                            { label: '3D', onClick: () => navigate({ subject: 'math_sims', mathTab: 'math3d', tutorOpen: false }) },
-                            { label: isEn ? '4D & AR' : 'Lab 4D & AR', onClick: () => navigate({ subject: 'math_sims', mathTab: 'labs4d', tutorOpen: false }) },
-                          ],
-                        },
-                        {
-                          id: 'chemistry_sims' as SubjectType,
-                          label: isEn ? 'Chemistry 2D/3D Labs' : 'Mô phỏng Hóa 2D/3D',
-                          badge: `${CHEMISTRY_2D_SIMS.length + CHEMISTRY_3D_SIMS.length}+4`,
-                          icon: <FlaskConical className="w-4 h-4 shrink-0 text-violet-400" />,
-                          chips: [
-                            { label: '2D', onClick: () => navigate({ subject: 'chemistry_sims', chemistryView: 'sim2d_hub', tutorOpen: false }) },
-                            { label: '3D', onClick: () => navigate({ subject: 'chemistry_sims', chemistryView: 'sim3d_hub', tutorOpen: false }) },
-                            { label: 'Sandbox', onClick: () => navigate({ subject: 'chemistry_sims', chemistryView: 'sandbox', tutorOpen: false }) },
-                          ],
-                        },
-                        {
-                          id: 'biology_sims' as SubjectType,
-                          label: isEn ? 'Biology 2D/3D Labs' : 'Mô phỏng Sinh 2D/3D',
-                          badge: `${BIOLOGY_2D_SIMS.length + BIOLOGY_3D_SIMS.length}+4`,
-                          icon: <Dna className="w-4 h-4 shrink-0 text-teal-400" />,
-                          chips: [
-                            { label: '2D', onClick: () => navigate({ subject: 'biology_sims', biologyView: 'sim2d_hub', tutorOpen: false }) },
-                            { label: '3D', onClick: () => navigate({ subject: 'biology_sims', biologyView: 'sim3d_hub', tutorOpen: false }) },
-                            { label: 'Sandbox', onClick: () => navigate({ subject: 'biology_sims', biologyView: 'sandbox', tutorOpen: false }) },
-                          ],
-                        },
-                        {
-                          id: 'cs_sims' as SubjectType,
-                          label: isEn ? 'Code 2D/3D & Robotics' : 'Mô phỏng Code & Robot',
-                          badge: '2D·3D·AI',
-                          icon: <Code2 className="w-4 h-4 shrink-0 text-emerald-400" />,
-                          chips: [
-                            { label: '2D/3D', onClick: () => navigate({ subject: 'cs_sims', csViewMode: 'visualizer', csSimTab: 'viz3d', tutorOpen: false }) },
-                            { label: isEn ? 'Robot & Chip' : 'Robot & Chip', onClick: () => navigate({ subject: 'cs_sims', csViewMode: 'visualizer', csSimTab: 'labs3d', tutorOpen: false }) },
-                            { label: 'IDE', onClick: () => navigate({ subject: 'cs_sims', csViewMode: 'custom', tutorOpen: false }) },
-                          ],
-                        },
-                      ].map((lab) => {
-                        const active = currentSubject === lab.id;
-                        return (
-                          <div key={lab.id} className="space-y-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                onSelectSubject(lab.id);
-                                onCloseMobile();
-                              }}
-                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded text-xs font-semibold transition cursor-pointer ${
-                                active
-                                  ? 'bg-amber-500/20 border border-amber-400/60 text-amber-900 dark:text-amber-200'
-                                  : 'bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-amber-400/50'
-                              }`}
-                            >
-                              <span className="flex items-center gap-2 min-w-0">
-                                {lab.icon}
-                                <span className="truncate">{lab.label}</span>
-                              </span>
-                              <span className="text-[10px] font-mono opacity-80 shrink-0">
-                                {lab.badge}
-                              </span>
-                            </button>
-                            <div className="flex flex-wrap gap-1 pl-1">
-                              {lab.chips.map((chip) => (
-                                <button
-                                  key={chip.label}
-                                  type="button"
-                                  onClick={() => {
-                                    chip.onClick();
-                                    onCloseMobile();
-                                  }}
-                                  className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/90 hover:bg-amber-500/20 border border-slate-200/80 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-300 cursor-pointer"
-                                >
-                                  {chip.label}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    data-ripple="true"
+                    onClick={() => {
+                      navigate({ subject: 'khvt_box', khvtZone: 'cs_sims', csSimTab: 'viz3d', tutorOpen: false });
+                      onCloseMobile();
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    title={isEn ? 'Box KHVT (Math · Computing Science)' : 'Box KHVT (Toán · Khoa học Vi tính)'}
+                    className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
+                      isRail
+                        ? 'justify-center px-2.5 py-2.5'
+                        : 'justify-between gap-2.5 px-3 py-2'
+                    } rounded text-[13px] font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                      currentSubject === 'khvt_box'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 border border-sky-300 text-white shadow-md'
+                        : 'bg-sky-50/85 dark:bg-sky-950/35 border border-sky-300/80 dark:border-sky-500/35 text-sky-900 dark:text-sky-200 hover:border-sky-400'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Cpu className="w-5 h-5 shrink-0" />
+                      {!isRail && <span className="truncate">Box KHVT</span>}
+                    </span>
+                    {!isRail && (
+                      <span className="text-[10px] font-mono opacity-85 shrink-0">Toán·Tin</span>
+                    )}
+                  </button>
                 </div>
               )}
 
-              {/* "Chọn khối" Button + Right-Side Grade Selector Popover inside Disciplines & Labs */}
-              {group.titleEn === 'Disciplines & Labs' && (
+              {/* "Chọn khối" Button + Right-Side Grade Selector Popover inside STEM Boxes & Subjects */}
+              {group.titleEn === 'STEM Boxes & Subjects' && (
                 <div className="space-y-1.5 pt-0.5">
                   <button
                     ref={isMobileDrawer ? gradeBtnMobileRef : gradeBtnDesktopRef}
@@ -1131,6 +1006,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               {!isRail && (
                 <span className="truncate">{isEn ? 'Open Mini Forum' : 'Mở lại Diễn đàn Mini'}</span>
+              )}
+            </button>
+          )}
+          {miniPeriodicState === 'closed' && onRestoreMiniPeriodic && (
+            <button
+              type="button"
+              data-ripple="true"
+              onClick={() => {
+                onCloseMobile();
+                onRestoreMiniPeriodic();
+              }}
+              title={isEn ? 'Open Mini Periodic Table' : 'Mở lại Bảng Tuần Hoàn Mini'}
+              className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
+                isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
+              } rounded text-[13px] font-bold bg-teal-50/90 dark:bg-teal-950/45 border border-teal-300/80 dark:border-teal-500/40 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors cursor-pointer whitespace-nowrap`}
+            >
+              <Atom className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+              {!isRail && (
+                <span className="truncate">{isEn ? 'Open Mini Periodic' : 'Mở Bảng Tuần Hoàn Mini'}</span>
               )}
             </button>
           )}

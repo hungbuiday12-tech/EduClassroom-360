@@ -23,6 +23,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { PerformanceMode, useBackgroundTheme } from '../../context/BackgroundContext';
 import { ClickSoundId, soundEngine } from '../../lib/soundEngine';
+import { InlineNumericBox } from '../common/NumericParamInput';
 import { SynFoxMascot } from '../common/SynFoxMascot';
 import {
   BossEncounterConfig,
@@ -2129,7 +2130,15 @@ export const TypingParrotoSandbox: React.FC<TypingParrotoSandboxProps> = ({ onEa
                           onChange={(e) => setCustomSeconds(Number(e.target.value))}
                           className="w-28 accent-amber-500 cursor-pointer"
                         />
-                        <span className="font-mono font-bold tabular-nums">{customSeconds}s</span>
+                        <InlineNumericBox
+                          value={customSeconds}
+                          min={15}
+                          max={600}
+                          step={5}
+                          precision={0}
+                          suffix="s"
+                          onChange={setCustomSeconds}
+                        />
                       </div>
                     )}
                   </div>

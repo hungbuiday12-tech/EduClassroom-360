@@ -13,6 +13,7 @@ import {
 } from '../common/SimProToolkit';
 import { SimAnalysisProBar } from '../common/SimAnalysisProBar';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 import {
   applyClipPlaneToObject,
   CameraBookmarkPose,
@@ -697,21 +698,36 @@ export const BioCellAtlas3DLab: React.FC<BioCellAtlas3DLabProps> = ({ onEarnXP }
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? '3D Explode Cutaway' : 'Tách lớp Bào quan 3D'}</span>
-                <span className="font-mono font-bold text-sky-300 tabular-nums">{Math.round(explodeFactor * 100)}%</span>
-              </div>
-              <input type="range" min={0} max={1} step={0.02} value={explodeFactor} onChange={(e) => setExplodeFactor(Number(e.target.value))} className="w-full accent-sky-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? '3D Explode Cutaway' : 'Tách lớp Bào quan 3D'}
+                value={explodeFactor}
+                min={0}
+                max={1}
+                step={0.02}
+                precision={2}
+                accentClassName="accent-sky-400"
+                valueClassName="text-sky-300"
+                onChange={setExplodeFactor}
+              />
+            </div>
 
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'ATP Synthase Metabolic Flux' : 'Cường độ ATP Synthase'}</span>
-                <span className="font-mono font-bold text-amber-300 tabular-nums">{atpOutputRate} ATP/glucose</span>
-              </div>
-              <input type="range" min={0.2} max={2.5} step={0.1} value={atpActivity} onChange={(e) => setAtpActivity(Number(e.target.value))} className="w-full accent-amber-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={`${isEn ? 'ATP Synthase Metabolic Flux' : 'Cường độ ATP Synthase'} (${atpOutputRate} ATP/glc)`}
+                value={atpActivity}
+                min={0.2}
+                max={2.5}
+                step={0.1}
+                precision={1}
+                unit="×"
+                accentClassName="accent-amber-400"
+                valueClassName="text-amber-300"
+                onChange={setAtpActivity}
+              />
+            </div>
           </div>
         </div>
       </div>

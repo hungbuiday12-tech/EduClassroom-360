@@ -18,6 +18,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 interface JetPropulsion3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -855,43 +856,43 @@ export const JetPropulsion3DLab: React.FC<JetPropulsion3DLabProps> = ({ onEarnXP
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px]">
-                  <span className="text-slate-300 flex items-center gap-1">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="inline-flex items-center gap-1">
                     <Wind className="w-3.5 h-3.5 text-orange-400" />
                     {isEn ? 'Throttle Level' : 'Cần Ga Động Cơ (Throttle)'}
                   </span>
-                  <span className="text-amber-300 font-bold">{throttle}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={15}
-                  max={100}
-                  step={1}
-                  value={throttle}
-                  onChange={(e) => setThrottle(Number(e.target.value))}
-                  className="w-full accent-amber-500 cursor-pointer"
-                />
-              </label>
+                }
+                value={throttle}
+                min={15}
+                max={100}
+                step={1}
+                precision={0}
+                unit="%"
+                accentClassName="accent-amber-500"
+                valueClassName="text-amber-300"
+                onChange={setThrottle}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px]">
-                  <span className="text-slate-300 flex items-center gap-1">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="inline-flex items-center gap-1">
                     <Layers className="w-3.5 h-3.5 text-cyan-400" />
                     {isEn ? 'Axial Exploded View' : 'Tách Lớp Cơ Khí Dọc Trục'}
                   </span>
-                  <span className="text-cyan-300 font-bold">{explodedPct}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={explodedPct}
-                  onChange={(e) => setExplodedPct(Number(e.target.value))}
-                  className="w-full accent-cyan-500 cursor-pointer"
-                />
-              </label>
+                }
+                value={explodedPct}
+                min={0}
+                max={100}
+                step={1}
+                precision={0}
+                unit="%"
+                accentClassName="accent-cyan-500"
+                valueClassName="text-cyan-300"
+                onChange={setExplodedPct}
+              />
             </div>
           </div>
         )}

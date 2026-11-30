@@ -401,7 +401,11 @@ export const ChemistryLab: React.FC<{ onScoreEarned?: (xp: number) => void; onBa
               <button
                 type="button"
                 data-ripple="true"
-                onClick={() => navigate({ subject: 'chemistry_sims', chemistryView: 'sim2d_hub' })}
+                onClick={() =>
+                  location.subject === 'khtn_box'
+                    ? navigate({ khtnSubject: 'chemistry', khtnChemMode: 'sims', chemistryView: 'sim2d_hub' })
+                    : navigate({ subject: 'chemistry_sims', chemistryView: 'sim2d_hub' })
+                }
                 className="group sim-btn-chem sim-btn-hero sim-btn-active flex items-center gap-2 px-4 py-2.5 rounded-[3px] border border-emerald-400/70 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm whitespace-nowrap cursor-pointer"
               >
                 <span className="sim-led-square text-emerald-100" />
@@ -411,7 +415,11 @@ export const ChemistryLab: React.FC<{ onScoreEarned?: (xp: number) => void; onBa
               <button
                 type="button"
                 data-ripple="true"
-                onClick={() => navigate({ subject: 'chemistry_sims', chemistryView: 'sim3d_hub' })}
+                onClick={() =>
+                  location.subject === 'khtn_box'
+                    ? navigate({ khtnSubject: 'chemistry', khtnChemMode: 'sims', chemistryView: 'sim3d_hub' })
+                    : navigate({ subject: 'chemistry_sims', chemistryView: 'sim3d_hub' })
+                }
                 className="group sim-btn-chem sim-btn-hero sim-btn-active flex items-center gap-2 px-4 py-2.5 rounded-[3px] border border-amber-300/80 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm whitespace-nowrap cursor-pointer"
               >
                 <span className="sim-led-square text-slate-900" />
@@ -435,7 +443,11 @@ export const ChemistryLab: React.FC<{ onScoreEarned?: (xp: number) => void; onBa
             <button
               type="button"
               data-ripple="true"
-              onClick={() => navigate({ subject: 'chemistry_sims' })}
+              onClick={() =>
+                location.subject === 'khtn_box'
+                  ? navigate({ khtnSubject: 'chemistry', khtnChemMode: 'sims', chemistryView: 'sim2d_hub' })
+                  : navigate({ subject: 'chemistry_sims' })
+              }
               className="sim-btn-chem flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 dark:bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <FlaskConical className="w-4 h-4 icon-anim-flask shrink-0" />

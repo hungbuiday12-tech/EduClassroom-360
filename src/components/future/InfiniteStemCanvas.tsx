@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { InfiniteCanvasEdge, InfiniteCanvasNode } from '../../types';
 import { FormattedText } from '../common/MathRenderer';
+import { InlineNumericBox } from '../common/NumericParamInput';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
 
 const STORAGE_KEY = 'synapse_infinite_canvas_v1';
@@ -589,8 +590,22 @@ export const InfiniteStemCanvas: React.FC<{ language?: 'vi' | 'en' }> = () => {
                     paramB={node.paramB ?? 1.8}
                   />
                   <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
-                    <label className="flex flex-col">
-                      <span>a = {(node.paramA ?? 1.2).toFixed(1)}</span>
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span>a =</span>
+                        <InlineNumericBox
+                          value={Number((node.paramA ?? 1.2).toFixed(2))}
+                          min={0.2}
+                          max={2.8}
+                          step={0.1}
+                          onChange={(v) =>
+                            setNodes((prev) =>
+                              prev.map((x) => (x.id === node.id ? { ...x, paramA: v } : x))
+                            )
+                          }
+                          precision={1}
+                        />
+                      </div>
                       <input
                         type="range"
                         min={0.2}
@@ -605,9 +620,23 @@ export const InfiniteStemCanvas: React.FC<{ language?: 'vi' | 'en' }> = () => {
                         }}
                         className="accent-amber-500"
                       />
-                    </label>
-                    <label className="flex flex-col">
-                      <span>b = {(node.paramB ?? 1.8).toFixed(1)}</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span>b =</span>
+                        <InlineNumericBox
+                          value={Number((node.paramB ?? 1.8).toFixed(2))}
+                          min={-3}
+                          max={4}
+                          step={0.1}
+                          onChange={(v) =>
+                            setNodes((prev) =>
+                              prev.map((x) => (x.id === node.id ? { ...x, paramB: v } : x))
+                            )
+                          }
+                          precision={1}
+                        />
+                      </div>
                       <input
                         type="range"
                         min={-3}
@@ -622,7 +651,7 @@ export const InfiniteStemCanvas: React.FC<{ language?: 'vi' | 'en' }> = () => {
                         }}
                         className="accent-amber-500"
                       />
-                    </label>
+                    </div>
                   </div>
                 </div>
               )}

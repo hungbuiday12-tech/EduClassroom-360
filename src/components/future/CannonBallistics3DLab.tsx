@@ -22,6 +22,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { InlineNumericBox, NumericParamInput } from '../common/NumericParamInput';
 
 interface CannonBallistics3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -1840,79 +1841,66 @@ export const CannonBallistics3DLab: React.FC<CannonBallistics3DLabProps> = ({ on
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              {/* Elevation Pitch */}
-              <label className="space-y-1 block">
-                <div className="flex items-center justify-between text-slate-300 font-semibold">
-                  <span>{isEn ? 'Elevation θ' : 'Góc ngẩng θ'}</span>
-                  <span className="font-mono text-sky-300 font-bold tabular-nums">{params.pitchDeg}°</span>
-                </div>
-                <input
-                  type="range"
-                  min={5}
-                  max={85}
-                  step={1}
-                  value={params.pitchDeg}
-                  onChange={(e) => setParams((p) => ({ ...p, pitchDeg: Number(e.target.value) }))}
-                  className="w-full accent-sky-400 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Elevation θ' : 'Góc ngẩng θ'}
+                value={params.pitchDeg}
+                min={5}
+                max={85}
+                step={1}
+                precision={0}
+                unit="°"
+                accentClassName="accent-sky-400"
+                valueClassName="text-sky-300"
+                onChange={(val) => setParams((p) => ({ ...p, pitchDeg: val }))}
+              />
 
-              {/* Azimuth Yaw */}
-              <label className="space-y-1 block">
-                <div className="flex items-center justify-between text-slate-300 font-semibold">
-                  <span>{isEn ? 'Azimuth Yaw φ' : 'Góc xoay ngang φ'}</span>
-                  <span className="font-mono text-teal-300 font-bold tabular-nums">{params.yawDeg}°</span>
-                </div>
-                <input
-                  type="range"
-                  min={-45}
-                  max={45}
-                  step={1}
-                  value={params.yawDeg}
-                  onChange={(e) => setParams((p) => ({ ...p, yawDeg: Number(e.target.value) }))}
-                  className="w-full accent-teal-400 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Azimuth Yaw φ' : 'Góc xoay ngang φ'}
+                value={params.yawDeg}
+                min={-45}
+                max={45}
+                step={1}
+                precision={0}
+                unit="°"
+                accentClassName="accent-teal-400"
+                valueClassName="text-teal-300"
+                onChange={(val) => setParams((p) => ({ ...p, yawDeg: val }))}
+              />
 
-              {/* Muzzle Velocity */}
-              <label className="space-y-1 block">
-                <div className="flex items-center justify-between text-slate-300 font-semibold">
-                  <span>{isEn ? 'Muzzle Speed v₀' : 'Vận tốc đầu nòng v₀'}</span>
-                  <span className="font-mono text-amber-300 font-bold tabular-nums">{params.velocity} m/s</span>
-                </div>
-                <input
-                  type="range"
-                  min={18}
-                  max={82}
-                  step={1}
-                  value={params.velocity}
-                  onChange={(e) => setParams((p) => ({ ...p, velocity: Number(e.target.value) }))}
-                  className="w-full accent-amber-400 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Muzzle Speed v₀' : 'Vận tốc đầu nòng v₀'}
+                value={params.velocity}
+                min={18}
+                max={82}
+                step={1}
+                precision={0}
+                unit="m/s"
+                accentClassName="accent-amber-400"
+                valueClassName="text-amber-300"
+                onChange={(val) => setParams((p) => ({ ...p, velocity: val }))}
+              />
 
-              {/* Air Drag */}
-              <label className="space-y-1 block">
-                <div className="flex items-center justify-between text-slate-300 font-semibold">
-                  <span>{isEn ? 'Air Drag k' : 'Lực cản không khí k'}</span>
-                  <span className="font-mono text-rose-300 font-bold tabular-nums">{params.dragCoeff.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={1.6}
-                  step={0.05}
-                  value={params.dragCoeff}
-                  onChange={(e) => setParams((p) => ({ ...p, dragCoeff: Number(e.target.value) }))}
-                  className="w-full accent-rose-400 cursor-pointer"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Air Drag k' : 'Lực cản không khí k'}
+                value={params.dragCoeff}
+                min={0}
+                max={1.6}
+                step={0.05}
+                precision={2}
+                accentClassName="accent-rose-400"
+                valueClassName="text-rose-300"
+                onChange={(val) => setParams((p) => ({ ...p, dragCoeff: val }))}
+              />
             </div>
 
             {/* Second Row: Crosswind + Gravity Presets + Time Scale */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/90 text-xs">
               <div className="flex flex-wrap items-center gap-3">
-                <label className="flex items-center gap-2 text-slate-300 font-semibold">
+                <div className="flex items-center gap-2 text-slate-300 font-semibold">
                   <Wind className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                   <span>{isEn ? 'Crosswind:' : 'Gió ngang:'}</span>
                   <input
@@ -1924,10 +1912,17 @@ export const CannonBallistics3DLab: React.FC<CannonBallistics3DLabProps> = ({ on
                     onChange={(e) => setParams((p) => ({ ...p, windCross: Number(e.target.value) }))}
                     className="w-24 accent-amber-400 cursor-pointer"
                   />
-                  <span className="font-mono text-amber-300 tabular-nums w-12">
-                    {params.windCross > 0 ? `+${params.windCross}` : params.windCross} m/s
-                  </span>
-                </label>
+                  <InlineNumericBox
+                    value={params.windCross}
+                    min={-15}
+                    max={15}
+                    step={1}
+                    precision={0}
+                    suffix="m/s"
+                    ariaLabel={isEn ? 'Crosswind' : 'Gió ngang'}
+                    onChange={(val) => setParams((p) => ({ ...p, windCross: val }))}
+                  />
+                </div>
 
                 <label className="flex items-center gap-2 text-slate-300 font-semibold">
                   <Gauge className="w-3.5 h-3.5 text-sky-300 shrink-0" />

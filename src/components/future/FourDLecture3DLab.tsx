@@ -18,6 +18,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 interface FourDLecture3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -716,114 +717,101 @@ export const FourDLecture3DLab: React.FC<FourDLecture3DLabProps> = ({ onEarnXP }
 
             {topic === 'tesseract' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
-                <label className="space-y-1">
-                  <div className="flex justify-between font-mono text-[11px]">
-                    <span className="text-slate-300">{isEn ? 'XW Plane Rotation' : 'Góc xoay XW'}</span>
-                    <span className="text-fuchsia-300 font-bold">{wAngleDeg}°</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={360}
-                    value={wAngleDeg}
-                    onChange={(e) => {
-                      setAutoSpin4D(false);
-                      setWAngleDeg(Number(e.target.value));
-                    }}
-                    className="w-full accent-fuchsia-500 cursor-pointer"
-                  />
-                </label>
+                <NumericParamInput
+                  compact
+                  label={isEn ? 'XW Plane Rotation' : 'Góc xoay XW'}
+                  value={wAngleDeg}
+                  min={0}
+                  max={360}
+                  step={1}
+                  precision={0}
+                  unit="°"
+                  accentClassName="accent-fuchsia-500"
+                  valueClassName="text-fuchsia-300"
+                  onChange={(val) => {
+                    setAutoSpin4D(false);
+                    setWAngleDeg(val);
+                  }}
+                />
 
-                <label className="space-y-1">
-                  <div className="flex justify-between font-mono text-[11px]">
-                    <span className="text-slate-300">{isEn ? 'ZW Plane Rotation' : 'Góc xoay ZW'}</span>
-                    <span className="text-sky-300 font-bold">{zwAngleDeg}°</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={360}
-                    value={zwAngleDeg}
-                    onChange={(e) => {
-                      setAutoSpin4D(false);
-                      setZwAngleDeg(Number(e.target.value));
-                    }}
-                    className="w-full accent-sky-500 cursor-pointer"
-                  />
-                </label>
+                <NumericParamInput
+                  compact
+                  label={isEn ? 'ZW Plane Rotation' : 'Góc xoay ZW'}
+                  value={zwAngleDeg}
+                  min={0}
+                  max={360}
+                  step={1}
+                  precision={0}
+                  unit="°"
+                  accentClassName="accent-sky-500"
+                  valueClassName="text-sky-300"
+                  onChange={(val) => {
+                    setAutoSpin4D(false);
+                    setZwAngleDeg(val);
+                  }}
+                />
 
-                <label className="space-y-1">
-                  <div className="flex justify-between font-mono text-[11px]">
-                    <span className="text-slate-300">{isEn ? 'W Slice (Color Coded)' : 'Mặt cắt Siêu phẳng w'}</span>
-                    <span className="text-amber-300 font-bold">{wSlice.toFixed(2)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-1}
-                    max={1}
-                    step={0.05}
-                    value={wSlice}
-                    onChange={(e) => setWSlice(Number(e.target.value))}
-                    className="w-full accent-amber-500 cursor-pointer"
-                  />
-                </label>
+                <NumericParamInput
+                  compact
+                  label={isEn ? 'W Slice (Color Coded)' : 'Mặt cắt Siêu phẳng w'}
+                  value={wSlice}
+                  min={-1}
+                  max={1}
+                  step={0.05}
+                  precision={2}
+                  accentClassName="accent-amber-500"
+                  valueClassName="text-amber-300"
+                  onChange={setWSlice}
+                />
               </div>
             )}
 
             {topic === 'minkowski' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
-                <label className="space-y-1">
-                  <div className="flex justify-between font-mono text-[11px]">
-                    <span className="text-slate-300 flex items-center gap-1">
+                <NumericParamInput
+                  compact
+                  label={
+                    <span className="inline-flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                      β = v/c
+                      β = v/c (γ={(1 / Math.sqrt(Math.max(0.05, 1 - betaVelocity * betaVelocity))).toFixed(2)})
                     </span>
-                    <span className="text-emerald-300 font-bold">
-                      {betaVelocity.toFixed(2)}c (γ={(1 / Math.sqrt(Math.max(0.05, 1 - betaVelocity * betaVelocity))).toFixed(2)})
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-0.85}
-                    max={0.85}
-                    step={0.02}
-                    value={betaVelocity}
-                    onChange={(e) => setBetaVelocity(Number(e.target.value))}
-                    className="w-full accent-emerald-500 cursor-pointer"
-                  />
-                </label>
+                  }
+                  value={betaVelocity}
+                  min={-0.85}
+                  max={0.85}
+                  step={0.02}
+                  precision={2}
+                  unit="c"
+                  accentClassName="accent-emerald-500"
+                  valueClassName="text-emerald-300"
+                  onChange={setBetaVelocity}
+                />
 
-                <label className="space-y-1">
-                  <div className="flex justify-between font-mono text-[11px]">
-                    <span className="text-slate-300">Event Δct</span>
-                    <span className="text-cyan-300 font-bold">{eventCt.toFixed(2)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-2.0}
-                    max={2.0}
-                    step={0.05}
-                    value={eventCt}
-                    onChange={(e) => setEventCt(Number(e.target.value))}
-                    className="w-full accent-cyan-500 cursor-pointer"
-                  />
-                </label>
+                <NumericParamInput
+                  compact
+                  label="Event Δct"
+                  value={eventCt}
+                  min={-2.0}
+                  max={2.0}
+                  step={0.05}
+                  precision={2}
+                  accentClassName="accent-cyan-500"
+                  valueClassName="text-cyan-300"
+                  onChange={setEventCt}
+                />
 
-                <label className="space-y-1">
-                  <div className="flex justify-between font-mono text-[11px]">
-                    <span className="text-slate-300">Event Δx</span>
-                    <span className="text-rose-300 font-bold">{eventDx.toFixed(2)} · {intervalLabel}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-2.0}
-                    max={2.0}
-                    step={0.05}
-                    value={eventDx}
-                    onChange={(e) => setEventDx(Number(e.target.value))}
-                    className="w-full accent-rose-500 cursor-pointer"
-                  />
-                </label>
+                <NumericParamInput
+                  compact
+                  label={`Event Δx (${intervalLabel})`}
+                  value={eventDx}
+                  min={-2.0}
+                  max={2.0}
+                  step={0.05}
+                  precision={2}
+                  accentClassName="accent-rose-500"
+                  valueClassName="text-rose-300"
+                  onChange={setEventDx}
+                />
               </div>
             )}
           </div>

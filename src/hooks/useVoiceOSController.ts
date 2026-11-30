@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { useNavigation } from '../context/NavigationContext';
+import { mapFutureTabToNavPatch, useNavigation } from '../context/NavigationContext';
 import { BackgroundStyle, useBackgroundTheme } from '../context/BackgroundContext';
 import { useFocusTimer } from '../context/FocusTimerContext';
 import { safeFetchJson } from '../lib/apiClient';
@@ -15,6 +15,8 @@ import {
   requestLiveCoPilotReply,
   useLiveWorkspaceContext
 } from '../lib/liveCoPilotBridge';
+import { MINI_FORUM_OPEN_EVENT } from '../components/forum/FloatingMiniForum';
+import { MINI_PERIODIC_OPEN_EVENT } from '../components/chemistry/FloatingMiniPeriodicTable';
 import { SubjectType, VoiceOSActionPlan, VoiceOSClarifyOption } from '../types';
 
 export interface VoiceOSLogEntry {
@@ -106,14 +108,17 @@ export function useVoiceOSController({
           break;
         case 'navigate_math_sim':
           navigate({
-            subject: 'math_sims',
+            subject: 'khvt_box',
+            khvtZone: 'math_sims',
             mathTab: plan.targetMathTab || 'grapher',
             tutorOpen: false
           });
           break;
         case 'navigate_monument':
           navigate({
-            subject: 'physics_sims',
+            subject: 'khtn_box',
+            khtnSubject: 'physics',
+            khtnPhysicsMode: 'pro_labs',
             physicsView: 'pro_labs',
             futureTab: 'megastructures',
             synapseMode: 'stage',
@@ -128,8 +133,7 @@ export function useVoiceOSController({
             break;
           }
           navigate({
-            subject: 'synapse_v2',
-            futureTab: plan.targetFutureTab || 'megastructures',
+            ...mapFutureTabToNavPatch(plan.targetFutureTab || 'megastructures'),
             synapseMode: 'catalog',
             tutorOpen: false
           });
@@ -155,6 +159,24 @@ export function useVoiceOSController({
           onOpenTutor(plan.tutorSubject || 'math', plan.tutorQuestion);
           onCloseParent?.();
           break;
+        case 'toggle_mini_widget': {
+          const nextState = plan.miniWidgetState || 'open';
+          if (plan.miniWidgetTarget === 'forum') {
+            window.dispatchEvent(
+              new CustomEvent(MINI_FORUM_OPEN_EVENT, { detail: { state: nextState } })
+            );
+          } else if (plan.miniWidgetTarget === 'periodic') {
+            window.dispatchEvent(
+              new CustomEvent(MINI_PERIODIC_OPEN_EVENT, {
+                detail: { state: nextState, query: plan.periodicQuery }
+              })
+            );
+          }
+          if (nextState === 'open') {
+            onCloseParent?.();
+          }
+          break;
+        }
         default:
           break;
       }

@@ -40,7 +40,11 @@ export const CodeSimulationsPage: React.FC<CodeSimulationsPageProps> = ({ onBack
       : undefined;
 
   const setActiveTab = (tab: 'viz2d' | 'viz3d' | 'labs3d') => {
-    navigate({ subject: 'cs_sims', csSimTab: tab });
+    if (location.subject === 'khvt_box') {
+      navigate({ csSimTab: tab });
+    } else {
+      navigate({ subject: 'cs_sims', csSimTab: tab });
+    }
   };
 
   return (
@@ -66,20 +70,22 @@ export const CodeSimulationsPage: React.FC<CodeSimulationsPageProps> = ({ onBack
                 <Home className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Classroom' : 'Lớp học'}</span>
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  navigate({
-                    subject: 'cs',
-                    csViewMode: 'curriculum',
-                    csSubView: 'roadmap'
-                  })
-                }
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 cursor-pointer whitespace-nowrap"
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>{isEn ? 'Open CS Lessons & IDE' : 'Mở Kho Bài giảng & IDE Code'}</span>
-              </button>
+              {location.subject !== 'khvt_box' && location.subject !== 'khtn_box' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate({
+                      subject: 'cs',
+                      csViewMode: 'curriculum',
+                      csSubView: 'roadmap'
+                    })
+                  }
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 cursor-pointer whitespace-nowrap"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>{isEn ? 'Open CS Lessons & IDE' : 'Mở Kho Bài giảng & IDE Code'}</span>
+                </button>
+              )}
             </div>
 
             <h1 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">

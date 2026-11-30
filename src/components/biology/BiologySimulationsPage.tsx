@@ -42,6 +42,9 @@ const NanobotBioSwarm4DLab = lazy(() =>
 const BioAnatomyExplorer3DSandbox = lazy(() =>
   import('../future/BioAnatomyExplorer3DSandbox').then((m) => ({ default: m.BioAnatomyExplorer3DSandbox }))
 );
+const HumanAnatomyAtlasStudio = lazy(() =>
+  import('./HumanAnatomyAtlasStudio').then((m) => ({ default: m.HumanAnatomyAtlasStudio }))
+);
 
 export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp: number) => void }> = ({
   onBack,
@@ -236,15 +239,17 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
             </h1>
           </div>
 
-          <button
-            type="button"
-            data-ripple="true"
-            onClick={() => navigate({ subject: 'biology', biologyView: 'catalog' })}
-            className="sim-btn-bio inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <BookOpen className="w-4 h-4 text-teal-600" />
-            <span>Mở Kho Bài Giảng Sinh Học</span>
-          </button>
+          {location.subject !== 'khtn_box' && location.subject !== 'khvt_box' && (
+            <button
+              type="button"
+              data-ripple="true"
+              onClick={() => navigate({ subject: 'biology', biologyView: 'catalog' })}
+              className="sim-btn-bio inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <BookOpen className="w-4 h-4 text-teal-600" />
+              <span>Mở Kho Bài Giảng Sinh Học</span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
@@ -624,21 +629,23 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
                   <div>
                     <span className="font-bold">{active3DSpec.title}</span> · <span className="text-slate-500">{active3DSpec.subtitle}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate({
-                        subject: 'biology',
-                        biologyView: 'lecture',
-                        biologyLessonId: active3DSpec.linkedLessonId,
-                        biologyTab: 'theory'
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 font-bold text-teal-600 hover:underline cursor-pointer"
-                  >
-                    <Dna className="w-3.5 h-3.5" />
-                    <span>Mở bài giảng liên quan →</span>
-                  </button>
+                  {location.subject !== 'khtn_box' && location.subject !== 'khvt_box' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate({
+                          subject: 'biology',
+                          biologyView: 'lecture',
+                          biologyLessonId: active3DSpec.linkedLessonId,
+                          biologyTab: 'theory'
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 font-bold text-teal-600 hover:underline cursor-pointer"
+                    >
+                      <Dna className="w-3.5 h-3.5" />
+                      <span>Mở bài giảng liên quan →</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </>
@@ -688,8 +695,8 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
 
           {sandboxSuiteMode === 'open' && <BiologyLifeSandboxLab isEn={isEn} />}
           {sandboxSuiteMode === 'bio_anatomy_explorer_3d' && (
-            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Loading 3D Human Anatomy...</div>}>
-              <BioAnatomyExplorer3DSandbox initialRealm="human" onEarnXP={onEarnXP} />
+            <Suspense fallback={<div className="h-[680px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Đang khởi tạo Human Anatomy Atlas 3D...</div>}>
+              <HumanAnatomyAtlasStudio isEn={isEn} heightClass="h-[680px]" />
             </Suspense>
           )}
           {sandboxSuiteMode === 'bio_animal_anatomy_3d' && (

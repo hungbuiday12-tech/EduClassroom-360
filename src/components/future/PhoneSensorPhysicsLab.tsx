@@ -17,6 +17,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { setLiveWorkspaceContext } from '../../lib/liveCoPilotBridge';
 import { FormattedText } from '../common/MathRenderer';
 import { LivePhoneTelemetry, PhoneSensor3DViewport } from './PhoneSensor3DViewport';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 export interface SensorTelemetrySample {
   t: number; // elapsed sec
@@ -615,51 +616,46 @@ export const PhoneSensorPhysicsLab: React.FC<PhoneSensorPhysicsLabProps> = ({ in
             <div className="font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
               <span>{isEn ? 'Theoretical Overlay Model' : 'Thông Số Đường Lý Thuyết Đối Chiếu'}</span>
             </div>
-            <label className="block space-y-1">
-              <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                <span>{isEn ? 'Amplitude A' : 'Biên độ lý thuyết A'}</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">{ampTheory.toFixed(1)}</span>
-              </div>
-              <input
-                type="range"
-                min={0.5}
-                max={6.0}
-                step={0.1}
-                value={ampTheory}
-                onChange={(e) => setAmpTheory(Number(e.target.value))}
-                className="w-full accent-amber-500"
-              />
-            </label>
-            <label className="block space-y-1">
-              <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                <span>{isEn ? 'Frequency f (Hz)' : 'Tần số dao động f (Hz)'}</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">{freqTheoryHz.toFixed(2)} Hz</span>
-              </div>
-              <input
-                type="range"
-                min={0.3}
-                max={3.0}
-                step={0.05}
-                value={freqTheoryHz}
-                onChange={(e) => setFreqTheoryHz(Number(e.target.value))}
-                className="w-full accent-sky-500"
-              />
-            </label>
-            <label className="block space-y-1">
-              <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                <span>{isEn ? 'Damping β' : 'Hệ số tắt dần β'}</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">{dampingBeta.toFixed(2)}</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={0.6}
-                step={0.02}
-                value={dampingBeta}
-                onChange={(e) => setDampingBeta(Number(e.target.value))}
-                className="w-full accent-emerald-500"
-              />
-            </label>
+            <NumericParamInput
+              compact
+              darkSurface={false}
+              label={isEn ? 'Amplitude A' : 'Biên độ lý thuyết A'}
+              value={ampTheory}
+              min={0.5}
+              max={6.0}
+              step={0.1}
+              precision={1}
+              accentClassName="accent-amber-500"
+              valueClassName="text-amber-600 dark:text-amber-300"
+              onChange={setAmpTheory}
+            />
+            <NumericParamInput
+              compact
+              darkSurface={false}
+              label={isEn ? 'Frequency f (Hz)' : 'Tần số dao động f (Hz)'}
+              value={freqTheoryHz}
+              min={0.3}
+              max={3.0}
+              step={0.05}
+              precision={2}
+              unit="Hz"
+              accentClassName="accent-sky-500"
+              valueClassName="text-sky-600 dark:text-sky-300"
+              onChange={setFreqTheoryHz}
+            />
+            <NumericParamInput
+              compact
+              darkSurface={false}
+              label={isEn ? 'Damping β' : 'Hệ số tắt dần β'}
+              value={dampingBeta}
+              min={0}
+              max={0.6}
+              step={0.02}
+              precision={2}
+              accentClassName="accent-emerald-500"
+              valueClassName="text-emerald-600 dark:text-emerald-300"
+              onChange={setDampingBeta}
+            />
           </div>
         </div>
 

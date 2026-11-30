@@ -18,6 +18,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { safeFetchJson } from '../../lib/apiClient';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { InlineNumericBox, NumericParamInput } from '../common/NumericParamInput';
 
 interface TimeMachineHolo3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -793,37 +794,33 @@ export const TimeMachineHolo3DLab: React.FC<TimeMachineHolo3DLabProps> = ({ onEa
 
             {era === 'slit_1801' && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center text-xs">
-                <label className="space-y-1">
-                  <div className="flex justify-between font-mono text-slate-300">
-                    <span>{isEn ? 'Slit Sep d' : 'Khoảng 2 khe d'}</span>
-                    <span className="text-cyan-300 font-bold">{slitSep.toFixed(2)} mm</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.5}
-                    max={2.2}
-                    step={0.05}
-                    value={slitSep}
-                    onChange={(e) => setSlitSep(parseFloat(e.target.value))}
-                    className="w-full accent-cyan-400 cursor-pointer"
-                  />
-                </label>
+                <NumericParamInput
+                  compact
+                  label={isEn ? 'Slit Sep d' : 'Khoảng 2 khe d'}
+                  value={slitSep}
+                  min={0.5}
+                  max={2.2}
+                  step={0.05}
+                  precision={2}
+                  unit="mm"
+                  accentClassName="accent-cyan-400"
+                  valueClassName="text-cyan-300"
+                  onChange={setSlitSep}
+                />
 
-                <label className="space-y-1">
-                  <div className="flex justify-between font-mono text-slate-300">
-                    <span>{isEn ? 'Wavelength λ' : 'Bước sóng λ'}</span>
-                    <span className="text-indigo-300 font-bold">{Math.round(waveLen * 900)} nm</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.35}
-                    max={0.85}
-                    step={0.02}
-                    value={waveLen}
-                    onChange={(e) => setWaveLen(parseFloat(e.target.value))}
-                    className="w-full accent-indigo-400 cursor-pointer"
-                  />
-                </label>
+                <NumericParamInput
+                  compact
+                  label={isEn ? 'Wavelength λ' : 'Bước sóng λ (×900nm)'}
+                  value={Math.round(waveLen * 900)}
+                  min={315}
+                  max={765}
+                  step={15}
+                  precision={0}
+                  unit="nm"
+                  accentClassName="accent-indigo-400"
+                  valueClassName="text-indigo-300"
+                  onChange={(nm) => setWaveLen(nm / 900)}
+                />
 
                 {/* Live Interference Intensity I(θ) Curve */}
                 <div className="rounded-lg bg-slate-900/90 border border-slate-700/80 p-2 flex items-center justify-between gap-2">
@@ -873,8 +870,18 @@ export const TimeMachineHolo3DLab: React.FC<TimeMachineHolo3DLabProps> = ({ onEa
                     </button>
                   ))}
 
-                  <label className="flex items-center gap-1.5 text-slate-300">
-                    <span>h={dropHeightM}m</span>
+                  <div className="flex items-center gap-1.5 text-slate-300">
+                    <span>h =</span>
+                    <InlineNumericBox
+                      value={dropHeightM}
+                      min={20}
+                      max={100}
+                      step={2}
+                      precision={0}
+                      suffix="m"
+                      ariaLabel="Drop height"
+                      onChange={setDropHeightM}
+                    />
                     <input
                       type="range"
                       min={20}
@@ -884,7 +891,7 @@ export const TimeMachineHolo3DLab: React.FC<TimeMachineHolo3DLabProps> = ({ onEa
                       onChange={(e) => setDropHeightM(Number(e.target.value))}
                       className="w-20 accent-amber-400 cursor-pointer"
                     />
-                  </label>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

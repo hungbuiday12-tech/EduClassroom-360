@@ -56,13 +56,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   if (isHidden) return null;
 
   const isHomeActive = currentSubject === 'overview';
-  const isSimsActive = [
-    'math_sims',
-    'physics_sims',
-    'chemistry_sims',
-    'biology_sims',
-    'cs_sims'
-  ].includes(currentSubject);
+  const isSimsActive = ['khtn_box', 'khvt_box'].includes(currentSubject);
   const isSubjectsActive = ['math', 'physics', 'chemistry', 'biology', 'cs', 'exams', 'roadmap'].includes(
     currentSubject
   );
@@ -83,105 +77,94 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     onClick: () => void;
   }[] = [
     {
-      id: 'math_sims',
-      titleVi: 'Mô phỏng Toán 2D & Oxyz 3D',
-      titleEn: 'Math 2D & Oxyz 3D Lab',
-      subVi: 'Đồ thị hàm số · Hình học · 8 cảnh 3D',
-      subEn: 'Grapher · Geometry · 8 Oxyz 3D Scenes',
-      icon: LineChart,
-      accentClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/35',
-      onClick: () => {
-        setActiveSheet(null);
-        navigate({ subject: 'math_sims', tutorOpen: false });
-      }
-    },
-    {
-      id: 'physics_sims',
-      titleVi: 'Mô phỏng Vật lí 2D & 3D (10 lĩnh vực)',
-      titleEn: 'Physics 2D & 3D (10 Domains)',
-      subVi: '32 cảnh 3D + Động cơ RK4 & Đo cảm biến',
-      subEn: '32 3D Scenes + RK4 Solver & Lab Bench',
+      id: 'khtn_physics',
+      titleVi: 'Box KHTN · Vật lí 2D/3D & 30 ĐCT',
+      titleEn: 'Box KHTN · Physics 2D/3D & Mega',
+      subVi: '10 Lĩnh vực · 32 cảnh 3D · 14 Studio Pro',
+      subEn: '10 Domains · 32 3D Scenes · 14 Pro Studios',
       icon: Atom,
       accentClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/35',
       onClick: () => {
         setActiveSheet(null);
-        navigate({ subject: 'physics_sims', tutorOpen: false });
+        navigate({ subject: 'khtn_box', khtnSubject: 'physics', khtnPhysicsMode: 'domains', tutorOpen: false });
       }
     },
     {
-      id: 'chemistry_sims',
-      titleVi: 'Khu Lab & Mô phỏng Hóa 2D/3D',
-      titleEn: 'Chemistry 2D/3D & Sandboxes',
-      subVi: '30 Lab 2D · 16 Mô phỏng 3D · 4 Sandboxes',
-      subEn: '30 2D · 16 3D Models · 4 Chem Sandboxes',
+      id: 'khtn_chemistry',
+      titleVi: 'Box KHTN · Hóa học 2D/3D & Bảng 118',
+      titleEn: 'Box KHTN · Chemistry 2D/3D & 118',
+      subVi: '30 Lab 2D · 16 Mô phỏng 3D · VSEPR · Buret',
+      subEn: '30 2D · 16 3D Models · VSEPR · Burette',
       icon: FlaskConical,
       accentClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/35',
       onClick: () => {
         setActiveSheet(null);
-        navigate({ subject: 'chemistry_sims', chemistryView: 'sim2d_hub', tutorOpen: false });
+        navigate({ subject: 'khtn_box', khtnSubject: 'chemistry', khtnChemMode: 'sims', chemistryView: 'sim2d_hub', tutorOpen: false });
       }
     },
     {
-      id: 'biology_sims',
-      titleVi: 'Khu Lab & Mô phỏng Sinh 2D/3D',
-      titleEn: 'Biology 2D/3D & Sandboxes',
-      subVi: '30 Lab 2D · 16 Tế bào/DNA 3D · 4 Sandboxes',
-      subEn: '30 2D · 16 3D Cell/DNA · 4 Bio Sandboxes',
+      id: 'khtn_biology',
+      titleVi: 'Box KHTN · Sinh học & Giải phẫu 3D',
+      titleEn: 'Box KHTN · Biology & 3D Anatomy',
+      subVi: '30 Lab 2D · 16 Tế bào/DNA · Atlas Người & ĐV',
+      subEn: '30 2D · 16 Cell/DNA · Human & Animal Atlas',
       icon: Dna,
       accentClass: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/35',
       onClick: () => {
         setActiveSheet(null);
-        navigate({ subject: 'biology_sims', biologyView: 'sim2d_hub', tutorOpen: false });
+        navigate({ subject: 'khtn_box', khtnSubject: 'biology', khtnBioMode: 'sims', biologyView: 'sim2d_hub', tutorOpen: false });
       }
     },
     {
-      id: 'cs_sims',
-      titleVi: 'Mô phỏng Code 2D (16) & 3D (5)',
-      titleEn: 'Code Visualizer 2D (16) & 3D (5)',
-      subVi: 'Cây, Đồ thị, DP, Đệ quy & Bộ nhớ 3D',
-      subEn: 'Trees, Graphs, DP & 3D Memory Stack',
-      icon: Binary,
-      accentClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/35',
+      id: 'khvt_math',
+      titleVi: 'Box KHVT · Toán 2D, Oxyz 3D & 4D',
+      titleEn: 'Box KHVT · Math 2D, Oxyz 3D & 4D',
+      subVi: 'Đồ thị hàm số · Hình học · 8 cảnh 3D · 4D',
+      subEn: 'Grapher · Geometry · 8 Oxyz 3D · 4D',
+      icon: LineChart,
+      accentClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/35',
       onClick: () => {
         setActiveSheet(null);
-        navigate({ subject: 'cs_sims', tutorOpen: false });
+        navigate({ subject: 'khvt_box', khvtZone: 'math_sims', mathTab: 'grapher', tutorOpen: false });
       }
     },
     {
-      id: 'physics_pro_labs',
-      titleVi: 'Vật lí Pro · 30 Đại Công Trình & Lab 3D',
-      titleEn: 'Physics Pro · 30 Mega & 3D Labs',
-      subVi: 'Hố đen, Lượng tử, Phóng tên lửa & Vũ trụ 3D',
-      subEn: '30 Megastructures, Quantum & Rocket Launch',
-      icon: Cpu,
+      id: 'khvt_cs',
+      titleVi: 'Box KHVT · Tin học 2D/3D & Robot',
+      titleEn: 'Box KHVT · CS 2D/3D & Robotics',
+      subVi: '16 Algos 2D · 10 WebGL 3D · Robot 6-DOF · SynFox',
+      subEn: '16 Algos 2D · 10 WebGL 3D · 6-DOF Robot',
+      icon: Binary,
+      accentClass: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/35',
+      onClick: () => {
+        setActiveSheet(null);
+        navigate({ subject: 'khvt_box', khvtZone: 'cs_sims', csSimTab: 'viz3d', tutorOpen: false });
+      }
+    },
+    {
+      id: 'khvt_webcam',
+      titleVi: 'Box KHVT · WebCam 2D/3D & WebAR',
+      titleEn: 'Box KHVT · WebCam 2D/3D & WebAR',
+      subVi: '10 Ngón tay · Trường Hạt GPU · Quét Giấy Nháp',
+      subEn: '10 Fingers · 28K GPU Field · Paper Vision',
+      icon: Hand,
       accentClass: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/35',
       onClick: () => {
         setActiveSheet(null);
-        navigate({
-          subject: 'physics_sims',
-          physicsView: 'pro_labs',
-          futureTab: 'megastructures',
-          synapseMode: 'catalog',
-          tutorOpen: false
-        });
+        navigate({ subject: 'khvt_box', khvtZone: 'webcam_ar', futureTab: 'spatial_gesture_3d', tutorOpen: false });
       }
     },
     {
-      id: 'math_labs4d',
-      titleVi: 'Toán 4D, Tay 10 Ngón & WebAR',
-      titleEn: 'Math 4D, Hand Gesture & WebAR',
-      subVi: 'Chạm xoay 3D, Cảm biến camera & Point-Ask',
-      subEn: 'Touch 3D, Real Object Scan & Point-Ask',
-      icon: Hand,
-      accentClass: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/35',
+      id: 'khvt_ai',
+      titleVi: 'Box KHVT · Bảng Vô Cực & Lab AI',
+      titleEn: 'Box KHVT · Infinite Canvas & AI',
+      subVi: 'Bảng Vô Cực · Text→3D · Thiên Hà · Audio FFT',
+      subEn: 'Infinite Canvas · Text→3D · Galaxy · FFT',
+      icon: Cpu,
+      accentClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/35',
       onClick: () => {
         setActiveSheet(null);
-        navigate({
-          subject: 'math_sims',
-          mathTab: 'labs4d',
-          futureTab: 'spatial_gesture_3d',
-          tutorOpen: false
-        });
+        navigate({ subject: 'khvt_box', khvtZone: 'ai_tools', tutorOpen: false });
       }
     }
   ];
@@ -340,8 +323,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <div className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">
                 {activeSheet === 'sims'
                   ? isEn
-                    ? 'Quick Launch 2D / 3D / AR Labs'
-                    : 'Mở nhanh Mô phỏng 2D / 3D / AR'
+                    ? 'Box KHTN & Box KHVT (2D / 3D / AR)'
+                    : 'Box KHTN & Box KHVT (2D / 3D / AR)'
                   : activeSheet === 'subjects'
                   ? isEn
                     ? 'Subjects, Exams & Roadmap'
@@ -491,7 +474,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             }`}
           >
             <Boxes className="w-4 h-4 shrink-0" />
-            <span className="truncate max-w-full px-0.5">{isEn ? 'Sims' : 'Mô phỏng'}</span>
+            <span className="truncate max-w-full px-0.5">{isEn ? 'Boxes' : 'Box 2D/3D'}</span>
           </button>
 
           <button

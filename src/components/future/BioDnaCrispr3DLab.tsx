@@ -13,6 +13,7 @@ import {
 } from '../common/SimProToolkit';
 import { SimAnalysisProBar } from '../common/SimAnalysisProBar';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 import {
   applyClipPlaneToObject,
   CameraBookmarkPose,
@@ -549,29 +550,53 @@ export const BioDnaCrispr3DLab: React.FC<BioDnaCrispr3DLabProps> = ({ onEarnXP }
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'GC Content %' : 'Tỉ lệ cặp G ≡ C (%)'}</span>
-                <span className="font-mono font-bold text-emerald-300 tabular-nums">{gcPercent}%</span>
-              </div>
-              <input type="range" min={20} max={85} step={1} value={gcPercent} onChange={(e) => setGcPercent(Number(e.target.value))} className="w-full accent-emerald-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'GC Content %' : 'Tỉ lệ cặp G ≡ C'}
+                value={gcPercent}
+                min={20}
+                max={85}
+                step={1}
+                precision={0}
+                unit="%"
+                accentClassName="accent-emerald-400"
+                valueClassName="text-emerald-300"
+                onChange={setGcPercent}
+              />
+            </div>
 
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'Helix Twist / bp' : 'Góc xoắn mỗi cặp Nu'}</span>
-                <span className="font-mono font-bold text-sky-300 tabular-nums">{helixTwist.toFixed(1)}°</span>
-              </div>
-              <input type="range" min={26} max={42} step={0.5} value={helixTwist} onChange={(e) => setHelixTwist(Number(e.target.value))} className="w-full accent-sky-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'Helix Twist / bp' : 'Góc xoắn mỗi cặp Nu'}
+                value={helixTwist}
+                min={26}
+                max={42}
+                step={0.5}
+                precision={1}
+                unit="°"
+                accentClassName="accent-sky-400"
+                valueClassName="text-sky-300"
+                onChange={setHelixTwist}
+              />
+            </div>
 
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'HDR Donor Efficiency' : 'Hiệu suất Khuôn HDR'}</span>
-                <span className="font-mono font-bold text-amber-300 tabular-nums">{repairEfficiency}%</span>
-              </div>
-              <input type="range" min={25} max={98} step={1} value={repairEfficiency} onChange={(e) => setRepairEfficiency(Number(e.target.value))} className="w-full accent-amber-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'HDR Donor Efficiency' : 'Hiệu suất Khuôn HDR'}
+                value={repairEfficiency}
+                min={25}
+                max={98}
+                step={1}
+                precision={0}
+                unit="%"
+                accentClassName="accent-amber-400"
+                valueClassName="text-amber-300"
+                onChange={setRepairEfficiency}
+              />
+            </div>
           </div>
         </div>
       </div>

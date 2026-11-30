@@ -6,6 +6,7 @@ import {
   SiliconDieSnapshot,
   SiliconNeural3DViewport
 } from './SiliconNeural3DViewport';
+import { InlineNumericBox } from '../common/NumericParamInput';
 
 type PlaygroundTab = 'silicon' | 'neural';
 
@@ -378,8 +379,17 @@ export const SiliconNeuralPlayground: React.FC = () => {
                 <option value="sigmoid">Act: Sigmoid</option>
               </select>
 
-              <label className="flex items-center gap-1.5 font-mono">
-                <span>Layers: {hiddenLayers}</span>
+              <div className="flex items-center gap-1.5 font-mono">
+                <span>Layers:</span>
+                <InlineNumericBox
+                  value={hiddenLayers}
+                  min={1}
+                  max={3}
+                  step={1}
+                  precision={0}
+                  ariaLabel="Hidden Layers"
+                  onChange={setHiddenLayers}
+                />
                 <input
                   type="range"
                   min={1}
@@ -388,10 +398,19 @@ export const SiliconNeuralPlayground: React.FC = () => {
                   onChange={(e) => setHiddenLayers(Number(e.target.value))}
                   className="w-16 accent-cyan-500"
                 />
-              </label>
+              </div>
 
-              <label className="flex items-center gap-1.5 font-mono">
-                <span>Neurons: {hiddenNeurons}</span>
+              <div className="flex items-center gap-1.5 font-mono">
+                <span>Neurons:</span>
+                <InlineNumericBox
+                  value={hiddenNeurons}
+                  min={2}
+                  max={8}
+                  step={1}
+                  precision={0}
+                  ariaLabel="Hidden Neurons"
+                  onChange={setHiddenNeurons}
+                />
                 <input
                   type="range"
                   min={2}
@@ -400,10 +419,19 @@ export const SiliconNeuralPlayground: React.FC = () => {
                   onChange={(e) => setHiddenNeurons(Number(e.target.value))}
                   className="w-16 accent-violet-500"
                 />
-              </label>
+              </div>
 
-              <label className="flex items-center gap-1.5 font-mono">
-                <span>LR: {learningRate.toFixed(2)}</span>
+              <div className="flex items-center gap-1.5 font-mono">
+                <span>LR:</span>
+                <InlineNumericBox
+                  value={learningRate}
+                  min={0.01}
+                  max={0.12}
+                  step={0.01}
+                  precision={2}
+                  ariaLabel="Learning Rate"
+                  onChange={setLearningRate}
+                />
                 <input
                   type="range"
                   min={0.01}
@@ -413,7 +441,7 @@ export const SiliconNeuralPlayground: React.FC = () => {
                   onChange={(e) => setLearningRate(Number(e.target.value))}
                   className="w-16 accent-emerald-500"
                 />
-              </label>
+              </div>
             </div>
           </div>
 

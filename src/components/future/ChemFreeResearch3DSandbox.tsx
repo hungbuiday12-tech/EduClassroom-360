@@ -35,6 +35,7 @@ import {
 } from '../../lib/three3DEnhancements';
 import { captureCanvasPng, MiniTelemetryChart } from '../common/SimProToolkit';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { InlineNumericBox, NumericParamInput } from '../common/NumericParamInput';
 
 type VesselType =
   | 'beaker'
@@ -1312,9 +1313,20 @@ export const ChemFreeResearch3DSandbox: React.FC<{
               <div className="flex items-center gap-2 font-bold text-pink-300">
                 <Droplets className="w-4 h-4" />
                 <span>Thể tích NaOH 0,1M nhỏ từ Buret vào 20 mL HCl 0,1M:</span>
-                <span className="font-mono tabular-nums text-white bg-pink-500/20 border border-pink-400/40 px-2 py-0.5 rounded">
-                  {buretteMl.toFixed(1)} mL
-                </span>
+                <InlineNumericBox
+                  value={buretteMl}
+                  min={0}
+                  max={40}
+                  step={0.5}
+                  precision={1}
+                  suffix="mL"
+                  ariaLabel="Burette volume NaOH"
+                  onChange={(nextMl) => {
+                    setBuretteMl(nextMl);
+                    const out = evaluateMixture(addedReagents, tempC, voltageV, 'titration_burette', nextMl);
+                    setPhHistory((prev) => [...prev.slice(-29), Number(out.ph.toFixed(2))]);
+                  }}
+                />
               </div>
               <div className="flex items-center gap-2 flex-1 min-w-[200px]">
                 <input
@@ -1349,63 +1361,64 @@ export const ChemFreeResearch3DSandbox: React.FC<{
 
           {/* Instrument Conditions Bar */}
           <div className="p-3.5 border-t border-slate-800 bg-slate-900/95 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-white">
-            <label className="space-y-1 rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
-              <div className="flex justify-between font-bold">
-                <span className="inline-flex items-center gap-1 text-orange-300">
-                  <Flame className="w-3.5 h-3.5" /> Bếp gia nhiệt
-                </span>
-                <span className="font-mono tabular-nums text-amber-300">
-                  {tempC}°C {outcome.tempDeltaC > 0 ? `(+${outcome.tempDeltaC}°C)` : ''}
-                </span>
-              </div>
-              <input
-                type="range"
+            <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="inline-flex items-center gap-1 text-orange-300">
+                    <Flame className="w-3.5 h-3.5" /> Bếp gia nhiệt {outcome.tempDeltaC > 0 ? `(+${outcome.tempDeltaC}°C)` : ''}
+                  </span>
+                }
+                value={tempC}
                 min={20}
                 max={100}
                 step={5}
-                value={tempC}
-                onChange={(e) => setTempC(Number(e.target.value))}
-                className="w-full accent-orange-500 cursor-pointer"
+                precision={0}
+                unit="°C"
+                accentClassName="accent-orange-500"
+                valueClassName="text-amber-300"
+                onChange={setTempC}
               />
-            </label>
+            </div>
 
-            <label className="space-y-1 rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
-              <div className="flex justify-between font-bold">
-                <span className="inline-flex items-center gap-1 text-sky-300">
-                  <RotateCcw className="w-3.5 h-3.5" /> Máy khuấy từ
-                </span>
-                <span className="font-mono tabular-nums text-sky-300">
-                  {stirSpeed === 0 ? 'Tắt' : `${stirSpeed * 300} rpm`}
-                </span>
-              </div>
-              <input
-                type="range"
+            <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="inline-flex items-center gap-1 text-sky-300">
+                    <RotateCcw className="w-3.5 h-3.5" /> Máy khuấy từ ({stirSpeed === 0 ? 'Tắt' : `${stirSpeed * 300} rpm`})
+                  </span>
+                }
+                value={stirSpeed}
                 min={0}
                 max={3}
                 step={1}
-                value={stirSpeed}
-                onChange={(e) => setStirSpeed(Number(e.target.value))}
-                className="w-full accent-sky-500 cursor-pointer"
+                precision={0}
+                accentClassName="accent-sky-500"
+                valueClassName="text-sky-300"
+                onChange={setStirSpeed}
               />
-            </label>
+            </div>
 
-            <label className="space-y-1 rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
-              <div className="flex justify-between font-bold">
-                <span className="inline-flex items-center gap-1 text-emerald-300">
-                  <Zap className="w-3.5 h-3.5" /> Nguồn DC Điện phân
-                </span>
-                <span className="font-mono tabular-nums text-emerald-300">{voltageV} V</span>
-              </div>
-              <input
-                type="range"
+            <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="inline-flex items-center gap-1 text-emerald-300">
+                    <Zap className="w-3.5 h-3.5" /> Nguồn DC Điện phân
+                  </span>
+                }
+                value={voltageV}
                 min={0}
                 max={12}
                 step={1}
-                value={voltageV}
-                onChange={(e) => setVoltageV(Number(e.target.value))}
-                className="w-full accent-emerald-500 cursor-pointer"
+                precision={0}
+                unit="V"
+                accentClassName="accent-emerald-500"
+                valueClassName="text-emerald-300"
+                onChange={setVoltageV}
               />
-            </label>
+            </div>
           </div>
         </div>
 

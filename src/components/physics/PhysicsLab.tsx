@@ -248,7 +248,13 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
   const { t, translate } = useLanguage();
   const { location, navigate, goBack } = useNavigation();
   // View flow: 'catalog' (Danh sách bài học) -> 'lecture' (Giao diện lớp giảng bài chi tiết)
-  const activeView = location.physicsView;
+  const isInBox = location.subject === 'khtn_box' || location.subject === 'khvt_box';
+  const activeView =
+    isInBox && (location.physicsView === 'catalog' || location.physicsView === 'lecture')
+      ? location.khtnPhysicsMode === 'sim3d'
+        ? 'sim3d_hub'
+        : 'sim2d_hub'
+      : location.physicsView;
   // Two explicit zones: 'khong_chuyen' (GDPT 9-12) | 'chuyen' (Cơ bản -> Nâng cao -> Chuyên/HSG)
   const [selectedTrack, setSelectedTrack] = useState<CurriculumTrack>('khong_chuyen');
   const [selectedGrade, setSelectedGrade] = useState<string>('all');
@@ -558,7 +564,9 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
     const chosen = simId && PHYSICS_2D_SIMS[simId]?.domainId === domainId ? simId : sims[0]?.id || 'kinematics_graphs';
     setIsSimFullscreen(false);
     navigate({
-      subject: 'physics',
+      ...(location.subject === 'khtn_box'
+        ? { khtnSubject: 'physics', khtnPhysicsMode: 'sim2d' }
+        : { subject: 'physics' }),
       physicsView: 'sim2d_hub',
       physicsDomain: domainId,
       physicsSim2D: chosen
@@ -570,7 +578,9 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
     const chosen = modeId && PHYSICS_3D_SIMS[modeId]?.domainId === domainId ? modeId : sims[0]?.id || 'kinematics_3d';
     setIsSimFullscreen(false);
     navigate({
-      subject: 'physics',
+      ...(location.subject === 'khtn_box'
+        ? { khtnSubject: 'physics', khtnPhysicsMode: 'sim3d' }
+        : { subject: 'physics' }),
       physicsView: 'sim3d_hub',
       physicsDomain: domainId,
       physicsSim3D: chosen
@@ -2218,12 +2228,16 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
                 <button
                   onClick={() => {
                     setIsSimFullscreen(false);
-                    navigate({ physicsView: 'catalog' });
+                    if (isInBox) {
+                      navigate({ khtnSubject: 'physics', khtnPhysicsMode: 'domains', physicsView: 'catalog' });
+                    } else {
+                      navigate({ physicsView: 'catalog' });
+                    }
                   }}
                   className="group sim-btn-phy flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Tất cả Vật Lí</span>
+                  <span>{isInBox ? 'Lĩnh vực Vật Lí' : 'Tất cả Vật Lí'}</span>
                 </button>
                 <span className={`px-2.5 py-1 rounded-[3px] text-[11px] font-bold border ${activeDomainMeta.accentBadgeClass}`}>
                   Mô phỏng 2D · {activeDomainMeta.name} ({activeDomainMeta.grades})
@@ -2240,18 +2254,20 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
                   </span>
                   <span>Sang Mô phỏng 3D · {activeDomainMeta.shortName}</span>
                 </button>
-                <button
-                  onClick={() => {
-                    const targetLesson = PHYSICS_LESSONS.find((l) => l.id === active2DSpec.linkedLessonId) || lesson;
-                    handleOpenLesson(targetLesson, 'theory');
-                  }}
-                  className="group sim-btn-phy sim-btn-hero flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-800 hover:bg-blue-100 cursor-pointer"
-                >
-                  <span className="icon-anim-book">
-                    <BookOpen className="w-3.5 h-3.5" />
-                  </span>
-                  <span>Mở Bài Giảng Liên Quan</span>
-                </button>
+                {!isInBox && (
+                  <button
+                    onClick={() => {
+                      const targetLesson = PHYSICS_LESSONS.find((l) => l.id === active2DSpec.linkedLessonId) || lesson;
+                      handleOpenLesson(targetLesson, 'theory');
+                    }}
+                    className="group sim-btn-phy sim-btn-hero flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-800 hover:bg-blue-100 cursor-pointer"
+                  >
+                    <span className="icon-anim-book">
+                      <BookOpen className="w-3.5 h-3.5" />
+                    </span>
+                    <span>Mở Bài Giảng Liên Quan</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -2846,19 +2862,21 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
                       })}
                     </div>
 
-                    <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800/60 space-y-2">
-                      <button
-                        onClick={() => {
-                          setIsSimFullscreen(false);
-                          const targetLesson = PHYSICS_LESSONS.find((l) => l.id === active2DSpec.linkedLessonId) || lesson;
-                          handleOpenLesson(targetLesson, 'practice');
-                        }}
-                        className="w-full py-2.5 rounded-md bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-1.5 shadow-sm"
-                      >
-                        <GraduationCap className="w-4 h-4" />
-                        <span>Làm Bài Tập Lĩnh Vực Này (+25 XP)</span>
-                      </button>
-                    </div>
+                    {!isInBox && (
+                      <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800/60 space-y-2">
+                        <button
+                          onClick={() => {
+                            setIsSimFullscreen(false);
+                            const targetLesson = PHYSICS_LESSONS.find((l) => l.id === active2DSpec.linkedLessonId) || lesson;
+                            handleOpenLesson(targetLesson, 'practice');
+                          }}
+                          className="w-full py-2.5 rounded-md bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                        >
+                          <GraduationCap className="w-4 h-4" />
+                          <span>Làm Bài Tập Lĩnh Vực Này (+25 XP)</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -2876,11 +2894,15 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <button
-                  onClick={() => navigate({ physicsView: 'catalog' })}
+                  onClick={() =>
+                    isInBox
+                      ? navigate({ khtnSubject: 'physics', khtnPhysicsMode: 'domains', physicsView: 'catalog' })
+                      : navigate({ physicsView: 'catalog' })
+                  }
                   className="group sim-btn-phy flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Tất cả Vật Lí</span>
+                  <span>{isInBox ? 'Lĩnh vực Vật Lí' : 'Tất cả Vật Lí'}</span>
                 </button>
                 <span className={`px-2.5 py-1 rounded-[3px] text-[11px] font-bold border ${activeDomainMeta.accentBadgeClass}`}>
                   Mô phỏng 3D · {activeDomainMeta.name} ({activeDomainMeta.grades})
@@ -2897,18 +2919,20 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
                   </span>
                   <span>Sang Mô phỏng 2D · {activeDomainMeta.shortName}</span>
                 </button>
-                <button
-                  onClick={() => {
-                    const targetLesson = PHYSICS_LESSONS.find((l) => l.id === active3DSpec.linkedLessonId) || lesson;
-                    handleOpenLesson(targetLesson, 'theory');
-                  }}
-                  className="group sim-btn-phy sim-btn-hero flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 cursor-pointer"
-                >
-                  <span className="icon-anim-book">
-                    <BookOpen className="w-3.5 h-3.5" />
-                  </span>
-                  <span>Mở Bài Giảng Liên Quan</span>
-                </button>
+                {!isInBox && (
+                  <button
+                    onClick={() => {
+                      const targetLesson = PHYSICS_LESSONS.find((l) => l.id === active3DSpec.linkedLessonId) || lesson;
+                      handleOpenLesson(targetLesson, 'theory');
+                    }}
+                    className="group sim-btn-phy sim-btn-hero flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 cursor-pointer"
+                  >
+                    <span className="icon-anim-book">
+                      <BookOpen className="w-3.5 h-3.5" />
+                    </span>
+                    <span>Mở Bài Giảng Liên Quan</span>
+                  </button>
+                )}
               </div>
             </div>
 

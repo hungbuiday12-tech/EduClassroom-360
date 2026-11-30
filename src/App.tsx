@@ -21,6 +21,13 @@ import {
   MINI_FORUM_STATE_EVENT,
   MiniForumDisplayState
 } from './components/forum/FloatingMiniForum';
+import {
+  FloatingMiniPeriodicTable,
+  getInitialMiniPeriodicState,
+  MINI_PERIODIC_OPEN_EVENT,
+  MINI_PERIODIC_STATE_EVENT,
+  MiniPeriodicDisplayState
+} from './components/chemistry/FloatingMiniPeriodicTable';
 import { useNavigation } from './context/NavigationContext';
 import { useLanguage } from './context/LanguageContext';
 import { useFocusTimer } from './context/FocusTimerContext';
@@ -73,6 +80,12 @@ const CodeJudgeLab = lazy(() =>
 );
 const CodeSimulationsPage = lazy(() =>
   import('./components/cs/CodeSimulationsPage').then((m) => ({ default: m.CodeSimulationsPage }))
+);
+const BoxKhtnWorkspace = lazy(() =>
+  import('./components/hubs/BoxKhtnWorkspace').then((m) => ({ default: m.BoxKhtnWorkspace }))
+);
+const BoxKhvtWorkspace = lazy(() =>
+  import('./components/hubs/BoxKhvtWorkspace').then((m) => ({ default: m.BoxKhvtWorkspace }))
 );
 const ExamHub = lazy(() =>
   import('./components/exams/ExamHub').then((m) => ({ default: m.ExamHub }))
@@ -140,6 +153,9 @@ function MainApp() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [miniForumState, setMiniForumState] = useState<MiniForumDisplayState>(() =>
     getInitialMiniForumState()
+  );
+  const [miniPeriodicState, setMiniPeriodicState] = useState<MiniPeriodicDisplayState>(() =>
+    getInitialMiniPeriodicState()
   );
   const [isSynDockOpen, setIsSynDockOpen] = useState<boolean>(false);
   const [isArenaMatchActive, setIsArenaMatchActive] = useState<boolean>(false);
@@ -220,13 +236,26 @@ function MainApp() {
       const next = (e as CustomEvent<{ state?: MiniForumDisplayState }>).detail?.state;
       if (next) setMiniForumState(next);
     };
+    const onMiniPeriodicState = (e: Event) => {
+      const next = (e as CustomEvent<{ state?: MiniPeriodicDisplayState }>).detail?.state;
+      if (next) setMiniPeriodicState(next);
+    };
     window.addEventListener(MINI_FORUM_STATE_EVENT, onMiniForumState);
-    return () => window.removeEventListener(MINI_FORUM_STATE_EVENT, onMiniForumState);
+    window.addEventListener(MINI_PERIODIC_STATE_EVENT, onMiniPeriodicState);
+    return () => {
+      window.removeEventListener(MINI_FORUM_STATE_EVENT, onMiniForumState);
+      window.removeEventListener(MINI_PERIODIC_STATE_EVENT, onMiniPeriodicState);
+    };
   }, []);
 
   const handleRestoreMiniForum = useCallback(() => {
     setMiniForumState('open');
     window.dispatchEvent(new CustomEvent(MINI_FORUM_OPEN_EVENT, { detail: { state: 'open' } }));
+  }, []);
+
+  const handleRestoreMiniPeriodic = useCallback(() => {
+    setMiniPeriodicState('open');
+    window.dispatchEvent(new CustomEvent(MINI_PERIODIC_OPEN_EVENT, { detail: { state: 'open' } }));
   }, []);
 
   const mapSubjectToProDomain = (subj?: SubjectType): SynProDomain => {
@@ -235,6 +264,16 @@ function MainApp() {
     if (subj === 'biology' || subj === 'biology_sims') return 'biology';
     if (subj === 'cs' || subj === 'cs_sims') return 'cs';
     if (subj === 'math' || subj === 'math_sims') return 'math';
+    if (subj === 'khtn_box') {
+      return location.khtnSubject === 'chemistry' || location.khtnSubject === 'biology'
+        ? location.khtnSubject
+        : 'physics';
+    }
+    if (subj === 'khvt_box') {
+      return location.khvtZone === 'math_sims' || location.khvtZone === 'webcam_ar'
+        ? 'math'
+        : 'cs';
+    }
     return 'all';
   };
 
@@ -369,7 +408,25 @@ function MainApp() {
     (currentSubject === 'biology_sims' &&
       (location.biologyView === 'sim3d_hub' || location.biologyView === 'sandbox')) ||
     (currentSubject === 'cs_sims' &&
-      (location.csSimTab === 'viz3d' || location.csSimTab === 'labs3d'));
+      (location.csSimTab === 'viz3d' || location.csSimTab === 'labs3d')) ||
+    (currentSubject === 'khtn_box' &&
+      ((location.khtnSubject === 'physics' &&
+        (location.khtnPhysicsMode === 'sim3d' || location.khtnPhysicsMode === 'pro_labs')) ||
+        (location.khtnSubject === 'chemistry' &&
+          (location.khtnChemMode === 'pro_labs' ||
+            location.chemistryView === 'sim3d_hub' ||
+            location.chemistryView === 'sandbox')) ||
+        (location.khtnSubject === 'biology' &&
+          (location.khtnBioMode === 'pro_labs' ||
+            location.biologyView === 'sim3d_hub' ||
+            location.biologyView === 'sandbox')))) ||
+    (currentSubject === 'khvt_box' &&
+      ((location.khvtZone === 'math_sims' &&
+        (location.mathTab === 'math3d' || location.mathTab === 'labs4d')) ||
+        location.khvtZone === 'webcam_ar' ||
+        location.khvtZone === 'ai_tools' ||
+        ((!location.khvtZone || location.khvtZone === 'cs_sims') &&
+          (location.csSimTab === 'viz3d' || location.csSimTab === 'labs3d'))));
   const isCodingFullscreen =
     currentSubject === 'cs' && (location.csViewMode === 'judge' || location.csViewMode === 'custom');
 
@@ -515,6 +572,8 @@ function MainApp() {
             pauseParticles={isHeavy3DActive}
             miniForumState={miniForumState}
             onRestoreMiniForum={handleRestoreMiniForum}
+            miniPeriodicState={miniPeriodicState}
+            onRestoreMiniPeriodic={handleRestoreMiniPeriodic}
           />
 
           {/* Right Main Workspace Column */}
@@ -538,6 +597,8 @@ function MainApp() {
               onOpenVoiceOS={() => setIsVoiceOSOpen(true)}
               miniForumState={miniForumState}
               onRestoreMiniForum={handleRestoreMiniForum}
+              miniPeriodicState={miniPeriodicState}
+              onRestoreMiniPeriodic={handleRestoreMiniPeriodic}
             />
 
             {/* Main Viewport Container */}
@@ -636,6 +697,14 @@ function MainApp() {
                       <CodeSimulationsPage onBack={goBack} onEarnXP={handleEarnXP} />
                     )}
 
+                    {currentSubject === 'khtn_box' && (
+                      <BoxKhtnWorkspace onBack={goBack} onEarnXP={handleEarnXP} />
+                    )}
+
+                    {currentSubject === 'khvt_box' && (
+                      <BoxKhvtWorkspace onBack={goBack} onEarnXP={handleEarnXP} />
+                    )}
+
                     {currentSubject === 'exams' && (
                       <ExamHub
                         onNavigateToSubject={selectSubject}
@@ -724,22 +793,22 @@ function MainApp() {
                     {isEn ? 'Roadmap' : 'Lộ trình học'}
                   </button>
                   <button
+                    onClick={() => selectSubject('khtn_box')}
+                    className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer"
+                  >
+                    Box KHTN
+                  </button>
+                  <button
+                    onClick={() => selectSubject('khvt_box')}
+                    className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-semibold text-sky-600 dark:text-sky-400 cursor-pointer"
+                  >
+                    Box KHVT
+                  </button>
+                  <button
                     onClick={() => selectSubject('math')}
                     className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
                   >
                     {isEn ? 'Mathematics' : 'Toán học'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('math_sims')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold text-blue-600 dark:text-sky-400 cursor-pointer"
-                  >
-                    {isEn ? 'Math 2D/3D' : 'Mô phỏng Toán'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('physics_sims')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold text-blue-600 dark:text-sky-400 cursor-pointer"
-                  >
-                    {isEn ? 'Physics 2D/3D' : 'Mô phỏng Vật lí'}
                   </button>
                   <button
                     onClick={() => selectSubject('chemistry')}
@@ -748,28 +817,10 @@ function MainApp() {
                     {isEn ? 'Chemistry' : 'Hóa học'}
                   </button>
                   <button
-                    onClick={() => selectSubject('chemistry_sims')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold text-violet-600 dark:text-violet-400 cursor-pointer"
-                  >
-                    {isEn ? 'Chem 2D/3D' : 'Mô phỏng Hóa'}
-                  </button>
-                  <button
                     onClick={() => selectSubject('biology')}
                     className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
                   >
                     {isEn ? 'Biology' : 'Sinh học'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('biology_sims')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold text-teal-600 dark:text-teal-400 cursor-pointer"
-                  >
-                    {isEn ? 'Bio 2D/3D' : 'Mô phỏng Sinh'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('cs_sims')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer"
-                  >
-                    {isEn ? 'Code 2D/3D' : 'Mô phỏng Code'}
                   </button>
                   <button
                     onClick={() => selectSubject('cs')}
@@ -830,7 +881,7 @@ function MainApp() {
                   : undefined
               }
               className={`fixed z-[85] select-none ${
-                ['math_sims', 'physics_sims', 'chemistry_sims', 'biology_sims', 'cs_sims', 'exams', 'arena'].includes(
+                ['khtn_box', 'khvt_box', 'math_sims', 'physics_sims', 'chemistry_sims', 'biology_sims', 'cs_sims', 'exams', 'arena'].includes(
                   currentSubject
                 ) ||
                 (currentSubject === 'physics' && location.physicsView !== 'catalog') ||
@@ -1056,6 +1107,11 @@ function MainApp() {
 
           {/* Default Right-Side Messenger-Style Floating Mini Forum */}
           <FloatingMiniForum
+            hidden={isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
+          />
+
+          {/* Floating Mini Periodic Table (118 Elements) */}
+          <FloatingMiniPeriodicTable
             hidden={isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
           />
 

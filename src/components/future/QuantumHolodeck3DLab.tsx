@@ -6,6 +6,7 @@ import { Atom, Camera, Cpu, Download, Play, RotateCcw, Volume2, VolumeX, Zap } f
 import { useLanguage } from '../../context/LanguageContext';
 import { captureCanvasPng, exportJsonFile } from '../common/SimProToolkit';
 import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
+import { InlineNumericBox } from '../common/NumericParamInput';
 
 interface QuantumHolodeck3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -862,10 +863,20 @@ export const QuantumHolodeck3DLab: React.FC<QuantumHolodeck3DLabProps> = ({ onEa
 
             {/* Parametric Continuous Rotation Gates Rx / Ry / Rz(θ) */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[11px]">
-              <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+              <div className="flex items-center gap-2 flex-1 min-w-[220px]">
                 <span className="font-mono font-bold text-cyan-300 whitespace-nowrap">
-                  {isEn ? 'Bloch Rotation θ:' : 'Góc xoay θ:'} {rotAngleDeg}°
+                  {isEn ? 'Bloch θ:' : 'Góc xoay θ:'}
                 </span>
+                <InlineNumericBox
+                  value={rotAngleDeg}
+                  min={-180}
+                  max={180}
+                  step={5}
+                  precision={0}
+                  suffix="°"
+                  ariaLabel="Bloch Rotation Angle"
+                  onChange={setRotAngleDeg}
+                />
                 <input
                   type="range"
                   min={-180}
@@ -873,7 +884,7 @@ export const QuantumHolodeck3DLab: React.FC<QuantumHolodeck3DLabProps> = ({ onEa
                   step={5}
                   value={rotAngleDeg}
                   onChange={(e) => setRotAngleDeg(Number(e.target.value))}
-                  className="w-full max-w-[220px] accent-cyan-400 cursor-pointer"
+                  className="w-full max-w-[200px] accent-cyan-400 cursor-pointer"
                 />
               </div>
               <div className="flex items-center gap-1.5">

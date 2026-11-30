@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Activity, Bot, Pause, Play, RotateCcw, Syringe } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 interface NanobotBioSwarm4DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -456,69 +457,59 @@ export const NanobotBioSwarm4DLab: React.FC<NanobotBioSwarm4DLabProps> = ({ onEa
         {!dockCollapsed && (
           <div className="w-full mt-1.5 lg:mt-0 rounded-xl bg-[#160911]/95 border border-rose-500/40 p-3 space-y-2.5 shadow-2xl max-h-[38dvh] lg:max-h-none overflow-y-auto">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px]">
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-slate-300">
-                  <span>{isEn ? 'Target Seek' : 'Lực Bám Mục Tiêu'}</span>
-                  <span className="text-cyan-300 font-bold">{seekGain.toFixed(1)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.4}
-                  max={3.5}
-                  step={0.1}
-                  value={seekGain}
-                  onChange={(e) => setSeekGain(parseFloat(e.target.value))}
-                  className="w-full accent-cyan-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Target Seek' : 'Lực Bám Mục Tiêu'}
+                value={seekGain}
+                min={0.4}
+                max={3.5}
+                step={0.1}
+                precision={1}
+                accentClassName="accent-cyan-400"
+                valueClassName="text-cyan-300"
+                onChange={setSeekGain}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-slate-300">
-                  <span>{isEn ? 'Separation' : 'Độ Tách Đàn'}</span>
-                  <span className="text-emerald-300 font-bold">{avoidGain.toFixed(1)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.2}
-                  max={3.0}
-                  step={0.1}
-                  value={avoidGain}
-                  onChange={(e) => setAvoidGain(parseFloat(e.target.value))}
-                  className="w-full accent-emerald-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Separation' : 'Độ Tách Đàn'}
+                value={avoidGain}
+                min={0.2}
+                max={3.0}
+                step={0.1}
+                precision={1}
+                accentClassName="accent-emerald-400"
+                valueClassName="text-emerald-300"
+                onChange={setAvoidGain}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-slate-300">
-                  <span>{isEn ? 'Blood Flow' : 'Tốc Độ Dòng Máu'}</span>
-                  <span className="text-rose-300 font-bold">{bloodFlow.toFixed(1)}x</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.2}
-                  max={2.4}
-                  step={0.1}
-                  value={bloodFlow}
-                  onChange={(e) => setBloodFlow(parseFloat(e.target.value))}
-                  className="w-full accent-rose-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Blood Flow' : 'Tốc Độ Dòng Máu'}
+                value={bloodFlow}
+                min={0.2}
+                max={2.4}
+                step={0.1}
+                precision={1}
+                unit="×"
+                accentClassName="accent-rose-400"
+                valueClassName="text-rose-300"
+                onChange={setBloodFlow}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-slate-300">
-                  <span>{isEn ? 'Ablation Power' : 'Công Suất Phá Hủy'}</span>
-                  <span className="text-amber-300 font-bold">{laserPower.toFixed(1)}x</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.4}
-                  max={3.0}
-                  step={0.1}
-                  value={laserPower}
-                  onChange={(e) => setLaserPower(parseFloat(e.target.value))}
-                  className="w-full accent-amber-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Ablation Power' : 'Công Suất Phá Hủy'}
+                value={laserPower}
+                min={0.4}
+                max={3.0}
+                step={0.1}
+                precision={1}
+                unit="×"
+                accentClassName="accent-amber-400"
+                valueClassName="text-amber-300"
+                onChange={setLaserPower}
+              />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">

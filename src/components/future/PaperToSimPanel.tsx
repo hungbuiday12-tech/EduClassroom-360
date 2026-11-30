@@ -16,6 +16,7 @@ import {
 import { PaperToSimResult } from '../../types';
 import { safeFetchJson } from '../../lib/apiClient';
 import { FormattedText } from '../common/MathRenderer';
+import { NumericParamInput } from '../common/NumericParamInput';
 import { StemSim3DViewport } from './StemSim3DViewport';
 
 interface PaperToSimPanelProps {
@@ -355,27 +356,25 @@ export const PaperToSimPanel: React.FC<PaperToSimPanelProps> = ({ language = 'vi
           heightClass="h-[340px] sm:h-[380px]"
         />
 
-        {/* Dynamic Extracted Sliders */}
+        {/* Dynamic Extracted Sliders + Numeric Input */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {simResult.params.map((p) => (
             <div
               key={p.key}
-              className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1"
+              className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
             >
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span>{p.label}</span>
-                <span className="font-mono text-cyan-600 dark:text-cyan-400 tabular-nums">
-                  {p.value} {p.unit}
-                </span>
-              </div>
-              <input
-                type="range"
+              <NumericParamInput
+                label={p.label}
+                value={p.value}
                 min={p.min}
                 max={p.max}
                 step={p.step}
-                value={p.value}
-                onChange={(e) => updateParam(p.key, Number(e.target.value))}
-                className="w-full accent-cyan-500 cursor-pointer"
+                unit={p.unit}
+                precision={p.step < 1 ? 1 : 0}
+                accentClassName="accent-cyan-500"
+                valueClassName="text-cyan-600 dark:text-cyan-400"
+                darkSurface={false}
+                onChange={(val) => updateParam(p.key, val)}
               />
             </div>
           ))}

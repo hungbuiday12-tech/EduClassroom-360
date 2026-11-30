@@ -6,6 +6,7 @@ import { Camera, Check, Copy, Orbit, Pause, Play, RotateCcw, Share2 } from 'luci
 import { useLanguage } from '../../context/LanguageContext';
 import { captureCanvasPng } from '../common/SimProToolkit';
 import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 interface UniverseForge3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -552,69 +553,59 @@ export const UniverseForge3DLab: React.FC<UniverseForge3DLabProps> = ({ onEarnXP
         {!dockCollapsed && (
           <div className="w-full mt-1.5 lg:mt-0 rounded-xl bg-[#060c1d]/95 border border-amber-500/40 p-3 space-y-2.5 shadow-2xl max-h-[38dvh] lg:max-h-none overflow-y-auto">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px]">
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-slate-300">
-                  <span>{isEn ? 'Gravity G' : 'Hằng số Hấp dẫn G'}</span>
-                  <span className="text-amber-300 font-bold">{gravityG.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={-1.2}
-                  max={3.0}
-                  step={0.05}
-                  value={gravityG}
-                  onChange={(e) => setGravityG(parseFloat(e.target.value))}
-                  className="w-full accent-amber-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Gravity G' : 'Hằng số Hấp dẫn G'}
+                value={gravityG}
+                min={-1.2}
+                max={3.0}
+                step={0.05}
+                precision={2}
+                accentClassName="accent-amber-400"
+                valueClassName="text-amber-300"
+                onChange={setGravityG}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-slate-300">
-                  <span>{isEn ? 'Law 1/r^n' : 'Số mũ lực 1/rⁿ'}</span>
-                  <span className="text-sky-300 font-bold">n = {forceExp.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={1.4}
-                  max={3.1}
-                  step={0.02}
-                  value={forceExp}
-                  onChange={(e) => setForceExp(parseFloat(e.target.value))}
-                  className="w-full accent-sky-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Law 1/r^n' : 'Số mũ lực 1/rⁿ'}
+                value={forceExp}
+                min={1.4}
+                max={3.1}
+                step={0.02}
+                precision={2}
+                accentClassName="accent-sky-400"
+                valueClassName="text-sky-300"
+                onChange={setForceExp}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-slate-300">
-                  <span>{isEn ? 'Speed of Light c' : 'Tốc độ Ánh sáng c'}</span>
-                  <span className="text-cyan-300 font-bold">{speedOfLight} m/s</span>
-                </div>
-                <input
-                  type="range"
-                  min={15}
-                  max={120}
-                  step={1}
-                  value={speedOfLight}
-                  onChange={(e) => setSpeedOfLight(parseFloat(e.target.value))}
-                  className="w-full accent-cyan-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Speed of Light c' : 'Tốc độ Ánh sáng c'}
+                value={speedOfLight}
+                min={15}
+                max={120}
+                step={1}
+                precision={0}
+                unit="m/s"
+                accentClassName="accent-cyan-400"
+                valueClassName="text-cyan-300"
+                onChange={setSpeedOfLight}
+              />
 
-              <label className="space-y-1">
-                <div className="flex justify-between font-mono text-slate-300">
-                  <span>{isEn ? 'Velocity β = v/c' : 'Tốc độ Tàu β = v/c'}</span>
-                  <span className="text-rose-300 font-bold">{betaFrac.toFixed(2)}c</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.08}
-                  max={0.96}
-                  step={0.01}
-                  value={betaFrac}
-                  onChange={(e) => setBetaFrac(parseFloat(e.target.value))}
-                  className="w-full accent-rose-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Velocity β = v/c' : 'Tốc độ Tàu β = v/c'}
+                value={betaFrac}
+                min={0.08}
+                max={0.96}
+                step={0.01}
+                precision={2}
+                unit="c"
+                accentClassName="accent-rose-400"
+                valueClassName="text-rose-300"
+                onChange={setBetaFrac}
+              />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">

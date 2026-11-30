@@ -157,8 +157,8 @@ export const QuickVoiceWidget: React.FC<QuickVoiceWidgetProps> = ({
             {!isListening && !latestOsEntry && !interimText && !speechError && (
               <div className="text-[11px] text-slate-400 leading-relaxed">
                 {isEn
-                  ? 'Tap mic & speak (e.g. "Mở Bài giảng Lí", "Đổi nền Ngân hà", or ask a formula).'
-                  : 'Nói hoặc gõ nhanh lệnh ("Mở Bài giảng Lí", "Đổi nền Ngân hà", "Định luật Ôm là gì?").'}
+                  ? 'Tap mic & speak (e.g. "Open periodic table", "Open mini forum", or ask a formula).'
+                  : 'Nói hoặc gõ nhanh lệnh ("Bật bảng tuần hoàn", "Bật minichat diễn đàn", "Định luật Ôm là gì?").'}
               </div>
             )}
 

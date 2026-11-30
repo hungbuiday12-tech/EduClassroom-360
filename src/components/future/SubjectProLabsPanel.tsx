@@ -8,6 +8,8 @@ import {
   Compass,
   Cpu,
   Info,
+  Maximize2,
+  Minimize2,
   QrCode,
   Sparkles,
 } from 'lucide-react';
@@ -82,6 +84,9 @@ const ChemFreeResearch3DSandbox = lazy(() =>
 const BioAnatomyExplorer3DSandbox = lazy(() =>
   import('./BioAnatomyExplorer3DSandbox').then((m) => ({ default: m.BioAnatomyExplorer3DSandbox }))
 );
+const HumanAnatomyAtlasStudio = lazy(() =>
+  import('../biology/HumanAnatomyAtlasStudio').then((m) => ({ default: m.HumanAnatomyAtlasStudio }))
+);
 
 interface SubjectProLabsPanelProps {
   subjectZone: PreSubjectZoneId;
@@ -152,6 +157,78 @@ const STUDIO_GUIDE_STEPS: Partial<Record<FutureLabTabId, { vi: string[]; en: str
       'Chain combos for Freeze/EMP/Shield power-ups and track WPM.',
     ],
   },
+  quantum_holodeck_3d: {
+    vi: [
+      'Chọn các cổng lượng tử (H, X, Y, Z, S, T, CNOT) để thêm vào mạch và xem vector trạng thái xoay trên quả cầu Bloch 3D.',
+      'Thử kích hoạt trạng thái vướng víu Bell hoặc thuật toán Grover để quan sát biên độ xác suất.',
+      'Nhấn Đo (Measure) để quan sát sự sụp đổ hàm sóng và biểu đồ tần suất 1.000 lần đo.',
+    ],
+    en: [
+      'Apply quantum gates (H, X, Y, Z, S, T, CNOT) and watch the live state vector rotate on the 3D Bloch sphere.',
+      'Trigger Bell entanglement or Grover search to inspect quantum amplitudes.',
+      'Click Measure to observe wave-function collapse and the 1,000-shot histogram.',
+    ],
+  },
+  universe_forge_3d: {
+    vi: [
+      'Điều chỉnh khối lượng sao, vận tốc tương đối tính v/c và hằng số vũ trụ trên bảng điều khiển.',
+      'Xoay khung 3D để quan sát độ cong lưới không-thời gian, co độ dài Lorentz và dịch chuyển Doppler.',
+      'So sánh các kịch bản hố đen, sao neutron và hệ hành tinh chuẩn.',
+    ],
+    en: [
+      'Adjust stellar mass, relativistic velocity v/c, and cosmological parameters in the control panel.',
+      'Orbit the 3D scene to inspect spacetime curvature, Lorentz contraction, and Doppler shifts.',
+      'Compare presets across black holes, neutron stars, and standard planetary systems.',
+    ],
+  },
+  chem_future_periodic_sandbox: {
+    vi: [
+      'Bật hoặc ẩn Bảng tuần hoàn 118 nguyên tố, lọc theo nhóm chất hoặc đổi chế độ tô màu Độ âm điện / Bán kính nguyên tử / Phân lớp s-p-d-f.',
+      'Chạm vào bất kỳ nguyên tố nào để kích hoạt ngay animation hóa học đặc trưng (Natri bùng lửa trên nước, plasma khí hiếm, tinh thể kim loại, phân rã hạt nhân) cùng vạch phổ phát xạ.',
+      'Đọc khung Giới thiệu lớn nằm ngay bên cạnh để nắm cấu hình electron, tính chất hóa học, phản ứng tiêu biểu và ứng dụng thực tiễn.',
+    ],
+    en: [
+      'Show/hide the full 118-element periodic table, filter by family, or toggle heatmaps for Electronegativity, Radius, and s/p/d/f Orbitals.',
+      'Click any element to trigger its custom hyper-chemical animation (alkali flame ignition, noble gas plasma discharge, crystal lattice, nuclear decay) and emission spectrum.',
+      'Use the large adjacent Element Inspector to explore electron shells, redox reactivity, and real-world applications.',
+    ],
+  },
+  chem_free_research_3d: {
+    vi: [
+      'Chọn 1 trong 5 dụng cụ 3D (Cốc thủy tinh, Bình tam giác, Giá 2 ống nghiệm, Bình điện phân DC, Đèn Bunsen thử màu ngọn lửa).',
+      'Chạm tự do vào 25 hóa chất trong tủ để pha chế hỗn hợp; điều chỉnh Bếp nhiệt 20–100°C, Máy khuấy từ hoặc Nguồn điện 0–12V để quan sát kết tủa, bọt khí và phức màu 3D.',
+      'Theo dõi phương trình phản ứng tự động xuất hiện ở Sổ Tay Nhà Nghiên Cứu và tải xuống báo cáo thí nghiệm dạng .MD hoặc ảnh PNG.',
+    ],
+    en: [
+      'Select any of 5 3D PBR vessels (Beaker, Erlenmeyer, Dual Test Tubes, DC Electrolysis Tank, or Bunsen Flame Burner).',
+      'Mix any combination of 25 reagents and tune Temperature, Magnetic Stirrer, and DC Voltage to watch precipitates, gas bubbles, and color complexes react live.',
+      'Inspect auto-balanced reaction equations in the Researcher Notebook and export lab logs or PNG snapshots.',
+    ],
+  },
+  bio_anatomy_explorer_3d: {
+    vi: [
+      'Khám phá Bản đồ Giải phẫu Người 3D chuẩn Atlas: xoay đa góc, chọn từng hệ cơ quan từ cây giải phẫu bên trái.',
+      'Chạm trực tiếp vào từng cơ quan trên mô hình 3D để đọc vị trí, mô tả chức năng và dùng Tập trung / Cô lập / Ẩn.',
+      'Điều chỉnh độ mờ từng lớp, chuyển góc nhìn Trước/Sau/Bên và cắt lớp chi tiết.',
+    ],
+    en: [
+      'Explore the 3D Human Anatomy Atlas: orbit freely and toggle organ systems from the left anatomical tree.',
+      'Click any organ in 3D space to inspect anatomical location, function, and Focus / Isolate / Hide controls.',
+      'Adjust layer opacity, camera presets, and detailed cross-sections.',
+    ],
+  },
+  bio_animal_anatomy_3d: {
+    vi: [
+      'Khám phá 4 Lớp Động Vật Có Xương Sống chuẩn PBR: Lớp Thú (Thỏ), Lớp Chim (Bồ câu 9 túi khí), Lưỡng cư (Ếch tim 3 ngăn) và Cá Xương (Mang & Bong bóng hơi).',
+      'Bật/tắt 9 tầng giải phẫu (Da, Xương, Cơ, Thần kinh, Giác quan, Tuần hoàn, Hô hấp, Tiêu hóa, Tiết niệu), chỉnh độ mờ Da/Cơ/Xương và tìm kiếm cấu trúc.',
+      'Trải nghiệm Tour Tiến Hóa Tim 2→3→4 ngăn, Tour Hô Hấp, Gõ tên cấu trúc và cắt lớp X/Y/Z.',
+    ],
+    en: [
+      'Explore 4 PBR Vertebrate Classes: Mammal (Rabbit), Bird (Pigeon 9-Air-Sacs), Amphibian (Frog 3-Chamber Heart), and Teleost Fish (Gills & Swim Bladder).',
+      'Toggle 9 anatomy layers, tune Skin/Muscle/Bone translucency sliders, and jump to structures via Search.',
+      'Run Heart & Respiration Evolutionary Tours, Typing Quiz, Exploded Layers, and X/Y/Z Clipping.',
+    ],
+  },
 };
 
 export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
@@ -186,8 +263,25 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
   }, [location.futureTab, studios, selectedId]);
 
   const [showIntro, setShowIntro] = useState(false);
+  const [isPanelFullscreen, setIsPanelFullscreen] = useState(false);
   const [bioSuiteView, setBioSuiteView] = useState<'life' | 'classic'>('life');
   const stageRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.toggle('pre-fullscreen-active', isPanelFullscreen);
+    if (!isPanelFullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsPanelFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.documentElement.classList.remove('pre-fullscreen-active');
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isPanelFullscreen]);
 
   const activeStudio = useMemo(
     () => studios.find((s) => s.id === selectedId) || studios[0],
@@ -235,7 +329,14 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
   }, [activeStudio.id, isEn]);
 
   return (
-    <div ref={stageRef} className="space-y-4">
+    <div
+      ref={stageRef}
+      className={
+        isPanelFullscreen
+          ? 'fixed inset-0 z-[140] w-screen h-[100dvh] overflow-y-auto bg-slate-50/98 dark:bg-slate-950/98 p-3 sm:p-5 space-y-4'
+          : 'space-y-4'
+      }
+    >
       {/* Subject Pro Studio Selector & Actions Bar */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -249,10 +350,17 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
               <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {isEn
                   ? titleEn || `3D Labs & Sandboxes (${studios.length})`
-                  : titleVi || `Phòng Lab 3D/4D & Sandbox (${studios.length})`}
+                  : titleVi || `Studio Lab 3D/4D & Sandbox (${studios.length})`}
               </div>
               <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-                {isEn ? activeStudio.titleEn : activeStudio.titleVi}
+                {(location.subject === 'khvt_box' || location.subject === 'khtn_box') &&
+                activeStudio.id === 'four_d_lectures'
+                  ? isEn
+                    ? '4D Space, Hypersphere & Spacetime Studio'
+                    : 'Không Gian 4D Tesseract, Hypersphere & Minkowski'
+                  : isEn
+                  ? activeStudio.titleEn
+                  : activeStudio.titleVi}
               </h2>
             </div>
           </div>
@@ -296,6 +404,21 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
             >
               <QrCode className="w-3.5 h-3.5 shrink-0" />
               <span>{isEn ? 'QR 3D' : 'QR 3D'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPanelFullscreen((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+                isPanelFullscreen
+                  ? 'border-amber-400/70 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20'
+              }`}
+              title={isPanelFullscreen ? (isEn ? 'Exit Fullscreen (Esc)' : 'Thu nhỏ (Esc)') : isEn ? 'Fullscreen' : 'Toàn màn hình'}
+            >
+              {isPanelFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+              <span className="hidden md:inline">
+                {isPanelFullscreen ? (isEn ? 'Exit' : 'Thu nhỏ') : isEn ? 'Fullscreen' : 'Toàn màn hình'}
+              </span>
             </button>
             <button
               type="button"
@@ -499,8 +622,8 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
           </Suspense>
         )}
         {activeStudio.id === 'bio_anatomy_explorer_3d' && (
-          <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Loading 3D Human Anatomy...</div>}>
-            <BioAnatomyExplorer3DSandbox initialRealm="human" onEarnXP={onEarnXP} />
+          <Suspense fallback={<div className="h-[680px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Đang khởi tạo Human Anatomy Atlas 3D...</div>}>
+            <HumanAnatomyAtlasStudio isEn={isEn} heightClass="h-[680px]" />
           </Suspense>
         )}
         {activeStudio.id === 'bio_animal_anatomy_3d' && (

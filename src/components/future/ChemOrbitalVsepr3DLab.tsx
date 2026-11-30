@@ -13,6 +13,7 @@ import {
 } from '../common/SimProToolkit';
 import { SimAnalysisProBar } from '../common/SimAnalysisProBar';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 import {
   applyClipPlaneToObject,
   CameraBookmarkPose,
@@ -662,29 +663,51 @@ export const ChemOrbitalVsepr3DLab: React.FC<ChemOrbitalVsepr3DLabProps> = ({ on
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'Lone Electron Pairs (E)' : 'Cặp e không liên kết (E)'}</span>
-                <span className="font-mono font-bold text-rose-300 tabular-nums">{lonePairs}</span>
-              </div>
-              <input type="range" min={0} max={2} step={1} value={lonePairs} onChange={(e) => setLonePairs(Number(e.target.value))} className="w-full accent-rose-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'Lone Electron Pairs (E)' : 'Cặp e không liên kết (E)'}
+                value={lonePairs}
+                min={0}
+                max={2}
+                step={1}
+                precision={0}
+                accentClassName="accent-rose-400"
+                valueClassName="text-rose-300"
+                onChange={setLonePairs}
+              />
+            </div>
 
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'Orbital Radius Scale' : 'Tỉ lệ Đám mây AO'}</span>
-                <span className="font-mono font-bold text-emerald-300 tabular-nums">{lobeScale.toFixed(2)}×</span>
-              </div>
-              <input type="range" min={0.6} max={1.45} step={0.05} value={lobeScale} onChange={(e) => setLobeScale(Number(e.target.value))} className="w-full accent-emerald-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'Orbital Radius Scale' : 'Tỉ lệ Đám mây AO'}
+                value={lobeScale}
+                min={0.6}
+                max={1.45}
+                step={0.05}
+                precision={2}
+                unit="×"
+                accentClassName="accent-emerald-400"
+                valueClassName="text-emerald-300"
+                onChange={setLobeScale}
+              />
+            </div>
 
-            <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs text-slate-200">
-              <div className="flex justify-between">
-                <span>{isEn ? 'Electron Cloud Opacity' : 'Độ mờ Mật độ |ψ|²'}</span>
-                <span className="font-mono font-bold text-sky-300 tabular-nums">{Math.round(cloudOpacity * 100)}%</span>
-              </div>
-              <input type="range" min={0.2} max={0.95} step={0.05} value={cloudOpacity} onChange={(e) => setCloudOpacity(Number(e.target.value))} className="w-full accent-sky-400 cursor-pointer" />
-            </label>
+            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <NumericParamInput
+                compact
+                label={isEn ? 'Electron Cloud Opacity' : 'Độ mờ Mật độ |ψ|²'}
+                value={cloudOpacity}
+                min={0.2}
+                max={0.95}
+                step={0.05}
+                precision={2}
+                accentClassName="accent-sky-400"
+                valueClassName="text-sky-300"
+                onChange={setCloudOpacity}
+              />
+            </div>
           </div>
         </div>
       </div>

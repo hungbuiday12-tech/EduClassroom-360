@@ -3,6 +3,7 @@ import { Loader2, Pause, Play, RotateCcw, Sparkles, Wand2 } from 'lucide-react';
 import { GeneratedSimConfig } from '../../types';
 import { safeFetchJson } from '../../lib/apiClient';
 import { FormattedText } from '../common/MathRenderer';
+import { NumericParamInput } from '../common/NumericParamInput';
 import { StemSim3DViewport } from './StemSim3DViewport';
 
 interface TextToSimStudioProps {
@@ -218,22 +219,20 @@ export const TextToSimStudio: React.FC<TextToSimStudioProps> = () => {
           {simConfig.parameters.map((param) => (
             <div
               key={param.key}
-              className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1"
+              className="p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
             >
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span>{param.label}</span>
-                <span className="font-mono text-amber-600 dark:text-amber-400 tabular-nums">
-                  {param.value} {param.unit}
-                </span>
-              </div>
-              <input
-                type="range"
+              <NumericParamInput
+                label={param.label}
+                value={param.value}
                 min={param.min}
                 max={param.max}
                 step={param.step}
-                value={param.value}
-                onChange={(e) => updateParam(param.key, Number(e.target.value))}
-                className="w-full accent-amber-500 cursor-pointer"
+                unit={param.unit}
+                precision={param.step < 1 ? 1 : 0}
+                accentClassName="accent-amber-500"
+                valueClassName="text-amber-600 dark:text-amber-400"
+                darkSurface={false}
+                onChange={(val) => updateParam(param.key, val)}
               />
             </div>
           ))}

@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { LiveMeetShowcaseCard } from './meet/LiveMeetShowcaseCard';
 import { SynFoxMascot } from './common/SynFoxMascot';
+import { DualBoxLaunchStrip } from './hubs/DualBoxLaunchStrip';
 import { AITutorMode, SubjectType } from '../types';
 import {
   Compass,
@@ -623,11 +624,11 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             <button
               type="button"
               data-ripple="true"
-              onClick={() => onNavigate('physics_sims')}
+              onClick={() => onNavigate('khtn_box')}
               className="group cs-deck-btn min-h-[48px] px-5 sm:px-7 py-3 rounded bg-white/60 dark:bg-slate-900/50 backdrop-blur-md border border-slate-300/75 dark:border-white/20 hover:border-sky-400 text-slate-900 dark:text-white text-sm sm:text-base font-semibold flex items-center justify-center gap-2.5 transition-all cursor-pointer whitespace-nowrap"
             >
               <Atom className="w-5 h-5 text-amber-500 dark:text-amber-300 icon-anim-atom shrink-0" />
-              <span>{isEn ? 'Open 2D/3D Simulations' : 'Mở Phòng Mô phỏng 2D/3D'}</span>
+              <span>{isEn ? 'Enter Box KHTN · 2D/3D Labs' : 'Vào Box KHTN · Mô phỏng 2D/3D'}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
             </button>
 
@@ -694,19 +695,19 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             </button>
           </div>
 
-          {/* Mobile & iPad Quick 1-Tap Simulation Launcher (< lg) */}
+          {/* Mobile & iPad Quick 1-Tap Box KHTN & Box KHVT Launcher (< lg) */}
           <div className="lg:hidden pt-1 text-left">
             <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2 flex items-center justify-between">
               <span>
                 {isEn
-                  ? 'Quick Simulation Launch (2D / 3D / AR)'
-                  : 'Truy cập nhanh Phòng Mô Phỏng 2D / 3D / AR'}
+                  ? 'Quick Launch · Box KHTN & Box KHVT (2D / 3D / AR)'
+                  : 'Mở nhanh · Box KHTN & Box KHVT (2D / 3D / AR)'}
               </span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => onNavigate('math_sims')}
+                onClick={() => navigate({ subject: 'khvt_box', khvtZone: 'math_sims', mathTab: 'grapher', tutorOpen: false })}
                 className="min-h-[48px] flex items-center gap-2.5 p-2.5 rounded-[4px] bg-white/85 dark:bg-slate-900/85 border border-blue-500/35 hover:border-blue-400 text-left shadow-xs cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-[4px] bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -714,17 +715,17 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    {isEn ? 'Math 2D/3D' : 'Toán 2D & Oxyz'}
+                    {isEn ? 'Math 2D/3D' : 'Box KHVT · Toán'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                    {isEn ? 'Grapher & 3D' : 'Đồ thị & Hình học'}
+                    {isEn ? 'Grapher & 3D' : 'Đồ thị & Oxyz'}
                   </div>
                 </div>
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigate('physics_sims')}
+                onClick={() => navigate({ subject: 'khtn_box', khtnSubject: 'physics', khtnPhysicsMode: 'domains', tutorOpen: false })}
                 className="min-h-[48px] flex items-center gap-2.5 p-2.5 rounded-[4px] bg-white/85 dark:bg-slate-900/85 border border-amber-500/35 hover:border-amber-400 text-left shadow-xs cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-[4px] bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -732,7 +733,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    {isEn ? 'Physics 2D/3D' : 'Vật lí 2D & 3D'}
+                    {isEn ? 'Physics 2D/3D' : 'Box KHTN · Vật lí'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                     {isEn ? `${phyCounts.domainCount} Domains · ${phyCounts.total}` : `${phyCounts.domainCount} Lĩnh vực · ${phyCounts.total}`}
@@ -742,7 +743,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
 
               <button
                 type="button"
-                onClick={() => onNavigate('chemistry_sims')}
+                onClick={() => navigate({ subject: 'khtn_box', khtnSubject: 'chemistry', khtnChemMode: 'sims', chemistryView: 'sim2d_hub', tutorOpen: false })}
                 className="min-h-[48px] flex items-center gap-2.5 p-2.5 rounded-[4px] bg-white/85 dark:bg-slate-900/85 border border-violet-500/35 hover:border-violet-400 text-left shadow-xs cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-[4px] bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
@@ -750,7 +751,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    {isEn ? 'Chem 2D/3D' : 'Hóa 2D & 3D'}
+                    {isEn ? 'Chem 2D/3D' : 'Box KHTN · Hóa'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                     {isEn ? `${chemSimTotal} Labs · 4 Sandbox` : `${chemSimTotal} Lab · 4 Sandbox`}
@@ -760,7 +761,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
 
               <button
                 type="button"
-                onClick={() => onNavigate('biology_sims')}
+                onClick={() => navigate({ subject: 'khtn_box', khtnSubject: 'biology', khtnBioMode: 'sims', biologyView: 'sim2d_hub', tutorOpen: false })}
                 className="min-h-[48px] flex items-center gap-2.5 p-2.5 rounded-[4px] bg-white/85 dark:bg-slate-900/85 border border-teal-500/35 hover:border-teal-400 text-left shadow-xs cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-[4px] bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
@@ -768,7 +769,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    {isEn ? 'Bio 2D/3D' : 'Sinh 2D & 3D'}
+                    {isEn ? 'Bio 2D/3D' : 'Box KHTN · Sinh'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                     {isEn ? `${bioSimTotal} Labs · 4 Sandbox` : `${bioSimTotal} Lab · 4 Sandbox`}
@@ -778,7 +779,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
 
               <button
                 type="button"
-                onClick={() => onNavigate('cs_sims')}
+                onClick={() => navigate({ subject: 'khvt_box', khvtZone: 'cs_sims', csSimTab: 'viz3d', tutorOpen: false })}
                 className="min-h-[48px] flex items-center gap-2.5 p-2.5 rounded-[4px] bg-white/85 dark:bg-slate-900/85 border border-emerald-500/35 hover:border-emerald-400 text-left shadow-xs cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-[4px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -786,7 +787,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    {isEn ? 'Code 2D/3D' : 'Code 2D & 3D'}
+                    {isEn ? 'Code 2D/3D' : 'Box KHVT · Tin'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                     {isEn ? `${csCount} Lessons · 16 Algos` : `${csCount} Bài · 16 Thuật toán`}
@@ -798,7 +799,9 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 type="button"
                 onClick={() =>
                   navigate({
-                    subject: 'physics_sims',
+                    subject: 'khtn_box',
+                    khtnSubject: 'physics',
+                    khtnPhysicsMode: 'pro_labs',
                     physicsView: 'pro_labs',
                     futureTab: 'megastructures',
                     tutorOpen: false
@@ -814,7 +817,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                     {isEn ? '30 Megastructures' : 'Lab 3D & 30 ĐCT'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                    {isEn ? `${preTotal} Subject 3D Labs` : `${preTotal} Lab Tích Hợp`}
+                    {isEn ? `${preTotal} Subject 3D Labs` : `${preTotal} Studio 3D/4D`}
                   </div>
                 </div>
               </button>
@@ -823,8 +826,8 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 type="button"
                 onClick={() =>
                   navigate({
-                    subject: 'math_sims',
-                    mathTab: 'labs4d',
+                    subject: 'khvt_box',
+                    khvtZone: 'webcam_ar',
                     futureTab: 'spatial_gesture_3d',
                     tutorOpen: false
                   })
@@ -836,10 +839,10 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                    {isEn ? 'Spatial 4D & AR' : 'Toán 4D & WebAR'}
+                    {isEn ? 'WebCam 2D/3D & AR' : 'WebCam 2D/3D & AR'}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                    {isEn ? 'Hand & Holo Atlas' : 'Cử chỉ & Holo Atlas'}
+                    {isEn ? '10 Fingers & Holo' : '10 Ngón tay & AR'}
                   </div>
                 </div>
               </button>
@@ -868,7 +871,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                   {totalSimLabs}+
                 </div>
                 <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 hero-blend-shadow">
-                  {isEn ? 'Virtual 2D/3D Labs' : 'Phòng Lab 2D/3D'}
+                  {isEn ? 'Box 2D/3D Sims' : 'Mô phỏng Box 2D/3D'}
                 </div>
               </div>
               <div className="group/stat px-2 py-1">
@@ -934,6 +937,11 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* DUAL INTEGRATED STEM BOXES (VÀO BOX KHTN & VÀO BOX KHVT) */}
+      <ScrollReveal direction="up">
+        <DualBoxLaunchStrip onNavigate={onNavigate} />
+      </ScrollReveal>
 
       {/* CREDIBILITY COVER SHEET (TỜ ĐẦU ĐỊNH HƯỚNG · KIỂM CHỨNG · LIÊN THÔNG 6 → 12) */}
       <ScrollReveal direction="up">
@@ -1286,7 +1294,9 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
               data-ripple="true"
               onClick={() =>
                 navigate({
-                  subject: 'physics_sims',
+                  subject: 'khtn_box',
+                  khtnSubject: 'physics',
+                  khtnPhysicsMode: 'pro_labs',
                   physicsView: 'pro_labs',
                   futureTab: 'megastructures',
                   tutorOpen: false
@@ -1305,38 +1315,38 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
           {(
             [
               {
-                nav: { subject: 'physics_sims' as const, physicsView: 'pro_labs' as const, futureTab: 'megastructures' as const },
+                nav: { subject: 'khtn_box' as const, khtnSubject: 'physics' as const, khtnPhysicsMode: 'pro_labs' as const, physicsView: 'pro_labs' as const, futureTab: 'megastructures' as const },
                 titleVi: '30 Đại công trình 3D',
                 titleEn: '30 3D Megastructures',
-                descVi: 'Vật lí · 30 mô hình WebGL',
+                descVi: 'Box KHTN · Vật lí WebGL',
                 icon: Building2
               },
               {
-                nav: { subject: 'math_sims' as const, mathTab: 'labs4d' as const, futureTab: 'four_d_lectures' as const },
+                nav: { subject: 'khvt_box' as const, khvtZone: 'math_sims' as const, mathTab: 'labs4d' as const, futureTab: 'four_d_lectures' as const },
                 titleVi: 'Toán 4D & Holo WebAR',
                 titleEn: '4D Math & Holo WebAR',
-                descVi: 'Toán học · Không-thời gian 4D',
+                descVi: 'Box KHVT · Không-thời gian 4D',
                 icon: Orbit
               },
               {
-                nav: { subject: 'chemistry_sims' as const, chemistryView: 'sim3d_hub' as const, futureTab: 'chem_reaction_3d' as const },
+                nav: { subject: 'khtn_box' as const, khtnSubject: 'chemistry' as const, khtnChemMode: 'sims' as const, chemistryView: 'sim3d_hub' as const, futureTab: 'chem_reaction_3d' as const },
                 titleVi: 'Lò Phản Ứng & VSEPR',
                 titleEn: 'Chem Ea & VSEPR 3D',
-                descVi: 'Hóa học · Lab 3D & Bảng 118',
+                descVi: 'Box KHTN · Hóa học & Bảng 118',
                 icon: FlaskConical
               },
               {
-                nav: { subject: 'biology_sims' as const, biologyView: 'sim3d_hub' as const, futureTab: 'bio_cell_atlas_3d' as const },
-                titleVi: 'Atlas Tế Bào & CRISPR',
-                titleEn: 'Cell Atlas & CRISPR 3D',
-                descVi: 'Sinh học · Giải phẫu 3D PBR',
+                nav: { subject: 'khtn_box' as const, khtnSubject: 'biology' as const, khtnBioMode: 'sims' as const, biologyView: 'sandbox' as const, biologySandboxTab: 'bio_anatomy_explorer_3d' as const, futureTab: 'bio_anatomy_explorer_3d' as const },
+                titleVi: 'Giải Phẫu Người & CRISPR',
+                titleEn: 'Human Atlas & CRISPR 3D',
+                descVi: 'Box KHTN · Sinh học 3D PBR',
                 icon: Dna
               },
               {
-                nav: { subject: 'cs_sims' as const, csSimTab: 'labs3d' as const, futureTab: 'robotics_ik_3d' as const },
+                nav: { subject: 'khvt_box' as const, khvtZone: 'cs_sims' as const, csSimTab: 'labs3d' as const, futureTab: 'robotics_ik_3d' as const },
                 titleVi: 'Robot 6-DOF & Chip 3D',
                 titleEn: '6-DOF Robot & Chip 3D',
-                descVi: 'Tin học · Phần cứng & AlgoCity',
+                descVi: 'Box KHVT · Tin học & AlgoCity',
                 icon: Cpu
               }
             ]
@@ -1372,7 +1382,9 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             type="button"
             onClick={() =>
               navigate({
-                subject: 'physics_sims',
+                subject: 'khtn_box',
+                khtnSubject: 'physics',
+                khtnPhysicsMode: 'pro_labs',
                 physicsView: 'pro_labs',
                 futureTab: 'phone_sensor_lab',
                 tutorOpen: false
@@ -1398,8 +1410,8 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             type="button"
             onClick={() =>
               navigate({
-                subject: 'physics_sims',
-                physicsView: 'pro_labs',
+                subject: 'khvt_box',
+                khvtZone: 'webcam_ar',
                 futureTab: 'dual_hand_sandbox',
                 tutorOpen: false
               })
@@ -1832,11 +1844,18 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
             <button
               type="button"
               data-ripple="true"
-              onClick={() => onNavigate('cs_sims')}
+              onClick={() =>
+                navigate({
+                  subject: 'khvt_box',
+                  khvtZone: 'cs_sims',
+                  csSimTab: 'viz3d',
+                  tutorOpen: false
+                })
+              }
               className="grade-subject-btn min-h-[42px] px-3.5 py-2 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border border-emerald-400/70 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Binary className="w-4 h-4 shrink-0" />
-              <span>{isEn ? '2D/3D Algorithms' : 'Mô phỏng Thuật toán 2D/3D'}</span>
+              <span>{isEn ? 'Box KHVT · 2D/3D Algos' : 'Box KHVT · Thuật toán 2D/3D'}</span>
             </button>
             <button
               type="button"

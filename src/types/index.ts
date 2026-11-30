@@ -1,4 +1,4 @@
-export type SubjectType = 'overview' | 'guide' | 'authors' | 'roadmap' | 'synapse_v2' | 'spatial_3d' | 'math' | 'math_sims' | 'physics' | 'physics_sims' | 'chemistry' | 'chemistry_sims' | 'biology' | 'biology_sims' | 'cs' | 'cs_sims' | 'exams' | 'arena' | 'live_meet' | 'forum' | 'growth_hub' | 'showcase' | 'future_lab';
+export type SubjectType = 'overview' | 'guide' | 'authors' | 'roadmap' | 'khtn_box' | 'khvt_box' | 'synapse_v2' | 'spatial_3d' | 'math' | 'math_sims' | 'physics' | 'physics_sims' | 'chemistry' | 'chemistry_sims' | 'biology' | 'biology_sims' | 'cs' | 'cs_sims' | 'exams' | 'arena' | 'live_meet' | 'forum' | 'growth_hub' | 'showcase' | 'future_lab';
 
 export type ForumSubject = 'announcements' | 'general' | 'math' | 'physics' | 'chemistry' | 'biology' | 'cs' | 'exams';
 
@@ -1606,6 +1606,7 @@ export interface VoiceOSActionPlan {
     | 'toggle_theme'
     | 'timer'
     | 'open_tutor'
+    | 'toggle_mini_widget'
     | 'answer_qa'
     | 'clarify'
     | 'none';
@@ -1616,6 +1617,9 @@ export interface VoiceOSActionPlan {
   bgStyle?: string;
   darkMode?: boolean;
   timerAction?: 'start' | 'pause' | 'reset';
+  miniWidgetTarget?: 'forum' | 'periodic';
+  miniWidgetState?: 'open' | 'minimized' | 'closed';
+  periodicQuery?: string;
   tutorSubject?: 'math' | 'physics' | 'chemistry' | 'biology' | 'cs';
   tutorQuestion?: string;
   formulaHighlight?: string;

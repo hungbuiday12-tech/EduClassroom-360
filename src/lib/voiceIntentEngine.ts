@@ -466,9 +466,9 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['mo phong toan', 've toan', 'do thi toan', 'hinh hoc toan', 've hinh', 'do thi ham so', 'toan 2d', 'oxyz', 'toan 3d', 'grapher', 'geometry'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở trang Mô phỏng & Vẽ Toán 2D/3D.',
+      replyVi: 'Đang mở Box KHVT · Mô phỏng & Vẽ Toán 2D/3D.',
       actionType: 'navigate_math_sim',
-      targetSubject: 'math_sims',
+      targetSubject: 'khvt_box',
       targetMathTab: 'grapher'
     }
   },
@@ -476,9 +476,9 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['ve hinh hoc', 'compa', 'thuoc ke', 'hinh hoc phang', 'geometry studio'],
     minScore: 0.52,
     plan: {
-      replyVi: 'Đang mở xưởng Vẽ Hình học 2D.',
+      replyVi: 'Đang mở Box KHVT · Xưởng Vẽ Hình học 2D.',
       actionType: 'navigate_math_sim',
-      targetSubject: 'math_sims',
+      targetSubject: 'khvt_box',
       targetMathTab: 'geometry'
     }
   },
@@ -486,9 +486,9 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['khong gian oxyz', 'hinh khong gian', 'toan 3d oxyz', 'mat cau', 'hinh chop'],
     minScore: 0.52,
     plan: {
-      replyVi: 'Đang mở không gian Toán 3D Oxyz.',
+      replyVi: 'Đang mở Box KHVT · Không gian Toán 3D Oxyz.',
       actionType: 'navigate_math_sim',
-      targetSubject: 'math_sims',
+      targetSubject: 'khvt_box',
       targetMathTab: 'math3d'
     }
   },
@@ -496,7 +496,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['mo phong vat li', 'mo phong li', 'quang hoc', 'raytracing', 'chladni', 'ban cat', 'thi nghiem vat li', 'linh vuc vat li', 'physics sim'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở trang Mô phỏng Vật lí 2D/3D (kèm Quang học Raytracing & Bản cát Chladni).',
+      replyVi: 'Đang mở Box KHTN · Mô phỏng Vật lí 2D/3D (kèm Quang học Raytracing & Bản cát Chladni).',
       actionType: 'navigate',
       targetSubject: 'physics_sims'
     }
@@ -505,7 +505,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['mo phong hoa', 'mo phong hoa hoc', 'hoa 2d', 'hoa 3d', 'sandbox hoa', 'thi nghiem hoa', 'chuan do hoa', 'chemistry sim'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở Kho Mô phỏng & Sandbox Hóa học 2D/3D.',
+      replyVi: 'Đang mở Box KHTN · Mô phỏng & Sandbox Hóa học 2D/3D.',
       actionType: 'navigate',
       targetSubject: 'chemistry_sims'
     }
@@ -514,7 +514,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['mo phong sinh', 'mo phong sinh hoc', 'sinh 2d', 'sinh 3d', 'sandbox sinh', 'thi nghiem sinh', 'biology sim'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở Kho Mô phỏng & Sandbox Sinh học 2D/3D.',
+      replyVi: 'Đang mở Box KHTN · Mô phỏng & Sandbox Sinh học 2D/3D.',
       actionType: 'navigate',
       targetSubject: 'biology_sims'
     }
@@ -523,7 +523,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['mo phong code', 'mo phong tin hoc', 'mo phong thuat toan', 'code 2d', 'code 3d', 'mo phong code 3d', 'cs sim'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở phòng Mô phỏng Code & Thuật toán 2D/3D.',
+      replyVi: 'Đang mở Box KHVT · Mô phỏng Code & Thuật toán 2D/3D.',
       actionType: 'navigate',
       targetSubject: 'cs_sims'
     }
@@ -532,7 +532,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['mach logic', 'mang no ron', 'neural net', 'bo cong 4 bit', 'flip flop', 'silicon'],
     minScore: 0.48,
     plan: {
-      replyVi: 'Đang mở phòng Lab Mạch Logic 4-bit & Mạng Nơ-ron Sống.',
+      replyVi: 'Đang mở Box KHVT · Mạch Logic 4-bit & Mạng Nơ-ron Sống.',
       actionType: 'navigate_future',
       targetFutureTab: 'silicon_neural'
     }
@@ -541,7 +541,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['vu tru tri thuc', 'galaxy twin', 'ban sao 3d', 'ngan ha tri thuc'],
     minScore: 0.48,
     plan: {
-      replyVi: 'Đang mở Vũ trụ Tri thức 3D.',
+      replyVi: 'Đang mở Box KHVT · Vũ trụ Tri thức 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'galaxy3d'
     }
@@ -550,7 +550,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['sinh mo phong ai', 'text to sim', 'tao mo phong', 'y tuong mo phong'],
     minScore: 0.48,
     plan: {
-      replyVi: 'Đang mở trình Sinh Mô Phỏng AI.',
+      replyVi: 'Đang mở Box KHVT · Trình Sinh Mô Phỏng AI.',
       actionType: 'navigate_future',
       targetFutureTab: 'text_to_sim'
     }
@@ -559,7 +559,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['giay nhap', 'paper to sim', 'quet giay nhap', 'chup bai tap', 'camera giai bai'],
     minScore: 0.48,
     plan: {
-      replyVi: 'Đang mở máy quét Giấy Nháp → Mô phỏng.',
+      replyVi: 'Đang mở Box KHVT · Camera Quét Giấy Nháp → Mô phỏng.',
       actionType: 'navigate_future',
       targetFutureTab: 'paper_to_sim'
     }
@@ -568,7 +568,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['song am fft', 'pho am thanh', 'micro 3d', 'audio fft'],
     minScore: 0.48,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Sóng Âm FFT 3D.',
+      replyVi: 'Đang mở Box KHVT · Studio Sóng Âm FFT 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'audio_fft'
     }
@@ -586,16 +586,48 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['synapse pre', 'dai cong trinh', '30 cong trinh', 'cong trinh tuong lai', 'phong lab tuong lai'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở Khu 30 Đại Công Trình & Lab 3D Vật lí.',
+      replyVi: 'Đang mở Box KHTN · 30 Đại Công Trình & Studio Vật lí 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'megastructures'
+    }
+  },
+  {
+    phrases: [
+      'box khtn',
+      'vao box khtn',
+      'mo box khtn',
+      'box khoa hoc tu nhien',
+      'khoa hoc tu nhien',
+      'box li hoa sinh'
+    ],
+    minScore: 0.5,
+    plan: {
+      replyVi: 'Đang mở Box KHTN (Vật lí · Hóa học · Sinh học 2D/3D).',
+      actionType: 'navigate',
+      targetSubject: 'khtn_box'
+    }
+  },
+  {
+    phrases: [
+      'box khvt',
+      'vao box khvt',
+      'mo box khvt',
+      'box khoa hoc vi tinh',
+      'khoa hoc vi tinh',
+      'box toan tin'
+    ],
+    minScore: 0.5,
+    plan: {
+      replyVi: 'Đang mở Box KHVT (Toán học & Khoa học Vi tính).',
+      actionType: 'navigate',
+      targetSubject: 'khvt_box'
     }
   },
   {
     phrases: ['cam giac 3d', 'webar', 'ban tay 3d', 'ar camera', '10 ngon tay'],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở Học cảm giác 3D & WebAR trong Khu Lab 4D Toán học.',
+      replyVi: 'Đang mở Box KHVT · WebCam 2D/3D (10 Ngón tay) & WebAR.',
       actionType: 'navigate',
       targetSubject: 'spatial_3d'
     }
@@ -703,7 +735,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['cam bien dien thoai', 'phone sensor', 'con lac dien thoai', 'qr vat li', 'sensor lab'],
     minScore: 0.48,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Cảm biến Điện thoại thời gian thực qua QR & WebSocket.',
+      replyVi: 'Đang mở Box KHTN · Cảm biến Điện thoại thời gian thực qua QR & WebSocket.',
       actionType: 'navigate_future',
       targetFutureTab: 'phone_sensor_lab'
     }
@@ -712,7 +744,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['hat gpu', 'hai tay hat', 'dual hand', 'truong hat gpu', 'particle sandbox'],
     minScore: 0.48,
     plan: {
-      replyVi: 'Đang mở Sandbox Trường Hạt GPU Hai Tay trong Khu Lab 3D Vật lí.',
+      replyVi: 'Đang mở Box KHTN · Sandbox Trường Hạt GPU Hai Tay 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'dual_hand_sandbox'
     }
@@ -721,7 +753,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['ban phao', 'phao 3d', 'quy dao dan dao', 'duong bay ban phao', 'artillery', 'cannon'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Mô Phỏng Quỹ Đạo Bắn Pháo 3D trong Khu Lab Vật lí.',
+      replyVi: 'Đang mở Box KHTN · Mô Phỏng Quỹ Đạo Bắn Pháo 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'cannon_ballistics_3d'
     }
@@ -730,7 +762,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['ten lua', 'phong ten lua', 'rocket launch', 'quy dao ten lua', 'tach tang'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Mô Phỏng Phóng Tên Lửa Đa Tầng & Quỹ Đạo 3D trong Khu Lab Vật lí.',
+      replyVi: 'Đang mở Box KHTN · Mô Phỏng Phóng Tên Lửa Đa Tầng 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'rocket_launch_3d'
     }
@@ -739,7 +771,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['phan luc', 'dong co phan luc', 'jet engine', 'turbofan', 'tuabin phan luc'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Mô Hình Động Cơ Phản Lực Turbofan 3D trong Khu Lab Vật lí.',
+      replyVi: 'Đang mở Box KHTN · Mô Hình Động Cơ Phản Lực Turbofan 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'jet_engine_3d'
     }
@@ -748,7 +780,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['4d', 'bai giang 4d', 'sieu lap phuong 4d', 'khong thoi gian 4d', 'tesseract 4d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Bài Giảng Hình Học & Không-Thời Gian 4D trong Khu Lab Toán học.',
+      replyVi: 'Đang mở Box KHVT · Không gian Hình học & Thời gian 4D.',
       actionType: 'navigate_future',
       targetFutureTab: 'four_d_lectures'
     }
@@ -757,7 +789,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['canh tay robot', 'robot 6 dof', 'dong hoc nguoc', 'robotics ik'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Cánh Tay Robot 6-DOF & Động Học Ngược 3D trong Khu Lab Tin học.',
+      replyVi: 'Đang mở Box KHVT · Cánh Tay Robot 6-DOF & Động Học Ngược 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'robotics_ik_3d'
     }
@@ -773,7 +805,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     ],
     minScore: 0.45,
     plan: {
-      replyVi: 'Đang mở Xưởng Lắp Ráp Cơ Khí 3D Tương Tác (Động cơ V4, Tourbillon, Drone & Hộp số) trong Khu Lab Vật lí.',
+      replyVi: 'Đang mở Box KHTN · Xưởng Lắp Ráp Cơ Khí 3D Tương Tác.',
       actionType: 'navigate_future',
       targetFutureTab: 'assembly_3d'
     }
@@ -782,7 +814,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['phau thuat phan cung', 'mo may 3d', 'teardown', 'sua chua 3d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Phẫu Thuật & Sửa Chữa Phần Cứng 3D trong Khu Lab Tin học.',
+      replyVi: 'Đang mở Box KHVT · Phẫu Thuật & Sửa Chữa Phần Cứng 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'tech_teardown_3d'
     }
@@ -791,7 +823,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['phan ung hoa hoc 3d', 'lo phan ung hoa 3d', 'can bang nhiet hoa 3d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Phản ứng & Nhiệt động Hóa học 3D trong Khu Lab Hóa học.',
+      replyVi: 'Đang mở Box KHTN · Phản ứng & Nhiệt động Hóa học 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'chem_reaction_3d'
     }
@@ -800,7 +832,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['orbital 3d', 'vsepr 3d', 'phan tu hoa 3d', 'lai hoa orbital'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab Orbital & Hình học Phân tử VSEPR 3D trong Khu Lab Hóa học.',
+      replyVi: 'Đang mở Box KHTN · Orbital & Hình học Phân tử VSEPR 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'chem_orbital_vsepr_3d'
     }
@@ -809,7 +841,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['te bao 3d', 'atlas te bao', 'bao quan 3d', 'ti the luc lap 3d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Atlas Tế bào Nhân thực 3D trong Khu Lab Sinh học.',
+      replyVi: 'Đang mở Box KHTN · Atlas Tế bào Nhân thực 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'bio_cell_atlas_3d'
     }
@@ -818,7 +850,7 @@ const FUZZY_VOICE_OS_TARGETS: FuzzyRouteTarget[] = [
     phrases: ['crispr 3d', 'dna 3d', 'chinh sua gen 3d', 'adn 3d'],
     minScore: 0.46,
     plan: {
-      replyVi: 'Đang mở Phòng Lab DNA & Chỉnh sửa Gen CRISPR-Cas9 3D trong Khu Lab Sinh học.',
+      replyVi: 'Đang mở Box KHTN · DNA & Chỉnh sửa Gen CRISPR-Cas9 3D.',
       actionType: 'navigate_future',
       targetFutureTab: 'bio_dna_crispr_3d'
     }
@@ -958,6 +990,95 @@ export function matchFuzzyVoiceOSCommand(rawCmd: string, sttConfidence = 1): Voi
         actionType: 'set_background',
         bgStyle: bestBg.t.style,
         confidence: bestBg.score
+      };
+    }
+  }
+
+  // 2b. Mini Forum & Mini Periodic Table Minichat Voice OS Commands
+  const wantsCloseMini = /\b(tat|dong|close|turn off|off|hide off)\b/.test(cmd);
+  const wantsMinimizeMini = /\b(an|thu nho|minimize|thu gon|rut gon)\b/.test(cmd);
+  const wantsOpenMini = /\b(bat|mo|hien|open|show|launch|tim|tra|tra cuu)\b/.test(cmd);
+
+  const mentionsMiniForum =
+    /(minichat\s*dien\s*dan|dien\s*dan\s*minichat|dien\s*dan\s*mini|mini\s*dien\s*dan|khung\s*dien\s*dan|bong\s*bong\s*dien\s*dan|mini\s*forum|minichat)/.test(
+      cmd
+    ) && !/bang\s*tuan\s*hoan/.test(cmd);
+
+  if (mentionsMiniForum) {
+    if (wantsCloseMini) {
+      return {
+        replyVi: 'Đã tắt Minichat Diễn đàn.',
+        actionType: 'toggle_mini_widget',
+        miniWidgetTarget: 'forum',
+        miniWidgetState: 'closed',
+        confidence: 0.96
+      };
+    }
+    if (wantsMinimizeMini) {
+      return {
+        replyVi: 'Đã thu nhỏ Minichat Diễn đàn thành bong bóng.',
+        actionType: 'toggle_mini_widget',
+        miniWidgetTarget: 'forum',
+        miniWidgetState: 'minimized',
+        confidence: 0.96
+      };
+    }
+    return {
+      replyVi: 'Đang mở Minichat Diễn đàn nhanh bên phải.',
+      actionType: 'toggle_mini_widget',
+      miniWidgetTarget: 'forum',
+      miniWidgetState: 'open',
+      confidence: 0.97
+    };
+  }
+
+  const mentionsPeriodic =
+    /(bang\s*tuan\s*hoan|tuan\s*hoan\s*hoa|periodic\s*table|nguyen\s*to\s*hoa\s*hoc|tra\s*cuu\s*nguyen\s*to)/.test(
+      cmd
+    );
+
+  if (mentionsPeriodic) {
+    // Explicit 3D full lab phrase opens the 3D Periodic Sandbox
+    if (/\b(3d|phong\s*lab|sandbox|full|toan\s*man\s*hinh|mo\s*rong)\b/.test(cmd) && !/\b(mini|minichat)\b/.test(cmd)) {
+      return {
+        replyVi: 'Đang mở Phòng Lab Bảng Tuần Hoàn 118 Nguyên tố 3D.',
+        actionType: 'navigate_future',
+        targetFutureTab: 'chem_future_periodic_sandbox',
+        confidence: 0.94
+      };
+    }
+    if (wantsCloseMini) {
+      return {
+        replyVi: 'Đã tắt Bảng Tuần Hoàn Mini.',
+        actionType: 'toggle_mini_widget',
+        miniWidgetTarget: 'periodic',
+        miniWidgetState: 'closed',
+        confidence: 0.96
+      };
+    }
+    if (wantsMinimizeMini) {
+      return {
+        replyVi: 'Đã thu nhỏ Bảng Tuần Hoàn Mini thành bong bóng.',
+        actionType: 'toggle_mini_widget',
+        miniWidgetTarget: 'periodic',
+        miniWidgetState: 'minimized',
+        confidence: 0.96
+      };
+    }
+    if (wantsOpenMini || cmd.length >= 6) {
+      const elementExtract = cmd.match(
+        /(?:nguyen\s*to|tim|tra\s*cuu)\s+([a-z0-9]{1,20})$/
+      );
+      const periodicQuery = elementExtract?.[1]?.trim();
+      return {
+        replyVi: periodicQuery
+          ? `Đang mở Bảng Tuần Hoàn Mini và tra cứu "${periodicQuery}".`
+          : 'Đang mở Bảng Tuần Hoàn Mini (118 nguyên tố).',
+        actionType: 'toggle_mini_widget',
+        miniWidgetTarget: 'periodic',
+        miniWidgetState: 'open',
+        periodicQuery,
+        confidence: 0.97
       };
     }
   }

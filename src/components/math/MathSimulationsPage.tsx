@@ -39,7 +39,11 @@ export const MathSimulationsPage: React.FC<MathSimulationsPageProps> = ({ onBack
       : 'grapher';
 
   const setActiveTab = (tab: 'grapher' | 'geometry' | 'math3d' | 'labs4d') => {
-    navigate({ subject: 'math_sims', mathTab: tab });
+    if (location.subject === 'khvt_box') {
+      navigate({ mathTab: tab });
+    } else {
+      navigate({ subject: 'math_sims', mathTab: tab });
+    }
   };
 
   return (
@@ -65,18 +69,20 @@ export const MathSimulationsPage: React.FC<MathSimulationsPageProps> = ({ onBack
                 <Home className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Classroom' : 'Lớp học'}</span>
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  navigate({ subject: 'math', mathTab: 'lectures', mathViewMode: 'catalog' })
-                }
-                className="group sim-btn-math sim-btn-hero flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-bold text-blue-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-700 hover:bg-sky-100 dark:hover:bg-sky-900/70 cursor-pointer whitespace-nowrap"
-              >
-                <span className="icon-anim-book">
-                  <BookOpen className="w-3.5 h-3.5" />
-                </span>
-                <span>{isEn ? 'Open Math Lectures' : 'Mở Kho Bài giảng Toán'}</span>
-              </button>
+              {location.subject !== 'khvt_box' && location.subject !== 'khtn_box' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate({ subject: 'math', mathTab: 'lectures', mathViewMode: 'catalog' })
+                  }
+                  className="group sim-btn-math sim-btn-hero flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-bold text-blue-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-700 hover:bg-sky-100 dark:hover:bg-sky-900/70 cursor-pointer whitespace-nowrap"
+                >
+                  <span className="icon-anim-book">
+                    <BookOpen className="w-3.5 h-3.5" />
+                  </span>
+                  <span>{isEn ? 'Open Math Lectures' : 'Mở Kho Bài giảng Toán'}</span>
+                </button>
+              )}
             </div>
 
             <h1 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">

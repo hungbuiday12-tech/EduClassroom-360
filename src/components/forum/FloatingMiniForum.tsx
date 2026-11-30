@@ -21,23 +21,27 @@ import { safeFetchJson } from '../../lib/apiClient';
 import { launchExperienceAttachment } from './forumExperienceCatalog';
 import { BrandLogo } from '../common/BrandLogo';
 
-export type MiniForumDisplayState = 'open' | 'minimized' | 'closed';
+import {
+  MINI_FORUM_OPEN_EVENT,
+  MINI_FORUM_STATE_EVENT,
+  MINI_FORUM_STATE_STORAGE_KEY,
+  MINI_PERIODIC_OPEN_EVENT,
+  MINI_PERIODIC_STATE_EVENT,
+  MiniWidgetDisplayState,
+  readStoredMiniForumState,
+  readStoredMiniPeriodicState
+} from '../../lib/miniWidgetEvents';
 
-export const MINI_FORUM_STATE_STORAGE_KEY = 'synapse_mini_forum_state_v1';
-export const MINI_FORUM_OPEN_EVENT = 'synapse:mini-forum-open';
-export const MINI_FORUM_STATE_EVENT = 'synapse:mini-forum-state';
+export type MiniForumDisplayState = MiniWidgetDisplayState;
+
+export {
+  MINI_FORUM_STATE_STORAGE_KEY,
+  MINI_FORUM_OPEN_EVENT,
+  MINI_FORUM_STATE_EVENT
+};
 
 export function getInitialMiniForumState(): MiniForumDisplayState {
-  if (typeof window === 'undefined') return 'open';
-  try {
-    const saved = localStorage.getItem(MINI_FORUM_STATE_STORAGE_KEY);
-    if (saved === 'open' || saved === 'minimized' || saved === 'closed') {
-      return saved;
-    }
-    return window.innerWidth >= 1024 ? 'open' : 'minimized';
-  } catch {
-    return 'open';
-  }
+  return readStoredMiniForumState();
 }
 
 interface FloatingMiniForumProps {
@@ -52,6 +56,9 @@ export const FloatingMiniForum: React.FC<FloatingMiniForumProps> = ({ hidden = f
   const isAdmin = (user?.email || '').trim().toLowerCase() === SYNAPSE_ADMIN_EMAIL;
 
   const [displayState, setDisplayState] = useState<MiniForumDisplayState>(getInitialMiniForumState);
+  const [periodicState, setPeriodicState] = useState<MiniWidgetDisplayState>(
+    readStoredMiniPeriodicState
+  );
   const [activeTab, setActiveTab] = useState<'feed' | 'chat' | 'compose'>('feed');
 
   const [posts, setPosts] = useState<ForumFeedPost[]>([]);
@@ -88,7 +95,20 @@ export const FloatingMiniForum: React.FC<FloatingMiniForumProps> = ({ hidden = f
     window.dispatchEvent(new CustomEvent(MINI_FORUM_STATE_EVENT, { detail: { state: next } }));
     if (next === 'open') {
       setUnreadBadge(0);
+      window.dispatchEvent(
+        new CustomEvent(MINI_PERIODIC_OPEN_EVENT, { detail: { state: 'minimized', onlyIfOpen: true } })
+      );
     }
+  }, []);
+
+  // Track Mini Periodic Table state so bubbles never overlap
+  useEffect(() => {
+    const onPeriodicState = (e: Event) => {
+      const next = (e as CustomEvent<{ state?: MiniWidgetDisplayState }>).detail?.state;
+      if (next) setPeriodicState(next);
+    };
+    window.addEventListener(MINI_PERIODIC_STATE_EVENT, onPeriodicState);
+    return () => window.removeEventListener(MINI_PERIODIC_STATE_EVENT, onPeriodicState);
   }, []);
 
   // Listen for external restore/open events (from Header/Sidebar)
@@ -99,6 +119,17 @@ export const FloatingMiniForum: React.FC<FloatingMiniForumProps> = ({ hidden = f
         detail?.state === 'minimized' || detail?.state === 'closed' || detail?.state === 'open'
           ? detail.state
           : 'open';
+      if (detail?.onlyIfOpen) {
+        setDisplayState((prev) => {
+          if (prev !== 'open') return prev;
+          try {
+            localStorage.setItem(MINI_FORUM_STATE_STORAGE_KEY, next);
+          } catch {}
+          window.dispatchEvent(new CustomEvent(MINI_FORUM_STATE_EVENT, { detail: { state: next } }));
+          return next;
+        });
+        return;
+      }
       updateDisplayState(next);
     };
     window.addEventListener(MINI_FORUM_OPEN_EVENT, handleOpenEvent);
@@ -335,8 +366,13 @@ export const FloatingMiniForum: React.FC<FloatingMiniForumProps> = ({ hidden = f
 
   // MINIMIZED: Messenger-style floating right-side bubble with quick "Mở" & "Tắt"
   if (displayState === 'minimized') {
+    const forumBubblePosClass =
+      periodicState === 'open'
+        ? 'bottom-[calc(min(556px,calc(100dvh-165px))+142px)] right-3 sm:right-4 lg:bottom-[calc(min(556px,calc(100dvh-165px))+80px)] lg:right-5'
+        : 'bottom-[134px] right-3 sm:right-4 lg:bottom-[72px] lg:right-5';
+
     return (
-      <div className="fixed z-[86] bottom-[134px] right-3 sm:right-4 lg:bottom-[72px] lg:right-5 flex items-center gap-1.5 select-none">
+      <div className={`fixed z-[86] ${forumBubblePosClass} flex items-center gap-1.5 select-none`}>
         <button
           type="button"
           onClick={() => updateDisplayState('closed')}
@@ -370,7 +406,7 @@ export const FloatingMiniForum: React.FC<FloatingMiniForumProps> = ({ hidden = f
   return (
     <aside
       aria-label={isEn ? 'Quick Study Forum' : 'Khung Diễn đàn nhanh'}
-      className="fixed z-[86] bottom-[134px] right-3 sm:right-4 lg:bottom-[72px] lg:right-5 w-[min(368px,calc(100vw-24px))] h-[min(500px,calc(100dvh-165px))] rounded-2xl bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border border-indigo-400/55 dark:border-sky-500/40 shadow-[0_24px_64px_-14px_rgba(15,23,42,0.55)] flex flex-col overflow-hidden"
+      className="fixed z-[86] bottom-[134px] right-3 sm:right-4 lg:bottom-[72px] lg:right-5 w-[min(368px,calc(100vw-24px))] h-[min(450px,calc(100dvh-205px))] rounded-2xl bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border border-indigo-400/55 dark:border-sky-500/40 shadow-[0_24px_64px_-14px_rgba(15,23,42,0.55)] flex flex-col overflow-hidden"
     >
       {/* Top Bar with Open Full Forum, Minimize (Ẩn), and Close (Tắt) */}
       <div className="px-3.5 py-2.5 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white flex items-center justify-between gap-2 shrink-0">

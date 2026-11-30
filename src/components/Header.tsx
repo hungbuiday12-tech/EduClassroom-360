@@ -22,9 +22,11 @@ import {
   Mic,
   SlidersHorizontal,
   QrCode,
-  MessageCircle
+  MessageCircle,
+  Atom
 } from 'lucide-react';
 import type { MiniForumDisplayState } from './forum/FloatingMiniForum';
+import type { MiniPeriodicDisplayState } from './chemistry/FloatingMiniPeriodicTable';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -53,6 +55,8 @@ interface HeaderProps {
   onOpenVoiceOS?: () => void;
   miniForumState?: MiniForumDisplayState;
   onRestoreMiniForum?: () => void;
+  miniPeriodicState?: MiniPeriodicDisplayState;
+  onRestoreMiniPeriodic?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -66,7 +70,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenPortfolio,
   onOpenVoiceOS,
   miniForumState,
-  onRestoreMiniForum
+  onRestoreMiniForum,
+  miniPeriodicState,
+  onRestoreMiniPeriodic
 }) => {
   const { user, openAuthModal, logout } = useAuth();
   const { language, toggleLanguage, t } = useLanguage();
@@ -541,6 +547,23 @@ export const Header: React.FC<HeaderProps> = ({
                         <span className="text-[10px] font-mono opacity-80">CHAT</span>
                       </button>
                     )}
+
+                    {miniPeriodicState === 'closed' && onRestoreMiniPeriodic && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsCompactToolsOpen(false);
+                          onRestoreMiniPeriodic();
+                        }}
+                        className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded border border-teal-400/55 bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-bold cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Atom className="w-4 h-4" />
+                          <span>{isEn ? 'Open Mini Periodic Table' : 'Mở Bảng Tuần Hoàn Mini'}</span>
+                        </span>
+                        <span className="text-[10px] font-mono opacity-80">118</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Background Presets */}
@@ -620,6 +643,19 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <MessageCircle className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden lg:inline">{isEn ? 'Mini Forum' : 'Diễn đàn Mini'}</span>
+            </button>
+          )}
+
+          {/* Restore Mini Periodic Table Drawer if user turned it off */}
+          {miniPeriodicState === 'closed' && onRestoreMiniPeriodic && (
+            <button
+              type="button"
+              onClick={onRestoreMiniPeriodic}
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-teal-400/60 bg-teal-50 dark:bg-teal-950/55 hover:bg-teal-100 dark:hover:bg-teal-900/70 text-teal-700 dark:text-teal-300 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title={isEn ? 'Reopen Mini Periodic Table' : 'Mở lại Bảng Tuần Hoàn Mini'}
+            >
+              <Atom className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden lg:inline">{isEn ? 'Periodic' : 'Tuần hoàn'}</span>
             </button>
           )}
 

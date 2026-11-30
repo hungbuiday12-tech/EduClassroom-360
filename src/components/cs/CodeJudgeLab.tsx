@@ -1011,7 +1011,7 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
           </button>
 
           <button
-            onClick={() => navigate({ csViewMode: 'judge' })}
+            onClick={() => navigate({ subject: 'cs', csViewMode: 'judge' })}
             className={`group cs-deck-btn flex-1 min-w-fit flex items-center justify-center sm:justify-start gap-3 px-4 sm:px-5 py-3 min-h-[48px] rounded-[4px] text-[13px] sm:text-sm font-bold whitespace-nowrap cursor-pointer ${
               viewMode === 'judge'
                 ? 'text-white shadow-[0_10px_24px_-8px_rgba(5,150,105,0.6)]'
@@ -1040,7 +1040,7 @@ export const CodeJudgeLab: React.FC<CodeJudgeLabProps> = ({ onScoreEarned, onBac
           </button>
 
           <button
-            onClick={() => navigate({ csViewMode: 'custom' })}
+            onClick={() => navigate({ subject: 'cs', csViewMode: 'custom' })}
             className={`group cs-deck-btn flex-1 min-w-fit flex items-center justify-center sm:justify-start gap-3 px-4 sm:px-5 py-3 min-h-[48px] rounded-[4px] text-[13px] sm:text-sm font-bold whitespace-nowrap cursor-pointer ${
               viewMode === 'custom'
                 ? 'text-slate-950 shadow-[0_10px_24px_-8px_rgba(245,158,11,0.65)]'

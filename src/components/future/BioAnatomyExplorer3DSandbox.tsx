@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -43,6 +43,7 @@ import {
   updateClipPlaneFromState,
 } from './Pre3DViewportBar';
 import { useSimFullscreen } from '../common/SimFullscreenShell';
+import { InlineNumericBox, NumericParamInput } from '../common/NumericParamInput';
 import {
   createLeaderArrowLabel,
   GPUParticlePool,
@@ -57,6 +58,10 @@ import {
   AnatomySystemKey,
   buildHumanAnatomyExplorer,
 } from '../biology/engine/bioAnatomyBuilder';
+
+const HumanAnatomyAtlasStudio = lazy(() =>
+  import('../biology/HumanAnatomyAtlasStudio').then((m) => ({ default: m.HumanAnatomyAtlasStudio }))
+);
 import { buildSculptedHumanSubScene } from '../biology/engine/bioAnatomySubScenes';
 import {
   buildVertebrateAnatomyExplorer,
@@ -1769,6 +1774,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
 
   // Persistent WebGLRenderer & Scene setup
   useEffect(() => {
+    if (realm === 'human') return;
     const container = mountRef.current;
     if (!container) return;
 
@@ -2269,10 +2275,11 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
       pmrem.dispose();
       renderer.dispose();
     };
-  }, [isSoftwareGl]);
+  }, [isSoftwareGl, realm]);
 
   // Build / swap detailed composite 3D anatomical models whenever systemId changes
   useEffect(() => {
+    if (realm === 'human') return;
     const root = specimenRootRef.current;
     const shell = shellGroupRef.current;
     const lblGroup = labelGroupRef.current;
@@ -2559,6 +2566,23 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
     [realm]
   );
 
+  if (realm === 'human') {
+    return (
+      <Suspense
+        fallback={
+          <div className="h-[680px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">
+            Đang khởi tạo Human Anatomy Atlas 3D...
+          </div>
+        }
+      >
+        <HumanAnatomyAtlasStudio
+          heightClass="h-[680px]"
+          onBack={initialRealm === 'animal' ? () => handleSelectSystem('animal_mammal') : undefined}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <div
       className={
@@ -2586,17 +2610,11 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => {
-              if (realm !== 'human') handleSelectSystem('human_full_layered');
-            }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
-              realm === 'human'
-                ? 'bg-rose-500 text-white border-rose-400'
-                : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-rose-400'
-            }`}
+            onClick={() => handleSelectSystem('human_full_layered')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors bg-slate-900 text-slate-300 border-slate-700 hover:border-rose-400"
           >
             <HeartPulse className="w-3.5 h-3.5" />
-            <span>Cơ thể Người (5 chế độ)</span>
+            <span>Cơ thể Người (Atlas 3D)</span>
           </button>
           <button
             type="button"
@@ -2664,19 +2682,6 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
             <Download className="w-3.5 h-3.5" />
             <span>Hồ sơ .MD</span>
           </button>
-          {realm === 'human' && (
-            <button
-              type="button"
-              onClick={() => setAssetModalOpen(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-950/90 hover:bg-teal-900 border border-teal-500/50 text-teal-200 text-xs font-bold cursor-pointer"
-              title="Quản lý & nạp mô hình giải phẫu GLB/GLTF"
-            >
-              <FolderUp className="w-3.5 h-3.5" />
-              <span>
-                GLB ({anatomyAssetSummary.readyCount}/{anatomyAssetSummary.totalSlots})
-              </span>
-            </button>
-          )}
           <button
             type="button"
             onClick={() => setIsFullscreen((f) => !f)}
@@ -2689,7 +2694,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
       </div>
 
       {/* System Selector Tabs */}
-      <div className={`grid grid-cols-1 sm:grid-cols-2 ${realm === 'human' ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-2`}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         {realmSystems.map((sys) => {
           const active = sys.id === systemId;
           return (
@@ -2847,7 +2852,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
+                <div className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
                   <span className="font-bold text-amber-300 shrink-0">Độ rõ Da:</span>
                   <input
                     type="range"
@@ -2861,9 +2866,21 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
                     }}
                     className="w-full accent-amber-400 cursor-pointer"
                   />
-                  <span className="font-mono text-amber-200 w-9 text-right">{Math.round(skinOpacity * 100)}%</span>
-                </label>
-                <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
+                  <InlineNumericBox
+                    value={Math.round(skinOpacity * 100)}
+                    min={0}
+                    max={100}
+                    step={5}
+                    precision={0}
+                    suffix="%"
+                    ariaLabel="Độ rõ Da"
+                    onChange={(val) => {
+                      setActiveQuickSystem(null);
+                      setSkinOpacity(val / 100);
+                    }}
+                  />
+                </div>
+                <div className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
                   <span className="font-bold text-rose-300 shrink-0">Độ rõ Cơ:</span>
                   <input
                     type="range"
@@ -2877,9 +2894,21 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
                     }}
                     className="w-full accent-rose-400 cursor-pointer"
                   />
-                  <span className="font-mono text-rose-200 w-9 text-right">{Math.round(muscleOpacity * 100)}%</span>
-                </label>
-                <label className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
+                  <InlineNumericBox
+                    value={Math.round(muscleOpacity * 100)}
+                    min={0}
+                    max={100}
+                    step={5}
+                    precision={0}
+                    suffix="%"
+                    ariaLabel="Độ rõ Cơ"
+                    onChange={(val) => {
+                      setActiveQuickSystem(null);
+                      setMuscleOpacity(val / 100);
+                    }}
+                  />
+                </div>
+                <div className="flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-[11px]">
                   <span className="font-bold text-slate-200 shrink-0">Độ rõ Xương:</span>
                   <input
                     type="range"
@@ -2893,8 +2922,20 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
                     }}
                     className="w-full accent-slate-300 cursor-pointer"
                   />
-                  <span className="font-mono text-slate-200 w-9 text-right">{Math.round(boneOpacity * 100)}%</span>
-                </label>
+                  <InlineNumericBox
+                    value={Math.round(boneOpacity * 100)}
+                    min={0}
+                    max={100}
+                    step={5}
+                    precision={0}
+                    suffix="%"
+                    ariaLabel="Độ rõ Xương"
+                    onChange={(val) => {
+                      setActiveQuickSystem(null);
+                      setBoneOpacity(val / 100);
+                    }}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -2950,44 +2991,45 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
 
           {/* Interactive Dissection Controls */}
           <div className="p-3.5 border-t border-slate-800 bg-slate-900/95 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-white">
-            <label className="space-y-1 rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
-              <div className="flex justify-between font-bold gap-2">
-                <span className="inline-flex items-center gap-1 text-teal-300 truncate">
-                  <Layers className="w-3.5 h-3.5 shrink-0" /> Tách các cấu trúc ra xa nhau
-                </span>
-                <span className="font-mono tabular-nums text-teal-300 shrink-0">{explodePct}%</span>
-              </div>
-              <input
-                type="range"
-                data-testid="astra-explode-slider"
+            <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="inline-flex items-center gap-1 text-teal-300 truncate">
+                    <Layers className="w-3.5 h-3.5 shrink-0" /> Tách cấu trúc
+                  </span>
+                }
+                value={explodePct}
                 min={0}
                 max={100}
                 step={5}
-                value={explodePct}
-                onChange={(e) => setExplodePct(Number(e.target.value))}
-                className="w-full accent-teal-500 cursor-pointer"
+                precision={0}
+                unit="%"
+                accentClassName="accent-teal-500"
+                valueClassName="text-teal-300"
+                onChange={setExplodePct}
               />
-            </label>
+            </div>
 
-            <label className="space-y-1 rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
-              <div className="flex justify-between font-bold">
-                <span className="inline-flex items-center gap-1 text-rose-300">
-                  <Activity className="w-3.5 h-3.5" /> {activeSystem.defaultRateLabel}
-                </span>
-                <span className="font-mono tabular-nums text-rose-300">
-                  {rateValue} {activeSystem.defaultRateUnit}
-                </span>
-              </div>
-              <input
-                type="range"
+            <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
+              <NumericParamInput
+                compact
+                label={
+                  <span className="inline-flex items-center gap-1 text-rose-300">
+                    <Activity className="w-3.5 h-3.5" /> {activeSystem.defaultRateLabel}
+                  </span>
+                }
+                value={rateValue}
                 min={activeSystem.defaultRateMin}
                 max={activeSystem.defaultRateMax}
                 step={2}
-                value={rateValue}
-                onChange={(e) => setRateValue(Number(e.target.value))}
-                className="w-full accent-rose-500 cursor-pointer"
+                precision={0}
+                unit={activeSystem.defaultRateUnit}
+                accentClassName="accent-rose-500"
+                valueClassName="text-rose-300"
+                onChange={setRateValue}
               />
-            </label>
+            </div>
 
             <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5 flex flex-wrap items-center gap-1.5">
               <button
@@ -3052,7 +3094,7 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
               <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 text-white space-y-2.5">
                 <div className="flex items-center justify-between text-xs gap-2">
                   <span className="font-extrabold uppercase tracking-wider text-teal-300 flex items-center gap-1.5">
-                    {realm === 'human' ? <Brain className="w-4 h-4" /> : <Wind className="w-4 h-4" />}
+                    <Wind className="w-4 h-4" />
                     <span>Bộ phận trong Hệ ({activeSystem.organs.length})</span>
                   </span>
                   <div className="flex items-center gap-2">

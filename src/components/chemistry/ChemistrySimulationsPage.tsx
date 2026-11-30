@@ -235,15 +235,17 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?
             </h1>
           </div>
 
-          <button
-            type="button"
-            data-ripple="true"
-            onClick={() => navigate({ subject: 'chemistry', chemistryView: 'catalog' })}
-            className="sim-btn-chem inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <BookOpen className="w-4 h-4 text-emerald-600" />
-            <span>Mở Kho Bài Giảng Hóa Học</span>
-          </button>
+          {location.subject !== 'khtn_box' && location.subject !== 'khvt_box' && (
+            <button
+              type="button"
+              data-ripple="true"
+              onClick={() => navigate({ subject: 'chemistry', chemistryView: 'catalog' })}
+              className="sim-btn-chem inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <BookOpen className="w-4 h-4 text-emerald-600" />
+              <span>Mở Kho Bài Giảng Hóa Học</span>
+            </button>
+          )}
         </div>
 
         {/* Dedicated 3-Zone Chemistry Switcher */}
@@ -628,21 +630,23 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?
                   <div>
                     <span className="font-bold">{active3DSpec.title}</span> · <span className="text-slate-500">{active3DSpec.subtitle}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate({
-                        subject: 'chemistry',
-                        chemistryView: 'lecture',
-                        chemistryLessonId: active3DSpec.linkedLessonId,
-                        chemistryTab: 'theory'
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:underline cursor-pointer"
-                  >
-                    <Atom className="w-3.5 h-3.5" />
-                    <span>Mở bài giảng liên quan →</span>
-                  </button>
+                  {location.subject !== 'khtn_box' && location.subject !== 'khvt_box' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate({
+                          subject: 'chemistry',
+                          chemistryView: 'lecture',
+                          chemistryLessonId: active3DSpec.linkedLessonId,
+                          chemistryTab: 'theory'
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:underline cursor-pointer"
+                    >
+                      <Atom className="w-3.5 h-3.5" />
+                      <span>Mở bài giảng liên quan →</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </>

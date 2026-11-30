@@ -398,7 +398,11 @@ export const BiologyLab: React.FC<{ onScoreEarned?: (xp: number) => void; onBack
               <button
                 type="button"
                 data-ripple="true"
-                onClick={() => navigate({ subject: 'biology_sims', biologyView: 'sim2d_hub' })}
+                onClick={() =>
+                  location.subject === 'khtn_box'
+                    ? navigate({ khtnSubject: 'biology', khtnBioMode: 'sims', biologyView: 'sim2d_hub' })
+                    : navigate({ subject: 'biology_sims', biologyView: 'sim2d_hub' })
+                }
                 className="group sim-btn-bio sim-btn-hero sim-btn-active flex items-center gap-2 px-4 py-2.5 rounded-[3px] border border-teal-400/70 text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm whitespace-nowrap cursor-pointer"
               >
                 <span className="sim-led-square text-teal-100" />
@@ -408,7 +412,11 @@ export const BiologyLab: React.FC<{ onScoreEarned?: (xp: number) => void; onBack
               <button
                 type="button"
                 data-ripple="true"
-                onClick={() => navigate({ subject: 'biology_sims', biologyView: 'sim3d_hub' })}
+                onClick={() =>
+                  location.subject === 'khtn_box'
+                    ? navigate({ khtnSubject: 'biology', khtnBioMode: 'sims', biologyView: 'sim3d_hub' })
+                    : navigate({ subject: 'biology_sims', biologyView: 'sim3d_hub' })
+                }
                 className="group sim-btn-bio sim-btn-hero sim-btn-active flex items-center gap-2 px-4 py-2.5 rounded-[3px] border border-amber-300/80 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm whitespace-nowrap cursor-pointer"
               >
                 <span className="sim-led-square text-slate-900" />
@@ -432,7 +440,11 @@ export const BiologyLab: React.FC<{ onScoreEarned?: (xp: number) => void; onBack
             <button
               type="button"
               data-ripple="true"
-              onClick={() => navigate({ subject: 'biology_sims' })}
+              onClick={() =>
+                location.subject === 'khtn_box'
+                  ? navigate({ khtnSubject: 'biology', khtnBioMode: 'sims', biologyView: 'sim2d_hub' })
+                  : navigate({ subject: 'biology_sims' })
+              }
               className="sim-btn-bio flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 dark:bg-teal-600 hover:bg-teal-700 dark:hover:bg-teal-500 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Dna className="w-4 h-4 icon-anim-dna shrink-0" />

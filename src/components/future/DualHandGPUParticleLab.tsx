@@ -17,6 +17,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { HandGestureTracker } from '../spatial3d/handGestureTracker';
 import { setLiveWorkspaceContext } from '../../lib/liveCoPilotBridge';
 import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
+import { NumericParamInput } from '../common/NumericParamInput';
 
 type FieldSandboxMode = 'binary_gravity' | 'lorentz_b' | 'wave_interference' | 'rutherford_scatter';
 type ManualForceAction = 'attract' | 'repel';
@@ -947,51 +948,42 @@ export const DualHandGPUParticleLab: React.FC = () => {
           </div>
           {hudExpanded && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-2 pt-2 border-t border-slate-800">
-              <label className="space-y-1">
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-slate-400">{isEn ? 'Field Intensity' : 'Cường độ lực trường'}</span>
-                  <span className="font-mono font-bold text-cyan-300">{fieldStrength.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.3}
-                  max={2.8}
-                  step={0.05}
-                  value={fieldStrength}
-                  onChange={(e) => setFieldStrength(Number(e.target.value))}
-                  className="w-full accent-cyan-400"
-                />
-              </label>
-              <label className="space-y-1">
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-slate-400">{isEn ? 'Magnetic / Freq B' : 'Từ cảm B / Tần số sóng'}</span>
-                  <span className="font-mono font-bold text-purple-300">{bFieldStrength.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.1}
-                  max={2.5}
-                  step={0.05}
-                  value={bFieldStrength}
-                  onChange={(e) => setBFieldStrength(Number(e.target.value))}
-                  className="w-full accent-purple-400"
-                />
-              </label>
-              <label className="space-y-1">
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-slate-400">{isEn ? 'Velocity Damping' : 'Độ giữ quán tính'}</span>
-                  <span className="font-mono font-bold text-emerald-300">{damping.toFixed(3)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.92}
-                  max={0.999}
-                  step={0.002}
-                  value={damping}
-                  onChange={(e) => setDamping(Number(e.target.value))}
-                  className="w-full accent-emerald-400"
-                />
-              </label>
+              <NumericParamInput
+                compact
+                label={isEn ? 'Field Intensity' : 'Cường độ lực trường'}
+                value={fieldStrength}
+                min={0.3}
+                max={2.8}
+                step={0.05}
+                precision={2}
+                accentClassName="accent-cyan-400"
+                valueClassName="text-cyan-300"
+                onChange={setFieldStrength}
+              />
+              <NumericParamInput
+                compact
+                label={isEn ? 'Magnetic / Freq B' : 'Từ cảm B / Tần số sóng'}
+                value={bFieldStrength}
+                min={0.1}
+                max={2.5}
+                step={0.05}
+                precision={2}
+                accentClassName="accent-purple-400"
+                valueClassName="text-purple-300"
+                onChange={setBFieldStrength}
+              />
+              <NumericParamInput
+                compact
+                label={isEn ? 'Velocity Damping' : 'Độ giữ quán tính'}
+                value={damping}
+                min={0.92}
+                max={0.999}
+                step={0.002}
+                precision={3}
+                accentClassName="accent-emerald-400"
+                valueClassName="text-emerald-300"
+                onChange={setDamping}
+              />
             </div>
           )}
         </div>

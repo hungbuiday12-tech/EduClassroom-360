@@ -251,6 +251,7 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
   const { language } = useLanguage();
   const isEn = language === 'en';
   const { location, navigate, goBack } = useNavigation();
+  const isInBox = location.subject === 'khtn_box' || location.subject === 'khvt_box';
 
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('all');
   const [dimFilter, setDimFilter] = useState<DimFilter>('all');
@@ -269,24 +270,44 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
   const openDomain2D = (domainId: PhysicsDomainId, simId?: PhysicsSimType) => {
     const sims = get2DSimsByDomain(domainId);
     const chosen = simId || sims[0]?.id || 'spring_pendulum';
-    navigate({
-      subject: 'physics',
-      physicsView: 'sim2d_hub',
-      physicsDomain: domainId,
-      physicsSim2D: chosen
-    });
+    if (location.subject === 'khtn_box') {
+      navigate({
+        khtnSubject: 'physics',
+        khtnPhysicsMode: 'sim2d',
+        physicsView: 'sim2d_hub',
+        physicsDomain: domainId,
+        physicsSim2D: chosen
+      });
+    } else {
+      navigate({
+        subject: 'physics',
+        physicsView: 'sim2d_hub',
+        physicsDomain: domainId,
+        physicsSim2D: chosen
+      });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openDomain3D = (domainId: PhysicsDomainId, simId?: Physics3DMode) => {
     const sims = get3DSimsByDomain(domainId);
     const chosen = simId || sims[0]?.id || 'pendulum_spring';
-    navigate({
-      subject: 'physics',
-      physicsView: 'sim3d_hub',
-      physicsDomain: domainId,
-      physicsSim3D: chosen
-    });
+    if (location.subject === 'khtn_box') {
+      navigate({
+        khtnSubject: 'physics',
+        khtnPhysicsMode: 'sim3d',
+        physicsView: 'sim3d_hub',
+        physicsDomain: domainId,
+        physicsSim3D: chosen
+      });
+    } else {
+      navigate({
+        subject: 'physics',
+        physicsView: 'sim3d_hub',
+        physicsDomain: domainId,
+        physicsSim3D: chosen
+      });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -356,16 +377,18 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate({ subject: 'physics', physicsView: 'catalog' })}
-              className="group sim-btn-phy sim-btn-hero flex items-center gap-2 px-4 py-2 rounded-[3px] border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/95 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold cursor-pointer whitespace-nowrap"
-            >
-              <span className="icon-anim-book">
-                <BookOpen className="w-4 h-4 text-amber-500" />
-              </span>
-              <span>{isEn ? 'Open Physics Lectures' : 'Mở Bài giảng Vật lí'}</span>
-            </button>
+            {!isInBox && (
+              <button
+                type="button"
+                onClick={() => navigate({ subject: 'physics', physicsView: 'catalog' })}
+                className="group sim-btn-phy sim-btn-hero flex items-center gap-2 px-4 py-2 rounded-[3px] border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/95 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold cursor-pointer whitespace-nowrap"
+              >
+                <span className="icon-anim-book">
+                  <BookOpen className="w-4 h-4 text-amber-500" />
+                </span>
+                <span>{isEn ? 'Open Physics Lectures' : 'Mở Bài giảng Vật lí'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => openDomain2D('mechanics')}
@@ -391,11 +414,18 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
             <button
               type="button"
               onClick={() =>
-                navigate({
-                  subject: 'physics_sims',
-                  physicsView: isProLabsMode ? 'catalog' : 'pro_labs',
-                  futureTab: location.futureTab || 'what_if_physics_3d'
-                })
+                location.subject === 'khtn_box'
+                  ? navigate({
+                      khtnSubject: 'physics',
+                      khtnPhysicsMode: isProLabsMode ? 'domains' : 'pro_labs',
+                      physicsView: isProLabsMode ? 'catalog' : 'pro_labs',
+                      futureTab: location.futureTab || 'what_if_physics_3d'
+                    })
+                  : navigate({
+                      subject: 'physics_sims',
+                      physicsView: isProLabsMode ? 'catalog' : 'pro_labs',
+                      futureTab: location.futureTab || 'what_if_physics_3d'
+                    })
               }
               className={`group sim-btn-phy sim-btn-hero flex items-center gap-2 px-4 py-2 rounded-[3px] border text-xs font-bold cursor-pointer whitespace-nowrap ${
                 isProLabsMode
@@ -571,11 +601,18 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
           <button
             type="button"
             onClick={() =>
-              navigate({
-                subject: 'physics_sims',
-                physicsView: 'pro_labs',
-                futureTab: 'megastructures'
-              })
+              location.subject === 'khtn_box'
+                ? navigate({
+                    khtnSubject: 'physics',
+                    khtnPhysicsMode: 'pro_labs',
+                    physicsView: 'pro_labs',
+                    futureTab: 'megastructures'
+                  })
+                : navigate({
+                    subject: 'physics_sims',
+                    physicsView: 'pro_labs',
+                    futureTab: 'megastructures'
+                  })
             }
             className="px-3 py-1.5 rounded-[3px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
           >
@@ -590,11 +627,18 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
                 key={studio.id}
                 type="button"
                 onClick={() =>
-                  navigate({
-                    subject: 'physics_sims',
-                    physicsView: 'pro_labs',
-                    futureTab: studio.id
-                  })
+                  location.subject === 'khtn_box'
+                    ? navigate({
+                        khtnSubject: 'physics',
+                        khtnPhysicsMode: 'pro_labs',
+                        physicsView: 'pro_labs',
+                        futureTab: studio.id
+                      })
+                    : navigate({
+                        subject: 'physics_sims',
+                        physicsView: 'pro_labs',
+                        futureTab: studio.id
+                      })
                 }
                 className="text-left p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition-colors cursor-pointer"
               >
@@ -777,13 +821,15 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
               : 'Mỗi mô phỏng đều có thanh chỉnh thông số trực tiếp, kịch bản mẫu nhanh, hiển thị vectơ và bảng ghi số liệu thực nghiệm.'}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate({ subject: 'physics', physicsView: 'catalog' })}
-          className="font-bold text-blue-700 dark:text-sky-400 hover:underline cursor-pointer whitespace-nowrap"
-        >
-          {isEn ? 'Switch to Physics Lecture Library →' : 'Chuyển sang Thư viện Bài giảng Vật lí →'}
-        </button>
+        {!isInBox && (
+          <button
+            type="button"
+            onClick={() => navigate({ subject: 'physics', physicsView: 'catalog' })}
+            className="font-bold text-blue-700 dark:text-sky-400 hover:underline cursor-pointer whitespace-nowrap"
+          >
+            {isEn ? 'Switch to Physics Lecture Library →' : 'Chuyển sang Thư viện Bài giảng Vật lí →'}
+          </button>
+        )}
       </div>
         </>
       )}

@@ -26,11 +26,13 @@ interface SynapseVoiceOSProps {
 }
 
 const QUICK_CHIPS = [
+  'Bật Bảng Tuần Hoàn Mini',
+  'Bật Minichat Diễn đàn',
+  'Tắt Bảng Tuần Hoàn Mini',
+  'Thu nhỏ Minichat Diễn đàn',
   'Mở Mô phỏng & Vẽ Toán',
   'Mở Quang học Raytracing Lí',
   'Mở Mạch Logic & Neural Net',
-  'Mở Đại công trình số 2 Tokamak',
-  'Đổi nền Đại dương',
   'Giải thích định luật khúc xạ Snell'
 ];
 
@@ -241,8 +243,8 @@ export const SynapseVoiceOS: React.FC<SynapseVoiceOSProps> = ({
               onChange={(e) => setInputCmd(e.target.value)}
               placeholder={
                 isEn
-                  ? 'Speak or type naturally (e.g., "open math draw", "wonder 2", "explain Snell law")...'
-                  : 'Nói/gõ tự nhiên ("vẽ toán", "công trình 5", "quang học", "hố đen Kerr là gì?")...'
+                  ? 'Speak or type naturally (e.g., "open mini periodic table", "open mini forum", "wonder 2")...'
+                  : 'Nói/gõ tự nhiên ("bật bảng tuần hoàn", "bật minichat diễn đàn", "vẽ toán", "tắt bảng tuần hoàn")...'
               }
               className="flex-1 px-3 py-2.5 rounded-lg border border-slate-700 bg-slate-900 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
             />

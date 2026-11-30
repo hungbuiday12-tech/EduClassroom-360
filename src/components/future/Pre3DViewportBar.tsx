@@ -1,6 +1,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import { Activity, Bookmark, BookmarkCheck, Camera, Compass, Maximize2, Minimize2, RotateCcw, Scissors } from 'lucide-react';
+import { InlineNumericBox } from '../common/NumericParamInput';
 
 export type SliceAxis = 'x' | 'y' | 'z';
 export type QuickCamPreset = 'iso' | 'top' | 'front';
@@ -245,9 +246,15 @@ export const Pre3DProControlsBar: React.FC<Pre3DProControlsProps> = ({
               className="w-20 sm:w-24 accent-amber-400 cursor-pointer"
               aria-label={isEn ? 'Cutaway offset' : 'Vị trí mặt cắt'}
             />
-            <span className="font-mono text-amber-300 tabular-nums w-9 text-right">
-              {sliceOffset.toFixed(1)}
-            </span>
+            <InlineNumericBox
+              value={sliceOffset}
+              min={sliceMin}
+              max={sliceMax}
+              step={0.1}
+              precision={1}
+              ariaLabel={isEn ? 'Cutaway offset' : 'Vị trí mặt cắt'}
+              onChange={onChangeSliceOffset}
+            />
           </div>
         )}
 

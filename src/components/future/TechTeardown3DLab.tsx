@@ -18,6 +18,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
+import { InlineNumericBox } from '../common/NumericParamInput';
 
 interface TechTeardown3DLabProps {
   onEarnXP?: (xp: number) => void;
@@ -2216,8 +2217,18 @@ export const TechTeardown3DLab: React.FC<TechTeardown3DLabProps> = ({ onEarnXP }
               <div className="flex items-center gap-2.5 flex-1 min-w-[230px]">
                 <Layers className="w-4 h-4 text-sky-300 shrink-0" />
                 <span className="text-[11px] font-mono font-bold text-sky-200 whitespace-nowrap">
-                  {isEn ? `Explode: ${explodePct}%` : `Tách lớp 3D: ${explodePct}%`}
+                  {isEn ? 'Explode:' : 'Tách lớp 3D:'}
                 </span>
+                <InlineNumericBox
+                  value={explodePct}
+                  min={0}
+                  max={100}
+                  step={1}
+                  precision={0}
+                  suffix="%"
+                  ariaLabel="Explode percentage"
+                  onChange={setExplodePct}
+                />
                 <input
                   type="range"
                   min={0}

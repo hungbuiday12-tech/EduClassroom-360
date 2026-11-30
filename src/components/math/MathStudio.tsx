@@ -13,7 +13,7 @@ interface MathStudioProps {
 export const MathStudio: React.FC<MathStudioProps> = ({ onBack }) => {
   const { t, language } = useLanguage();
   const isEn = language === 'en';
-  const { navigate, goBack, goClassroom, setMathGraphConfig, setMath3DMode, setMathGeoPreset } = useNavigation();
+  const { location, navigate, goBack, goClassroom, setMathGraphConfig, setMath3DMode, setMathGeoPreset } = useNavigation();
 
   const handleNavigateFromLecture = (
     tab: 'grapher' | 'geometry' | 'math3d' | 'lectures',
@@ -30,6 +30,8 @@ export const MathStudio: React.FC<MathStudioProps> = ({ onBack }) => {
     }
     if (tab === 'lectures') {
       navigate({ subject: 'math', mathTab: 'lectures', mathViewMode: 'catalog' });
+    } else if (location.subject === 'khvt_box') {
+      navigate({ khvtZone: 'math_sims', mathTab: tab });
     } else {
       navigate({ subject: 'math_sims', mathTab: tab });
     }
@@ -74,7 +76,11 @@ export const MathStudio: React.FC<MathStudioProps> = ({ onBack }) => {
         <div className="sim-math-scope flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => navigate({ subject: 'math_sims', mathTab: 'grapher' })}
+            onClick={() =>
+              location.subject === 'khvt_box'
+                ? navigate({ khvtZone: 'math_sims', mathTab: 'grapher' })
+                : navigate({ subject: 'math_sims', mathTab: 'grapher' })
+            }
             className="group sim-btn-math sim-btn-hero sim-btn-active flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] border border-sky-400/60 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs whitespace-nowrap cursor-pointer"
           >
             <span className="icon-anim-grid">
@@ -84,7 +90,11 @@ export const MathStudio: React.FC<MathStudioProps> = ({ onBack }) => {
           </button>
           <button
             type="button"
-            onClick={() => navigate({ subject: 'math_sims', mathTab: 'geometry' })}
+            onClick={() =>
+              location.subject === 'khvt_box'
+                ? navigate({ khvtZone: 'math_sims', mathTab: 'geometry' })
+                : navigate({ subject: 'math_sims', mathTab: 'geometry' })
+            }
             className="group sim-btn-math sim-btn-hero sim-btn-active flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] border border-emerald-400/60 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs whitespace-nowrap cursor-pointer"
           >
             <span className="icon-anim-compass">
@@ -94,7 +104,11 @@ export const MathStudio: React.FC<MathStudioProps> = ({ onBack }) => {
           </button>
           <button
             type="button"
-            onClick={() => navigate({ subject: 'math_sims', mathTab: 'math3d' })}
+            onClick={() =>
+              location.subject === 'khvt_box'
+                ? navigate({ khvtZone: 'math_sims', mathTab: 'math3d' })
+                : navigate({ subject: 'math_sims', mathTab: 'math3d' })
+            }
             className="group sim-btn-math sim-btn-hero sim-btn-active flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] border border-indigo-300/60 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs whitespace-nowrap cursor-pointer"
           >
             <span className="icon-anim-3d-cube">
@@ -104,7 +118,11 @@ export const MathStudio: React.FC<MathStudioProps> = ({ onBack }) => {
           </button>
           <button
             type="button"
-            onClick={() => navigate({ subject: 'math_sims', mathTab: 'grapher' })}
+            onClick={() =>
+              location.subject === 'khvt_box'
+                ? navigate({ khvtZone: 'math_sims', mathTab: 'grapher' })
+                : navigate({ subject: 'math_sims', mathTab: 'grapher' })
+            }
             className="group sim-btn-math sim-btn-hero flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] border border-sky-400/50 text-xs font-bold bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 text-white whitespace-nowrap cursor-pointer"
           >
             <span className="sim-led-square text-cyan-300" />

@@ -94,6 +94,9 @@ const ChemFreeResearch3DSandbox = lazy(() =>
 const BioAnatomyExplorer3DSandbox = lazy(() =>
   import('./BioAnatomyExplorer3DSandbox').then((m) => ({ default: m.BioAnatomyExplorer3DSandbox }))
 );
+const HumanAnatomyAtlasStudio = lazy(() =>
+  import('../biology/HumanAnatomyAtlasStudio').then((m) => ({ default: m.HumanAnatomyAtlasStudio }))
+);
 
 interface FutureLabWorkspaceProps {
   onBack?: () => void;
@@ -973,12 +976,12 @@ export const FutureLabWorkspace: React.FC<FutureLabWorkspaceProps> = ({
         {activeView === 'bio_anatomy_explorer_3d' && (
           <Suspense
             fallback={
-              <div className="w-full h-[520px] rounded-2xl border border-teal-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-teal-300">
-                {isEn ? 'Initializing 3D Human Anatomy Lab...' : 'Đang khởi tạo Phòng Giải Phẫu Cơ Thể Người 3D...'}
+              <div className="w-full h-[680px] rounded-2xl border border-teal-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-teal-300">
+                {isEn ? 'Initializing 3D Human Anatomy Atlas...' : 'Đang khởi tạo Human Anatomy Atlas 3D...'}
               </div>
             }
           >
-            <BioAnatomyExplorer3DSandbox initialRealm="human" onEarnXP={onEarnXP} />
+            <HumanAnatomyAtlasStudio isEn={isEn} heightClass="h-[680px]" />
           </Suspense>
         )}
         {activeView === 'bio_animal_anatomy_3d' && (

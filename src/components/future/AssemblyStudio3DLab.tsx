@@ -50,6 +50,7 @@ import {
   PartRuntimeNode,
 } from './assembly/assemblyTypes';
 import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
+import { InlineNumericBox } from '../common/NumericParamInput';
 
 type WorkshopToolMode = 'hand' | 'wrench' | 'screwdriver';
 
@@ -1862,9 +1863,15 @@ export const AssemblyStudio3DLab: React.FC<AssemblyStudio3DLabProps> = ({ onEarn
                   className="w-28 accent-amber-500 cursor-pointer"
                   aria-label="Section cut plane position"
                 />
-                <span className="text-[11px] font-mono tabular-nums font-bold text-amber-600 dark:text-amber-300 w-12 text-right">
-                  {sectionPos >= 0 ? `+${sectionPos.toFixed(2)}` : sectionPos.toFixed(2)}
-                </span>
+                <InlineNumericBox
+                  value={sectionPos}
+                  min={-2.1}
+                  max={2.1}
+                  step={0.05}
+                  precision={2}
+                  ariaLabel="Section cut plane position"
+                  onChange={setSectionPos}
+                />
               </div>
             )}
 
@@ -2090,9 +2097,16 @@ export const AssemblyStudio3DLab: React.FC<AssemblyStudio3DLabProps> = ({ onEarn
                         className="w-14 accent-emerald-500 cursor-pointer"
                         aria-label="Test run speed"
                       />
-                      <span className="text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-200">
-                        {runSpeed.toFixed(1)}x
-                      </span>
+                      <InlineNumericBox
+                        value={runSpeed}
+                        min={0.4}
+                        max={3.0}
+                        step={0.1}
+                        precision={1}
+                        suffix="×"
+                        ariaLabel="Test run speed"
+                        onChange={setRunSpeed}
+                      />
                     </div>
                   )}
 
@@ -2126,9 +2140,20 @@ export const AssemblyStudio3DLab: React.FC<AssemblyStudio3DLabProps> = ({ onEarn
                     className="w-20 sm:w-28 accent-amber-500 cursor-pointer"
                     aria-label="Exploded view"
                   />
-                  <span className="text-[11px] font-mono tabular-nums font-bold text-amber-600 dark:text-amber-300 w-9 text-right">
-                    {Math.round(explodeFactor * 100)}%
-                  </span>
+                  <InlineNumericBox
+                    value={Math.round(explodeFactor * 100)}
+                    min={0}
+                    max={100}
+                    step={1}
+                    precision={0}
+                    suffix="%"
+                    ariaLabel="Exploded view percentage"
+                    onChange={(pct) => {
+                      const val = pct / 100;
+                      if (val > 0.02 && isRunningTest) setIsRunningTest(false);
+                      setExplodeFactor(val);
+                    }}
+                  />
                 </div>
               </div>
 

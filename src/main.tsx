@@ -86,7 +86,7 @@ class ErrorBoundary extends Component<Props, State> {
                 onClick={() => {
                   try {
                     localStorage.setItem('educlassroom_perf_mode_v1', 'smooth');
-                    localStorage.setItem('educlassroom_bg_style_v1', 'white_breeze');
+                    localStorage.setItem('educlassroom_bg_style_v1', 'minimal_solid');
                   } catch {}
                   window.location.reload();
                 }}

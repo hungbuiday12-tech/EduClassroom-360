@@ -76,8 +76,8 @@ export class BioMaterialVault {
   private readonly anisotropy: number;
   private readonly isLowEnd: boolean;
 
-  constructor(maxAnisotropy = 4, isLowEnd = false) {
-    this.anisotropy = Math.min(8, Math.max(1, maxAnisotropy));
+  constructor(maxAnisotropy = 8, isLowEnd = false) {
+    this.anisotropy = Math.min(16, Math.max(1, maxAnisotropy));
     this.isLowEnd = isLowEnd;
   }
 
@@ -92,7 +92,7 @@ export class BioMaterialVault {
     const cached = this.bundleCache.get(key);
     if (cached) return cached;
 
-    const size = this.isLowEnd ? 128 : 256;
+    const size = this.isLowEnd ? 192 : 512;
     const albedoPair = makeCanvas(size);
     const bumpPair = makeCanvas(size);
     const roughPair = makeCanvas(size);
@@ -511,7 +511,8 @@ export class BioMaterialVault {
       depthWrite: !isTransparent || (opts?.opacity ?? 1) > 0.72,
       side: opts?.side ?? THREE.FrontSide,
       emissive: opts?.emissive ?? 0x000000,
-      emissiveIntensity: opts?.emissiveIntensity ?? 0
+      emissiveIntensity: opts?.emissiveIntensity ?? 0,
+      clipShadows: true
     });
 
     this.materials.add(mat);

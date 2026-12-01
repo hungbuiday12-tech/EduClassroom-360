@@ -27,9 +27,14 @@ import {
   MINI_FORUM_STATE_STORAGE_KEY,
   MINI_PERIODIC_OPEN_EVENT,
   MINI_PERIODIC_STATE_EVENT,
+  MINI_SUBJECT_TOOL_OPEN_EVENT,
+  MINI_SUBJECT_TOOL_STATE_EVENT,
+  MINI_UTILITIES_OPEN_EVENT,
+  MINI_UTILITIES_STATE_EVENT,
   MiniWidgetDisplayState,
   readStoredMiniForumState,
-  readStoredMiniPeriodicState
+  readStoredMiniPeriodicState,
+  readStoredMiniUtilitiesState
 } from '../../lib/miniWidgetEvents';
 
 export type MiniForumDisplayState = MiniWidgetDisplayState;
@@ -56,9 +61,11 @@ export const FloatingMiniForum: React.FC<FloatingMiniForumProps> = ({ hidden = f
   const isAdmin = (user?.email || '').trim().toLowerCase() === SYNAPSE_ADMIN_EMAIL;
 
   const [displayState, setDisplayState] = useState<MiniForumDisplayState>(getInitialMiniForumState);
-  const [periodicState, setPeriodicState] = useState<MiniWidgetDisplayState>(
-    readStoredMiniPeriodicState
+  const [periodicState, setPeriodicState] = useState<MiniWidgetDisplayState>('closed');
+  const [utilitiesState, setUtilitiesState] = useState<MiniWidgetDisplayState>(
+    readStoredMiniUtilitiesState
   );
+  const [subjectToolState, setSubjectToolState] = useState<MiniWidgetDisplayState>('closed');
   const [activeTab, setActiveTab] = useState<'feed' | 'chat' | 'compose'>('feed');
 
   const [posts, setPosts] = useState<ForumFeedPost[]>([]);
@@ -98,17 +105,41 @@ export const FloatingMiniForum: React.FC<FloatingMiniForumProps> = ({ hidden = f
       window.dispatchEvent(
         new CustomEvent(MINI_PERIODIC_OPEN_EVENT, { detail: { state: 'minimized', onlyIfOpen: true } })
       );
+      window.dispatchEvent(
+        new CustomEvent(MINI_UTILITIES_OPEN_EVENT, {
+          detail: { state: 'minimized', onlyIfOpen: true }
+        })
+      );
+      window.dispatchEvent(
+        new CustomEvent(MINI_SUBJECT_TOOL_OPEN_EVENT, {
+          detail: { state: 'minimized', onlyIfOpen: true }
+        })
+      );
     }
   }, []);
 
-  // Track Mini Periodic Table state so bubbles never overlap
+  // Track Mini Periodic Table, Floating Utilities & Subject Tool state so bubbles never overlap
   useEffect(() => {
     const onPeriodicState = (e: Event) => {
       const next = (e as CustomEvent<{ state?: MiniWidgetDisplayState }>).detail?.state;
       if (next) setPeriodicState(next);
     };
+    const onUtilitiesState = (e: Event) => {
+      const next = (e as CustomEvent<{ state?: MiniWidgetDisplayState }>).detail?.state;
+      if (next) setUtilitiesState(next);
+    };
+    const onSubjectToolState = (e: Event) => {
+      const next = (e as CustomEvent<{ state?: MiniWidgetDisplayState }>).detail?.state;
+      if (next) setSubjectToolState(next);
+    };
     window.addEventListener(MINI_PERIODIC_STATE_EVENT, onPeriodicState);
-    return () => window.removeEventListener(MINI_PERIODIC_STATE_EVENT, onPeriodicState);
+    window.addEventListener(MINI_UTILITIES_STATE_EVENT, onUtilitiesState);
+    window.addEventListener(MINI_SUBJECT_TOOL_STATE_EVENT, onSubjectToolState);
+    return () => {
+      window.removeEventListener(MINI_PERIODIC_STATE_EVENT, onPeriodicState);
+      window.removeEventListener(MINI_UTILITIES_STATE_EVENT, onUtilitiesState);
+      window.removeEventListener(MINI_SUBJECT_TOOL_STATE_EVENT, onSubjectToolState);
+    };
   }, []);
 
   // Listen for external restore/open events (from Header/Sidebar)
@@ -367,7 +398,9 @@ export const FloatingMiniForum: React.FC<FloatingMiniForumProps> = ({ hidden = f
   // MINIMIZED: Messenger-style floating right-side bubble with quick "Mở" & "Tắt"
   if (displayState === 'minimized') {
     const forumBubblePosClass =
-      periodicState === 'open'
+      subjectToolState === 'open' || utilitiesState === 'open'
+        ? 'bottom-[calc(min(572px,calc(100dvh-160px))+142px)] right-3 sm:right-4 lg:bottom-[calc(min(572px,calc(100dvh-160px))+80px)] lg:right-5'
+        : periodicState === 'open'
         ? 'bottom-[calc(min(556px,calc(100dvh-165px))+142px)] right-3 sm:right-4 lg:bottom-[calc(min(556px,calc(100dvh-165px))+80px)] lg:right-5'
         : 'bottom-[134px] right-3 sm:right-4 lg:bottom-[72px] lg:right-5';
 

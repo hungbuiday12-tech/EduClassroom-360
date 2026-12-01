@@ -257,16 +257,18 @@ export const BoxKhtnWorkspace: React.FC<BoxKhtnWorkspaceProps> = ({ onBack, onEa
                   {perfMode === 'ultra' ? 'Ultra' : perfMode === 'balanced' ? (isEn ? 'Balanced' : 'Cân bằng') : isEn ? 'Smooth' : 'Mượt'}
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  window.dispatchEvent(new CustomEvent(MINI_PERIODIC_OPEN_EVENT, { detail: { state: 'open' } }))
-                }
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] text-xs font-bold bg-teal-600 hover:bg-teal-500 border border-teal-400/60 text-white cursor-pointer whitespace-nowrap"
-              >
-                <Atom className="w-3.5 h-3.5" />
-                <span>{isEn ? 'Mini Periodic 118' : 'Bảng Tuần Hoàn Mini'}</span>
-              </button>
+              {activeSubject === 'chemistry' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(new CustomEvent(MINI_PERIODIC_OPEN_EVENT, { detail: { state: 'open' } }))
+                  }
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] text-xs font-bold bg-teal-600 hover:bg-teal-500 border border-teal-400/60 text-white cursor-pointer whitespace-nowrap"
+                >
+                  <Atom className="w-3.5 h-3.5" />
+                  <span>{isEn ? 'Mini Periodic 118' : 'Bảng Tuần Hoàn Mini'}</span>
+                </button>
+              )}
             </div>
 
             <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2.5">

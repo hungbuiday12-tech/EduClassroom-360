@@ -24,9 +24,14 @@ import {
   MINI_PERIODIC_OPEN_EVENT,
   MINI_PERIODIC_STATE_EVENT,
   MINI_PERIODIC_STATE_STORAGE_KEY,
+  MINI_SUBJECT_TOOL_OPEN_EVENT,
+  MINI_SUBJECT_TOOL_STATE_EVENT,
+  MINI_UTILITIES_OPEN_EVENT,
+  MINI_UTILITIES_STATE_EVENT,
   MiniWidgetDisplayState,
   readStoredMiniForumState,
-  readStoredMiniPeriodicState
+  readStoredMiniPeriodicState,
+  readStoredMiniUtilitiesState
 } from '../../lib/miniWidgetEvents';
 
 export type MiniPeriodicDisplayState = MiniWidgetDisplayState;
@@ -86,33 +91,70 @@ export const FloatingMiniPeriodicTable: React.FC<FloatingMiniPeriodicTableProps>
     getInitialMiniPeriodicState
   );
   const [forumState, setForumState] = useState<MiniWidgetDisplayState>(readStoredMiniForumState);
+  const [utilitiesState, setUtilitiesState] = useState<MiniWidgetDisplayState>(
+    readStoredMiniUtilitiesState
+  );
+  const [subjectToolState, setSubjectToolState] = useState<MiniWidgetDisplayState>('closed');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | ElementCategory>('all');
   const [selectedZ, setSelectedZ] = useState<number>(26); // Default to Fe (Iron)
   const [showReactions, setShowReactions] = useState(false);
 
-  const updateDisplayState = useCallback((next: MiniPeriodicDisplayState) => {
-    setDisplayState(next);
-    try {
-      localStorage.setItem(MINI_PERIODIC_STATE_STORAGE_KEY, next);
-    } catch {}
-    window.dispatchEvent(new CustomEvent(MINI_PERIODIC_STATE_EVENT, { detail: { state: next } }));
-    if (next === 'open') {
-      window.dispatchEvent(
-        new CustomEvent(MINI_FORUM_OPEN_EVENT, { detail: { state: 'minimized', onlyIfOpen: true } })
-      );
-    }
-  }, []);
+  useEffect(() => {
+    const effective: MiniPeriodicDisplayState = hidden ? 'closed' : displayState;
+    window.dispatchEvent(new CustomEvent(MINI_PERIODIC_STATE_EVENT, { detail: { state: effective } }));
+  }, [hidden, displayState]);
 
-  // Track Mini Forum state so bubbles & drawers never collide on screen
+  const updateDisplayState = useCallback(
+    (next: MiniPeriodicDisplayState) => {
+      setDisplayState(next);
+      try {
+        localStorage.setItem(MINI_PERIODIC_STATE_STORAGE_KEY, next);
+      } catch {}
+      const effective: MiniPeriodicDisplayState = hidden ? 'closed' : next;
+      window.dispatchEvent(new CustomEvent(MINI_PERIODIC_STATE_EVENT, { detail: { state: effective } }));
+      if (next === 'open' && !hidden) {
+        window.dispatchEvent(
+          new CustomEvent(MINI_FORUM_OPEN_EVENT, { detail: { state: 'minimized', onlyIfOpen: true } })
+        );
+        window.dispatchEvent(
+          new CustomEvent(MINI_UTILITIES_OPEN_EVENT, {
+            detail: { state: 'minimized', onlyIfOpen: true }
+          })
+        );
+        window.dispatchEvent(
+          new CustomEvent(MINI_SUBJECT_TOOL_OPEN_EVENT, {
+            detail: { state: 'minimized', onlyIfOpen: true }
+          })
+        );
+      }
+    },
+    [hidden]
+  );
+
+  // Track Mini Forum, Floating Utilities & Subject Tool state so bubbles & drawers never collide on screen
   useEffect(() => {
     const onForumState = (e: Event) => {
       const next = (e as CustomEvent<{ state?: MiniWidgetDisplayState }>).detail?.state;
       if (next) setForumState(next);
     };
+    const onUtilitiesState = (e: Event) => {
+      const next = (e as CustomEvent<{ state?: MiniWidgetDisplayState }>).detail?.state;
+      if (next) setUtilitiesState(next);
+    };
+    const onSubjectToolState = (e: Event) => {
+      const next = (e as CustomEvent<{ state?: MiniWidgetDisplayState }>).detail?.state;
+      if (next) setSubjectToolState(next);
+    };
     window.addEventListener(MINI_FORUM_STATE_EVENT, onForumState);
-    return () => window.removeEventListener(MINI_FORUM_STATE_EVENT, onForumState);
+    window.addEventListener(MINI_UTILITIES_STATE_EVENT, onUtilitiesState);
+    window.addEventListener(MINI_SUBJECT_TOOL_STATE_EVENT, onSubjectToolState);
+    return () => {
+      window.removeEventListener(MINI_FORUM_STATE_EVENT, onForumState);
+      window.removeEventListener(MINI_UTILITIES_STATE_EVENT, onUtilitiesState);
+      window.removeEventListener(MINI_SUBJECT_TOOL_STATE_EVENT, onSubjectToolState);
+    };
   }, []);
 
   // Listen for external open/minimize/close events (Header, Sidebar, Voice OS)
@@ -236,7 +278,11 @@ export const FloatingMiniPeriodicTable: React.FC<FloatingMiniPeriodicTableProps>
   // MINIMIZED: Messenger-style floating bubble neatly stacked on far-right edge without overlapping page controls
   if (displayState === 'minimized') {
     const bubblePosClass =
-      forumState === 'closed'
+      subjectToolState === 'open' || utilitiesState === 'open'
+        ? forumState === 'minimized'
+          ? 'bottom-[calc(min(572px,calc(100dvh-160px))+190px)] right-3 sm:right-4 lg:bottom-[calc(min(572px,calc(100dvh-160px))+128px)] lg:right-5'
+          : 'bottom-[calc(min(572px,calc(100dvh-160px))+142px)] right-3 sm:right-4 lg:bottom-[calc(min(572px,calc(100dvh-160px))+80px)] lg:right-5'
+        : forumState === 'closed'
         ? 'bottom-[134px] right-3 sm:right-4 lg:bottom-[72px] lg:right-5'
         : forumState === 'open'
         ? 'bottom-[calc(min(450px,calc(100dvh-205px))+142px)] right-3 sm:right-4 lg:bottom-[calc(min(450px,calc(100dvh-205px))+80px)] lg:right-5'

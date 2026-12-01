@@ -28,6 +28,22 @@ import {
   MINI_PERIODIC_STATE_EVENT,
   MiniPeriodicDisplayState
 } from './components/chemistry/FloatingMiniPeriodicTable';
+import {
+  FloatingStemUtilities,
+  MiniUtilitiesDisplayState
+} from './components/common/FloatingStemUtilities';
+import {
+  FloatingSubjectMiniTool,
+  SubjectMiniZone
+} from './components/common/FloatingSubjectMiniTool';
+import {
+  MINI_SUBJECT_TOOL_OPEN_EVENT,
+  MINI_SUBJECT_TOOL_STATE_EVENT,
+  MINI_UTILITIES_OPEN_EVENT,
+  MINI_UTILITIES_STATE_EVENT,
+  readStoredMiniSubjectToolState,
+  readStoredMiniUtilitiesState
+} from './lib/miniWidgetEvents';
 import { useNavigation } from './context/NavigationContext';
 import { useLanguage } from './context/LanguageContext';
 import { useFocusTimer } from './context/FocusTimerContext';
@@ -157,6 +173,23 @@ function MainApp() {
   const [miniPeriodicState, setMiniPeriodicState] = useState<MiniPeriodicDisplayState>(() =>
     getInitialMiniPeriodicState()
   );
+  const [miniUtilitiesState, setMiniUtilitiesState] = useState<MiniUtilitiesDisplayState>(() =>
+    readStoredMiniUtilitiesState()
+  );
+  const [miniSubjectToolState, setMiniSubjectToolState] = useState<MiniUtilitiesDisplayState>(() =>
+    readStoredMiniSubjectToolState()
+  );
+
+  const activeSubjectMiniZone: SubjectMiniZone =
+    currentSubject === 'chemistry' ||
+    currentSubject === 'chemistry_sims' ||
+    (currentSubject === 'khtn_box' && location.khtnSubject === 'chemistry')
+      ? 'chemistry'
+      : currentSubject === 'math' ||
+        currentSubject === 'math_sims' ||
+        (currentSubject === 'khvt_box' && location.khvtZone === 'math_sims')
+      ? 'math'
+      : null;
   const [isSynDockOpen, setIsSynDockOpen] = useState<boolean>(false);
   const [isArenaMatchActive, setIsArenaMatchActive] = useState<boolean>(false);
   const isArenaMatchActiveRef = useRef(false);
@@ -240,11 +273,23 @@ function MainApp() {
       const next = (e as CustomEvent<{ state?: MiniPeriodicDisplayState }>).detail?.state;
       if (next) setMiniPeriodicState(next);
     };
+    const onMiniUtilitiesState = (e: Event) => {
+      const next = (e as CustomEvent<{ state?: MiniUtilitiesDisplayState }>).detail?.state;
+      if (next) setMiniUtilitiesState(next);
+    };
+    const onMiniSubjectToolState = (e: Event) => {
+      const next = (e as CustomEvent<{ state?: MiniUtilitiesDisplayState }>).detail?.state;
+      if (next) setMiniSubjectToolState(next);
+    };
     window.addEventListener(MINI_FORUM_STATE_EVENT, onMiniForumState);
     window.addEventListener(MINI_PERIODIC_STATE_EVENT, onMiniPeriodicState);
+    window.addEventListener(MINI_UTILITIES_STATE_EVENT, onMiniUtilitiesState);
+    window.addEventListener(MINI_SUBJECT_TOOL_STATE_EVENT, onMiniSubjectToolState);
     return () => {
       window.removeEventListener(MINI_FORUM_STATE_EVENT, onMiniForumState);
       window.removeEventListener(MINI_PERIODIC_STATE_EVENT, onMiniPeriodicState);
+      window.removeEventListener(MINI_UTILITIES_STATE_EVENT, onMiniUtilitiesState);
+      window.removeEventListener(MINI_SUBJECT_TOOL_STATE_EVENT, onMiniSubjectToolState);
     };
   }, []);
 
@@ -256,6 +301,18 @@ function MainApp() {
   const handleRestoreMiniPeriodic = useCallback(() => {
     setMiniPeriodicState('open');
     window.dispatchEvent(new CustomEvent(MINI_PERIODIC_OPEN_EVENT, { detail: { state: 'open' } }));
+  }, []);
+
+  const handleRestoreMiniUtilities = useCallback(() => {
+    setMiniUtilitiesState('open');
+    window.dispatchEvent(new CustomEvent(MINI_UTILITIES_OPEN_EVENT, { detail: { state: 'open' } }));
+  }, []);
+
+  const handleRestoreMiniSubjectTool = useCallback(() => {
+    setMiniSubjectToolState('open');
+    window.dispatchEvent(
+      new CustomEvent(MINI_SUBJECT_TOOL_OPEN_EVENT, { detail: { state: 'open' } })
+    );
   }, []);
 
   const mapSubjectToProDomain = (subj?: SubjectType): SynProDomain => {
@@ -574,6 +631,11 @@ function MainApp() {
             onRestoreMiniForum={handleRestoreMiniForum}
             miniPeriodicState={miniPeriodicState}
             onRestoreMiniPeriodic={handleRestoreMiniPeriodic}
+            miniUtilitiesState={miniUtilitiesState}
+            onRestoreMiniUtilities={handleRestoreMiniUtilities}
+            activeSubjectMiniZone={activeSubjectMiniZone}
+            miniSubjectToolState={miniSubjectToolState}
+            onRestoreMiniSubjectTool={handleRestoreMiniSubjectTool}
           />
 
           {/* Right Main Workspace Column */}
@@ -599,6 +661,11 @@ function MainApp() {
               onRestoreMiniForum={handleRestoreMiniForum}
               miniPeriodicState={miniPeriodicState}
               onRestoreMiniPeriodic={handleRestoreMiniPeriodic}
+              miniUtilitiesState={miniUtilitiesState}
+              onRestoreMiniUtilities={handleRestoreMiniUtilities}
+              activeSubjectMiniZone={activeSubjectMiniZone}
+              miniSubjectToolState={miniSubjectToolState}
+              onRestoreMiniSubjectTool={handleRestoreMiniSubjectTool}
             />
 
             {/* Main Viewport Container */}
@@ -1110,8 +1177,24 @@ function MainApp() {
             hidden={isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
           />
 
-          {/* Floating Mini Periodic Table (118 Elements) */}
+          {/* Floating Mini Periodic Table (118 Elements - Chemistry Zone only) */}
           <FloatingMiniPeriodicTable
+            hidden={
+              activeSubjectMiniZone !== 'chemistry' ||
+              isTutorOpen ||
+              isCodingFullscreen ||
+              (currentSubject === 'arena' && isArenaMatchActive)
+            }
+          />
+
+          {/* Floating STEM Utilities Pack (Calculator, Converter, Solubility, Formulas) */}
+          <FloatingStemUtilities
+            hidden={isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
+          />
+
+          {/* Subject-Scoped Mini Drawer (ONLY visible inside Chemistry or Math zones) */}
+          <FloatingSubjectMiniTool
+            activeZone={activeSubjectMiniZone}
             hidden={isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
           />
 

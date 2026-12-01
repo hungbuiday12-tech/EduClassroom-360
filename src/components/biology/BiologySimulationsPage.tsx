@@ -39,11 +39,11 @@ const BioDnaCrispr3DLab = lazy(() =>
 const NanobotBioSwarm4DLab = lazy(() =>
   import('../future/NanobotBioSwarm4DLab').then((m) => ({ default: m.NanobotBioSwarm4DLab }))
 );
-const BioAnatomyExplorer3DSandbox = lazy(() =>
-  import('../future/BioAnatomyExplorer3DSandbox').then((m) => ({ default: m.BioAnatomyExplorer3DSandbox }))
-);
 const HumanAnatomyAtlasStudio = lazy(() =>
   import('./HumanAnatomyAtlasStudio').then((m) => ({ default: m.HumanAnatomyAtlasStudio }))
+);
+const AnimalAnatomyAtlasStudio = lazy(() =>
+  import('./AnimalAnatomyAtlasStudio').then((m) => ({ default: m.AnimalAnatomyAtlasStudio }))
 );
 
 export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp: number) => void }> = ({
@@ -660,8 +660,8 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
               {(
                 [
                   { id: 'open', label: 'Sandbox Kiến tạo Sự sống (Hệ sinh thái · Gen · Tế bào)' },
-                  { id: 'bio_anatomy_explorer_3d', label: 'Giải Phẫu Cơ Thể Người 3D (11 Hệ)' },
-                  { id: 'bio_animal_anatomy_3d', label: 'Mô Phỏng Cơ Thể Động Vật 3D (4 Lớp)' },
+                  { id: 'bio_anatomy_explorer_3d', label: 'Giải Phẫu Cơ Thể Người 3D (12 Lớp)' },
+                  { id: 'bio_animal_anatomy_3d', label: 'Mô Phỏng Cơ Thể Động Vật 3D (5 Lớp · 12 Tầng)' },
                   { id: 'classic', label: '6 Phòng Sinh học Chuyên đề' }
                 ] as const
               ).map((tab) => (
@@ -688,7 +688,7 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
                 : sandboxSuiteMode === 'bio_anatomy_explorer_3d'
                 ? 'Khám phá giải phẫu 3D 11 hệ cơ quan người với tách lớp & cắt X/Y/Z'
                 : sandboxSuiteMode === 'bio_animal_anatomy_3d'
-                ? 'Giải phẫu so sánh 4 lớp Động vật (Thú, Chim, Lưỡng cư, Cá) 9 tầng Da/Cơ/Xương/Nội tạng'
+                ? 'Giải phẫu so sánh 5 lớp Động vật (Thú, Chim, Bò sát, Lưỡng cư, Cá) 12 tầng & cắt X/Y/Z'
                 : 'Kính hiển vi ảo, Lai Mendel, Giải phẫu lớp & Lưới thức ăn'}
             </span>
           </div>
@@ -700,8 +700,8 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
             </Suspense>
           )}
           {sandboxSuiteMode === 'bio_animal_anatomy_3d' && (
-            <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-amber-300 font-mono">Loading 3D Animal Anatomy...</div>}>
-              <BioAnatomyExplorer3DSandbox initialRealm="animal" onEarnXP={onEarnXP} />
+            <Suspense fallback={<div className="h-[680px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Đang khởi tạo Animal Anatomy Atlas 3D...</div>}>
+              <AnimalAnatomyAtlasStudio isEn={isEn} heightClass="h-[680px]" onEarnXP={onEarnXP} />
             </Suspense>
           )}
           {sandboxSuiteMode === 'classic' && <BiologySandboxes isEn={isEn} />}

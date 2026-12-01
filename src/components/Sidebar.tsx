@@ -29,10 +29,14 @@ import {
   Video,
   HelpCircle,
   Users,
-  MessageCircle
+  MessageCircle,
+  Calculator,
+  LineChart
 } from 'lucide-react';
 import type { MiniForumDisplayState } from './forum/FloatingMiniForum';
 import type { MiniPeriodicDisplayState } from './chemistry/FloatingMiniPeriodicTable';
+import type { MiniUtilitiesDisplayState } from './common/FloatingStemUtilities';
+import type { SubjectMiniZone } from './common/FloatingSubjectMiniTool';
 import { useLanguage } from '../context/LanguageContext';
 import { useBackgroundTheme } from '../context/BackgroundContext';
 import { CatalogGradeFilter, useNavigation } from '../context/NavigationContext';
@@ -53,6 +57,11 @@ interface SidebarProps {
   onRestoreMiniForum?: () => void;
   miniPeriodicState?: MiniPeriodicDisplayState;
   onRestoreMiniPeriodic?: () => void;
+  miniUtilitiesState?: MiniUtilitiesDisplayState;
+  onRestoreMiniUtilities?: () => void;
+  activeSubjectMiniZone?: SubjectMiniZone;
+  miniSubjectToolState?: MiniUtilitiesDisplayState;
+  onRestoreMiniSubjectTool?: () => void;
 }
 
 interface NavItemDef {
@@ -254,7 +263,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   miniForumState,
   onRestoreMiniForum,
   miniPeriodicState,
-  onRestoreMiniPeriodic
+  onRestoreMiniPeriodic,
+  miniUtilitiesState,
+  onRestoreMiniUtilities,
+  activeSubjectMiniZone,
+  miniSubjectToolState,
+  onRestoreMiniSubjectTool
 }) => {
   const { language } = useLanguage();
   const isEn = language === 'en';
@@ -1009,22 +1023,86 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </button>
           )}
-          {miniPeriodicState === 'closed' && onRestoreMiniPeriodic && (
+          {activeSubjectMiniZone === 'chemistry' &&
+            miniPeriodicState === 'closed' &&
+            onRestoreMiniPeriodic && (
+              <button
+                type="button"
+                data-ripple="true"
+                onClick={() => {
+                  onCloseMobile();
+                  onRestoreMiniPeriodic();
+                }}
+                title={isEn ? 'Open Mini Periodic Table' : 'Mở lại Bảng Tuần Hoàn Mini'}
+                className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
+                  isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
+                } rounded text-[13px] font-bold bg-teal-50/90 dark:bg-teal-950/45 border border-teal-300/80 dark:border-teal-500/40 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors cursor-pointer whitespace-nowrap`}
+              >
+                <Atom className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                {!isRail && (
+                  <span className="truncate">{isEn ? 'Open Mini Periodic' : 'Mở Bảng Tuần Hoàn Mini'}</span>
+                )}
+              </button>
+            )}
+          {miniUtilitiesState === 'closed' && onRestoreMiniUtilities && (
             <button
               type="button"
               data-ripple="true"
               onClick={() => {
                 onCloseMobile();
-                onRestoreMiniPeriodic();
+                onRestoreMiniUtilities();
               }}
-              title={isEn ? 'Open Mini Periodic Table' : 'Mở lại Bảng Tuần Hoàn Mini'}
+              title={isEn ? 'Open Floating STEM Utilities' : 'Mở lại Bộ Tiện ích STEM Nổi'}
               className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
                 isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
-              } rounded text-[13px] font-bold bg-teal-50/90 dark:bg-teal-950/45 border border-teal-300/80 dark:border-teal-500/40 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors cursor-pointer whitespace-nowrap`}
+              } rounded text-[13px] font-bold bg-amber-50/90 dark:bg-amber-950/45 border border-amber-300/80 dark:border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer whitespace-nowrap`}
             >
-              <Atom className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+              <Calculator className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
               {!isRail && (
-                <span className="truncate">{isEn ? 'Open Mini Periodic' : 'Mở Bảng Tuần Hoàn Mini'}</span>
+                <span className="truncate">{isEn ? 'Floating STEM Tools' : 'Mở Bộ Tiện ích Nổi'}</span>
+              )}
+            </button>
+          )}
+          {activeSubjectMiniZone && miniSubjectToolState === 'closed' && onRestoreMiniSubjectTool && (
+            <button
+              type="button"
+              data-ripple="true"
+              onClick={() => {
+                onCloseMobile();
+                onRestoreMiniSubjectTool();
+              }}
+              title={
+                activeSubjectMiniZone === 'chemistry'
+                  ? isEn
+                    ? 'Open Chemical Equation Balancer'
+                    : 'Mở Cân bằng PTHH nhanh'
+                  : isEn
+                  ? 'Open Quick Function Grapher'
+                  : 'Mở Đồ thị Hàm số nhanh'
+              }
+              className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
+                isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
+              } rounded text-[13px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                activeSubjectMiniZone === 'chemistry'
+                  ? 'bg-emerald-50/90 dark:bg-emerald-950/45 border-emerald-300/80 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+                  : 'bg-sky-50/90 dark:bg-sky-950/45 border-sky-300/80 dark:border-sky-500/40 text-sky-800 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60'
+              }`}
+            >
+              {activeSubjectMiniZone === 'chemistry' ? (
+                <FlaskConical className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              ) : (
+                <LineChart className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+              )}
+              {!isRail && (
+                <span className="truncate">
+                  {activeSubjectMiniZone === 'chemistry'
+                    ? isEn
+                      ? 'Chem Eq. Balancer'
+                      : 'Cân bằng PTHH'
+                    : isEn
+                    ? 'Quick Grapher'
+                    : 'Đồ thị f(x)'}
+                </span>
               )}
             </button>
           )}

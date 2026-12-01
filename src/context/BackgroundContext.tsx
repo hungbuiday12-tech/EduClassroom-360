@@ -982,7 +982,7 @@ const BackgroundContext = createContext<BackgroundContextValue>({
   setCreatureTheme: () => {},
   perfMode: 'smooth',
   setPerfMode: () => {},
-  bgStyle: 'white_breeze',
+  bgStyle: 'constellations',
   setBgStyle: () => {},
   fontPreset: 'modern_lexend',
   setFontPreset: () => {},
@@ -1273,7 +1273,7 @@ export const BackgroundProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setDodgeEnabled(false);
       setDodgeIntensity('gentle');
       if (syncBackground) {
-        setBgStyle('white_breeze', false);
+        setBgStyle('minimal_solid', false);
         setCreatureTheme('galaxy');
       }
       return;

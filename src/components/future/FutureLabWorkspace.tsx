@@ -91,11 +91,11 @@ const ChemFuturePeriodicSandbox = lazy(() =>
 const ChemFreeResearch3DSandbox = lazy(() =>
   import('./ChemFreeResearch3DSandbox').then((m) => ({ default: m.ChemFreeResearch3DSandbox }))
 );
-const BioAnatomyExplorer3DSandbox = lazy(() =>
-  import('./BioAnatomyExplorer3DSandbox').then((m) => ({ default: m.BioAnatomyExplorer3DSandbox }))
-);
 const HumanAnatomyAtlasStudio = lazy(() =>
   import('../biology/HumanAnatomyAtlasStudio').then((m) => ({ default: m.HumanAnatomyAtlasStudio }))
+);
+const AnimalAnatomyAtlasStudio = lazy(() =>
+  import('../biology/AnimalAnatomyAtlasStudio').then((m) => ({ default: m.AnimalAnatomyAtlasStudio }))
 );
 
 interface FutureLabWorkspaceProps {
@@ -987,12 +987,12 @@ export const FutureLabWorkspace: React.FC<FutureLabWorkspaceProps> = ({
         {activeView === 'bio_animal_anatomy_3d' && (
           <Suspense
             fallback={
-              <div className="w-full h-[520px] rounded-2xl border border-amber-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-amber-300">
-                {isEn ? 'Initializing 3D Animal Anatomy Lab...' : 'Đang khởi tạo Phòng Giải Phẫu Động Vật 3D...'}
+              <div className="w-full h-[680px] rounded-2xl border border-teal-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-teal-300">
+                {isEn ? 'Initializing 3D Animal Anatomy Atlas...' : 'Đang khởi tạo Animal Anatomy Atlas 3D...'}
               </div>
             }
           >
-            <BioAnatomyExplorer3DSandbox initialRealm="animal" onEarnXP={onEarnXP} />
+            <AnimalAnatomyAtlasStudio isEn={isEn} heightClass="h-[680px]" onEarnXP={onEarnXP} />
           </Suspense>
         )}
       </div>

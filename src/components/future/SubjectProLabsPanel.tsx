@@ -81,11 +81,11 @@ const ChemFuturePeriodicSandbox = lazy(() =>
 const ChemFreeResearch3DSandbox = lazy(() =>
   import('./ChemFreeResearch3DSandbox').then((m) => ({ default: m.ChemFreeResearch3DSandbox }))
 );
-const BioAnatomyExplorer3DSandbox = lazy(() =>
-  import('./BioAnatomyExplorer3DSandbox').then((m) => ({ default: m.BioAnatomyExplorer3DSandbox }))
-);
 const HumanAnatomyAtlasStudio = lazy(() =>
   import('../biology/HumanAnatomyAtlasStudio').then((m) => ({ default: m.HumanAnatomyAtlasStudio }))
+);
+const AnimalAnatomyAtlasStudio = lazy(() =>
+  import('../biology/AnimalAnatomyAtlasStudio').then((m) => ({ default: m.AnimalAnatomyAtlasStudio }))
 );
 
 interface SubjectProLabsPanelProps {
@@ -627,8 +627,8 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
           </Suspense>
         )}
         {activeStudio.id === 'bio_animal_anatomy_3d' && (
-          <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-amber-300 font-mono">Loading 3D Animal Anatomy...</div>}>
-            <BioAnatomyExplorer3DSandbox initialRealm="animal" onEarnXP={onEarnXP} />
+          <Suspense fallback={<div className="h-[680px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Đang khởi tạo Animal Anatomy Atlas 3D...</div>}>
+            <AnimalAnatomyAtlasStudio isEn={isEn} heightClass="h-[680px]" onEarnXP={onEarnXP} />
           </Suspense>
         )}
       </div>

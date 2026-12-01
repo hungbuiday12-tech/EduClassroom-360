@@ -62,6 +62,9 @@ import {
 const HumanAnatomyAtlasStudio = lazy(() =>
   import('../biology/HumanAnatomyAtlasStudio').then((m) => ({ default: m.HumanAnatomyAtlasStudio }))
 );
+const AnimalAnatomyAtlasStudio = lazy(() =>
+  import('../biology/AnimalAnatomyAtlasStudio').then((m) => ({ default: m.AnimalAnatomyAtlasStudio }))
+);
 import { buildSculptedHumanSubScene } from '../biology/engine/bioAnatomySubScenes';
 import {
   buildVertebrateAnatomyExplorer,
@@ -127,6 +130,7 @@ type AnatomySystemId =
   | 'human_digestive_renal'
   | 'animal_mammal'
   | 'animal_bird'
+  | 'animal_reptile'
   | 'animal_amphibian'
   | 'animal_fish';
 
@@ -2578,6 +2582,28 @@ export const BioAnatomyExplorer3DSandbox: React.FC<{
         <HumanAnatomyAtlasStudio
           heightClass="h-[680px]"
           onBack={initialRealm === 'animal' ? () => handleSelectSystem('animal_mammal') : undefined}
+        />
+      </Suspense>
+    );
+  }
+
+  if (realm === 'animal') {
+    return (
+      <Suspense
+        fallback={
+          <div className="h-[680px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">
+            Đang khởi tạo Animal Anatomy Atlas 3D...
+          </div>
+        }
+      >
+        <AnimalAnatomyAtlasStudio
+          heightClass="h-[680px]"
+          initialSpecies={
+            systemId.startsWith('animal_') ? (systemId as VertebrateSystemId) : 'animal_mammal'
+          }
+          onSwitchToHuman={() => handleSelectSystem('human_full_layered')}
+          onBack={initialRealm === 'human' ? () => handleSelectSystem('human_full_layered') : undefined}
+          onEarnXP={onEarnXP}
         />
       </Suspense>
     );

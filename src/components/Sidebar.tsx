@@ -398,7 +398,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       });
     }
     onCloseMobile();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleChooseGrade = (gradeId: CatalogGradeFilter) => {
@@ -516,8 +516,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           id: 'authors',
-          labelVi: 'Nhóm tác giả 9/4',
-          labelEn: 'Creators (9/4)',
+          labelVi: 'Nhóm tác giả',
+          labelEn: 'Creators',
           icon: <Users className="w-5 h-5 shrink-0" />,
           idleClass:
             'bg-slate-50/90 dark:bg-slate-900/50 border border-slate-300/80 dark:border-slate-600/45 text-slate-900 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:border-slate-400',
@@ -630,7 +630,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onSelectSubject(item.id);
     item.onExtra?.();
     onCloseMobile();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const renderSidebarBody = (isMobileDrawer: boolean) => {
@@ -652,7 +652,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => {
               onSelectSubject('overview');
               onCloseMobile();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.scrollTo({ top: 0, behavior: 'auto' });
             }}
             className="flex items-center gap-3 min-w-0 cursor-pointer group"
             title="Synapse STEM Studio"
@@ -763,7 +763,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => {
                       navigate({ subject: 'khtn_box', khtnSubject: 'physics', khtnPhysicsMode: 'domains', tutorOpen: false });
                       onCloseMobile();
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      window.scrollTo({ top: 0, behavior: 'auto' });
                     }}
                     title={isEn ? 'Box KHTN (Physics · Chemistry · Biology)' : 'Box KHTN (Vật lí · Hóa học · Sinh học)'}
                     className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
@@ -791,7 +791,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => {
                       navigate({ subject: 'khvt_box', khvtZone: 'cs_sims', csSimTab: 'viz3d', tutorOpen: false });
                       onCloseMobile();
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      window.scrollTo({ top: 0, behavior: 'auto' });
                     }}
                     title={isEn ? 'Box KHVT (Math · Computing Science)' : 'Box KHVT (Toán · Khoa học Vi tính)'}
                     className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${

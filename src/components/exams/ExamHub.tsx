@@ -128,6 +128,8 @@ export const ExamHub: React.FC<ExamHubProps> = ({ onEarnXP, onBack }) => {
 
   const [selectedTrack, setSelectedTrack] = useState<'all' | ExamTrack>('all');
   const [selectedSubject, setSelectedSubject] = useState<'all' | ExamSubject>('all');
+  const [selectedGrade, setSelectedGrade] = useState<'all' | 'Lớp 6' | 'Lớp 7' | 'Lớp 8' | 'thpt'>('all');
+  const [selectedTerm, setSelectedTerm] = useState<'all' | 'giua_ki' | 'cuoi_ki'>('all');
   const [searchKeyword, setSearchKeyword] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const EXAMS_PER_PAGE = 18;
@@ -617,6 +619,12 @@ export const ExamHub: React.FC<ExamHubProps> = ({ onEarnXP, onBack }) => {
     return EXAM_PAPERS.filter((exam) => {
       if (selectedTrack !== 'all' && exam.track !== selectedTrack) return false;
       if (selectedSubject !== 'all' && exam.subject !== selectedSubject) return false;
+      if (selectedGrade === 'thpt') {
+        if (exam.grade === 'Lớp 6' || exam.grade === 'Lớp 7' || exam.grade === 'Lớp 8') return false;
+      } else if (selectedGrade !== 'all') {
+        if (exam.grade !== selectedGrade) return false;
+      }
+      if (selectedTerm !== 'all' && exam.examTerm !== selectedTerm) return false;
       if (kw) {
         const codeStr = getExamCode(exam).toLowerCase();
         const codeNorm = normalizeExamCode(getExamCode(exam)).toLowerCase();
@@ -632,11 +640,11 @@ export const ExamHub: React.FC<ExamHubProps> = ({ onEarnXP, onBack }) => {
       }
       return true;
     });
-  }, [selectedTrack, selectedSubject, searchKeyword]);
+  }, [selectedTrack, selectedSubject, selectedGrade, selectedTerm, searchKeyword]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedTrack, selectedSubject, searchKeyword]);
+  }, [selectedTrack, selectedSubject, selectedGrade, selectedTerm, searchKeyword]);
 
   const totalPages = Math.max(1, Math.ceil(filteredExams.length / EXAMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -648,6 +656,18 @@ export const ExamHub: React.FC<ExamHubProps> = ({ onEarnXP, onBack }) => {
   const totalExams = EXAM_PAPERS.length;
   const countChuyen = useMemo(() => EXAM_PAPERS.filter((e) => e.track === 'chuyen').length, []);
   const countKhongChuyen = useMemo(() => EXAM_PAPERS.filter((e) => e.track === 'khong_chuyen').length, []);
+  const gradeStats = useMemo(() => {
+    const matchSubj = (e: ExamPaper) => selectedSubject === 'all' || e.subject === selectedSubject;
+    const pool = EXAM_PAPERS.filter(matchSubj);
+    return {
+      grade6: pool.filter((e) => e.grade === 'Lớp 6').length,
+      grade7: pool.filter((e) => e.grade === 'Lớp 7').length,
+      grade8: pool.filter((e) => e.grade === 'Lớp 8').length,
+      thpt: pool.filter((e) => e.grade !== 'Lớp 6' && e.grade !== 'Lớp 7' && e.grade !== 'Lớp 8').length,
+      giuaKi: pool.filter((e) => e.examTerm === 'giua_ki' && (selectedGrade === 'all' || e.grade === selectedGrade)).length,
+      cuoiKi: pool.filter((e) => e.examTerm === 'cuoi_ki' && (selectedGrade === 'all' || e.grade === selectedGrade)).length
+    };
+  }, [selectedSubject, selectedGrade]);
   const subjectStats = useMemo(() => {
     const calc = (subj: ExamSubject) => {
       const items = EXAM_PAPERS.filter((e) => e.subject === subj);
@@ -2171,6 +2191,67 @@ export const ExamHub: React.FC<ExamHubProps> = ({ onEarnXP, onBack }) => {
             </button>
           </div>
 
+          {/* Grade & Term Filter Bar (THCS Khối 6, 7, 8 + Giữa kì / Cuối kì & THPT) */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 sm:pb-0">
+              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1.5 shrink-0">
+                {isEn ? 'Grade:' : 'Khối lớp:'}
+              </span>
+              {([
+                { id: 'all', label: isEn ? 'All Grades' : 'Tất cả khối' },
+                { id: 'Lớp 6', label: isEn ? `Grade 6 (${gradeStats.grade6})` : `Khối 6 (${gradeStats.grade6})` },
+                { id: 'Lớp 7', label: isEn ? `Grade 7 (${gradeStats.grade7})` : `Khối 7 (${gradeStats.grade7})` },
+                { id: 'Lớp 8', label: isEn ? `Grade 8 (${gradeStats.grade8})` : `Khối 8 (${gradeStats.grade8})` },
+                { id: 'thpt', label: isEn ? `High School / Spec (${gradeStats.thpt})` : `Khối 9–12 / Chuyên (${gradeStats.thpt})` }
+              ] as const).map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedGrade(g.id);
+                    if (g.id === 'thpt') setSelectedTerm('all');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                    selectedGrade === g.id
+                      ? 'bg-sky-600 text-white shadow-xs'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 sm:pb-0">
+              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1.5 shrink-0">
+                {isEn ? 'Term:' : 'Kỳ kiểm tra:'}
+              </span>
+              {([
+                { id: 'all', label: isEn ? 'All Terms' : 'Tất cả kỳ' },
+                { id: 'giua_ki', label: isEn ? `Midterm (${gradeStats.giuaKi})` : `Giữa kì (${gradeStats.giuaKi})` },
+                { id: 'cuoi_ki', label: isEn ? `Final (${gradeStats.cuoiKi})` : `Cuối kì (${gradeStats.cuoiKi})` }
+              ] as const).map((termItem) => (
+                <button
+                  key={termItem.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedTerm(termItem.id);
+                    if (termItem.id !== 'all' && selectedGrade === 'thpt') {
+                      setSelectedGrade('all');
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                    selectedTerm === termItem.id
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {termItem.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Exam Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {paginatedExams.map((exam) => (
@@ -2181,24 +2262,20 @@ export const ExamHub: React.FC<ExamHubProps> = ({ onEarnXP, onBack }) => {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-extrabold bg-indigo-600/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
+                    <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-extrabold bg-indigo-600/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
                         <Hash className="w-3 h-3" />
                         {getExamCode(exam)}
                       </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
-                          exam.track === 'chuyen'
-                            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                        }`}
-                      >
-                        {exam.track === 'chuyen'
+                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        {exam.grade
+                          ? `${exam.grade} · ${exam.examTerm === 'giua_ki' ? (isEn ? 'Midterm' : 'Giữa kì') : exam.examTerm === 'cuoi_ki' ? (isEn ? 'Final' : 'Cuối kì') : exam.categoryTag}`
+                          : exam.track === 'chuyen'
                           ? isEn ? 'Specialized' : 'Đề Chuyên'
                           : isEn ? 'Standard' : 'Không Chuyên'}
                       </span>
                     </div>
-                    <span className="text-[11px] font-medium text-slate-400 shrink-0">
+                    <span className="text-[11px] font-medium text-slate-400 shrink-0 tabular-nums">
                       {exam.timeMinutes} {isEn ? 'min' : 'phút'}
                     </span>
                   </div>

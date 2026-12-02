@@ -136,7 +136,7 @@ export const AcademicCredibilityCover: React.FC<AcademicCredibilityCoverProps> =
 
           <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight text-balance">
             {isEn
-              ? 'Built by Ben Tre Secondary Students (9/4), Verified Against Official National Syllabi (Grades 6–12)'
+              ? 'Built for Interactive Discovery, Verified Against Official National Syllabi (Grades 6–12)'
               : 'Mục Đích Trọng Tâm, Nguồn Kiểm Chứng Chuẩn Xác & Mạch Liên Thông Lớp 6 → 12'}
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -154,7 +154,7 @@ export const AcademicCredibilityCover: React.FC<AcademicCredibilityCoverProps> =
             className="grade-toc-btn px-3.5 py-2 rounded border border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-slate-800/80 hover:border-blue-600 text-xs font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Users className="w-3.5 h-3.5 text-blue-600 dark:text-sky-400 shrink-0" />
-            <span>{isEn ? 'Team & Advisor Profile' : 'Hồ sơ Nhóm 9/4 & GVHD'}</span>
+            <span>{isEn ? 'Team & Advisor Profile' : 'Hồ sơ Nhóm tác giả & Cố vấn'}</span>
           </button>
           <button
             type="button"
@@ -200,8 +200,8 @@ export const AcademicCredibilityCover: React.FC<AcademicCredibilityCoverProps> =
           </div>
           <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">
             <p>
-              <strong className="text-slate-900 dark:text-white">Nhóm 5 HS lớp 9/4 · Trường THCS Bến Tre:</strong>{' '}
-              Bùi Tấn Hưng (Nhóm trưởng), Huỳnh Thị Quyên Như, Võ Anh Kiệt, Lê Thiện Nhân, Lê Hoàng Long.
+              <strong className="text-slate-900 dark:text-white">Nhóm 5 Tác Giả Phát Triển:</strong>{' '}
+              H (Nhóm trưởng), N, K, N, L.
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
               <strong className="text-slate-800 dark:text-slate-200">Giáo viên hướng dẫn:</strong> Khung cố vấn chuyên môn THCS–THPT đang để mở cập nhật trực tiếp cùng đội ngũ giáo viên bộ môn.

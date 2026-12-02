@@ -1689,7 +1689,7 @@ export const GuideTourPage: React.FC<GuideTourPageProps> = ({
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
         >
           <Users className="w-4 h-4" />
-          <span>{isEn ? 'Meet the Authors (Class 9/4)' : 'Giới thiệu Nhóm tác giả 9/4'}</span>
+          <span>{isEn ? 'Meet the Authors' : 'Giới thiệu Nhóm tác giả'}</span>
         </button>
       </div>
 

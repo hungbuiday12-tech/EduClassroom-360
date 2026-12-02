@@ -322,7 +322,7 @@ export function getLocationLabel(loc: NavLocation, lang: 'vi' | 'en' = 'vi'): st
     case 'guide':
       return isEn ? 'Interactive Guide' : 'Hướng dẫn sử dụng';
     case 'authors':
-      return isEn ? 'Authors · Class 9/4 Ben Tre' : 'Nhóm tác giả · 9/4 THCS Bến Tre';
+      return isEn ? 'Authors · Synapse' : 'Nhóm tác giả · Synapse';
     case 'synapse_v2':
     case 'future_lab':
     case 'spatial_3d':

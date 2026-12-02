@@ -59,6 +59,7 @@ import {
 } from 'lucide-react';
 import { useAudio } from '../../context/AudioContext';
 import { useNavigation } from '../../context/NavigationContext';
+import { useSiteVisits } from '../../hooks/useSiteVisits';
 import { PlatformReviews } from '../common/PlatformReviews';
 import { AppDownloadGuideSection } from '../common/AppDownloadGuideSection';
 import { ScrollProgressBar, ScrollReveal } from '../common/ScrollReveal';
@@ -321,6 +322,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
   const activeCreature =
     CREATURE_THEME_OPTIONS.find((opt) => opt.id === creatureTheme) || CREATURE_THEME_OPTIONS[0];
 
+  const { displayedTotal: siteVisits, todayVisits, activeNow } = useSiteVisits();
   const totalExams = CURRICULUM_COUNTS.totalExams;
   const chuyenExams = CURRICULUM_COUNTS.chuyenExams;
   const khongChuyenExams = CURRICULUM_COUNTS.standardExams;
@@ -791,7 +793,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="group cs-deck-btn flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 text-xs font-bold rounded-md border border-slate-300/90 dark:border-white/20 bg-white/95 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:border-slate-500 dark:hover:border-sky-400 shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0"
-              title={isEn ? 'Meet the Creators (Class 9/4)' : 'Giới thiệu nhóm tác giả (9/4 THCS Bến Tre)'}
+              title={isEn ? 'Meet the Creators' : 'Giới thiệu nhóm tác giả'}
             >
               <Users className="w-4 h-4 shrink-0" />
               <span className="hidden lg:inline">{isEn ? 'Authors' : 'Tác giả'}</span>
@@ -1181,7 +1183,7 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                   className="group cs-deck-btn w-full sm:w-auto max-w-full px-4 py-3 rounded-md bg-white/95 dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/20 border border-slate-300/90 dark:border-white/20 text-slate-800 dark:text-slate-100 font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                 >
                   <Users className="w-4 h-4 shrink-0" />
-                  <span>{isEn ? 'Creators (9/4)' : 'Nhóm tác giả'}</span>
+                  <span>{isEn ? 'Creators' : 'Nhóm tác giả'}</span>
                 </button>
 
                 <button
@@ -1314,10 +1316,20 @@ export const VisitorLandingPage: React.FC<VisitorLandingPageProps> = ({
                 </button>
               </div>
 
-              <span className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5 pt-0.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{isEn ? 'Study progress & roadmap saved automatically' : 'Lưu kết quả học & phân tích lộ trình trực tiếp trên máy bạn'}</span>
-              </span>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span>{isEn ? 'Study progress & roadmap saved automatically' : 'Lưu kết quả học & phân tích lộ trình trực tiếp trên máy bạn'}</span>
+                </span>
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" aria-hidden="true" />
+                  <span>
+                    {isEn
+                      ? `${siteVisits.toLocaleString('en-US')} website visits (+${todayVisits} today · ${activeNow} online)`
+                      : `${siteVisits.toLocaleString('vi-VN')} lượt truy cập web (+${todayVisits} hôm nay · ${activeNow} trực tuyến)`}
+                  </span>
+                </span>
+              </div>
             </div>
           </div>
 

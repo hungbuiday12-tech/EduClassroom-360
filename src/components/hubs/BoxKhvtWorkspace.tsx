@@ -184,7 +184,7 @@ export const BoxKhvtWorkspace: React.FC<BoxKhvtWorkspaceProps> = ({ onBack, onEa
 
   const openFullCodingIDE = (mode: 'judge' | 'custom') => {
     navigate({ subject: 'cs', csViewMode: mode, tutorOpen: false });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   return (

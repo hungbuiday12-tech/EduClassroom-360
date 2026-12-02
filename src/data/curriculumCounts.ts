@@ -1,9 +1,10 @@
 // Lightweight precomputed counts so shell views (VisitorLandingPage, ClassroomOverview, Header/Footer, AuthModal)
 // never force bundling 3+ MB of curriculum & exam data arrays into the initial entry chunk.
 export const CURRICULUM_COUNTS = {
-  totalExams: 1750,
+  totalExams: 2200,
   chuyenExams: 875,
-  standardExams: 875,
+  standardExams: 1325,
+  middleSchoolExams: 450,
   mathLectures: 260,
   physicsLessons: 261,
   chemistryLessons: 223,

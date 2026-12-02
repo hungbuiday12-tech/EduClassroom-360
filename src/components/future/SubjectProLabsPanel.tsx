@@ -19,6 +19,7 @@ import { useRemoteController } from '../../context/RemoteControllerContext';
 import { FutureLabTabId, SubjectType } from '../../types';
 import { PRE_STUDIOS, PreSubjectZoneId } from '../../data/preLabsData';
 import { RecordVideoButton, useCanvasRecorder } from '../common/SimProToolkit';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import { SynapseV2Studio } from '../synapsev2/SynapseV2Studio';
 import { NeuralGalaxyTwin3D } from './NeuralGalaxyTwin3D';
 import { TextToSimStudio } from './TextToSimStudio';
@@ -267,21 +268,11 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
   const [bioSuiteView, setBioSuiteView] = useState<'life' | 'classic'>('life');
   const stageRef = useRef<HTMLDivElement | null>(null);
 
+  useSimFullscreen(isPanelFullscreen, () => setIsPanelFullscreen(false));
+
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.documentElement.classList.toggle('pre-fullscreen-active', isPanelFullscreen);
-    if (!isPanelFullscreen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsPanelFullscreen(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.documentElement.classList.remove('pre-fullscreen-active');
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [isPanelFullscreen]);
+    setIsPanelFullscreen(false);
+  }, [subjectZone]);
 
   const activeStudio = useMemo(
     () => studios.find((s) => s.id === selectedId) || studios[0],

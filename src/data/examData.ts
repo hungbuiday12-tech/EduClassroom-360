@@ -5,6 +5,7 @@ import { EXTRA_EXAM_PAPERS_BATCH_3 } from './extraExamsBatch3Data';
 import { EXTRA_EXAM_PAPERS_BATCH_4 } from './extraExamsBatch4Data';
 import { ALL_CHEMISTRY_EXAMS } from './chemistryExamsData';
 import { ALL_BIOLOGY_EXAMS } from './biologyExamsData';
+import { MIDDLE_SCHOOL_EXAMS_BATCH_5 } from './middleSchoolExamsBatch5Data';
 import { expandExamPaperToFullQuestions } from './examFullCompleter';
 
 const RAW_EXAM_PAPERS: ExamPaper[] = [
@@ -3773,7 +3774,8 @@ const RAW_EXAM_PAPERS: ExamPaper[] = [
   ...EXTRA_EXAM_PAPERS_BATCH_3,
   ...EXTRA_EXAM_PAPERS_BATCH_4,
   ...ALL_CHEMISTRY_EXAMS,
-  ...ALL_BIOLOGY_EXAMS
+  ...ALL_BIOLOGY_EXAMS,
+  ...MIDDLE_SCHOOL_EXAMS_BATCH_5
 ];
 
 const EXAM_CODE_PREFIX: Record<string, string> = {

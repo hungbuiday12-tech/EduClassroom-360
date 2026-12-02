@@ -472,7 +472,7 @@ export const SynAIProChat: React.FC<SynAIProChatProps> = ({
       const domainDirective =
         proDomain === 'all' ? '[CHUYÊN MÔN: TOÀN NĂNG STEM TOÁN - LÍ - HÓA - SINH - TIN]' : `[CHUYÊN MÔN: ${proDomain.toUpperCase()}]`;
       const diagramDirective = autoDiagram2d
-        ? '[AUTO 2D DIAGRAM: Nếu bài toán có yếu tố Hình học/Đồ thị/Lực/Quang/Mạch điện/Hóa/Sinh/Cây-Đồ thị, hãy tự động vẽ hình 2D bằng khối ```diagram2d]'
+        ? '[AUTO 2D DIAGRAM: Nếu bài toán có yếu tố Hình học/Đồ thị/Lực/Quang/Mạch điện/Hóa/Sinh/Cây-Đồ thị, hãy tự động vẽ hình 2D bằng khối ```diagram2d chứa DUY NHẤT 1 object JSON hợp lệ bắt đầu bằng { (tọa độ số cụ thể, KHÔNG viết văn bản mô tả [..] hay comment bên trong khối)]'
         : '';
 
       const apiMessages = nextHistory.map((m, idx) => ({

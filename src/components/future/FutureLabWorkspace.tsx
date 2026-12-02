@@ -27,6 +27,7 @@ import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { FutureLabTabId, SubjectType } from '../../types';
 import { PRE_SANDBOX_DIVISIONS, PRE_SIDEBAR_GROUPS, PRE_STUDIOS, PRE_SUBJECT_ZONES, PreSandboxDivisionId, PreSidebarGroupId, PreSubjectZoneId } from '../../data/preLabsData';
 import { RecordVideoButton, useCanvasRecorder } from '../common/SimProToolkit';
+import { useSimFullscreen } from '../common/SimFullscreenShell';
 import { SynapseV2Studio } from '../synapsev2/SynapseV2Studio';
 import { NeuralGalaxyTwin3D } from './NeuralGalaxyTwin3D';
 import { TextToSimStudio } from './TextToSimStudio';
@@ -182,27 +183,24 @@ export const FutureLabWorkspace: React.FC<FutureLabWorkspaceProps> = ({
     });
   };
 
+  useSimFullscreen(isStudioFullscreen, () => {
+    enteredNativeFsRef.current = false;
+    setIsStudioFullscreen(false);
+    try {
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    } catch {}
+  });
+
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    document.documentElement.classList.toggle('pre-fullscreen-active', isStudioFullscreen);
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setQuickSwitcherOpen((v) => !v);
         return;
       }
-      if (e.key === 'Escape') {
-        if (quickSwitcherOpen) {
-          setQuickSwitcherOpen(false);
-          return;
-        }
-        if (isStudioFullscreen) {
-          enteredNativeFsRef.current = false;
-          setIsStudioFullscreen(false);
-          try {
-            if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-          } catch {}
-        }
+      if (e.key === 'Escape' && quickSwitcherOpen) {
+        setQuickSwitcherOpen(false);
       }
     };
     const onFsChange = () => {
@@ -214,11 +212,10 @@ export const FutureLabWorkspace: React.FC<FutureLabWorkspaceProps> = ({
     window.addEventListener('keydown', onKey);
     document.addEventListener('fullscreenchange', onFsChange);
     return () => {
-      document.documentElement.classList.remove('pre-fullscreen-active');
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('fullscreenchange', onFsChange);
     };
-  }, [isStudioFullscreen, quickSwitcherOpen]);
+  }, [quickSwitcherOpen]);
 
   const toggleStudioFullscreen = () => {
     if (!isStudioFullscreen) {

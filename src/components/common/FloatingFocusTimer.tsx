@@ -432,7 +432,7 @@ export const FloatingFocusTimer: React.FC<FloatingFocusTimerProps> = ({
         } ${
           isSpatial3DRoute || position
             ? ''
-            : 'bottom-[74px] left-3 sm:left-4 lg:bottom-5 lg:left-[calc(var(--sidebar-w,248px)+16px)] transition-[left] duration-200'
+            : 'bottom-[74px] left-2.5 sm:left-4 lg:bottom-5 lg:left-[calc(var(--sidebar-w,272px)+16px)] transition-[left] duration-200'
         }`}
       >
         {/* Combined Mini-Chat Drawer (Focus Studio OR Bảng Nháp STEM) */}

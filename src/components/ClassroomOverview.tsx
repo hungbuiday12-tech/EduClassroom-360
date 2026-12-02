@@ -59,6 +59,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useNavigation } from '../context/NavigationContext';
 import { useFocusTimer, STUDY_FORMAT_PRESETS } from '../context/FocusTimerContext';
 import { useAudio } from '../context/AudioContext';
+import { useSiteVisits } from '../hooks/useSiteVisits';
 import { BELL_SOUND_OPTIONS } from '../lib/soundEngine';
 import { CURRICULUM_COUNTS } from '../data/curriculumCounts';
 import { getPhysicsSimCounts } from '../data/physicsDomainsData';
@@ -428,6 +429,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
     bgSound,
   } = useAudio();
   const isEn = language === 'en';
+  const { displayedTotal: siteVisits, todayVisits, activeNow } = useSiteVisits();
 
   const currentXP = user ? user.xp : xp;
   const currentLevel = Math.floor(currentXP / 500) + 1;
@@ -667,7 +669,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
               className="group cs-deck-btn min-h-[48px] px-5 sm:px-6 py-3 rounded bg-white/80 dark:bg-slate-900/65 backdrop-blur-md border border-slate-300/85 dark:border-white/20 hover:border-slate-500 dark:hover:border-sky-400 text-slate-900 dark:text-white text-sm sm:text-base font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
             >
               <Users className="w-4 h-4 shrink-0" />
-              <span>{isEn ? 'Creators (9/4)' : 'Nhóm tác giả'}</span>
+              <span>{isEn ? 'Creators' : 'Nhóm tác giả'}</span>
             </button>
 
             <button
@@ -857,7 +859,7 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
 
           {/* Frameless Inline Academic Metrics & Learner Mastery Strip */}
           <div className="mt-4 pt-5 border-t border-slate-300/50 dark:border-white/12 grid grid-cols-1 md:grid-cols-12 gap-5 items-center text-left">
-            <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center md:text-left">
+            <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-5 gap-3 text-center md:text-left">
               <div className="group/stat px-2 py-1">
                 <div className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tabular-nums hero-blend-shadow">
                   {totalLessons}
@@ -890,9 +892,23 @@ export const ClassroomOverview: React.FC<ClassroomOverviewProps> = ({
                   {isEn ? 'Curated Exam Papers' : 'Đề thi chuẩn'}
                 </div>
               </div>
+              <div className="group/stat px-2 py-1 col-span-2 sm:col-span-1">
+                <div className="font-display text-2xl sm:text-3xl font-semibold text-cyan-600 dark:text-cyan-300 tabular-nums hero-blend-shadow flex items-center justify-center md:justify-start gap-1.5">
+                  <span>{siteVisits.toLocaleString('vi-VN')}</span>
+                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" aria-hidden="true" />
+                </div>
+                <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5 hero-blend-shadow">
+                  {isEn ? 'Website Visits' : 'Lượt truy cập website'}
+                </div>
+                <div className="text-[10px] font-mono text-cyan-700/80 dark:text-cyan-300/80 tabular-nums mt-0.5">
+                  {isEn
+                    ? `+${todayVisits} today · ${activeNow} online`
+                    : `+${todayVisits} hôm nay · ${activeNow} trực tuyến`}
+                </div>
+              </div>
             </div>
 
-            <div className="md:col-span-5 rounded bg-white/55 dark:bg-slate-950/45 backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-4 py-3 flex items-center justify-between gap-3">
+            <div className="md:col-span-4 rounded bg-white/55 dark:bg-slate-950/45 backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-4 py-3 flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-slate-900 dark:text-white truncate">

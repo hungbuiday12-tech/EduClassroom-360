@@ -165,8 +165,10 @@ export interface ExamPaper {
   examCode?: string;
   subject: ExamSubject;
   track: ExamTrack; // 'chuyen' | 'khong_chuyen'
+  grade?: 'Lớp 6' | 'Lớp 7' | 'Lớp 8' | 'Lớp 9' | 'Lớp 10' | 'Lớp 11' | 'Lớp 12';
+  examTerm?: 'giua_ki' | 'cuoi_ki' | 'tuyen_sinh' | 'chuyen_hsg';
   subjectTag: string; // e.g. "Toán Chuyên", "Vật Lý 12", "Tin Học ĐHQG"
-  categoryTag: string; // e.g. "Tuyển Sinh Chuyên", "Tốt Nghiệp THPT", "Đánh Giá Năng Lực"
+  categoryTag: string; // e.g. "Tuyển Sinh Chuyên", "Tốt Nghiệp THPT", "Giữa kì I", "Cuối kì II"
   academicYear: string;
   title: string;
   school: string;

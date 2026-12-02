@@ -9,6 +9,7 @@ import { MiniTelemetryChart, captureCanvasPng, exportRowsToCsv } from '../common
 import { SimFullscreenButton, useSimFullscreen } from '../common/SimFullscreenShell';
 import { InlineNumericBox, NumericParamInput } from '../common/NumericParamInput';
 import {
+  applyRadialRingUVs,
   createPlanetTextureSet,
   createStarCoronaTexture,
   PlanetTextureSet,
@@ -479,7 +480,9 @@ export const WhatIfPhysics3DLab: React.FC<WhatIfPhysics3DLabProps> = ({ onEarnXP
       }
 
       if (spec.hasRing && texSet.ringMap) {
-        const rGeo = new THREE.RingGeometry(spec.size * 1.38, spec.size * 2.25, 48);
+        const innerR = spec.size * 1.38;
+        const outerR = spec.size * 2.25;
+        const rGeo = applyRadialRingUVs(new THREE.RingGeometry(innerR, outerR, 64), innerR, outerR);
         rGeo.rotateX(-Math.PI / 2);
         const rMat = new THREE.MeshStandardMaterial({
           map: texSet.ringMap,

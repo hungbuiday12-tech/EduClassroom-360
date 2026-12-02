@@ -583,6 +583,14 @@ function buildCSStandardFullQuestions(exam: ExamPaper, idx: number): ExamQuestio
 }
 
 export function expandExamPaperToFullQuestions(exam: ExamPaper, index: number): ExamPaper {
+  if (
+    exam.grade === 'Lớp 6' ||
+    exam.grade === 'Lớp 7' ||
+    exam.grade === 'Lớp 8' ||
+    exam.id.startsWith('thcs-')
+  ) {
+    return exam;
+  }
   if (exam.subject === 'math' && exam.track === 'chuyen') {
     const extra = buildMathChuyenExtraQuestions(exam, index);
     return {

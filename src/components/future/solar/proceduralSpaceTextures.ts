@@ -47,6 +47,66 @@ function fbm2D(x: number, y: number, seed: number, octaves = 4): number {
   return val;
 }
 
+export function applyRadialRingUVs(
+  geo: THREE.RingGeometry,
+  innerR: number,
+  outerR: number
+): THREE.RingGeometry {
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  const span = Math.max(1e-5, outerR - innerR);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const r = Math.hypot(x, y);
+    const u = THREE.MathUtils.clamp((r - innerR) / span, 0, 1);
+    const v = (Math.atan2(y, x) + Math.PI) / (Math.PI * 2);
+    uv.setXY(i, u, v);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+export function createSoftStarTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+    grad.addColorStop(0.22, 'rgba(255, 255, 255, 0.92)');
+    grad.addColorStop(0.5, 'rgba(224, 242, 254, 0.32)');
+    grad.addColorStop(1.0, 'rgba(224, 242, 254, 0.0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createNebulaGlowTexture(
+  coreRgba = 'rgba(56, 189, 248, 0.45)',
+  midRgba = 'rgba(99, 102, 241, 0.16)'
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(128, 128, 6, 128, 128, 128);
+    grad.addColorStop(0.0, coreRgba);
+    grad.addColorStop(0.42, midRgba);
+    grad.addColorStop(1.0, 'rgba(2, 6, 23, 0.0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function createStarCoronaTexture(
   innerColor = 'rgba(255, 248, 220, 1)',
   midColor = 'rgba(251, 191, 36, 0.55)',
@@ -79,21 +139,21 @@ export function createRingTexture(variant: 'saturn' | 'uranus' | 'ice'): THREE.C
     const grad = ctx.createLinearGradient(0, 0, 512, 0);
     if (variant === 'saturn') {
       grad.addColorStop(0.0, 'rgba(226, 200, 148, 0.0)');
-      grad.addColorStop(0.14, 'rgba(182, 156, 118, 0.25)');
-      grad.addColorStop(0.26, 'rgba(245, 218, 165, 0.85)');
-      grad.addColorStop(0.42, 'rgba(220, 188, 132, 0.72)');
-      grad.addColorStop(0.47, 'rgba(24, 22, 20, 0.08)'); // Cassini Division
-      grad.addColorStop(0.52, 'rgba(24, 22, 20, 0.08)');
-      grad.addColorStop(0.56, 'rgba(240, 212, 155, 0.82)');
-      grad.addColorStop(0.76, 'rgba(210, 178, 125, 0.56)');
-      grad.addColorStop(0.82, 'rgba(30, 26, 22, 0.12)'); // Encke gap
-      grad.addColorStop(0.87, 'rgba(232, 204, 155, 0.45)');
+      grad.addColorStop(0.12, 'rgba(182, 156, 118, 0.28)');
+      grad.addColorStop(0.24, 'rgba(248, 224, 175, 0.9)');
+      grad.addColorStop(0.41, 'rgba(225, 192, 138, 0.78)');
+      grad.addColorStop(0.46, 'rgba(24, 22, 20, 0.06)'); // Cassini Division
+      grad.addColorStop(0.52, 'rgba(24, 22, 20, 0.06)');
+      grad.addColorStop(0.56, 'rgba(244, 218, 166, 0.88)');
+      grad.addColorStop(0.76, 'rgba(214, 184, 132, 0.62)');
+      grad.addColorStop(0.82, 'rgba(30, 26, 22, 0.1)'); // Encke gap
+      grad.addColorStop(0.87, 'rgba(236, 210, 165, 0.48)');
       grad.addColorStop(1.0, 'rgba(220, 190, 140, 0.0)');
     } else if (variant === 'uranus') {
       grad.addColorStop(0.0, 'rgba(125, 211, 252, 0.0)');
-      grad.addColorStop(0.35, 'rgba(165, 243, 252, 0.28)');
-      grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.4)');
-      grad.addColorStop(0.8, 'rgba(165, 243, 252, 0.18)');
+      grad.addColorStop(0.32, 'rgba(165, 243, 252, 0.34)');
+      grad.addColorStop(0.52, 'rgba(56, 189, 248, 0.48)');
+      grad.addColorStop(0.78, 'rgba(165, 243, 252, 0.24)');
       grad.addColorStop(1.0, 'rgba(125, 211, 252, 0.0)');
     } else {
       grad.addColorStop(0.0, 'rgba(196, 181, 253, 0.0)');
@@ -107,8 +167,8 @@ export function createRingTexture(variant: 'saturn' | 'uranus' | 'ice'): THREE.C
 
     // Subtle radial ringlets
     const rng = seededRandom(variant === 'saturn' ? 101 : 202);
-    for (let x = 30; x < 490; x += 2) {
-      ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+    for (let x = 24; x < 492; x += 2) {
+      ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.09)';
       ctx.fillRect(x, 0, 1, 32);
     }
   }
@@ -158,8 +218,8 @@ function drawCraters(
 }
 
 export function createPlanetTextureSet(id: string): PlanetTextureSet {
-  const w = 512;
-  const h = 256;
+  const w = 768;
+  const h = 384;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;

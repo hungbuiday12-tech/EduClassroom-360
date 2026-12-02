@@ -316,10 +316,27 @@ function renderStructuredMarkdownBlocks(raw: string): React.ReactNode {
   return blocks.map((blk, bIdx) => {
     if (blk.type === 'code') {
       const lowerLang = (blk.lang || '').toLowerCase();
-      if (lowerLang === 'diagram2d' || lowerLang === 'diagram' || lowerLang === 'json:diagram2d') {
+      const trimmedCode = blk.content.trim();
+      const isDiagramFence =
+        /^(?:diagram2d|diagram|json:diagram2d)\b/.test(lowerLang) ||
+        (lowerLang === 'json' &&
+          /"(?:points|segments|circles|polygons|vectors|functions|curves|boxes|rightAngles)"\s*:/.test(trimmedCode));
+      if (isDiagramFence) {
+        if (trimmedCode.startsWith('<svg')) {
+          return blk.closed ? (
+            <SafeSvgBlock key={`blk-${bIdx}`} rawSvg={trimmedCode} />
+          ) : (
+            <div
+              key={`blk-${bIdx}`}
+              className="my-2 rounded-xl border border-cyan-500/35 bg-[#081226] p-3 text-xs text-cyan-200 font-semibold"
+            >
+              SynFox đang hoàn thiện hình vẽ 2D...
+            </div>
+          );
+        }
         return <Diagram2DBlock key={`blk-${bIdx}`} rawJson={blk.content} isStreaming={!blk.closed} />;
       }
-      if (lowerLang === 'svg' || (lowerLang === 'xml' && blk.content.trim().startsWith('<svg'))) {
+      if (lowerLang === 'svg' || (lowerLang === 'xml' && trimmedCode.startsWith('<svg'))) {
         return blk.closed ? (
           <SafeSvgBlock key={`blk-${bIdx}`} rawSvg={blk.content} />
         ) : (

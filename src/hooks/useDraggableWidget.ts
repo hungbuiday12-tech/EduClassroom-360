@@ -9,15 +9,25 @@ interface UseDraggableWidgetOptions {
   storageKey: string;
   dragThresholdPx?: number;
   marginPx?: number;
+  persistPosition?: boolean;
 }
 
 export function useDraggableWidget({
   storageKey,
   dragThresholdPx = 6,
-  marginPx = 10
+  marginPx = 10,
+  persistPosition = false
 }: UseDraggableWidgetOptions) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [position, setPosition] = useState<WidgetPosition | null>(() => {
+    if (!persistPosition) {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        // Ignore storage error
+      }
+      return null;
+    }
     try {
       const raw = localStorage.getItem(storageKey);
       if (!raw) return null;
@@ -73,10 +83,12 @@ export function useDraggableWidget({
         const rect = containerRef.current.getBoundingClientRect();
         const clamped = clampPos(prev.x, prev.y, rect.width || 160, rect.height || 44);
         if (clamped.x === prev.x && clamped.y === prev.y) return prev;
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(clamped));
-        } catch {
-          // Ignore storage error
+        if (persistPosition) {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(clamped));
+          } catch {
+            // Ignore storage error
+          }
         }
         return clamped;
       });
@@ -85,7 +97,7 @@ export function useDraggableWidget({
     syncBounds();
     window.addEventListener('resize', syncBounds);
     return () => window.removeEventListener('resize', syncBounds);
-  }, [clampPos, storageKey]);
+  }, [clampPos, persistPosition, storageKey]);
 
   const handleDragStart = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
@@ -149,10 +161,12 @@ export function useDraggableWidget({
         const curH = el ? el.getBoundingClientRect().height : meta.boxHeight;
         const finalPos = clampPos(meta.startLeft + dx, meta.startTop + dy, curW, curH);
         setPosition(finalPos);
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(finalPos));
-        } catch {
-          // Ignore storage error
+        if (persistPosition) {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(finalPos));
+          } catch {
+            // Ignore storage error
+          }
         }
         // Reset didDragRef after the subsequent click event cycle
         window.setTimeout(() => {
@@ -171,7 +185,7 @@ export function useDraggableWidget({
       window.removeEventListener('pointerup', finishDrag);
       window.removeEventListener('pointercancel', finishDrag);
     };
-  }, [clampPos, dragThresholdPx, storageKey]);
+  }, [clampPos, dragThresholdPx, persistPosition, storageKey]);
 
   const consumeDidDrag = useCallback(() => {
     if (didDragRef.current) {

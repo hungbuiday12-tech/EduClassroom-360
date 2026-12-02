@@ -549,6 +549,18 @@ export const FloatingSubjectMiniTool: React.FC<FloatingSubjectMiniToolProps> = (
     viewCenter.cy
   ]);
 
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !isVisibleZone || displayState !== 'open' || activeZone !== 'math') return;
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      setPxPerUnit((p) => Math.max(8, Math.min(240, p * factor)));
+    };
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', handleWheel);
+  }, [activeZone, displayState, isVisibleZone]);
+
   if (!isVisibleZone || displayState === 'closed') return null;
 
   const isChem = activeZone === 'chemistry';
@@ -1119,11 +1131,6 @@ export const FloatingSubjectMiniTool: React.FC<FloatingSubjectMiniToolProps> = (
                   }
                 }}
                 onPointerLeave={() => setHoverPoint(null)}
-                onWheel={(e) => {
-                  e.preventDefault();
-                  const factor = e.deltaY < 0 ? 1.12 : 0.89;
-                  setPxPerUnit((p) => Math.max(8, Math.min(240, p * factor)));
-                }}
                 className="w-full h-[230px] block touch-none cursor-grab active:cursor-grabbing"
               />
 

@@ -8,7 +8,7 @@ import {
   ZoomIn,
   ZoomOut,
   Compass,
-  AlertCircle,
+  Sparkles,
 } from 'lucide-react';
 
 export type Diagram2DSubject = 'math' | 'physics' | 'chemistry' | 'biology' | 'cs' | 'general';
@@ -318,28 +318,463 @@ function evaluateMathExpr(rawExpr: string, xVal: number): number | null {
   }
 }
 
-function tryParseDiagramJson(raw: string): { spec: Diagram2DSpec | null; error?: string } {
-  const cleaned = raw.trim();
-  if (!cleaned) return { spec: null, error: 'Empty diagram payload' };
-  try {
-    const parsed = JSON.parse(cleaned);
-    if (!parsed || typeof parsed !== 'object') {
-      return { spec: null, error: 'Diagram JSON must be an object' };
-    }
-    return { spec: parsed as Diagram2DSpec };
-  } catch (err: any) {
-    // Attempt forgiving recovery for trailing commas
-    try {
-      const noTrailingCommas = cleaned.replace(/,\s*([}\]])/g, '$1');
-      const parsed = JSON.parse(noTrailingCommas);
-      if (parsed && typeof parsed === 'object') {
-        return { spec: parsed as Diagram2DSpec };
+function stripJsonCommentsAndFences(input: string): string {
+  let s = input.replace(/\r\n/g, '\n').trim();
+  // Strip accidental nested markdown fence
+  const fenceMatch = s.match(/^```[a-zA-Z0-9:_-]*\s*\n([\s\S]*?)\n```$/);
+  if (fenceMatch) s = fenceMatch[1].trim();
+
+  // Strip // line comments and /* */ block comments outside double-quoted strings
+  let out = '';
+  let inStr = false;
+  let quoteChar = '';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    const next = s[i + 1] || '';
+    if (inStr) {
+      out += ch;
+      if (ch === '\\' && i + 1 < s.length) {
+        out += s[++i];
+      } else if (ch === quoteChar) {
+        inStr = false;
       }
-    } catch {
-      // ignore
+      continue;
     }
-    return { spec: null, error: err?.message || 'Invalid JSON syntax' };
+    if (ch === '"' || ch === "'") {
+      inStr = true;
+      quoteChar = ch;
+      out += ch;
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      while (i < s.length && s[i] !== '\n') i++;
+      out += '\n';
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < s.length && !(s[i] === '*' && s[i + 1] === '/')) i++;
+      i++;
+      continue;
+    }
+    out += ch;
   }
+  return out.trim();
+}
+
+function extractBalancedJsonObject(input: string): string | null {
+  const start = input.indexOf('{');
+  if (start < 0) return null;
+  let depth = 0;
+  let inStr = false;
+  let quoteChar = '';
+  for (let i = start; i < input.length; i++) {
+    const ch = input[i];
+    if (inStr) {
+      if (ch === '\\') {
+        i++;
+      } else if (ch === quoteChar) {
+        inStr = false;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      inStr = true;
+      quoteChar = ch;
+      continue;
+    }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return input.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+function repairLooseJson(input: string): string {
+  // Normalize smart quotes and trailing commas
+  let s = input
+    .replace(/[“”]/g, '"')
+    .replace(/,\s*([}\]])/g, '$1');
+
+  // Convert single-quoted strings outside double-quoted strings into double-quoted strings
+  let out = '';
+  let inDouble = false;
+  let inSingle = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inDouble) {
+      out += ch;
+      if (ch === '\\' && i + 1 < s.length) out += s[++i];
+      else if (ch === '"') inDouble = false;
+    } else if (inSingle) {
+      if (ch === '\\' && i + 1 < s.length) {
+        const nxt = s[++i];
+        out += nxt === "'" ? "'" : `\\${nxt}`;
+      } else if (ch === '"') {
+        out += '\\"';
+      } else if (ch === "'") {
+        out += '"';
+        inSingle = false;
+      } else {
+        out += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inDouble = true;
+        out += ch;
+      } else if (ch === "'") {
+        inSingle = true;
+        out += '"';
+      } else {
+        out += ch;
+      }
+    }
+  }
+
+  // Quote unquoted object keys: { title: ... } or , points: ...
+  out = out.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":');
+  // Replace simple unquoted math expressions like sqrt(3), pi, 3/2 in value positions
+  out = out.replace(/:\s*(-?\s*(?:\d+(?:\.\d+)?\s*\*\s*)?(?:sqrt\([^)]+\)|pi\b)(?:\s*\/\s*\d+(?:\.\d+)?)?)/gi, (full, expr) => {
+    const val = evaluateMathExpr(String(expr), 0);
+    return val !== null ? `: ${Number(val.toFixed(4))}` : full;
+  });
+  return out.replace(/,\s*([}\]])/g, '$1');
+}
+
+function normalizeDiagramSpec(rawObj: any): Diagram2DSpec | null {
+  if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return null;
+
+  const spec: Diagram2DSpec = { ...rawObj };
+  if (Array.isArray(rawObj.points)) {
+    spec.points = rawObj.points
+      .filter((p: any) => p && typeof p === 'object')
+      .map((p: any) => ({
+        ...p,
+        x: typeof p.x === 'number' ? p.x : Number(p.x),
+        y: typeof p.y === 'number' ? p.y : Number(p.y),
+      }))
+      .filter((p: any) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  }
+  if (Array.isArray(rawObj.segments)) {
+    spec.segments = rawObj.segments
+      .filter((s: any) => s && typeof s === 'object')
+      .map((s: any) => ({
+        ...s,
+        from: s.from ?? s.p1 ?? s.a,
+        to: s.to ?? s.p2 ?? s.b,
+      }));
+  }
+  if (Array.isArray(rawObj.vectors)) {
+    spec.vectors = rawObj.vectors
+      .filter((v: any) => v && typeof v === 'object')
+      .map((v: any) => ({
+        ...v,
+        from: v.from ?? v.origin ?? [0, 0],
+        to: v.to ?? v.end ?? v.tip,
+      }));
+  }
+  if (Array.isArray(rawObj.circles)) {
+    spec.circles = rawObj.circles
+      .filter((c: any) => c && typeof c === 'object')
+      .map((c: any) => ({
+        ...c,
+        r: typeof c.r === 'number' ? c.r : Number(c.r ?? c.radius),
+      }))
+      .filter((c: any) => Number.isFinite(c.r) && c.r > 0);
+  }
+
+  const hasDrawables =
+    (spec.points && spec.points.length > 0) ||
+    (spec.segments && spec.segments.length > 0) ||
+    (spec.vectors && spec.vectors.length > 0) ||
+    (spec.polygons && spec.polygons.length > 0) ||
+    (spec.circles && spec.circles.length > 0) ||
+    (spec.arcs && spec.arcs.length > 0) ||
+    (spec.functions && spec.functions.length > 0) ||
+    (spec.curves && spec.curves.length > 0) ||
+    (spec.boxes && spec.boxes.length > 0) ||
+    (spec.texts && spec.texts.length > 0);
+
+  return hasDrawables ? spec : null;
+}
+
+export function synthesizeSpecFromTextDiagram(raw: string): Diagram2DSpec | null {
+  const txt = raw.trim();
+  if (!txt) return null;
+  const lower = txt.toLowerCase();
+
+  // 1. Explicit coordinate points pattern: e.g. A(1, 2), B(-3, 4)
+  const coordPoints: DiagramPoint[] = [];
+  const coordRegex = /\b([A-Z][a-zA-Z0-9_']*)\s*\(\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*\)/g;
+  let cm: RegExpExecArray | null;
+  const seenLabels = new Set<string>();
+  while ((cm = coordRegex.exec(txt)) !== null) {
+    const id = cm[1];
+    const x = parseFloat(cm[2]);
+    const y = parseFloat(cm[3]);
+    if (!seenLabels.has(id) && Number.isFinite(x) && Number.isFinite(y)) {
+      seenLabels.add(id);
+      coordPoints.push({ id, x, y, label: id, labelPos: 'tr', color: '#38bdf8' });
+    }
+  }
+  if (coordPoints.length >= 2 && !/tiếp tuyến|tangent/i.test(lower)) {
+    const segs: DiagramSegment[] = [];
+    if (coordPoints.length === 2) {
+      segs.push({ from: coordPoints[0].id!, to: coordPoints[1].id!, color: '#38bdf8' });
+    }
+    return {
+      title: 'Minh họa hệ trục tọa độ Oxy',
+      subtitle: 'Dựng tự động từ mô tả tọa độ của SynFox',
+      subject: 'math',
+      axes: { show: true, grid: true },
+      points: coordPoints,
+      segments: segs,
+      polygons:
+        coordPoints.length >= 3
+          ? [{ points: coordPoints.map((p) => p.id!), fill: '#38bdf8', fillOpacity: 0.14, stroke: '#38bdf8' }]
+          : undefined,
+    };
+  }
+
+  // 2. Circle + Exterior point + Two Tangents (e.g. (O), điểm A bên ngoài, tiếp tuyến AB, AC)
+  const mentionsCircle = /đường tròn|hình tròn|\bcircle\b|\([OIK]\)/i.test(txt);
+  const mentionsTangent = /tiếp tuyến|tangent|90\s*độ|vuông góc.*tiếp điểm|tứ giác nội tiếp/i.test(txt);
+  if (mentionsCircle && mentionsTangent) {
+    const centerMatch = txt.match(/đường tròn\s*\(\s*([A-Z])\s*\)|tâm\s+([A-Z])\b/i);
+    const O = (centerMatch?.[1] || centerMatch?.[2] || 'O').toUpperCase();
+    const extMatch = txt.match(/điểm\s+([A-Z])\s+(?:bên\s+ngoài|nằm\s+ngoài)|từ\s+([A-Z])\s+(?:kẻ|vẽ)/i);
+    let A = (extMatch?.[1] || extMatch?.[2] || 'A').toUpperCase();
+    if (A === O) A = 'A';
+
+    const tanMatch = txt.match(/tiếp tuyến\s+([A-Z])([A-Z])(?:\s*[,và]+\s*([A-Z])([A-Z]))?/i);
+    let B = 'B';
+    let C = 'C';
+    if (tanMatch) {
+      const cand1 = tanMatch[1] === A ? tanMatch[2] : tanMatch[1];
+      const cand2 = tanMatch[3] ? (tanMatch[3] === A ? tanMatch[4] : tanMatch[3]) : '';
+      if (cand1 && cand1 !== O && cand1 !== A) B = cand1.toUpperCase();
+      if (cand2 && cand2 !== O && cand2 !== A && cand2 !== B) C = cand2.toUpperCase();
+    }
+
+    const showCircumcircle = /nội tiếp|đường kính\s+[A-Z]{2}/i.test(txt);
+
+    // Exact 3-4-5 geometry: O(0,0), r=3, A(5,0) => B(1.8, 2.4), C(1.8, -2.4), M(2.5, 0)
+    const circles: DiagramCircle[] = [
+      { center: O, r: 3, stroke: '#22d3ee', strokeWidth: 2.2, label: `(${O})` },
+    ];
+    if (showCircumcircle) {
+      circles.push({
+        center: [2.5, 0],
+        r: 2.5,
+        stroke: '#a78bfa',
+        strokeWidth: 1.6,
+        dashed: true,
+        label: `Đường tròn đk ${O}${A}`,
+      });
+    }
+
+    return {
+      title: `Đường tròn (${O}) và hai tiếp tuyến ${A}${B}, ${A}${C}`,
+      subtitle: 'Dựng tự động chuẩn hình học phẳng 2D từ mô tả của SynFox',
+      subject: 'math',
+      axes: { show: false, grid: true },
+      points: [
+        { id: O, x: 0, y: 0, label: O, labelPos: 'left', color: '#38bdf8' },
+        { id: A, x: 5, y: 0, label: A, labelPos: 'right', color: '#fbbf24' },
+        { id: B, x: 1.8, y: 2.4, label: B, labelPos: 'top', color: '#34d399' },
+        { id: C, x: 1.8, y: -2.4, label: C, labelPos: 'bottom', color: '#34d399' },
+      ],
+      circles,
+      segments: [
+        { from: O, to: A, style: 'dashed', color: '#94a3b8' },
+        { from: O, to: B, style: 'solid', color: '#38bdf8', tickMarks: 1, label: 'R' },
+        { from: O, to: C, style: 'solid', color: '#38bdf8', tickMarks: 1, label: 'R' },
+        { from: A, to: B, style: 'solid', color: '#34d399', tickMarks: 2 },
+        { from: A, to: C, style: 'solid', color: '#34d399', tickMarks: 2 },
+        { from: B, to: C, style: 'dotted', color: '#64748b' },
+      ],
+      rightAngles: [
+        { vertex: B, p1: O, p2: A, color: '#fbbf24' },
+        { vertex: C, p1: O, p2: A, color: '#fbbf24' },
+      ],
+    };
+  }
+
+  // 3. Circle + Inscribed Triangle / Diameter
+  if (mentionsCircle) {
+    const centerMatch = txt.match(/đường tròn\s*\(\s*([A-Z])\s*\)|tâm\s+([A-Z])\b/i);
+    const O = (centerMatch?.[1] || centerMatch?.[2] || 'O').toUpperCase();
+    const hasDiameter = /đường kính/i.test(txt);
+    if (hasDiameter) {
+      return {
+        title: `Đường tròn (${O}) và tam giác nội tiếp có một cạnh là đường kính`,
+        subtitle: 'Dựng tự động chuẩn hình học 2D từ mô tả của SynFox',
+        subject: 'math',
+        axes: { show: false, grid: true },
+        points: [
+          { id: O, x: 0, y: 0, label: O, labelPos: 'bottom', color: '#fbbf24' },
+          { id: 'A', x: -1.8, y: 2.4, label: 'A', labelPos: 'top', color: '#38bdf8' },
+          { id: 'B', x: -3, y: 0, label: 'B', labelPos: 'left', color: '#38bdf8' },
+          { id: 'C', x: 3, y: 0, label: 'C', labelPos: 'right', color: '#38bdf8' },
+        ],
+        circles: [{ center: O, r: 3, stroke: '#22d3ee', strokeWidth: 2.2, label: `(${O})` }],
+        polygons: [{ points: ['A', 'B', 'C'], fill: '#38bdf8', fillOpacity: 0.12, stroke: '#38bdf8' }],
+        segments: [{ from: O, to: 'A', style: 'dashed', color: '#94a3b8' }],
+        rightAngles: [{ vertex: 'A', p1: 'B', p2: 'C', color: '#fbbf24' }],
+      };
+    }
+    return {
+      title: `Đường tròn (${O}) và tam giác nội tiếp`,
+      subtitle: 'Dựng tự động chuẩn hình học 2D từ mô tả của SynFox',
+      subject: 'math',
+      axes: { show: false, grid: true },
+      points: [
+        { id: O, x: 0, y: 0, label: O, labelPos: 'bottom', color: '#fbbf24' },
+        { id: 'A', x: -1.8, y: 2.4, label: 'A', labelPos: 'top', color: '#38bdf8' },
+        { id: 'B', x: -2.4, y: -1.8, label: 'B', labelPos: 'bl', color: '#38bdf8' },
+        { id: 'C', x: 2.4, y: -1.8, label: 'C', labelPos: 'br', color: '#38bdf8' },
+      ],
+      circles: [{ center: O, r: 3, stroke: '#22d3ee', strokeWidth: 2.2, label: `(${O})` }],
+      polygons: [{ points: ['A', 'B', 'C'], fill: '#38bdf8', fillOpacity: 0.12, stroke: '#38bdf8' }],
+    };
+  }
+
+  // 4. Triangle + Altitude / Right Triangle
+  if (/tam giác|triangle/i.test(txt)) {
+    const triMatch = txt.match(/tam giác\s+(?:vuông\s+|cân\s+|đều\s+)?([A-Z]{3})/i);
+    const letters = (triMatch?.[1] || 'ABC').toUpperCase().split('');
+    const [A, B, C] = [letters[0] || 'A', letters[1] || 'B', letters[2] || 'C'];
+    const isRight = /vuông|90\s*độ|right/i.test(txt);
+    const hasAltitude = /đường cao|chân đường cao|altitude/i.test(txt);
+    const H = 'H';
+
+    if (isRight) {
+      const points: DiagramPoint[] = [
+        { id: A, x: 0, y: 3, label: A, labelPos: 'top', color: '#38bdf8' },
+        { id: B, x: -2.25, y: 0, label: B, labelPos: 'bl', color: '#38bdf8' },
+        { id: C, x: 4, y: 0, label: C, labelPos: 'br', color: '#38bdf8' },
+      ];
+      const segments: DiagramSegment[] = [];
+      const rightAngles: DiagramRightAngle[] = [{ vertex: A, p1: B, p2: C, color: '#fbbf24' }];
+      if (hasAltitude) {
+        points.push({ id: H, x: 0, y: 0, label: H, labelPos: 'bottom', color: '#fbbf24' });
+        segments.push({ from: A, to: H, style: 'dashed', color: '#fbbf24', label: 'h' });
+        rightAngles.push({ vertex: H, p1: A, p2: C, color: '#fbbf24' });
+      }
+      return {
+        title: `Tam giác ${A}${B}${C} vuông tại ${A}${hasAltitude ? `, đường cao ${A}${H}` : ''}`,
+        subtitle: 'Dựng tự động chuẩn hình học 2D từ mô tả của SynFox',
+        subject: 'math',
+        axes: { show: false, grid: true },
+        points,
+        polygons: [{ points: [A, B, C], fill: '#38bdf8', fillOpacity: 0.14, stroke: '#38bdf8' }],
+        segments,
+        rightAngles,
+      };
+    }
+
+    const points: DiagramPoint[] = [
+      { id: A, x: -0.8, y: 3.2, label: A, labelPos: 'top', color: '#38bdf8' },
+      { id: B, x: -2.5, y: 0, label: B, labelPos: 'bl', color: '#38bdf8' },
+      { id: C, x: 3.2, y: 0, label: C, labelPos: 'br', color: '#38bdf8' },
+    ];
+    const segments: DiagramSegment[] = [];
+    const rightAngles: DiagramRightAngle[] = [];
+    if (hasAltitude) {
+      points.push({ id: H, x: -0.8, y: 0, label: H, labelPos: 'bottom', color: '#fbbf24' });
+      segments.push({ from: A, to: H, style: 'dashed', color: '#fbbf24', label: 'h' });
+      rightAngles.push({ vertex: H, p1: A, p2: C, color: '#fbbf24' });
+    }
+    return {
+      title: `Tam giác ${A}${B}${C}${hasAltitude ? ` và đường cao ${A}${H}` : ''}`,
+      subtitle: 'Dựng tự động chuẩn hình học 2D từ mô tả của SynFox',
+      subject: 'math',
+      axes: { show: false, grid: true },
+      points,
+      polygons: [{ points: [A, B, C], fill: '#38bdf8', fillOpacity: 0.14, stroke: '#38bdf8' }],
+      segments,
+      rightAngles,
+    };
+  }
+
+  // 5. Function Graph y = f(x)
+  const fnMatch = txt.match(/(?:y|f\s*\(\s*x\s*\))\s*=\s*([^\n\]};,]+)/i);
+  if (fnMatch) {
+    const expr = fnMatch[1].trim();
+    if (evaluateMathExpr(expr, 1) !== null || evaluateMathExpr(expr, 0) !== null) {
+      return {
+        title: `Đồ thị hàm số y = ${expr}`,
+        subtitle: 'Dựng tự động trên hệ trục Oxy',
+        subject: 'math',
+        axes: { show: true, grid: true, xMin: -5, xMax: 5, yMin: -5, yMax: 5 },
+        functions: [{ expr, xMin: -5, xMax: 5, color: '#38bdf8', label: `y = ${expr}` }],
+      };
+    }
+  }
+
+  // 6. Physics Inclined Plane / Force Diagram
+  if (/mặt phẳng nghiêng|trọng lực|phản lực|ma sát|inclined/i.test(txt)) {
+    return {
+      title: 'Phân tích lực trên mặt phẳng nghiêng',
+      subtitle: 'Dựng tự động sơ đồ lực Vật lí 2D',
+      subject: 'physics',
+      axes: { show: false, grid: true },
+      polygons: [
+        { points: [[0, 0], [5.5, 0], [0, 3.2]], fill: '#334155', fillOpacity: 0.35, stroke: '#94a3b8' },
+      ],
+      points: [{ id: 'G', x: 2.2, y: 2.15, label: 'm', labelPos: 'tr', color: '#fbbf24' }],
+      vectors: [
+        { from: 'G', to: [2.2, 0.45], color: '#fb7185', label: 'P' },
+        { from: 'G', to: [2.95, 3.45], color: '#38bdf8', label: 'N' },
+        { from: 'G', to: [1.1, 2.79], color: '#34d399', label: 'Fms' },
+      ],
+    };
+  }
+
+  return null;
+}
+
+export function tryParseDiagramJson(
+  raw: string,
+  allowTextSynthesis = true
+): { spec: Diagram2DSpec | null; synthesized?: boolean; error?: string } {
+  const cleaned = stripJsonCommentsAndFences(raw);
+  if (!cleaned) return { spec: null, error: 'Empty diagram payload' };
+
+  const candidates: string[] = [cleaned];
+  const balanced = extractBalancedJsonObject(cleaned);
+  if (balanced && balanced !== cleaned) candidates.push(balanced);
+
+  let lastErr = '';
+  for (const cand of candidates) {
+    try {
+      const parsed = JSON.parse(cand);
+      const norm = normalizeDiagramSpec(parsed);
+      if (norm) return { spec: norm };
+    } catch (err: any) {
+      lastErr = err?.message || 'Invalid JSON syntax';
+    }
+
+    try {
+      const repaired = repairLooseJson(cand);
+      const parsed = JSON.parse(repaired);
+      const norm = normalizeDiagramSpec(parsed);
+      if (norm) return { spec: norm };
+    } catch (err: any) {
+      lastErr = err?.message || lastErr;
+    }
+  }
+
+  if (allowTextSynthesis) {
+    const synthesizedSpec = synthesizeSpecFromTextDiagram(raw);
+    if (synthesizedSpec) {
+      return { spec: synthesizedSpec, synthesized: true };
+    }
+  }
+
+  return { spec: null, error: lastErr || 'Invalid JSON syntax' };
 }
 
 function buildSmoothSvgPath(pts: [number, number][]): string {
@@ -514,7 +949,10 @@ export const Diagram2DBlock: React.FC<{
   const [expanded, setExpanded] = useState(false);
   const [hoverInfo, setHoverInfo] = useState<{ label: string; x: number; y: number } | null>(null);
 
-  const parsed = useMemo(() => tryParseDiagramJson(rawJson), [rawJson]);
+  const parsed = useMemo(
+    () => tryParseDiagramJson(rawJson, !isStreaming),
+    [rawJson, isStreaming]
+  );
 
   const resolved = useMemo(() => {
     const spec = parsed.spec;
@@ -725,15 +1163,35 @@ export const Diagram2DBlock: React.FC<{
   }
 
   if (!parsed.spec || !resolved) {
+    const descriptionLines = rawJson
+      .split('\n')
+      .map((l) => l.trim().replace(/^\[(.+)\]$/, '$1').trim())
+      .filter(Boolean);
+
     return (
-      <div className="my-2 rounded-xl border border-amber-500/35 bg-[#0b1326] p-3 text-xs text-amber-200 space-y-1.5">
-        <div className="flex items-center gap-1.5 font-bold">
-          <AlertCircle className="w-3.5 h-3.5" />
-          <span>Không thể phân tích dữ liệu hình vẽ 2D ({parsed.error})</span>
+      <div className="my-2.5 rounded-xl border border-cyan-500/35 bg-[#081226] overflow-hidden shadow-md">
+        <div className="px-3 py-1.5 bg-[#0b152b] border-b border-slate-800 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[11px] font-bold text-cyan-200">
+            <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span>MÔ TẢ HÌNH MINH HỌA 2D</span>
+          </div>
         </div>
-        <pre className="p-2 rounded bg-slate-950/80 text-[10px] font-mono text-slate-300 overflow-x-auto">
-          <code>{rawJson}</code>
-        </pre>
+        <div className="p-3 space-y-1.5 text-xs text-slate-200">
+          {descriptionLines.length > 0 ? (
+            descriptionLines.map((line, idx) => (
+              <div key={idx} className="flex items-start gap-2">
+                <span className="mt-0.5 min-w-[18px] h-[18px] rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+                  {idx + 1}
+                </span>
+                <span className="leading-relaxed">{line}</span>
+              </div>
+            ))
+          ) : (
+            <pre className="p-2 rounded bg-slate-950/80 text-[10px] font-mono text-slate-300 overflow-x-auto">
+              <code>{rawJson}</code>
+            </pre>
+          )}
+        </div>
       </div>
     );
   }

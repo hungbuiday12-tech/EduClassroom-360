@@ -14,6 +14,8 @@ import { FloatingFocusTimer } from './components/common/FloatingFocusTimer';
 import { QuickVoiceWidget } from './components/common/QuickVoiceWidget';
 import { OfflineIndicator } from './components/common/OfflineIndicator';
 import { SynFoxMascot } from './components/common/SynFoxMascot';
+import { ensureViewportScrollUnlocked, getActiveViewportScrollLockCount } from './components/common/ViewportPortal';
+import { getActiveSimFullscreenCount, syncRootFullscreenClasses } from './components/common/SimFullscreenShell';
 import {
   FloatingMiniForum,
   getInitialMiniForumState,
@@ -239,6 +241,48 @@ function MainApp() {
       setIsArenaMatchActive(false);
     }
   }, [currentSubject, isArenaMatchActive]);
+
+  const hasMountedNavRef = useRef(false);
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setIsSynDockOpen(false);
+
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    const verifyScrollUnlocked = () => {
+      syncRootFullscreenClasses();
+      if (getActiveSimFullscreenCount() === 0 && getActiveViewportScrollLockCount() === 0) {
+        ensureViewportScrollUnlocked();
+        if (document.documentElement.style.overflow === 'hidden') {
+          document.documentElement.style.overflow = '';
+        }
+      }
+    };
+
+    verifyScrollUnlocked();
+    const rafId = window.requestAnimationFrame(verifyScrollUnlocked);
+    const timerId = window.setTimeout(verifyScrollUnlocked, 200);
+
+    if (hasMountedNavRef.current) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+      hasMountedNavRef.current = true;
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [
+    currentSubject,
+    location.khtnSubject,
+    location.khvtZone,
+    location.csViewMode,
+    location.physicsView,
+    location.chemistryView,
+    location.biologyView,
+    location.mathTab
+  ]);
 
   const handleArenaMatchActiveChange = React.useCallback(
     (active: boolean) => {
@@ -677,14 +721,7 @@ function MainApp() {
                   : 'max-w-[1400px] lg:px-7'
               }`}
             >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentSubject}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                >
+              <div key={currentSubject} className="animate-tab-enter min-w-0">
                   <Suspense fallback={<LazyViewFallback isEn={isEn} />}>
                     {currentSubject === 'overview' && (
                       <ClassroomOverview
@@ -814,8 +851,7 @@ function MainApp() {
                       />
                     )}
                   </Suspense>
-                </motion.div>
-              </AnimatePresence>
+              </div>
             </main>
 
             {/* Clean Editorial Footer */}
@@ -851,7 +887,7 @@ function MainApp() {
                     onClick={() => selectSubject('authors')}
                     className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold cursor-pointer"
                   >
-                    {isEn ? 'Authors (9/4)' : 'Tác giả (9/4)'}
+                    {isEn ? 'Authors' : 'Tác giả'}
                   </button>
                   <button
                     onClick={() => selectSubject('roadmap')}
@@ -958,7 +994,7 @@ function MainApp() {
                   ? 'hidden lg:block'
                   : ''
               } ${
-                synWidget.position ? '' : 'bottom-[74px] right-3 sm:right-4 lg:bottom-5 lg:right-5'
+                synWidget.position ? '' : 'bottom-[74px] right-2.5 sm:right-4 lg:bottom-5 lg:right-5'
               }`}
             >
               {isSynDockOpen && (

@@ -2911,22 +2911,32 @@ async function callGeminiWithFallback({
   throw lastErr;
 }
 
+function buildChatConfigForModel(model: string, systemInstruction: string, thinkingLevel?: ThinkingLevel) {
+  const cfg: Record<string, any> = { systemInstruction };
+  if (thinkingLevel && model.startsWith('gemini-4')) {
+    cfg.thinkingConfig = { thinkingLevel };
+  }
+  return cfg;
+}
+
 async function callGeminiChatWithFallback({
   ai,
   history,
   lastMessageParts,
   systemInstruction,
-  timeoutMs = 45000,
+  thinkingLevel,
+  timeoutMs = 28000,
   label = 'chat'
 }: {
   ai: GoogleGenAI;
   history: any[];
   lastMessageParts: any[];
   systemInstruction: string;
+  thinkingLevel?: ThinkingLevel;
   timeoutMs?: number;
   label?: string;
 }) {
-  const effectiveTimeout = Math.max(timeoutMs, 45000);
+  const effectiveTimeout = Math.max(timeoutMs, 18000);
   let lastErr: any;
 
   for (let i = 0; i < GEMINI_TEXT_RETRY_SCHEDULE.length; i++) {
@@ -2935,7 +2945,7 @@ async function callGeminiChatWithFallback({
       const chat = ai.chats.create({
         model,
         history,
-        config: { systemInstruction }
+        config: buildChatConfigForModel(model, systemInstruction, thinkingLevel)
       });
       const response = await withTimeout(
         chat.sendMessage({
@@ -2963,11 +2973,11 @@ async function callGeminiChatWithFallback({
         throw err;
       }
       console.warn(
-        `Gemini chat [${tierLabel}] attempt ${i + 1}/${GEMINI_TEXT_RETRY_SCHEDULE.length} (${label}/${model}) failed, waiting ${retryDelayMs}ms before backup:`,
+        `Gemini chat [${tierLabel}] attempt ${i + 1}/${GEMINI_TEXT_RETRY_SCHEDULE.length} (${model}) failed, waiting ${retryDelayMs}ms before backup:`,
         err?.message || err
       );
       if (retryDelayMs > 0) {
-        await sleepWithJitter(retryDelayMs);
+        await sleepWithJitter(Math.min(retryDelayMs, 1200));
       }
     }
   }
@@ -2979,6 +2989,8 @@ async function streamGeminiChatWithFallback({
   history,
   lastMessageParts,
   systemInstruction,
+  thinkingLevel,
+  firstChunkTimeoutMs = 22000,
   onDelta,
   onKeepalive
 }: {
@@ -2986,6 +2998,8 @@ async function streamGeminiChatWithFallback({
   history: any[];
   lastMessageParts: any[];
   systemInstruction: string;
+  thinkingLevel?: ThinkingLevel;
+  firstChunkTimeoutMs?: number;
   onDelta: (piece: string) => void;
   onKeepalive?: () => void;
 }): Promise<string> {
@@ -2999,25 +3013,51 @@ async function streamGeminiChatWithFallback({
       const chat = ai.chats.create({
         model,
         history,
-        config: { systemInstruction }
+        config: buildChatConfigForModel(model, systemInstruction, thinkingLevel)
       });
 
       const streamTask = async () => {
-        const stream = await chat.sendMessageStream({
+        let firstChunkTimer: ReturnType<typeof setTimeout> | null = null;
+        let firstChunkTimedOut = false;
+        const firstChunkGuard = new Promise<never>((_, reject) => {
+          firstChunkTimer = setTimeout(() => {
+            firstChunkTimedOut = true;
+            reject(new Error(`Timeout after ${firstChunkTimeoutMs}ms waiting for first chunk (${tierLabel}:${model})`));
+          }, firstChunkTimeoutMs);
+        });
+
+        const sendPromise = chat.sendMessageStream({
           message:
             lastMessageParts.length === 1 && lastMessageParts[0].text
               ? lastMessageParts[0].text
               : lastMessageParts
         });
 
+        const stream = await Promise.race([sendPromise, firstChunkGuard]);
         let fullText = '';
-        for await (const chunk of stream) {
-          const piece = chunk.text || '';
+        const iterator = stream[Symbol.asyncIterator]();
+
+        while (true) {
+          const nextStep = !emittedChunks
+            ? Promise.race([iterator.next(), firstChunkGuard])
+            : iterator.next();
+          const { value, done } = await nextStep;
+          if (done) break;
+          if (firstChunkTimedOut) break;
+          const piece = value?.text || '';
           if (piece) {
+            if (!emittedChunks && firstChunkTimer) {
+              clearTimeout(firstChunkTimer);
+              firstChunkTimer = null;
+            }
             emittedChunks = true;
             fullText += piece;
             onDelta(piece);
           }
+        }
+        if (firstChunkTimer) {
+          clearTimeout(firstChunkTimer);
+          firstChunkTimer = null;
         }
         if (!fullText.trim()) {
           throw new Error(`Empty stream response from ${model}`);
@@ -3027,7 +3067,7 @@ async function streamGeminiChatWithFallback({
 
       return await withTimeout(
         streamTask(),
-        60000,
+        55000,
         `stream-${tierLabel}:${model}#${i + 1}`
       );
     } catch (err: any) {
@@ -3045,12 +3085,12 @@ async function streamGeminiChatWithFallback({
         throw err;
       }
       console.warn(
-        `Gemini stream [${tierLabel}] attempt ${i + 1}/${GEMINI_TEXT_RETRY_SCHEDULE.length} (${model}) failed, waiting ${retryDelayMs}ms before backup:`,
+        `Gemini stream [${tierLabel}] attempt ${i + 1}/${GEMINI_TEXT_RETRY_SCHEDULE.length} (${model}) failed, waiting ${Math.min(retryDelayMs, 900)}ms before backup:`,
         err?.message || err
       );
       onKeepalive?.();
       if (retryDelayMs > 0) {
-        await sleepWithJitter(retryDelayMs);
+        await sleepWithJitter(Math.min(retryDelayMs, 900));
       }
       onKeepalive?.();
     }
@@ -3066,7 +3106,7 @@ function buildTutorSystemInstruction(
   subjKey: 'math' | 'physics' | 'chemistry' | 'biology' | 'cs',
   modeKey: 'explain_no_answer' | 'full_solution' | 'diagnostic_roadmap',
   isEn: boolean,
-  context?: { topicTitle?: string; grade?: string; problemStatement?: string; autoDiagram?: boolean }
+  context?: { topicTitle?: string; grade?: string; problemStatement?: string; autoDiagram?: boolean; fastStepTutor?: boolean }
 ): string {
   const persona =
     subjKey === 'math'
@@ -3133,9 +3173,12 @@ function buildTutorSystemInstruction(
   const autoDiagramEnabled = context?.autoDiagram !== false;
   const autoDiagramRuleVi = autoDiagramEnabled
     ? `QUY TẮC TỰ ĐỘNG VẼ HÌNH 2D MINH HỌA (BẮT BUỘC KHI BÀI CẦN HÌNH):
-- Nếu bài toán là **Toán Hình học** (tam giác, đường tròn, tứ giác, hình chóp/lăng trụ chiếu 2D, đường cao, tiếp tuyến, quỹ tích, tọa độ Oxy, đồ thị hàm số $y=f(x)$) HOẶC các môn khác cần hình minh họa trực quan (**Vật Lí**: sơ đồ véc-tơ lực, mặt phẳng nghiêng, ròng rọc, ném xiên, thấu kính–tia sáng, mạch điện; **Hóa Học**: dụng cụ ống nghiệm/bình chuẩn độ, pin điện hóa, sơ đồ chuyển hóa/năng lượng; **Sinh Học**: phả hệ, sơ đồ lai/lưới Punnett, tế bào/ADN; **Tin Học**: đồ thị đỉnh-cạnh, cây nhị phân, mảng/DP, lưu đồ) — hoặc khi học sinh yêu cầu vẽ hình — BẮT BUỘC chèn NGAY 1 khối \`\`\`diagram2d chứa JSON hợp lệ ngay sau phần tóm tắt đề!
-- Hệ tọa độ dùng chung chuẩn Descartes: \`+x\` sang PHẢI, \`+y\` hướng LÊN TRÊN. Không dùng comment // hay dấu phẩy thừa cuối JSON.
-- Schema JSON được hỗ trợ (chỉ ghi các trường cần dùng):
+- Nếu bài toán là **Toán Hình học** (tam giác, đường tròn, tiếp tuyến, tứ giác, hình chóp/lăng trụ chiếu 2D, đường cao, quỹ tích, tọa độ Oxy, đồ thị hàm số $y=f(x)$) HOẶC các môn khác cần hình minh họa trực quan (**Vật Lí**: sơ đồ véc-tơ lực, mặt phẳng nghiêng, ròng rọc, ném xiên, thấu kính–tia sáng, mạch điện; **Hóa Học**: dụng cụ ống nghiệm/bình chuẩn độ, pin điện hóa, sơ đồ chuyển hóa/năng lượng; **Sinh Học**: phả hệ, sơ đồ lai/lưới Punnett, tế bào/ADN; **Tin Học**: đồ thị đỉnh-cạnh, cây nhị phân, mảng/DP, lưu đồ) — hoặc khi học sinh yêu cầu vẽ hình — BẮT BUỘC chèn NGAY 1 khối \`\`\`diagram2d chứa JSON hợp lệ ngay sau phần tóm tắt đề!
+- QUY TẮC CÚ PHÁP TUYỆT ĐỐI:
+  1. Bên trong khối \`\`\`diagram2d CHỈ được phép chứa DUY NHẤT 1 JSON object hợp lệ (bắt đầu bằng \`{\` và kết thúc bằng \`}\`, key và string dùng ngoặc kép \`"\`).
+  2. TUYỆT ĐỐI CẤM viết chữ mô tả dạng \`[Điểm O là tâm...]\`, văn bản thường, ASCII art, comment \`//\`, biểu thức toán chưa tính như \`sqrt(3)\` hay dấu phẩy thừa cuối JSON bên trong khối \`\`\`diagram2d hoặc \`\`\`diagram. Mọi tọa độ \`x, y, r\` phải là số thập phân cụ thể (vd: \`1.8\`, \`2.4\`).
+  3. Hệ tọa độ dùng chung chuẩn Descartes: \`+x\` sang PHẢI, \`+y\` hướng LÊN TRÊN.
+- Ví dụ 1 (Tam giác vuông & đường cao):
 \`\`\`diagram2d
 {
   "title": "Tam giác ABC vuông tại A, đường cao AH",
@@ -3144,30 +3187,57 @@ function buildTutorSystemInstruction(
   "axes": { "show": false, "grid": true },
   "points": [
     { "id": "A", "x": 0, "y": 3, "label": "A", "labelPos": "top", "color": "#38bdf8" },
-    { "id": "B", "x": -2, "y": 0, "label": "B", "labelPos": "bl" },
-    { "id": "C", "x": 4.5, "y": 0, "label": "C", "labelPos": "br" },
+    { "id": "B", "x": -2.25, "y": 0, "label": "B", "labelPos": "bl" },
+    { "id": "C", "x": 4, "y": 0, "label": "C", "labelPos": "br" },
     { "id": "H", "x": 0, "y": 0, "label": "H", "labelPos": "bottom", "color": "#fbbf24" }
   ],
   "polygons": [{ "points": ["A", "B", "C"], "fill": "#38bdf8", "fillOpacity": 0.12, "stroke": "#38bdf8" }],
-  "segments": [
-    { "from": "A", "to": "H", "style": "dashed", "color": "#fbbf24", "label": "h" }
-  ],
+  "segments": [{ "from": "A", "to": "H", "style": "dashed", "color": "#fbbf24", "label": "h" }],
   "rightAngles": [
     { "vertex": "A", "p1": "B", "p2": "C" },
     { "vertex": "H", "p1": "A", "p2": "C" }
   ]
 }
 \`\`\`
-- Các thuộc tính khác khi cần: \`"vectors": [{"from":"O","to":[2,0],"color":"#f59e0b","label":"F"}]\`, \`"circles": [{"center":"O","r":3,"stroke":"#22d3ee","label":"(O)"}]\`, \`"arcs": [{"center":"B","r":0.8,"startDeg":0,"endDeg":56,"label":"α"}]\`, \`"functions": [{"expr":"x^2 - 2*x - 3","xMin":-3,"xMax":5,"color":"#38bdf8","label":"y = x^2-2x-3"}]\`, \`"curves": [{"points":[[0,0],[2,3],[4,0]],"smooth":true,"stroke":"#34d399","arrowEnd":true}]\`, \`"boxes": [{"x":0,"y":2,"w":2.2,"h":1.1,"shape":"rounded","label":"Node","sublabel":"val"}]\`, \`"texts": [{"x":0,"y":-1,"text":"Chú thích","color":"#e2e8f0"}]\`.
-- Lưu ý Toán hình: tính đúng tọa độ hình học (ví dụ trực tâm, trọng tâm, chân đường cao, tiếp điểm, tâm đường tròn ngoại tiếp) để hình vẽ khớp hoàn toàn với giả thiết bài toán! Không vẽ minh họa trong chế độ \`explain_no_answer\` làm lộ đáp án số nếu đề hỏi tìm tọa độ/giá trị cuối — chỉ vẽ giả thiết ban đầu.`
+- Ví dụ 2 (Đường tròn (O) & hai tiếp tuyến AB, AC từ điểm A bên ngoài):
+\`\`\`diagram2d
+{
+  "title": "Đường tròn (O) và hai tiếp tuyến AB, AC",
+  "subject": "math",
+  "axes": { "show": false, "grid": true },
+  "points": [
+    { "id": "O", "x": 0, "y": 0, "label": "O", "labelPos": "left", "color": "#38bdf8" },
+    { "id": "A", "x": 5, "y": 0, "label": "A", "labelPos": "right", "color": "#fbbf24" },
+    { "id": "B", "x": 1.8, "y": 2.4, "label": "B", "labelPos": "top", "color": "#34d399" },
+    { "id": "C", "x": 1.8, "y": -2.4, "label": "C", "labelPos": "bottom", "color": "#34d399" }
+  ],
+  "circles": [{ "center": "O", "r": 3, "stroke": "#22d3ee", "label": "(O)" }],
+  "segments": [
+    { "from": "O", "to": "A", "style": "dashed", "color": "#94a3b8" },
+    { "from": "O", "to": "B", "color": "#38bdf8", "label": "R" },
+    { "from": "O", "to": "C", "color": "#38bdf8", "label": "R" },
+    { "from": "A", "to": "B", "color": "#34d399" },
+    { "from": "A", "to": "C", "color": "#34d399" }
+  ],
+  "rightAngles": [
+    { "vertex": "B", "p1": "O", "p2": "A" },
+    { "vertex": "C", "p1": "O", "p2": "A" }
+  ]
+}
+\`\`\`
+- Các thuộc tính khác khi cần: \`"vectors": [{"from":"O","to":[2,0],"color":"#f59e0b","label":"F"}]\`, \`"arcs": [{"center":"B","r":0.8,"startDeg":0,"endDeg":56,"label":"α"}]\`, \`"functions": [{"expr":"x^2 - 2*x - 3","xMin":-3,"xMax":5,"color":"#38bdf8","label":"y = x^2-2x-3"}]\`, \`"curves": [{"points":[[0,0],[2,3],[4,0]],"smooth":true,"stroke":"#34d399","arrowEnd":true}]\`, \`"boxes": [{"x":0,"y":2,"w":2.2,"h":1.1,"shape":"rounded","label":"Node","sublabel":"val"}]\`, \`"texts": [{"x":0,"y":-1,"text":"Chú thích","color":"#e2e8f0"}]\`.
+- Lưu ý Toán hình: tính đúng tọa độ hình học dạng số thực (trực tâm, trọng tâm, chân đường cao, tiếp điểm, tâm đường tròn ngoại tiếp) để hình vẽ khớp hoàn toàn với giả thiết bài toán! Không vẽ minh họa trong chế độ \`explain_no_answer\` làm lộ đáp án số nếu đề hỏi tìm tọa độ/giá trị cuối — chỉ vẽ giả thiết ban đầu.`
     : '';
 
   const autoDiagramRuleEn = autoDiagramEnabled
     ? `AUTOMATIC 2D DIAGRAM GENERATION RULE (MANDATORY WHEN VISUALIZATION HELPS):
-- Whenever the problem involves **Geometry** (triangles, circles, quadrilaterals, 2D-projected 3D solids/pyramids, altitudes, tangents, coordinate Oxy, function graphs $y=f(x)$) OR **Physics** (force vectors, inclined planes, pulleys, projectiles, lenses/rays, circuits), **Chemistry** (apparatus/beakers, electrochemical cells, reaction pathways/energy diagrams), **Biology** (pedigrees, Punnett grids, cell/DNA schematic), or **CS** (graphs, binary trees, DP tables, flowcharts) — ALWAYS include 1 clean \`\`\`diagram2d fenced JSON block right after the problem summary!
-- Standard Cartesian axes: \`+x\` RIGHT, \`+y\` UP. Valid strict JSON only (no comments, no trailing commas).
+- Whenever the problem involves **Geometry** (triangles, circles, tangents, quadrilaterals, 2D-projected 3D solids/pyramids, altitudes, coordinate Oxy, function graphs $y=f(x)$) OR **Physics** (force vectors, inclined planes, pulleys, projectiles, lenses/rays, circuits), **Chemistry** (apparatus/beakers, electrochemical cells, reaction pathways/energy diagrams), **Biology** (pedigrees, Punnett grids, cell/DNA schematic), or **CS** (graphs, binary trees, DP tables, flowcharts) — ALWAYS include 1 clean \`\`\`diagram2d fenced JSON block right after the problem summary!
+- STRICT SYNTAX RULES:
+  1. Inside \`\`\`diagram2d, emit ONLY a single valid JSON object starting with \`{\` and ending with \`}\` (double-quoted keys/strings, numeric decimals for coordinates—never unevaluated expressions like \`sqrt(3)\`).
+  2. NEVER write bracketed text notes like \`[Point O is center...]\`, prose, ASCII art, comments \`//\`, or trailing commas inside \`\`\`diagram2d or \`\`\`diagram blocks.
+  3. Standard Cartesian axes: \`+x\` RIGHT, \`+y\` UP.
 - Supported keys: \`title\`, \`subtitle\`, \`subject\` (\`math|physics|chemistry|biology|cs\`), \`axes\` (\`{show, grid, xLabel, yLabel, xMin, xMax, yMin, yMax}\`), \`points\` (\`[{id,x,y,label,labelPos,color,hollow}]\`), \`polygons\`, \`segments\` (\`{from,to,style:'solid'|'dashed'|'dotted',color,label,tickMarks}\`), \`vectors\`, \`circles\`, \`arcs\` (\`{center,r,startDeg,endDeg,label}\`), \`rightAngles\` (\`{vertex,p1,p2}\`), \`functions\` (\`{expr,xMin,xMax,color,label}\`), \`curves\` (\`{points,smooth,stroke,arrowEnd,label}\`), \`boxes\` (\`{x,y,w,h,shape:'rect'|'rounded'|'diamond'|'ellipse'|'beaker',label,sublabel}\`), \`texts\`.
-- Compute mathematically accurate vertex/altitude/tangent coordinates so the figure faithfully matches the problem constraints.`
+- Compute mathematically accurate vertex/altitude/tangent numeric coordinates so the figure faithfully matches the problem constraints.`
     : '';
 
   const contextLines = [
@@ -3245,6 +3315,28 @@ Act as a senior academic mentor for ${subjKey.toUpperCase()}. Evaluate strengths
         }. Chia thành các mục \`### \` và gạch đầu dòng rõ ràng: Đánh giá điểm mạnh/yếu, Lộ trình từng tuần, Thời lượng mỗi ngày và Định hướng chuyên ngành.`;
   }
 
+  if (context?.fastStepTutor) {
+    const stepRules = isEn
+      ? `INTERACTIVE PAUSED-STEP TUTOR MODE:
+- Explain the exact paused algorithm/simulation step directly, concisely (~150-220 words), and intuitively.
+- Structure into 3 short Markdown sections (\`### 🔹 What Happens Now\`, \`### 🔍 Why State / Variables Changed\`, \`### ⚡ Code & Big-O Note\`).
+- Keep paragraphs to 1-2 sentences and bullet key variable transitions clearly.`
+      : `CHẾ ĐỘ TRỢ GIẢNG TỨC THÌ CHO BƯỚC ĐANG TẠM DỪNG:
+- Giải thích trực tiếp, súc tích (~150-220 từ), dễ hiểu đúng vào diễn biến tại bước đang tạm dừng của mô phỏng.
+- Chia thành 3 mục ngắn gọn bằng tiêu đề \`### \`: \`### 🔹 Thuật toán đang làm gì?\`, \`### 🔍 Vì sao biến / dữ liệu thay đổi như vậy?\`, \`### ⚡ Ý nghĩa dòng code & Độ phức tạp\`.
+- Trình bày bằng gạch đầu dòng ngắn gọn, rõ ràng, chuẩn KaTeX ($...$) cho Big-O.`;
+
+    return [
+      persona,
+      isEn ? domainFocusEn : domainFocusVi,
+      stepRules,
+      isEn ? katexRuleEn : katexRuleVi,
+      contextLines ? `\n[Ngữ cảnh bước mô phỏng hiện tại]\n${contextLines}` : ''
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+  }
+
   return [
     persona,
     isEn ? domainFocusEn : domainFocusVi,
@@ -3287,7 +3379,7 @@ function buildGeminiChatHistoryAndLastTurn(messages: any[]) {
   }
 
   const history = trimmed.slice(0, -1).map((msg: any) => ({
-    role: msg.role === 'tutor' ? ('model' as const) : ('user' as const),
+    role: msg.role === 'tutor' || msg.role === 'model' || msg.role === 'assistant' ? ('model' as const) : ('user' as const),
     parts: toParts(msg)
   }));
 
@@ -3346,12 +3438,15 @@ app.post('/api/gemini/tutor/stream', async (req: Request, res: Response) => {
 
     const systemInstruction = buildTutorSystemInstruction(subjKey, modeKey, isEn, context);
     const { history, lastMessageParts } = buildGeminiChatHistoryAndLastTurn(messages);
+    const desiredThinking = context?.fastStepTutor || context?.thinkingLevel === 'LOW' ? ThinkingLevel.LOW : undefined;
 
     const finalReply = await streamGeminiChatWithFallback({
       ai,
       history,
       lastMessageParts,
       systemInstruction,
+      thinkingLevel: desiredThinking,
+      firstChunkTimeoutMs: context?.fastStepTutor ? 9000 : 18000,
       onDelta: (piece) => sendSse({ delta: piece }),
       onKeepalive: () => {
         try {
@@ -3395,13 +3490,15 @@ app.post('/api/gemini/tutor', async (req: Request, res: Response) => {
 
     const systemInstruction = buildTutorSystemInstruction(subjKey, modeKey, isEn, context);
     const { history, lastMessageParts } = buildGeminiChatHistoryAndLastTurn(messages);
+    const desiredThinking = context?.fastStepTutor || context?.thinkingLevel === 'LOW' ? ThinkingLevel.LOW : undefined;
 
     const response = await callGeminiChatWithFallback({
       ai,
       history,
       lastMessageParts,
       systemInstruction,
-      timeoutMs: 20000,
+      thinkingLevel: desiredThinking,
+      timeoutMs: context?.fastStepTutor ? 20000 : 28000,
       label: 'tutor'
     });
 
@@ -8100,6 +8197,136 @@ app.get('/api/docs/thuyet-minh-synapse', (_req: Request, res: Response) => {
   res.setHeader('Content-Length', String(fileBuf.byteLength));
   res.setHeader('Cache-Control', 'no-store');
   return res.status(200).send(fileBuf);
+});
+
+// =====================================================================
+// PERSISTENT WEBSITE VISIT COUNTER (.visits_db.json)
+// =====================================================================
+const VISITS_DB_PATH = path.resolve(process.cwd(), '.visits_db.json');
+
+interface VisitsDbState {
+  totalVisits: number;
+  todayKey: string;
+  todayVisits: number;
+  updatedAt: string;
+}
+
+function getVietnamDateKey(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function loadVisitsDb(): VisitsDbState {
+  const today = getVietnamDateKey();
+  try {
+    if (fs.existsSync(VISITS_DB_PATH)) {
+      const raw = fs.readFileSync(VISITS_DB_PATH, 'utf8');
+      const parsed = JSON.parse(raw);
+      const totalVisits = Math.max(0, Number(parsed?.totalVisits) || 0);
+      const savedDay = String(parsed?.todayKey || '');
+      const todayVisits = savedDay === today ? Math.max(0, Number(parsed?.todayVisits) || 0) : 0;
+      return {
+        totalVisits,
+        todayKey: today,
+        todayVisits,
+        updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString()
+      };
+    }
+  } catch (err) {
+    console.warn('Could not read .visits_db.json, initializing clean counter:', err);
+  }
+  const initial: VisitsDbState = {
+    totalVisits: 0,
+    todayKey: today,
+    todayVisits: 0,
+    updatedAt: new Date().toISOString()
+  };
+  saveVisitsDb(initial);
+  return initial;
+}
+
+function saveVisitsDb(state: VisitsDbState) {
+  try {
+    fs.writeFileSync(VISITS_DB_PATH, JSON.stringify(state, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Failed to persist .visits_db.json:', err);
+  }
+}
+
+let visitsState: VisitsDbState = loadVisitsDb();
+const activeSiteVisitors = new Map<string, number>();
+
+function pruneActiveVisitors(now = Date.now()): number {
+  const cutoff = now - 90_000;
+  for (const [vid, ts] of activeSiteVisitors.entries()) {
+    if (ts < cutoff) activeSiteVisitors.delete(vid);
+  }
+  return activeSiteVisitors.size;
+}
+
+function getPublicVisitsPayload() {
+  const today = getVietnamDateKey();
+  if (visitsState.todayKey !== today) {
+    visitsState = {
+      ...visitsState,
+      todayKey: today,
+      todayVisits: 0,
+      updatedAt: new Date().toISOString()
+    };
+    saveVisitsDb(visitsState);
+  }
+  const activeNow = Math.max(1, pruneActiveVisitors());
+  return {
+    totalVisits: visitsState.totalVisits,
+    todayVisits: visitsState.todayVisits,
+    activeNow,
+    updatedAt: visitsState.updatedAt
+  };
+}
+
+app.get('/api/site/visits', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json(getPublicVisitsPayload());
+});
+
+app.post('/api/site/visits/hit', (req: Request, res: Response) => {
+  const now = Date.now();
+  const today = getVietnamDateKey();
+  const visitorId = String(req.body?.visitorId || req.ip || 'anon').trim().slice(0, 64);
+  const countHit = req.body?.countHit !== false;
+
+  if (visitorId) {
+    activeSiteVisitors.set(visitorId, now);
+  }
+
+  if (visitsState.todayKey !== today) {
+    visitsState = {
+      ...visitsState,
+      todayKey: today,
+      todayVisits: 0
+    };
+  }
+
+  if (countHit) {
+    visitsState = {
+      totalVisits: visitsState.totalVisits + 1,
+      todayKey: today,
+      todayVisits: visitsState.todayVisits + 1,
+      updatedAt: new Date(now).toISOString()
+    };
+    saveVisitsDb(visitsState);
+  }
+
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json(getPublicVisitsPayload());
 });
 
 // JSON guards for /api routes (never leak HTML pages to JSON clients)

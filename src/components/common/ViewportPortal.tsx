@@ -7,6 +7,21 @@ interface ViewportPortalProps {
   lockScroll?: boolean;
 }
 
+const activeScrollLocks = new Set<symbol>();
+let baselineBodyOverflow: string | null = null;
+
+export function getActiveViewportScrollLockCount(): number {
+  return activeScrollLocks.size;
+}
+
+export function ensureViewportScrollUnlocked(): void {
+  if (typeof document === 'undefined') return;
+  if (activeScrollLocks.size === 0 && document.body.style.overflow === 'hidden') {
+    document.body.style.overflow = baselineBodyOverflow ?? '';
+    baselineBodyOverflow = null;
+  }
+}
+
 /**
  * Renders fullscreen workspaces and modals directly inside document.body when active,
  * bypassing ancestor CSS transforms, backdrop-filter, z-index stacking contexts, or overflow clipping.
@@ -24,10 +39,20 @@ export const ViewportPortal: React.FC<ViewportPortalProps> = ({
 
   useEffect(() => {
     if (!active || !lockScroll || typeof document === 'undefined') return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const token = Symbol('ViewportPortalScrollLock');
+    if (activeScrollLocks.size === 0) {
+      const current = document.body.style.overflow;
+      baselineBodyOverflow = current === 'hidden' ? '' : current;
+      document.body.style.overflow = 'hidden';
+    }
+    activeScrollLocks.add(token);
+
     return () => {
-      document.body.style.overflow = prevOverflow;
+      activeScrollLocks.delete(token);
+      if (activeScrollLocks.size === 0) {
+        document.body.style.overflow = baselineBodyOverflow ?? '';
+        baselineBodyOverflow = null;
+      }
     };
   }, [active, lockScroll]);
 

@@ -1,12 +1,16 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 
-let activeFullscreenCount = 0;
+const activeFullscreenLocks = new Set<symbol>();
 
-function syncRootFullscreenClasses() {
+export function getActiveSimFullscreenCount(): number {
+  return activeFullscreenLocks.size;
+}
+
+export function syncRootFullscreenClasses() {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  if (activeFullscreenCount > 0) {
+  if (activeFullscreenLocks.size > 0) {
     root.classList.add('sim-fullscreen-active');
     root.classList.add('pre-fullscreen-active');
   } else {
@@ -31,30 +35,33 @@ function triggerViewportResize() {
  * (transform/filter/backdrop-filter/sidebar/header) and notifying ResizeObservers.
  */
 export function useSimFullscreen(isFullscreen: boolean, onExit: () => void) {
+  const onExitRef = useRef(onExit);
+  onExitRef.current = onExit;
+
   useEffect(() => {
     if (!isFullscreen) {
-      triggerViewportResize();
       return;
     }
 
-    activeFullscreenCount += 1;
+    const token = Symbol('SimFullscreenLock');
+    activeFullscreenLocks.add(token);
     syncRootFullscreenClasses();
     triggerViewportResize();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onExit();
+        onExitRef.current();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      activeFullscreenCount = Math.max(0, activeFullscreenCount - 1);
+      activeFullscreenLocks.delete(token);
       syncRootFullscreenClasses();
       triggerViewportResize();
     };
-  }, [isFullscreen, onExit]);
+  }, [isFullscreen]);
 }
 
 interface SimFullscreenButtonProps {

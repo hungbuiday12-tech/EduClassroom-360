@@ -78,16 +78,15 @@ export const CsStepAiTutorPanel: React.FC<CsStepAiTutorPanelProps> = ({
     return null;
   }
 
-  const buildStepSnapshotPrompt = (question: string) => {
+  const buildStepContextBlock = () => {
     const lines = [
-      `Tôi đang tạm dừng mô phỏng ${simCategory.toUpperCase()} của thuật toán/bài toán "${algorithmName}" tại Bước ${stepNumber}/${Math.max(1, totalSteps)}.`,
+      `Mô phỏng ${simCategory.toUpperCase()} — Thuật toán/bài toán "${algorithmName}" · Bước ${stepNumber}/${Math.max(1, totalSteps)}.`,
       `• Tiêu đề bước: ${stepTitle || 'Không rõ'}`,
-      stepDescription ? `• Diễn biến tại bước này: ${stepDescription}` : '',
+      stepDescription ? `• Diễn biến: ${stepDescription}` : '',
       formula ? `• Biểu thức / Công thức: ${formula}` : '',
       activeCodeLineText ? `• Dòng code đang thực thi: \`${activeCodeLineText.trim()}\`` : '',
-      variablesSummary ? `• Trạng thái biến / dữ liệu hiện tại: ${variablesSummary}` : '',
-      codeSnippet ? `• Mã nguồn tham chiếu:\n\`\`\`\n${codeSnippet.slice(0, 1400)}\n\`\`\`` : '',
-      `Câu hỏi của học sinh: ${question}`
+      variablesSummary ? `• Trạng thái biến / dữ liệu: ${variablesSummary}` : '',
+      codeSnippet ? `• Mã nguồn tham chiếu:\n\`\`\`\n${codeSnippet.slice(0, 900)}\n\`\`\`` : ''
     ];
     return lines.filter(Boolean).join('\n');
   };
@@ -110,9 +109,9 @@ export const CsStepAiTutorPanel: React.FC<CsStepAiTutorPanelProps> = ({
     }));
     setIsLoading(true);
 
-    const apiMessages = nextHistory.map((m, idx) => ({
+    const apiMessages = nextHistory.map((m) => ({
       role: m.role === 'assistant' ? 'model' : 'user',
-      text: idx === 0 && m.role === 'user' ? buildStepSnapshotPrompt(m.text) : m.text
+      text: m.text
     }));
 
     const res = await streamTutorChat(
@@ -122,8 +121,11 @@ export const CsStepAiTutorPanel: React.FC<CsStepAiTutorPanelProps> = ({
         context: {
           subject: 'cs',
           mode: 'full_solution',
+          autoDiagram: false,
+          fastStepTutor: true,
+          thinkingLevel: 'LOW',
           topicTitle: `${algorithmName} — Bước ${stepNumber}`,
-          problemStatement: buildStepSnapshotPrompt(cleanQ)
+          problemStatement: buildStepContextBlock()
         }
       },
       (accumulated) => {
@@ -135,7 +137,7 @@ export const CsStepAiTutorPanel: React.FC<CsStepAiTutorPanelProps> = ({
           return { ...prev, [reqKey]: updated };
         });
       },
-      65000
+      90000
     );
 
     if (activeRequestKeyRef.current !== reqKey) return;
@@ -293,8 +295,20 @@ export const CsStepAiTutorPanel: React.FC<CsStepAiTutorPanelProps> = ({
           </div>
 
           {errorMsg && (
-            <div className="p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200">
-              {errorMsg}
+            <div className="p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2">
+              <span>{errorMsg}</span>
+              {messages.some((m) => m.role === 'user') && !isLoading && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+                    if (lastUser) void askAiAboutStep(lastUser.text);
+                  }}
+                  className="px-2.5 py-1 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-100 font-bold shrink-0 cursor-pointer"
+                >
+                  {isEn ? 'Retry' : 'Thử lại'}
+                </button>
+              )}
             </div>
           )}
 

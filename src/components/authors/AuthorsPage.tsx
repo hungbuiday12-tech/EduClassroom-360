@@ -32,35 +32,35 @@ interface AuthorMemberDef {
 
 const AUTHOR_MEMBERS: AuthorMemberDef[] = [
   {
-    id: 'bui_tan_hung',
-    fullName: 'Bùi Tấn Hưng',
+    id: 'author_h',
+    fullName: 'H',
     roleVi: 'Nhóm trưởng · Kiến trúc hệ thống & Định hướng phát triển',
     roleEn: 'Team Leader · System Architecture & Product Vision',
     focusVi: 'Kiến trúc tổng thể · Mô phỏng Toán – Tin học & Tích hợp trợ giảng AI',
     focusEn: 'Core Architecture · Math & CS Simulations · AI Tutor Integration',
     paragraphsVi: [
-      'Trong suốt những năm tháng ngồi trên ghế nhà trường tại Trường THCS Bến Tre, mình cùng các bạn lớp 9/4 đã có không ít buổi chiều ở lại sau giờ học, cặm cụi bên trang vở để tự giảng cho nhau nghe một bài toán chuyển động đồ thị, một sơ đồ mạch điện mắc hỗn hợp hay một đoạn vòng lặp lồng nhau mãi chưa chịu chạy đúng ý. Nhiều bạn học rất chăm chỉ, ghi chép không thiếu dòng nào, nhưng khi gặp đề bài đổi thông số hoặc bước sang phần kiến thức trừu tượng lại dễ bị chững lại chỉ vì thiếu một mô hình sống động để tự tay xoay chuyển và kiểm chứng xem điều gì đang thật sự diễn ra bên trong công thức.',
-      'Chính từ những trăn trở giản dị đó—và từ câu hỏi "ước gì mỗi bạn học sinh đều có một phòng thí nghiệm thu nhỏ mở sẵn ngay trên màn hình"—năm đứa tụi mình gồm Quyên Như, Anh Kiệt, Thiện Nhân, Hoàng Long và mình đã bắt tay phác thảo từng ý tưởng đầu tiên cho dự án này. Tụi mình muốn tạo ra một không gian nơi người học không chỉ đọc chữ thụ động, mà có thể kéo từng thanh trượt thông số, quan sát tia sáng khúc xạ hay lực tương tác trong không gian 2D/3D, nghe bài giảng tiếng Việt rõ ràng và bấm dừng ngay khoảnh khắc chưa hiểu để trao đổi tiếp cùng trợ giảng AI.'
+      'Trong suốt những năm tháng học tập cùng nhau, mình và các bạn trong nhóm đã có không ít buổi chiều ở lại sau giờ học, cặm cụi bên trang vở để tự giảng cho nhau nghe một bài toán chuyển động đồ thị, một sơ đồ mạch điện mắc hỗn hợp hay một đoạn vòng lặp lồng nhau mãi chưa chịu chạy đúng ý. Nhiều bạn học rất chăm chỉ, ghi chép không thiếu dòng nào, nhưng khi gặp đề bài đổi thông số hoặc bước sang phần kiến thức trừu tượng lại dễ bị chững lại chỉ vì thiếu một mô hình sống động để tự tay xoay chuyển và kiểm chứng xem điều gì đang thật sự diễn ra bên trong công thức.',
+      'Chính từ những trăn trở giản dị đó—và từ câu hỏi "ước gì mỗi bạn học sinh đều có một phòng thí nghiệm thu nhỏ mở sẵn ngay trên màn hình"—năm thành viên tụi mình gồm N, K, N, L và mình đã bắt tay phác thảo từng ý tưởng đầu tiên cho dự án này. Tụi mình muốn tạo ra một không gian nơi người học không chỉ đọc chữ thụ động, mà có thể kéo từng thanh trượt thông số, quan sát tia sáng khúc xạ hay lực tương tác trong không gian 2D/3D, nghe bài giảng tiếng Việt rõ ràng và bấm dừng ngay khoảnh khắc chưa hiểu để trao đổi tiếp cùng trợ giảng AI.'
     ],
     paragraphsEn: [
-      'Throughout our years at Ben Tre Secondary School, my Class 9/4 teammates and I spent countless afternoons after class sketching graphs, tracing mixed resistor circuits, and debugging nested loops together on notebook paper. We saw how many hardworking students hit a wall not from a lack of effort, but because static textbook diagrams rarely let you push a parameter and watch how nature or an algorithm responds in real time.',
-      'From that shared frustration—and the simple wish that every student could open a living STEM laboratory right inside a browser—Quyên Như, Anh Kiệt, Thiện Nhân, Hoàng Long, and I began shaping this platform together. Our goal is to let every learner adjust variables freely, inspect 2D/3D apparatuses from any angle, listen to clear Vietnamese explanations, and pause at any step to explore deeper.'
+      'Throughout our years studying together, my teammates and I spent countless afternoons after class sketching graphs, tracing mixed resistor circuits, and debugging nested loops together on notebook paper. We saw how many hardworking students hit a wall not from a lack of effort, but because static textbook diagrams rarely let you push a parameter and watch how nature or an algorithm responds in real time.',
+      'From that shared frustration—and the simple wish that every student could open a living STEM laboratory right inside a browser—N, K, N, L, and I began shaping this platform together. Our goal is to let every learner adjust variables freely, inspect 2D/3D apparatuses from any angle, listen to clear Vietnamese explanations, and pause at any step to explore deeper.'
     ],
     synapseAnalysisVi: {
       heading: 'Tên web "Synapse" & Ý nghĩa đằng sau cái tên này',
       body:
-        'Trong Sinh học thần kinh, "Synapse" (khớp thần kinh) là điểm tiếp nối cực nhỏ nhưng kỳ diệu giữa các tế bào thần kinh—nơi xung điện và tín hiệu truyền qua để đánh thức trí nhớ, tạo nên sự thấu hiểu và bùng nổ những ý tưởng mới. Tụi mình chọn cái tên Synapse vì mong trang web này cũng trở thành một "khớp nối tri thức" như thế: kết nối những công thức Toán, Vật lí, Hóa học, Sinh học và Tin học tưởng chừng rời rạc thành một dòng chảy trực quan liền mạch, nối nhịp cầu giữa lý thuyết trên lớp với thực hành thí nghiệm 2D/3D, và đặc biệt là nối liền tình bạn lớp 9/4 của năm thành viên tụi mình với niềm tò mò ham học hỏi của các bạn học sinh ở khắp mọi nơi.'
+        'Trong Sinh học thần kinh, "Synapse" (khớp thần kinh) là điểm tiếp nối cực nhỏ nhưng kỳ diệu giữa các tế bào thần kinh—nơi xung điện và tín hiệu truyền qua để đánh thức trí nhớ, tạo nên sự thấu hiểu và bùng nổ những ý tưởng mới. Tụi mình chọn cái tên Synapse vì mong trang web này cũng trở thành một "khớp nối tri thức" như thế: kết nối những công thức Toán, Vật lí, Hóa học, Sinh học và Tin học tưởng chừng rời rạc thành một dòng chảy trực quan liền mạch, nối nhịp cầu giữa lý thuyết trên lớp với thực hành thí nghiệm 2D/3D, và đặc biệt là nối liền tình bạn của năm thành viên tụi mình với niềm tò mò ham học hỏi của các bạn học sinh ở khắp mọi nơi.'
     },
     synapseAnalysisEn: {
       heading: 'Why We Named It "Synapse" & What It Means to Us',
       body:
-        'In neuroscience, a synapse is the microscopic junction where one neuron passes a signal to the next—the exact spark behind every memory, insight, and "aha!" moment. We chose the name Synapse because we envision this platform as a living bridge of knowledge: connecting seemingly separate ideas across Mathematics, Physics, Chemistry, Biology, and Computer Science, bridging classroom theory with hands-on 2D/3D experiments, and linking our five Class 9/4 friendships to curious learners everywhere.'
+        'In neuroscience, a synapse is the microscopic junction where one neuron passes a signal to the next—the exact spark behind every memory, insight, and "aha!" moment. We chose the name Synapse because we envision this platform as a living bridge of knowledge: connecting seemingly separate ideas across Mathematics, Physics, Chemistry, Biology, and Computer Science, bridging classroom theory with hands-on 2D/3D experiments, and linking our five friendships to curious learners everywhere.'
     },
     silhouetteVariant: 0
   },
   {
-    id: 'huynh_thi_quyen_nhu',
-    fullName: 'Huỳnh Thị Quyên Như',
+    id: 'author_n1',
+    fullName: 'N',
     roleVi: 'Thành viên nhóm phát triển · Nội dung học thuật & Cấu trúc bài giảng',
     roleEn: 'Core Team Member · Academic Content & Curriculum Flow',
     focusVi: 'Biên tập kiến thức chuẩn chương trình 2018 & 2006 · Thiết kế mạch giảng dễ hiểu',
@@ -76,8 +76,8 @@ const AUTHOR_MEMBERS: AuthorMemberDef[] = [
     silhouetteVariant: 1
   },
   {
-    id: 'vo_anh_kiet',
-    fullName: 'Võ Anh Kiệt',
+    id: 'author_k',
+    fullName: 'K',
     roleVi: 'Thành viên nhóm phát triển · Thuật toán, Lập trình & Đấu trường tư duy',
     roleEn: 'Core Team Member · Algorithms, Code Trace & Arena',
     focusVi: 'Trình truy vết code từng dòng · Mô phỏng cấu trúc dữ liệu & Tư duy giải thuật',
@@ -93,8 +93,8 @@ const AUTHOR_MEMBERS: AuthorMemberDef[] = [
     silhouetteVariant: 2
   },
   {
-    id: 'le_thien_nhan',
-    fullName: 'Lê Thiện Nhân',
+    id: 'author_n2',
+    fullName: 'N',
     roleVi: 'Thành viên nhóm phát triển · Mô phỏng Vật lí 2D/3D & Dụng cụ thực hành',
     roleEn: 'Core Team Member · Physics 2D/3D Labs & Apparatus Testing',
     focusVi: 'Kiểm thử dụng cụ đo trực quan · Thí nghiệm Quang, Điện, Cơ học & Môi trường thực hành',
@@ -110,8 +110,8 @@ const AUTHOR_MEMBERS: AuthorMemberDef[] = [
     silhouetteVariant: 3
   },
   {
-    id: 'nguyen_hoang_long',
-    fullName: 'Lê Hoàng Long',
+    id: 'author_l',
+    fullName: 'L',
     roleVi: 'Thành viên nhóm phát triển · Đồ họa 3D, Chuyển động & Trình diễn trải nghiệm',
     roleEn: 'Core Team Member · 3D Visuals, Motion & Experience Polish',
     focusVi: 'Không gian 3D tương tác · Nhịp điệu chuyển cảnh & Trình bày trực quan khoa học',
@@ -294,34 +294,32 @@ export const AuthorsPage: React.FC<AuthorsPageProps> = ({
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
           <span>{isEn ? 'Author Collective' : 'Nhóm tác giả thực hiện'}</span>
           <span aria-hidden="true">·</span>
-          <span>{isEn ? 'Class 9/4' : 'Lớp 9/4'}</span>
-          <span aria-hidden="true">·</span>
-          <span>{isEn ? 'Ben Tre Secondary School, Vietnam' : 'Trường THCS Bến Tre, Việt Nam'}</span>
+          <span>{isEn ? '5 Members (H · N · K · N · L)' : '5 Thành viên (H · N · K · N · L)'}</span>
         </div>
 
         <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 dark:text-white leading-[1.15] text-balance max-w-4xl">
           {isEn
-            ? 'Five Class 9/4 Friends Turning Classroom Curiosity Into a Living STEM Lab'
-            : 'Nhóm 5 Học sinh Lớp 9/4 · Trường THCS Bến Tre, Việt Nam'}
+            ? 'Five Student Creators Turning Classroom Curiosity Into a Living STEM Lab'
+            : 'Nhóm 5 Tác Giả Phát Triển Hệ Sinh Thái Học Tập Synapse'}
         </h1>
 
         <div className="space-y-4 text-base sm:text-[17px] text-slate-700 dark:text-slate-200 leading-[1.8]">
           {isEn ? (
             <>
               <p>
-                We are five classmates from Class 9/4 at Ben Tre Secondary School, Vietnam — Bùi Tấn Hưng, Huỳnh Thị Quyên Như, Võ Anh Kiệt, Lê Thiện Nhân, and Lê Hoàng Long. Beyond the daily bell, homework notebooks, and exam prep seasons we share together, what unites us most is the quiet thrill of finally understanding "why" something works—not because we memorized a line from a page, but because we saw it move, test it with our own hands, and trace every step to its root.
+                We are a team of five creators — H, N, K, N, and L — united by the quiet thrill of finally understanding "why" something works—not because we memorized a line from a page, but because we saw it move, tested it with our own hands, and traced every step to its root.
               </p>
               <p>
-                Synapse began as a shared dream among five ordinary middle-school students hoping to give back something genuinely useful to our peers and younger grades. Every interactive graph, 2D/3D laboratory bench, Vietnamese explanation, and line-by-line code trace in this space carries our afternoons of discussion, debugging, and care—so that wherever you sit down to study, from a quiet study corner at home to an after-school club, Mathematics, Physics, Chemistry, Biology, and Informatics feel closer, warmer, and truly alive.
+                Synapse began as a shared dream hoping to give back something genuinely useful to peers and younger learners. Every interactive graph, 2D/3D laboratory bench, Vietnamese explanation, and line-by-line code trace in this space carries our afternoons of discussion, debugging, and care—so that wherever you sit down to study, from a quiet study corner at home to an after-school club, Mathematics, Physics, Chemistry, Biology, and Informatics feel closer, warmer, and truly alive.
               </p>
             </>
           ) : (
             <>
               <p>
-                Chúng tôi là năm người bạn cùng chung một mái lớp 9/4 tại Trường THCS Bến Tre, Việt Nam: Bùi Tấn Hưng, Huỳnh Thị Quyên Như, Võ Anh Kiệt, Lê Thiện Nhân và Lê Hoàng Long. Giữa những buổi học chính khóa, những chồng đề cương ôn thi cuối cấp và biết bao chiều nán lại góc lớp tranh luận về một bài toán khó hay một hiện tượng Vật lí thú vị, điều gắn kết năm đứa tụi mình bền chặt nhất chính là niềm vui vỡ òa mỗi khi thật sự hiểu tận gốc câu hỏi "tại sao"—không phải nhờ học vẹt vài dòng công thức, mà nhờ được nhìn thấy quy luật tự nhiên vận hành sống động ngay trước mắt.
+                Chúng tôi là nhóm năm thành viên cùng chung niềm đam mê khoa học và công nghệ: H, N, K, N và L. Giữa những giờ tự học, những buổi tranh luận về một bài toán khó hay một hiện tượng Vật lí thú vị, điều gắn kết cả nhóm bền chặt nhất chính là niềm vui vỡ òa mỗi khi thật sự hiểu tận gốc câu hỏi "tại sao"—không phải nhờ học vẹt vài dòng công thức, mà nhờ được nhìn thấy quy luật tự nhiên vận hành sống động ngay trước mắt.
               </p>
               <p>
-                Dự án Synapse ra đời từ ước mơ mộc mạc nhưng đầy nhiệt huyết của những cô cậu học trò lớp 9 muốn tạo nên một món quà tri thức thực sự có ích cho bạn bè đồng trang lứa và các em khối dưới. Từng mô hình hình học 2D/3D, từng bàn thí nghiệm ảo, từng dòng giải thích tiếng Việt và từng bước chạy thử thuật toán đều là kết tinh từ những giờ cả nhóm cùng góp ý, kiểm chứng và trau chuốt cẩn thận—với hy vọng rằng bất kỳ bạn học sinh nào, dù đang tự học một mình ở góc bàn khuya hay cùng nhóm bạn ôn luyện đội tuyển, cũng sẽ tìm thấy ở đây một người bạn đồng hành ấm áp giúp khoa học trở nên gần gũi, dễ cảm nhận và đáng yêu hơn rất nhiều.
+                Dự án Synapse ra đời từ ước mơ mộc mạc nhưng đầy nhiệt huyết nhằm tạo nên một không gian tri thức thực sự có ích cho người học ở nhiều cấp độ. Từng mô hình hình học 2D/3D, từng bàn thí nghiệm ảo, từng dòng giải thích tiếng Việt và từng bước chạy thử thuật toán đều là kết tinh từ những giờ cả nhóm cùng góp ý, kiểm chứng và trau chuốt cẩn thận—với hy vọng rằng bất kỳ bạn học sinh nào, dù đang tự học một mình ở góc bàn khuya hay cùng nhóm bạn ôn luyện, cũng sẽ tìm thấy ở đây một người bạn đồng hành ấm áp giúp khoa học trở nên gần gũi, dễ cảm nhận và đáng yêu hơn rất nhiều.
               </p>
             </>
           )}
@@ -336,7 +334,7 @@ export const AuthorsPage: React.FC<AuthorsPageProps> = ({
               {isEn ? 'Meet Each Author & Project Story' : 'Từng thành viên & Câu chuyện xây dựng dự án'}
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">
-              {isEn ? 'Team Voices, Roles & Advisor Slot' : 'Chân dung & Chia sẻ từ Nhóm tác giả lớp 9/4'}
+              {isEn ? 'Team Voices, Roles & Advisor Slot' : 'Chân dung & Chia sẻ từ Nhóm tác giả'}
             </h2>
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -399,7 +397,7 @@ export const AuthorsPage: React.FC<AuthorsPageProps> = ({
                     </div>
 
                     <div className="mt-3 text-xs text-slate-500 dark:text-slate-400 text-center md:text-left">
-                      {isEn ? 'Class 9/4 · Ben Tre Secondary School' : 'Lớp 9/4 · Trường THCS Bến Tre'}
+                      {isEn ? 'Synapse Creator' : 'Thành viên nhóm tác giả'}
                     </div>
                   </div>
 
@@ -409,8 +407,10 @@ export const AuthorsPage: React.FC<AuthorsPageProps> = ({
                       <div className="text-xs font-medium text-sky-700 dark:text-sky-400">
                         {isEn ? member.roleEn : member.roleVi}
                       </div>
-                      <h3 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight leading-snug">
-                        {member.fullName}
+                      <h3 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight leading-snug flex items-center gap-3">
+                        <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-sky-500/15 border border-sky-400/40 text-sky-700 dark:text-sky-300 font-display font-bold text-xl">
+                          {member.fullName}
+                        </span>
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                         {isEn ? member.focusEn : member.focusVi}
@@ -487,7 +487,7 @@ export const AuthorsPage: React.FC<AuthorsPageProps> = ({
                 </div>
 
                 <div className="mt-3 text-xs text-slate-500 dark:text-slate-400 text-center md:text-left">
-                  {isEn ? 'Ben Tre Secondary School' : 'Trường THCS Bến Tre'}
+                  {isEn ? 'Academic Advisor' : 'Cố vấn chuyên môn'}
                 </div>
               </div>
 
@@ -501,16 +501,16 @@ export const AuthorsPage: React.FC<AuthorsPageProps> = ({
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                     {isEn
-                      ? 'Academic guidance, scientific accuracy review & mentorship at Ben Tre Secondary School'
-                      : 'Định hướng sư phạm · Kiểm duyệt tính chính xác học thuật & Đồng hành cùng nhóm lớp 9/4'}
+                      ? 'Academic guidance, scientific accuracy review & mentorship'
+                      : 'Định hướng sư phạm · Kiểm duyệt tính chính xác học thuật & Đồng hành cùng nhóm tác giả'}
                   </p>
                 </div>
 
                 <div className="space-y-4 text-[15px] sm:text-base text-slate-700 dark:text-slate-200 leading-[1.8]">
                   <p>
                     {isEn
-                      ? 'Every genuine learning project built by middle-school students relies on patient teachers who encourage curiosity while keeping every concept scientifically accurate. This section is intentionally reserved for our supervising teacher at Ben Tre Secondary School, whose portrait and full academic profile will be updated directly once confirmed.'
-                      : 'Đằng sau sự trưởng thành của bất kỳ dự án học tập nghiêm túc nào do học sinh thực hiện luôn có sự dìu dắt tận tâm của quý thầy cô—những người vừa khơi dậy niềm say mê tìm tòi, vừa uốn nắn từng chi tiết kiến thức để mọi bài giảng và thí nghiệm giữ được độ chuẩn xác sư phạm cao nhất. Vị trí này được nhóm trân trọng dành riêng cho Giáo viên hướng dẫn tại Trường THCS Bến Tre và sẽ sớm được cập nhật đầy đủ chân dung cùng thông tin chuyên môn chính thức.'}
+                      ? 'Every genuine learning project relies on patient teachers who encourage curiosity while keeping every concept scientifically accurate. This section is intentionally reserved for our supervising teacher, whose profile will be updated directly once confirmed.'
+                      : 'Đằng sau sự trưởng thành của bất kỳ dự án học tập nghiêm túc nào luôn có sự dìu dắt tận tâm của quý thầy cô—những người vừa khơi dậy niềm say mê tìm tòi, vừa uốn nắn từng chi tiết kiến thức để mọi bài giảng và thí nghiệm giữ được độ chuẩn xác sư phạm cao nhất. Vị trí này được nhóm trân trọng dành riêng cho Giáo viên hướng dẫn và sẽ sớm được cập nhật khi hoàn tất xác nhận.'}
                   </p>
                 </div>
               </div>

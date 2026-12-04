@@ -43,6 +43,9 @@ const ChemFreeResearch3DSandbox = lazy(() =>
 const ChemFuturePeriodicSandbox = lazy(() =>
   import('../future/ChemFuturePeriodicSandbox').then((m) => ({ default: m.ChemFuturePeriodicSandbox }))
 );
+const OrganicSynthesisSandbox = lazy(() =>
+  import('./OrganicSynthesisSandbox').then((m) => ({ default: m.OrganicSynthesisSandbox }))
+);
 
 export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp: number) => void }> = ({
   onBack,
@@ -72,7 +75,7 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?
     location.chemistrySimSubTab || 'classic3d'
   );
   const [sandboxSuiteMode, setSandboxSuiteMode] = useState<
-    'open' | 'chem_free_research_3d' | 'chem_future_periodic_sandbox' | 'classic'
+    'open' | 'chem_free_research_3d' | 'chem_future_periodic_sandbox' | 'organic_synthesis_sandbox' | 'classic'
   >(location.chemistrySandboxTab || 'open');
 
   useEffect(() => {
@@ -664,6 +667,7 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?
                   { id: 'open', label: 'Sandbox Tự Do (Pha chế · Phân tử 3D · Hạt)' },
                   { id: 'chem_free_research_3d', label: 'Thí Nghiệm Hóa Ảo 3D (Kéo thả & Buret)' },
                   { id: 'chem_future_periodic_sandbox', label: 'Bảng Tuần Hoàn 118 & Liên Kết 3D' },
+                  { id: 'organic_synthesis_sandbox', label: 'Tổng Hợp Hữu Cơ & Polymer 3D' },
                   { id: 'classic', label: '6 Phòng Hóa học Chuyên đề' }
                 ] as const
               ).map((tab) => (
@@ -691,6 +695,8 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?
                 ? 'Thực hành kéo thả dụng cụ thủy tinh, chuẩn độ Buret 3D & ngọn lửa ion'
                 : sandboxSuiteMode === 'chem_future_periodic_sandbox'
                 ? 'Khám phá 118 nguyên tố hóa học & cấu trúc liên kết nguyên tử 3D'
+                : sandboxSuiteMode === 'organic_synthesis_sandbox'
+                ? 'Chuyển hóa nhóm chức hữu cơ, Tráng bạc, Este hóa & Trùng hợp PE'
                 : 'Bảng tuần hoàn, Cân bằng PTHH, Chuẩn độ & Trò chơi'}
             </span>
           </div>
@@ -704,6 +710,11 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?
           {sandboxSuiteMode === 'chem_future_periodic_sandbox' && (
             <Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-cyan-300 font-mono">Loading Future Periodic Table 118...</div>}>
               <ChemFuturePeriodicSandbox onEarnXP={onEarnXP} />
+            </Suspense>
+          )}
+          {sandboxSuiteMode === 'organic_synthesis_sandbox' && (
+            <Suspense fallback={<div className="h-[520px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-emerald-300 font-mono">Loading Organic Synthesis Lab...</div>}>
+              <OrganicSynthesisSandbox />
             </Suspense>
           )}
           {sandboxSuiteMode === 'classic' && <ChemistrySandboxes isEn={isEn} />}

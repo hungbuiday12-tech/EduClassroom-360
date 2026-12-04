@@ -1520,7 +1520,15 @@ export type FutureLabTabId =
   | 'chem_future_periodic_sandbox'
   | 'chem_free_research_3d'
   | 'bio_anatomy_explorer_3d'
-  | 'bio_animal_anatomy_3d';
+  | 'bio_animal_anatomy_3d'
+  | 'circuit_oscilloscope_sandbox'
+  | 'wind_tunnel_fluid_sandbox'
+  | 'tectonics_earth_sandbox'
+  | 'organic_synthesis_sandbox'
+  | 'immune_pathogen_sandbox'
+  | 'acoustics_room_sandbox'
+  | 'autonomous_lidar_3d'
+  | 'swarm_evolution_3d';
 
 export type PaperSimKind =
   | 'parabola'
@@ -1568,7 +1576,17 @@ export interface GeneratedSimConfig {
   notes: string[];
 }
 
-export type InfiniteNodeKind = 'graph' | 'solid3d' | 'formula' | 'code' | 'note';
+export type InfiniteNodeKind =
+  | 'graph'
+  | 'solid3d'
+  | 'formula'
+  | 'code'
+  | 'note'
+  | 'experiment'
+  | 'molecule'
+  | 'logic_gate';
+
+export type InfiniteCanvasVariant = 'khtn' | 'khvt' | 'general';
 
 export interface InfiniteCanvasNode {
   id: string;
@@ -1579,10 +1597,19 @@ export interface InfiniteCanvasNode {
   title: string;
   accent: 'sky' | 'amber' | 'emerald' | 'violet' | 'rose';
   content: string;
+  collapsed?: boolean;
   paramA?: number;
   paramB?: number;
-  graphType?: 'quadratic' | 'sine' | 'cubic';
-  solidKind?: 'cube' | 'octahedron' | 'helix';
+  graphType?: 'quadratic' | 'sine' | 'cubic' | 'gaussian' | 'sigmoid' | 'custom';
+  expr?: string;
+  showTangent?: boolean;
+  tangentX?: number;
+  solidKind?: 'cube' | 'octahedron' | 'tetrahedron' | 'torus' | 'helix';
+  simPreset?: 'pendulum' | 'wave' | 'gas' | 'cell';
+  moleculeId?: 'h2o' | 'ch4' | 'co2' | 'c2h4' | 'c6h6';
+  logicMode?: 'AND' | 'OR' | 'XOR' | 'NAND' | 'HALF_ADDER';
+  inputA?: boolean;
+  inputB?: boolean;
 }
 
 export interface InfiniteCanvasEdge {
@@ -1590,6 +1617,7 @@ export interface InfiniteCanvasEdge {
   fromId: string;
   toId: string;
   label?: string;
+  color?: string;
 }
 
 export interface VoiceOSClarifyOption {

@@ -15,6 +15,7 @@ import {
 import { MathLecture } from '../../types';
 import { Math2DSimKind, resolveMathStepSim } from './mathStepSimResolver';
 import { Math3DView } from './Math3DView';
+import { InlineGeo2DBoard } from './InlineGeo2DBoard';
 import { FormattedText, MathFormula } from '../common/MathRenderer';
 
 interface MathInlineStepSimProps {
@@ -1098,7 +1099,7 @@ export const MathInlineStepSim: React.FC<MathInlineStepSimProps> = ({
   }, [resolved.sim2dKind, lesson.id, stepIndex]);
 
   useEffect(() => {
-    if (viewMode === '3d') return;
+    if (viewMode === '3d' || resolved.sim2dKind === 'geometry_interactive_2d' || resolved.sim2dKind === 'triangle_pythagoras_2d') return;
     let raf = 0;
     let last = performance.now();
     let frame = 0;
@@ -1133,9 +1134,21 @@ export const MathInlineStepSim: React.FC<MathInlineStepSimProps> = ({
     return () => cancelAnimationFrame(raf);
   }, [viewMode, resolved.sim2dKind]);
 
+  const isInteractiveGeo2D =
+    resolved.sim2dKind === 'geometry_interactive_2d' || resolved.sim2dKind === 'triangle_pythagoras_2d';
+
   return (
     <div className="space-y-3">
-      {(viewMode === 'both' || viewMode === '2d') && (
+      {(viewMode === 'both' || viewMode === '2d') && isInteractiveGeo2D && (
+        <InlineGeo2DBoard
+          initialShape={resolved.initialGeoShape || 'right_triangle'}
+          stepIndex={stepIndex}
+          totalSteps={totalSteps}
+          lessonId={lesson.id}
+          onOpenSim2D={onOpenSim2D}
+        />
+      )}
+      {(viewMode === 'both' || viewMode === '2d') && !isInteractiveGeo2D && (
         <section
           data-testid={`math-inline-2d-step-${stepIndex}`}
           className="rounded-xl border border-indigo-200/80 dark:border-indigo-900/60 bg-white dark:bg-slate-950 overflow-hidden shadow-sm"

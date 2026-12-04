@@ -28,6 +28,19 @@ import { FormattedText } from '../common/MathRenderer';
 import { PRE_STUDIOS } from '../../data/preLabsData';
 import { SubjectProLabsPanel } from '../future/SubjectProLabsPanel';
 
+const CircuitOscilloscopeSandbox = React.lazy(() =>
+  import('./CircuitOscilloscopeSandbox').then((m) => ({ default: m.CircuitOscilloscopeSandbox }))
+);
+const WindTunnelFluidSandbox = React.lazy(() =>
+  import('./WindTunnelFluidSandbox').then((m) => ({ default: m.WindTunnelFluidSandbox }))
+);
+const TectonicsEarthSandbox = React.lazy(() =>
+  import('./TectonicsEarthSandbox').then((m) => ({ default: m.TectonicsEarthSandbox }))
+);
+const AcousticsRoomSandbox = React.lazy(() =>
+  import('./AcousticsRoomSandbox').then((m) => ({ default: m.AcousticsRoomSandbox }))
+);
+
 type GradeFilter = 'all' | 'Lớp 6' | 'Lớp 7' | 'Lớp 8' | 'Lớp 9' | 'Lớp 10' | 'Lớp 11' | 'Lớp 12';
 type DimFilter = 'all' | '2d' | '3d';
 
@@ -256,7 +269,9 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('all');
   const [dimFilter, setDimFilter] = useState<DimFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeStudioLab, setActiveStudioLab] = useState<'none' | 'optics_ray' | 'chladni'>('optics_ray');
+  const [activeStudioLab, setActiveStudioLab] = useState<
+    'none' | 'optics_ray' | 'chladni' | 'circuit' | 'wind_tunnel' | 'tectonics' | 'acoustics'
+  >('optics_ray');
   const isProLabsMode = location.physicsView === 'pro_labs';
   const physicsProStudios = useMemo(
     () => PRE_STUDIOS.filter((s) => s.subjectZone === 'physics'),
@@ -576,11 +591,76 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
               </span>
               <span>{isEn ? 'Acoustic Chladni Plate' : 'Bản Cát Cộng Hưởng Chladni'}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveStudioLab((v) => (v === 'circuit' ? 'none' : 'circuit'))}
+              className={`px-3.5 py-1.5 rounded-[3px] font-bold border flex items-center gap-1.5 cursor-pointer ${
+                activeStudioLab === 'circuit'
+                  ? 'bg-sky-600 border-sky-300 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Circuit & Oscilloscope' : 'Xưởng Mạch & Oscilloscope'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveStudioLab((v) => (v === 'wind_tunnel' ? 'none' : 'wind_tunnel'))}
+              className={`px-3.5 py-1.5 rounded-[3px] font-bold border flex items-center gap-1.5 cursor-pointer ${
+                activeStudioLab === 'wind_tunnel'
+                  ? 'bg-cyan-600 border-cyan-300 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <span>{isEn ? 'Wind Tunnel & Buoyancy' : 'Hầm Gió & Archimedes'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveStudioLab((v) => (v === 'tectonics' ? 'none' : 'tectonics'))}
+              className={`px-3.5 py-1.5 rounded-[3px] font-bold border flex items-center gap-1.5 cursor-pointer ${
+                activeStudioLab === 'tectonics'
+                  ? 'bg-orange-600 border-orange-300 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <span>{isEn ? 'Tectonics & Seismograph' : 'Kiến Tạo Mảng & Địa Chấn'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveStudioLab((v) => (v === 'acoustics' ? 'none' : 'acoustics'))}
+              className={`px-3.5 py-1.5 rounded-[3px] font-bold border flex items-center gap-1.5 cursor-pointer ${
+                activeStudioLab === 'acoustics'
+                  ? 'bg-violet-600 border-violet-300 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <span>{isEn ? 'Room Acoustics & Music' : 'Âm Học Phòng & Nhạc Cụ'}</span>
+            </button>
           </div>
         </div>
 
         {activeStudioLab === 'optics_ray' && <FreeformOpticsRayLab embedded />}
         {activeStudioLab === 'chladni' && <ChladniPlateLab />}
+        {activeStudioLab === 'circuit' && (
+          <React.Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-sky-300 font-mono">Loading Circuit Lab...</div>}>
+            <CircuitOscilloscopeSandbox />
+          </React.Suspense>
+        )}
+        {activeStudioLab === 'wind_tunnel' && (
+          <React.Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-cyan-300 font-mono">Loading Wind Tunnel...</div>}>
+            <WindTunnelFluidSandbox />
+          </React.Suspense>
+        )}
+        {activeStudioLab === 'tectonics' && (
+          <React.Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-orange-300 font-mono">Loading Tectonics Lab...</div>}>
+            <TectonicsEarthSandbox />
+          </React.Suspense>
+        )}
+        {activeStudioLab === 'acoustics' && (
+          <React.Suspense fallback={<div className="h-[480px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-violet-300 font-mono">Loading Acoustics Lab...</div>}>
+            <AcousticsRoomSandbox />
+          </React.Suspense>
+        )}
       </section>
 
       {/* Quick Launch Grid for Physics 3D Labs, Sandboxes & 30 Megastructures */}

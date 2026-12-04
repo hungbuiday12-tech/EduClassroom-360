@@ -8,33 +8,65 @@ import { NavigationProvider } from './context/NavigationContext';
 import { AudioProvider } from './context/AudioContext';
 import { FocusTimerProvider } from './context/FocusTimerContext';
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', () => {
+    try {
+      const key = 'synapse_preload_recover_v1';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then((regs) => {
+            regs.forEach((r) => {
+              void r.unregister();
+            });
+            window.location.reload();
+          });
+          return;
+        }
+        window.location.reload();
+      }
+    } catch {}
+  });
+}
+
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  const scheduleSW = () => {
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (conn?.saveData) return;
+  const isPreviewIframeHost = /(?:^|\.)run\.app$|^localhost$|^127\.0\.0\.1$/i.test(
+    window.location.hostname
+  );
 
-    const register = () => {
-      import('virtual:pwa-register')
-        .then(({ registerSW }) => {
-          registerSW({ immediate: false });
-        })
-        .catch(() => {});
-    };
-
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-    };
-    if (typeof win.requestIdleCallback === 'function') {
-      win.requestIdleCallback(register, { timeout: 5000 });
-    } else {
-      window.setTimeout(register, 4000);
-    }
-  };
-
-  if (document.readyState === 'complete') {
-    scheduleSW();
+  if (isPreviewIframeHost) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => regs.forEach((r) => void r.unregister()))
+      .catch(() => {});
   } else {
-    window.addEventListener('load', scheduleSW, { once: true });
+    const scheduleSW = () => {
+      const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      if (conn?.saveData) return;
+
+      const register = () => {
+        import('virtual:pwa-register')
+          .then(({ registerSW }) => {
+            registerSW({ immediate: false });
+          })
+          .catch(() => {});
+      };
+
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      };
+      if (typeof win.requestIdleCallback === 'function') {
+        win.requestIdleCallback(register, { timeout: 5000 });
+      } else {
+        window.setTimeout(register, 4000);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleSW();
+    } else {
+      window.addEventListener('load', scheduleSW, { once: true });
+    }
   }
 }
 

@@ -9,7 +9,7 @@ interface ScrollRevealProps {
   direction?: RevealDirection;
   delay?: number;
   duration?: number;
-  amount?: number;
+  amount?: number | 'some' | 'all';
   distance?: number;
 }
 
@@ -19,7 +19,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   direction = 'up',
   delay = 0,
   duration = 0.56,
-  amount = 0.12,
+  amount = 'some',
   distance = 32
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -43,7 +43,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     <motion.div
       initial={{ opacity: 0, ...initialTransform }}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      viewport={{ once: true, amount, margin: '0px 0px -36px 0px' }}
+      viewport={{ once: true, amount, margin: '0px 0px -16px 0px' }}
       transition={{
         duration,
         delay,

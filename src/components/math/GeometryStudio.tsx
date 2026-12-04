@@ -212,6 +212,14 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
   const [isDraggingCanvasPoint, setIsDraggingCanvasPoint] = useState<boolean>(false);
   const [pendingPointId, setPendingPointId] = useState<string | null>(null);
   const [polygonPendingIds, setPolygonPendingIds] = useState<string[]>([]);
+  const [dragDraftSeg, setDragDraftSeg] = useState<{
+    startPtId: string;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    didDrag: boolean;
+  } | null>(null);
 
   // Presets points state
   const [presetPoints, setPresetPoints] = useState<Record<GeoPreset, GeoPoint[]>>({
@@ -456,7 +464,7 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
           ctx.closePath();
           ctx.shadowColor = poly.color || '#6366f1';
           ctx.shadowBlur = isDark ? 12 : 6;
-          ctx.fillStyle = poly.color || 'rgba(99, 102, 241, 0.14)';
+          ctx.fillStyle = 'rgba(99, 102, 241, 0.12)';
           ctx.fill();
           ctx.strokeStyle = poly.color || '#6366f1';
           ctx.lineWidth = 2.2;
@@ -465,6 +473,28 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
           ctx.restore();
         }
       });
+
+      // Live Rubber-Band Segment Preview during Drag-to-Draw Length
+      if (dragDraftSeg) {
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(dragDraftSeg.x1, dragDraftSeg.y1);
+        ctx.lineTo(dragDraftSeg.x2, dragDraftSeg.y2);
+        ctx.stroke();
+        const dCm = pxToCm(Math.hypot(dragDraftSeg.x2 - dragDraftSeg.x1, dragDraftSeg.y2 - dragDraftSeg.y1));
+        ctx.setLineDash([]);
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        const txt = `Kéo độ dài: ${dCm} cm`;
+        const tw = ctx.measureText(txt).width;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillRect(dragDraftSeg.x2 + 10, dragDraftSeg.y2 - 24, tw + 12, 20);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText(txt, dragDraftSeg.x2 + 16, dragDraftSeg.y2 - 10);
+        ctx.restore();
+      }
 
       // Draw Circles
       freeCircles.forEach((c) => {
@@ -2139,6 +2169,7 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
     freeAngles,
     freeCircles,
     freePolygons,
+    dragDraftSeg,
     protractor,
     ruler,
     presetPoints,
@@ -2155,6 +2186,146 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
     showMeasurements,
     resizeTick
   ]);
+
+  // 1-Click Visual Shape Stamp into Free Construction
+  const stampQuickShape = (
+    kind:
+      | 'eq_triangle'
+      | 'right_triangle'
+      | 'square'
+      | 'rectangle'
+      | 'rhombus'
+      | 'parallelogram'
+      | 'trapezoid'
+      | 'hexagon'
+      | 'seg_midpoint'
+  ) => {
+    pushHistory();
+    const canvas = canvasRef.current;
+    const rect = canvas?.getBoundingClientRect();
+    const shift = (freePolygons.length % 4) * 20;
+    const cx = (rect?.width ? rect.width * 0.5 : 310) + shift;
+    const cy = (rect?.height ? rect.height * 0.5 : 240) + shift * 0.5;
+    const uid = Date.now();
+
+    let rawCoords: { x: number; y: number }[] = [];
+    let color = '#6366f1';
+    if (kind === 'square') {
+      const s = 125; // 5 cm
+      rawCoords = [
+        { x: cx - s / 2, y: cy - s / 2 },
+        { x: cx + s / 2, y: cy - s / 2 },
+        { x: cx + s / 2, y: cy + s / 2 },
+        { x: cx - s / 2, y: cy + s / 2 }
+      ];
+      color = '#6366f1';
+    } else if (kind === 'rectangle') {
+      rawCoords = [
+        { x: cx - 87.5, y: cy - 50 },
+        { x: cx + 87.5, y: cy - 50 },
+        { x: cx + 87.5, y: cy + 50 },
+        { x: cx - 87.5, y: cy + 50 }
+      ];
+      color = '#38bdf8';
+    } else if (kind === 'rhombus') {
+      rawCoords = [
+        { x: cx, y: cy - 75 },
+        { x: cx + 100, y: cy },
+        { x: cx, y: cy + 75 },
+        { x: cx - 100, y: cy }
+      ];
+      color = '#f59e0b';
+    } else if (kind === 'parallelogram') {
+      rawCoords = [
+        { x: cx - 50, y: cy - 50 },
+        { x: cx + 100, y: cy - 50 },
+        { x: cx + 50, y: cy + 50 },
+        { x: cx - 100, y: cy + 50 }
+      ];
+      color = '#10b981';
+    } else if (kind === 'trapezoid') {
+      rawCoords = [
+        { x: cx - 50, y: cy - 50 },
+        { x: cx + 50, y: cy - 50 },
+        { x: cx + 100, y: cy + 50 },
+        { x: cx - 100, y: cy + 50 }
+      ];
+      color = '#a855f7';
+    } else if (kind === 'hexagon') {
+      const r = 85;
+      rawCoords = Array.from({ length: 6 }, (_, i) => {
+        const ang = (-Math.PI / 2) + (i * Math.PI) / 3;
+        return { x: cx + Math.round(r * Math.cos(ang)), y: cy + Math.round(r * Math.sin(ang)) };
+      });
+      color = '#ec4899';
+    } else if (kind === 'right_triangle') {
+      rawCoords = [
+        { x: cx - 75, y: cy + 50 },
+        { x: cx - 75, y: cy - 75 },
+        { x: cx + 75, y: cy + 50 }
+      ];
+      color = '#6366f1';
+    } else if (kind === 'eq_triangle') {
+      const r = 85;
+      rawCoords = [
+        { x: cx, y: cy - Math.round(r * 0.9) },
+        { x: cx - 75, y: cy + 50 },
+        { x: cx + 75, y: cy + 50 }
+      ];
+      color = '#10b981';
+    } else {
+      // seg_midpoint
+      const p1: GeoPoint = {
+        id: `pt_${uid}_1`,
+        x: cx - 100,
+        y: cy,
+        label: getNextPointLabel(freePoints)
+      };
+      const p2: GeoPoint = {
+        id: `pt_${uid}_2`,
+        x: cx + 100,
+        y: cy,
+        label: getNextPointLabel([...freePoints, p1])
+      };
+      const pm: GeoPoint = {
+        id: `pt_${uid}_M`,
+        x: cx,
+        y: cy,
+        label: 'M'
+      };
+      setFreePoints((prev) => [...prev, p1, p2, pm]);
+      setFreeSegments((prev) => [
+        ...prev,
+        { id: `seg_${uid}_1`, p1Id: p1.id, p2Id: pm.id, showLength: true, color: '#38bdf8' },
+        { id: `seg_${uid}_2`, p1Id: pm.id, p2Id: p2.id, showLength: true, color: '#10b981' }
+      ]);
+      return;
+    }
+
+    const newPts: GeoPoint[] = [];
+    let runningPts = [...freePoints];
+    rawCoords.forEach((coord, idx) => {
+      const lbl = getNextPointLabel(runningPts);
+      const pt: GeoPoint = { id: `pt_${uid}_${idx}`, x: coord.x, y: coord.y, label: lbl };
+      newPts.push(pt);
+      runningPts = [...runningPts, pt];
+    });
+
+    const newSegs: GeoSegment[] = newPts.map((p, idx) => ({
+      id: `seg_${uid}_${idx}`,
+      p1Id: p.id,
+      p2Id: newPts[(idx + 1) % newPts.length].id,
+      showLength: true,
+      color
+    }));
+
+    setFreePoints((prev) => [...prev, ...newPts]);
+    setFreeSegments((prev) => [...prev, ...newSegs]);
+    setFreePolygons((prev) => [
+      ...prev,
+      { id: `poly_${uid}`, pointIds: newPts.map((p) => p.id), color }
+    ]);
+  };
 
   // Handle Canvas Pointer Actions (mouse + touch + stylus)
   const handleCanvasMouseDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -2182,6 +2353,21 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
       const hY = protractor.y + Math.sin(handleRad) * (protractor.radius - 10);
       if (Math.hypot(mx - hX, my - hY) < 18) {
         setProtractor((prev) => ({ ...prev, isRotating: true }));
+        return;
+      }
+    }
+
+    // Check if dragging/rotating virtual cm ruler
+    if (ruler.visible && studioMode === 'free_construction') {
+      const rRad = (ruler.rotation * Math.PI) / 180;
+      const endX = ruler.x + Math.cos(rRad) * ruler.length;
+      const endY = ruler.y + Math.sin(rRad) * ruler.length;
+      if (Math.hypot(mx - endX, my - endY) < 22) {
+        setRuler((prev) => ({ ...prev, isRotating: true }));
+        return;
+      }
+      if (Math.hypot(mx - ruler.x, my - ruler.y) < 28) {
+        setRuler((prev) => ({ ...prev, isDragging: true }));
         return;
       }
     }
@@ -2225,8 +2411,9 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
 
       if (!pendingPointId) {
         setPendingPointId(p1.id);
+        setDragDraftSeg({ startPtId: p1.id, x1: p1.x, y1: p1.y, x2: mx, y2: my, didDrag: false });
       } else if (pendingPointId !== p1.id) {
-        // Complete segment
+        // Complete 2-click segment
         const newSeg: GeoSegment = {
           id: `seg_${Date.now()}`,
           p1Id: pendingPointId,
@@ -2235,6 +2422,7 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
         };
         setFreeSegments((prev) => [...prev, newSeg]);
         setPendingPointId(null);
+        setDragDraftSeg(null);
       }
     } else if (activeTool === 'angle_degree') {
       // Draw Angle with exact degrees
@@ -2351,6 +2539,30 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
       return;
     }
 
+    // Ruler dragging & rotating
+    if (ruler.isDragging) {
+      setRuler((prev) => ({ ...prev, x: mx, y: my }));
+      return;
+    }
+    if (ruler.isRotating) {
+      const angleRad = Math.atan2(my - ruler.y, mx - ruler.x);
+      setRuler((prev) => ({ ...prev, rotation: (angleRad * 180) / Math.PI }));
+      return;
+    }
+
+    // Drag-to-draw segment rubber band
+    if (dragDraftSeg && studioMode === 'free_construction' && activeTool === 'segment') {
+      let sx = mx;
+      let sy = my;
+      if (snapToGrid && showGrid) {
+        sx = Math.round(mx / 25) * 25;
+        sy = Math.round(my / 25) * 25;
+      }
+      const moved = Math.hypot(sx - dragDraftSeg.x1, sy - dragDraftSeg.y1) > 16;
+      setDragDraftSeg((prev) => (prev ? { ...prev, x2: sx, y2: sy, didDrag: prev.didDrag || moved } : null));
+      return;
+    }
+
     if (!isDraggingCanvasPoint || !selectedPointId) return;
 
     if (snapToGrid && showGrid) {
@@ -2418,6 +2630,26 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
   };
 
   const handleCanvasMouseUp = () => {
+    if (dragDraftSeg && dragDraftSeg.didDrag && studioMode === 'free_construction' && activeTool === 'segment') {
+      const snappedPt = freePoints.find((p) => dist(p, { x: dragDraftSeg.x2, y: dragDraftSeg.y2 }) < 18 && p.id !== dragDraftSeg.startPtId);
+      let endPt = snappedPt;
+      if (!endPt) {
+        const lbl = getNextPointLabel(freePoints);
+        endPt = { id: `pt_${Date.now()}_end`, x: dragDraftSeg.x2, y: dragDraftSeg.y2, label: lbl };
+        setFreePoints((prev) => [...prev, endPt!]);
+      }
+      const newSeg: GeoSegment = {
+        id: `seg_${Date.now()}_drag`,
+        p1Id: dragDraftSeg.startPtId,
+        p2Id: endPt.id,
+        showLength: true
+      };
+      setFreeSegments((prev) => [...prev, newSeg]);
+      setPendingPointId(null);
+      setDragDraftSeg(null);
+    } else if (dragDraftSeg && !dragDraftSeg.didDrag) {
+      setDragDraftSeg(null);
+    }
     setIsDraggingCanvasPoint(false);
     setProtractor((prev) => ({ ...prev, isDragging: false, isRotating: false }));
     setRuler((prev) => ({ ...prev, isDragging: false, isRotating: false }));
@@ -2662,7 +2894,19 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
                     : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`}
               >
-                Thước đo độ ảo {protractor.visible ? '✓' : ''}
+                Thước đo độ {protractor.visible ? '✓' : ''}
+              </button>
+
+              <button
+                onClick={() => setRuler((r) => ({ ...r, visible: !r.visible }))}
+                className={`sim-btn-math flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-[3px] border cursor-pointer ${
+                  ruler.visible
+                    ? 'sim-btn-active bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-400'
+                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                }`}
+              >
+                <Ruler className="w-3.5 h-3.5" />
+                Thước kẻ cm {ruler.visible ? '✓' : ''}
               </button>
 
               <button
@@ -2676,6 +2920,32 @@ export const GeometryStudio: React.FC<GeometryStudioProps> = ({ initialPreset, o
                 <Scissors className="w-3.5 h-3.5" />
                 Tẩy xoá
               </button>
+            </div>
+
+            {/* 1-Click Quick Visual Shape Stamps */}
+            <div className="w-full flex items-center gap-1.5 pt-1.5 border-t border-slate-200/60 dark:border-slate-800/60 overflow-x-auto scrollbar-none">
+              <span className="text-[10px] font-mono font-bold uppercase text-indigo-600 dark:text-indigo-400 shrink-0">
+                1-Click Ghim hình:
+              </span>
+              {([
+                { id: 'eq_triangle', label: '+ Δ Đều' },
+                { id: 'right_triangle', label: '+ Δ Vuông' },
+                { id: 'square', label: '+ H. Vuông' },
+                { id: 'rectangle', label: '+ H. Chữ nhật' },
+                { id: 'rhombus', label: '+ H. Thoi' },
+                { id: 'parallelogram', label: '+ Bình hành' },
+                { id: 'trapezoid', label: '+ Thang cân' },
+                { id: 'hexagon', label: '+ Lục giác đều' },
+                { id: 'seg_midpoint', label: '+ Đoạn & Trung điểm' }
+              ] as const).map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => stampQuickShape(item.id)}
+                  className="px-2 py-1 rounded-[3px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-[11px] font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
 
             {/* Quick Angle Degree Switcher */}

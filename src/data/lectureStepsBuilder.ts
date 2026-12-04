@@ -26,6 +26,9 @@ import { MATH_CUSTOM_LECTURE_STEPS_11A } from './mathLectureSteps11A';
 import { MATH_CUSTOM_LECTURE_STEPS_11B } from './mathLectureSteps11B';
 import { MATH_CUSTOM_LECTURE_STEPS_12 } from './mathLectureSteps12';
 import { MATH_CUSTOM_LECTURE_STEPS_PRO } from './mathLectureStepsPro';
+import { MATH_CUSTOM_LECTURE_STEPS_MIDDLE_6_ALL } from './mathLectureStepsMiddle6';
+import { MATH_CUSTOM_LECTURE_STEPS_MIDDLE_7_ALL } from './mathLectureStepsMiddle7';
+import { MATH_CUSTOM_LECTURE_STEPS_MIDDLE_8_ALL } from './mathLectureStepsMiddle8';
 import { enrichLectureStepWithConceptsAndAnnotations } from './lectureConceptAnnotations';
 
 const ALL_PHYSICS_CUSTOM_STEPS: Record<string, LectureStep[]> = {
@@ -37,6 +40,9 @@ const ALL_PHYSICS_CUSTOM_STEPS: Record<string, LectureStep[]> = {
 };
 
 const ALL_MATH_CUSTOM_STEPS: Record<string, LectureStep[]> = {
+  ...MATH_CUSTOM_LECTURE_STEPS_MIDDLE_6_ALL,
+  ...MATH_CUSTOM_LECTURE_STEPS_MIDDLE_7_ALL,
+  ...MATH_CUSTOM_LECTURE_STEPS_MIDDLE_8_ALL,
   ...MATH_CUSTOM_LECTURE_STEPS_CORE,
   ...MATH_CUSTOM_LECTURE_STEPS_CORE2,
   ...MATH_CUSTOM_LECTURE_STEPS_CORE3,

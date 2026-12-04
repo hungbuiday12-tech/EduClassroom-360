@@ -620,6 +620,134 @@ export const PreStudioDiagramPreview: React.FC<PreStudioDiagramPreviewProps> = (
           </g>
         );
 
+      case 'circuit_oscilloscope_sandbox':
+        return (
+          <g>
+            <rect x="28" y="34" width="144" height="84" rx="6" fill="#070d19" stroke={accentHex} strokeWidth="1.6" />
+            <circle cx="52" cy="76" r="12" fill="none" stroke="#10b981" strokeWidth="2" />
+            <text x="44" y="79" fill="#e2e8f0" fontSize="8" fontFamily="monospace">AC</text>
+            <polyline points="82,42 88,36 96,48 104,36 112,48 118,42" fill="none" stroke="#f59e0b" strokeWidth="2" />
+            <line x1="142" y1="62" x2="142" y2="90" stroke="#38bdf8" strokeWidth="3" />
+            <line x1="150" y1="62" x2="150" y2="90" stroke="#38bdf8" strokeWidth="3" />
+            <rect x="188" y="34" width="106" height="84" rx="6" fill="#030812" stroke="#38bdf8" strokeWidth="1.4" />
+            <path d="M 196 76 Q 212 44 228 76 T 260 76 T 288 76" fill="none" stroke="#22d3ee" strokeWidth="2" />
+            <path d="M 196 76 Q 212 96 228 76 T 260 76 T 288 76" fill="none" stroke="#f59e0b" strokeWidth="1.6" />
+            <text x="194" y="132" fill="#94a3b8" fontSize="8" fontFamily="monospace">MNA CIRCUIT · 2-CH SCOPE</text>
+          </g>
+        );
+
+      case 'wind_tunnel_fluid_sandbox':
+        return (
+          <g>
+            <path d="M 102 76 Q 134 58 192 78 Q 140 86 102 76 Z" fill="#e2e8f0" />
+            {[36, 54, 72, 92, 110].map((y, idx) => (
+              <path
+                key={idx}
+                d={`M 26 ${y} Q 140 ${y + (idx < 2 ? -12 : idx > 2 ? 10 : -4)} 294 ${y}`}
+                fill="none"
+                stroke={idx % 2 === 0 ? accentHex : secondaryHex}
+                strokeWidth="1.8"
+                className="holo-dash"
+              />
+            ))}
+            <text x="64" y="136" fill="#94a3b8" fontSize="8" fontFamily="monospace">BERNOULLI · KARMAN VORTEX · ARCHIMEDES</text>
+          </g>
+        );
+
+      case 'tectonics_earth_sandbox':
+        return (
+          <g>
+            <rect x="24" y="96" width="272" height="32" fill="#7c2d12" />
+            <polygon points="24,72 150,72 214,120 198,128 138,84 24,84" fill="#475569" />
+            <polygon points="152,72 204,36 226,64 296,64 296,96 152,96" fill="#78716c" />
+            <polygon points="196,42 204,24 212,42" fill="#f97316" />
+            <path d="M 198 20 Q 204 8 216 14" fill="none" stroke="#94a3b8" strokeWidth="3" />
+            <text x="58" y="140" fill="#fb923c" fontSize="8" fontFamily="monospace">SUBDUCTION · MAGMA SiO₂ · P/S WAVES</text>
+          </g>
+        );
+
+      case 'acoustics_room_sandbox':
+        return (
+          <g>
+            <rect x="36" y="28" width="248" height="90" fill="none" stroke="#94a3b8" strokeWidth="2.5" />
+            <line x1="164" y1="48" x2="164" y2="96" stroke="#a855f7" strokeWidth="4" />
+            <circle cx="84" cy="74" r="8" fill="#0ea5e9" />
+            <circle cx="242" cy="74" r="8" fill="#10b981" />
+            <polyline points="84,74 140,28 242,74" fill="none" stroke="#38bdf8" strokeWidth="1.4" strokeDasharray="4 3" />
+            <polyline points="84,74 128,118 242,74" fill="none" stroke="#fbbf24" strokeWidth="1.4" strokeDasharray="4 3" />
+            <text x="64" y="136" fill="#c4b5fd" fontSize="8" fontFamily="monospace">ACOUSTIC RAYTRACE · RT60 · HARMONICS</text>
+          </g>
+        );
+
+      case 'organic_synthesis_sandbox':
+        return (
+          <g>
+            <polygon points="86,44 114,60 114,92 86,108 58,92 58,60" fill="none" stroke={accentHex} strokeWidth="2.2" />
+            <circle cx="86" cy="76" r="14" fill="none" stroke={accentHex} strokeWidth="1.4" strokeDasharray="4 3" />
+            <line x1="132" y1="76" x2="176" y2="76" stroke="#fbbf24" strokeWidth="2" />
+            <polygon points="174,71 184,76 174,81" fill="#fbbf24" />
+            <circle cx="212" cy="76" r="10" fill="#334155" stroke="#e2e8f0" strokeWidth="1.5" />
+            <circle cx="248" cy="60" r="9" fill="#ef4444" stroke="#ffffff" strokeWidth="1.2" />
+            <circle cx="256" cy="94" r="10" fill="#334155" stroke="#e2e8f0" strokeWidth="1.5" />
+            <line x1="212" y1="76" x2="248" y2="60" stroke="#94a3b8" strokeWidth="2.2" />
+            <line x1="212" y1="76" x2="256" y2="94" stroke="#94a3b8" strokeWidth="2.2" />
+            <text x="66" y="136" fill="#6ee7b7" fontSize="8" fontFamily="monospace">ORGANIC SYNTHESIS · ESTER · PE POLYMER</text>
+          </g>
+        );
+
+      case 'immune_pathogen_sandbox':
+        return (
+          <g>
+            <circle cx="110" cy="74" r="24" fill="#0ea5e9" fillOpacity="0.22" stroke="#38bdf8" strokeWidth="2" />
+            <circle cx="110" cy="74" r="8" fill="#38bdf8" />
+            <ellipse cx="182" cy="56" rx="12" ry="6" fill="#22c55e" stroke="#ffffff" strokeWidth="1.2" />
+            <circle cx="218" cy="84" r="9" fill="#f43f5e" />
+            <path d="M 152 92 L 152 104 M 152 92 L 145 84 M 152 92 L 159 84" stroke="#fde047" strokeWidth="2" />
+            <text x="62" y="136" fill="#5eead4" fontSize="8" fontFamily="monospace">MACROPHAGE · T/B-CELL · VACCINE IMMUNITY</text>
+          </g>
+        );
+
+      case 'autonomous_lidar_3d':
+        return (
+          <g>
+            <rect x="64" y="64" width="42" height="22" rx="5" fill="#0f172a" stroke="#22d3ee" strokeWidth="2" />
+            <circle cx="85" cy="75" r="5" fill="#38bdf8" className="holo-ring-pulse" />
+            {[-40, -20, 0, 20, 40].map((deg, idx) => {
+              const rad = (deg * Math.PI) / 180;
+              const x2 = 85 + Math.cos(rad) * 115;
+              const y2 = 75 + Math.sin(rad) * 82;
+              return (
+                <g key={idx}>
+                  <line x1="85" y1="75" x2={x2} y2={y2} stroke={idx === 2 ? '#f43f5e' : '#22d3ee'} strokeOpacity="0.65" strokeWidth="1.4" className="holo-dash" />
+                  <circle cx={x2} cy={y2} r="2.8" fill={idx === 2 ? '#fb7185' : '#34d399'} />
+                </g>
+              );
+            })}
+            <rect x="208" y="40" width="26" height="68" rx="3" fill="#334155" stroke="#94a3b8" strokeWidth="1.6" />
+            <circle cx="272" cy="75" r="10" fill="none" stroke="#10b981" strokeWidth="2" className="holo-ring-pulse" />
+            <text x="48" y="136" fill="#67e8f9" fontSize="8" fontFamily="monospace">360° LIDAR RAYCAST · NEURAL STEERING · 3D ARENA</text>
+          </g>
+        );
+
+      case 'swarm_evolution_3d':
+        return (
+          <g>
+            {[
+              [70, 56], [96, 44], [116, 72], [86, 86], [142, 54], [168, 76], [192, 48]
+            ].map(([bx, by], i) => (
+              <polygon
+                key={i}
+                points={`${bx},${by - 5} ${bx + 12},${by} ${bx},${by + 5}`}
+                fill={i % 2 === 0 ? '#a855f7' : '#22d3ee'}
+              />
+            ))}
+            <rect x="176" y="64" width="12" height="52" rx="2" fill="#475569" stroke="#f43f5e" strokeWidth="1.4" />
+            <circle cx="256" cy="64" r="14" fill="#fbbf24" fillOpacity="0.2" stroke="#fbbf24" strokeWidth="2" className="holo-ring-pulse" />
+            <path d="M 86 70 Q 150 28 242 62" fill="none" stroke="#22d3ee" strokeWidth="1.6" className="holo-dash" />
+            <text x="54" y="136" fill="#d8b4fe" fontSize="8" fontFamily="monospace">BOIDS SWARM AI · GENETIC EVOLUTION GEN 1→50</text>
+          </g>
+        );
+
       default:
         return null;
     }

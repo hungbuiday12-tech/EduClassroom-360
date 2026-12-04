@@ -586,6 +586,68 @@ export const BoxKhtnWorkspace: React.FC<BoxKhtnWorkspaceProps> = ({ onBack, onEa
             >
               Giải phẫu Động vật 3D
             </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  subject: 'khtn_box',
+                  khtnSubject: 'physics',
+                  khtnPhysicsMode: 'pro_labs',
+                  physicsView: 'pro_labs',
+                  futureTab: 'circuit_oscilloscope_sandbox'
+                })
+              }
+              className="px-2.5 py-1 rounded-[3px] bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 font-bold text-sky-700 dark:text-sky-200 cursor-pointer whitespace-nowrap"
+            >
+              Mạch &amp; Oscilloscope
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  subject: 'khtn_box',
+                  khtnSubject: 'physics',
+                  khtnPhysicsMode: 'pro_labs',
+                  physicsView: 'pro_labs',
+                  futureTab: 'wind_tunnel_fluid_sandbox'
+                })
+              }
+              className="px-2.5 py-1 rounded-[3px] bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/45 font-bold text-orange-700 dark:text-orange-200 cursor-pointer whitespace-nowrap"
+            >
+              Hầm Gió · Kiến Tạo · Âm Học
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  subject: 'khtn_box',
+                  khtnSubject: 'chemistry',
+                  khtnChemMode: 'sims',
+                  chemistryView: 'sandbox',
+                  chemistrySandboxTab: 'organic_synthesis_sandbox',
+                  futureTab: 'organic_synthesis_sandbox'
+                })
+              }
+              className="px-2.5 py-1 rounded-[3px] bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 font-bold text-emerald-700 dark:text-emerald-200 cursor-pointer whitespace-nowrap"
+            >
+              Tổng Hợp Hữu Cơ
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  subject: 'khtn_box',
+                  khtnSubject: 'biology',
+                  khtnBioMode: 'sims',
+                  biologyView: 'sandbox',
+                  biologySandboxTab: 'immune_pathogen_sandbox',
+                  futureTab: 'immune_pathogen_sandbox'
+                })
+              }
+              className="px-2.5 py-1 rounded-[3px] bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 font-bold text-rose-700 dark:text-rose-200 cursor-pointer whitespace-nowrap"
+            >
+              Miễn Dịch Tế Bào
+            </button>
           </div>
         </div>
       </section>
@@ -637,7 +699,7 @@ export const BoxKhtnWorkspace: React.FC<BoxKhtnWorkspaceProps> = ({ onBack, onEa
           />
         )}
 
-        {activeSubject === 'canvas' && <InfiniteStemCanvas language={language} />}
+        {activeSubject === 'canvas' && <InfiniteStemCanvas language={language} variant="khtn" />}
       </Suspense>
     </div>
   );

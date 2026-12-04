@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { Compass, ChevronUp, X, GripVertical, PinOff, Film, Play, Flame, Clock } from 'lucide-react';
 import { SubjectType, TutorContextPayload } from './types';
 import type { SynProDomain, SynProMode } from './components/tutor/SynAIProChat';
@@ -620,16 +619,12 @@ function MainApp() {
   return (
     <>
       <WaterRippleLayer />
-      <AnimatePresence mode="wait">
-      {!loading && !user && !isGuestExploring ? (
-        <motion.div
-          key="visitor-landing-view"
-          initial={{ opacity: 0, scale: 0.985 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.015 }}
-          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="min-h-screen"
-        >
+      {loading && !user && !isGuestExploring ? (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+          <LazyViewFallback isEn={isEn} />
+        </div>
+      ) : !user && !isGuestExploring ? (
+        <div key="visitor-landing-view" className="min-h-screen">
           <Suspense fallback={<LazyViewFallback isEn={isEn} />}>
             <VisitorLandingPage
               onEnterAsGuest={handleEnterAsGuest}
@@ -638,14 +633,10 @@ function MainApp() {
               onOpenInstallApp={() => setIsInstallModalOpen(true)}
             />
           </Suspense>
-        </motion.div>
+        </div>
       ) : (
-        <motion.div
+        <div
           key="classroom-main-view"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className="relative min-h-screen flex bg-transparent text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200 overflow-x-clip"
         >
           {/* Customizable Background Canvas (by PC Spec) */}
@@ -1280,9 +1271,8 @@ function MainApp() {
               />
             </Suspense>
           )}
-        </motion.div>
+        </div>
       )}
-      </AnimatePresence>
       {isInstallModalOpen && (
         <Suspense fallback={null}>
           <PWAInstallModal

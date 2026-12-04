@@ -12,7 +12,25 @@
       "messageCount": 1,
       "lastMessagePreview": "Chào mừng các bạn đến với Diễn đàn Học tập Synapse 360°! Mọi thông báo bảo trì, sự kiện thi đấu & nâng cấp tính năng sẽ được Admin Synapse cập nhật tại đây.",
       "lastMessageAt": "2026-11-15T00:00:00.000Z",
-      "createdAt": "2026-11-15T00:00:00.000Z"
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "defaultAdminIncluded": true,
+      "adminIds": [
+        "admin_synapse"
+      ],
+      "memberIds": [
+        "admin_synapse"
+      ],
+      "members": [
+        {
+          "uid": "admin_synapse",
+          "username": "Synapse",
+          "displayName": "Synapse",
+          "email": "synapse.admin@educlassroom360.vn",
+          "role": "admin",
+          "isDefaultAdmin": true,
+          "joinedAt": "2026-11-15T00:00:00.000Z"
+        }
+      ]
     },
     {
       "id": "math-olympiad-club",
@@ -26,7 +44,33 @@
       "messageCount": 1,
       "lastMessagePreview": "Chào mọi người! Ai cần thảo luận phần tiếp tuyến đường tròn hay tọa độ $Oxyz$ có thể nhắn ở đây nhé.",
       "lastMessageAt": "2026-11-15T00:01:00.000Z",
-      "createdAt": "2026-11-15T00:01:00.000Z"
+      "createdAt": "2026-11-15T00:01:00.000Z",
+      "defaultAdminIncluded": true,
+      "adminIds": [
+        "admin_synapse"
+      ],
+      "memberIds": [
+        "admin_synapse",
+        "demo_user_2"
+      ],
+      "members": [
+        {
+          "uid": "admin_synapse",
+          "username": "Synapse",
+          "displayName": "Synapse",
+          "email": "synapse.admin@educlassroom360.vn",
+          "role": "admin",
+          "isDefaultAdmin": true,
+          "joinedAt": "2026-11-15T00:01:00.000Z"
+        },
+        {
+          "uid": "demo_user_2",
+          "username": "chuyentoan2026",
+          "displayName": "Nguyễn Văn An",
+          "role": "student",
+          "joinedAt": "2026-11-15T00:01:00.000Z"
+        }
+      ]
     },
     {
       "id": "physics-mechanics-waves",
@@ -40,7 +84,33 @@
       "messageCount": 1,
       "lastMessagePreview": "Chào các bạn! Nếu gặp vướng mắc phần con lắc lò xo, ném xiên hay mạch $RLC$ nối tiếp ($Z = \\sqrt{R^2 + (Z_L - Z_C)^2}$), hãy nhắn vào đây nhé.",
       "lastMessageAt": "2026-11-15T00:03:00.000Z",
-      "createdAt": "2026-11-15T00:03:00.000Z"
+      "createdAt": "2026-11-15T00:03:00.000Z",
+      "defaultAdminIncluded": true,
+      "adminIds": [
+        "admin_synapse"
+      ],
+      "memberIds": [
+        "admin_synapse",
+        "demo_user_3"
+      ],
+      "members": [
+        {
+          "uid": "admin_synapse",
+          "username": "Synapse",
+          "displayName": "Synapse",
+          "email": "synapse.admin@educlassroom360.vn",
+          "role": "admin",
+          "isDefaultAdmin": true,
+          "joinedAt": "2026-11-15T00:03:00.000Z"
+        },
+        {
+          "uid": "demo_user_3",
+          "username": "chuyenli2026",
+          "displayName": "Trần Minh Khoa",
+          "role": "student",
+          "joinedAt": "2026-11-15T00:03:00.000Z"
+        }
+      ]
     },
     {
       "id": "cs-vnoi-algorithms",
@@ -54,7 +124,33 @@
       "messageCount": 1,
       "lastMessagePreview": "Mọi người nhớ kiểm tra tràn số `long long` với các bài có $N \\le 10^5$ và trọng số $10^9$ nha!",
       "lastMessageAt": "2026-11-15T00:02:00.000Z",
-      "createdAt": "2026-11-15T00:02:00.000Z"
+      "createdAt": "2026-11-15T00:02:00.000Z",
+      "defaultAdminIncluded": true,
+      "adminIds": [
+        "admin_synapse"
+      ],
+      "memberIds": [
+        "admin_synapse",
+        "demo_user_1"
+      ],
+      "members": [
+        {
+          "uid": "admin_synapse",
+          "username": "Synapse",
+          "displayName": "Synapse",
+          "email": "synapse.admin@educlassroom360.vn",
+          "role": "admin",
+          "isDefaultAdmin": true,
+          "joinedAt": "2026-11-15T00:02:00.000Z"
+        },
+        {
+          "uid": "demo_user_1",
+          "username": "hocsinh",
+          "displayName": "Học sinh Chuyên",
+          "role": "student",
+          "joinedAt": "2026-11-15T00:02:00.000Z"
+        }
+      ]
     },
     {
       "id": "general-study-lounge",
@@ -68,7 +164,33 @@
       "messageCount": 1,
       "lastMessagePreview": "Xin chào cả lớp! Mọi người có thể chia sẻ mẹo học tập, lịch ôn thi hoặc đặt câu hỏi chung tại đây nhé.",
       "lastMessageAt": "2026-11-15T00:04:00.000Z",
-      "createdAt": "2026-11-15T00:04:00.000Z"
+      "createdAt": "2026-11-15T00:04:00.000Z",
+      "defaultAdminIncluded": true,
+      "adminIds": [
+        "admin_synapse"
+      ],
+      "memberIds": [
+        "admin_synapse",
+        "demo_user_4"
+      ],
+      "members": [
+        {
+          "uid": "admin_synapse",
+          "username": "Synapse",
+          "displayName": "Synapse",
+          "email": "synapse.admin@educlassroom360.vn",
+          "role": "admin",
+          "isDefaultAdmin": true,
+          "joinedAt": "2026-11-15T00:04:00.000Z"
+        },
+        {
+          "uid": "demo_user_4",
+          "username": "synapse_study",
+          "displayName": "Lê Thảo Vy",
+          "role": "student",
+          "joinedAt": "2026-11-15T00:04:00.000Z"
+        }
+      ]
     },
     {
       "id": "chemistry-lab-club",
@@ -82,7 +204,33 @@
       "messageCount": 1,
       "lastMessagePreview": "Chào mọi người! Cần phân tích bài toán điện phân, chuẩn độ hay đồng phân hữu cơ thì gửi vào đây nha.",
       "lastMessageAt": "2026-11-15T00:03:00.000Z",
-      "createdAt": "2026-11-15T00:03:00.000Z"
+      "createdAt": "2026-11-15T00:03:00.000Z",
+      "defaultAdminIncluded": true,
+      "adminIds": [
+        "admin_synapse"
+      ],
+      "memberIds": [
+        "admin_synapse",
+        "demo_user_5"
+      ],
+      "members": [
+        {
+          "uid": "admin_synapse",
+          "username": "Synapse",
+          "displayName": "Synapse",
+          "email": "synapse.admin@educlassroom360.vn",
+          "role": "admin",
+          "isDefaultAdmin": true,
+          "joinedAt": "2026-11-15T00:03:00.000Z"
+        },
+        {
+          "uid": "demo_user_5",
+          "username": "chuyenhoa2026",
+          "displayName": "Phạm Hoàng Minh",
+          "role": "student",
+          "joinedAt": "2026-11-15T00:03:00.000Z"
+        }
+      ]
     },
     {
       "id": "biology-genetics-club",
@@ -96,7 +244,33 @@
       "messageCount": 1,
       "lastMessagePreview": "Chào các bạn! Mọi câu hỏi về cơ chế di truyền, enzyme, điện thế hoạt động hay hệ sinh thái đều có thể trao đổi ở đây.",
       "lastMessageAt": "2026-11-15T00:04:00.000Z",
-      "createdAt": "2026-11-15T00:04:00.000Z"
+      "createdAt": "2026-11-15T00:04:00.000Z",
+      "defaultAdminIncluded": true,
+      "adminIds": [
+        "admin_synapse"
+      ],
+      "memberIds": [
+        "admin_synapse",
+        "demo_user_6"
+      ],
+      "members": [
+        {
+          "uid": "admin_synapse",
+          "username": "Synapse",
+          "displayName": "Synapse",
+          "email": "synapse.admin@educlassroom360.vn",
+          "role": "admin",
+          "isDefaultAdmin": true,
+          "joinedAt": "2026-11-15T00:04:00.000Z"
+        },
+        {
+          "uid": "demo_user_6",
+          "username": "chuyensinh2026",
+          "displayName": "Nguyễn Ngọc Linh",
+          "role": "student",
+          "joinedAt": "2026-11-15T00:04:00.000Z"
+        }
+      ]
     }
   ],
   "messages": [
@@ -232,7 +406,8 @@
       ],
       "tryCount": 42,
       "isPinned": true,
-      "createdAt": "2026-11-15T00:04:00.000Z"
+      "createdAt": "2026-11-15T00:04:00.000Z",
+      "approvalStatus": "approved"
     },
     {
       "id": "post_seed_chem_titration",
@@ -271,7 +446,8 @@
       "commentsCount": 0,
       "comments": [],
       "tryCount": 18,
-      "createdAt": "2026-11-15T00:03:00.000Z"
+      "createdAt": "2026-11-15T00:03:00.000Z",
+      "approvalStatus": "approved"
     },
     {
       "id": "post_seed_bio_mendel",
@@ -311,7 +487,8 @@
       "commentsCount": 0,
       "comments": [],
       "tryCount": 24,
-      "createdAt": "2026-11-15T00:02:00.000Z"
+      "createdAt": "2026-11-15T00:02:00.000Z",
+      "approvalStatus": "approved"
     },
     {
       "id": "post_seed_physics_proj",
@@ -351,7 +528,8 @@
       "commentsCount": 0,
       "comments": [],
       "tryCount": 15,
-      "createdAt": "2026-11-15T00:01:00.000Z"
+      "createdAt": "2026-11-15T00:01:00.000Z",
+      "approvalStatus": "approved"
     },
     {
       "id": "post_seed_cs_hull",
@@ -388,7 +566,8 @@
       "commentsCount": 0,
       "comments": [],
       "tryCount": 19,
-      "createdAt": "2026-11-15T00:00:00.000Z"
+      "createdAt": "2026-11-15T00:00:00.000Z",
+      "approvalStatus": "approved"
     }
   ]
 }

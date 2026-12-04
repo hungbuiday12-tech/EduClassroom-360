@@ -1,5 +1,6 @@
 import { MathLecture } from '../../types';
 import { Math3DMode } from './Math3DView';
+import { Geo2DShapeId } from './InlineGeo2DBoard';
 
 export type Math2DSimKind =
   | 'quadratic_parabola_2d'
@@ -10,6 +11,7 @@ export type Math2DSimKind =
   | 'exp_log_2d'
   | 'circle_theorems_2d'
   | 'triangle_pythagoras_2d'
+  | 'geometry_interactive_2d'
   | 'conic_sections_2d'
   | 'vectors_2d'
   | 'probability_normal_2d'
@@ -33,6 +35,7 @@ export interface Math2DPreset {
 
 export interface ResolvedMathStepSim {
   sim2dKind: Math2DSimKind;
+  initialGeoShape?: Geo2DShapeId;
   title2d: string;
   subtitle2d: string;
   formula2d: string;
@@ -43,6 +46,52 @@ export interface ResolvedMathStepSim {
   allowed3dModes: Math3DMode[];
   title3d: string;
   subtitle3d: string;
+}
+
+function resolveGeoShapeFromContext(
+  lesson: MathLecture,
+  stepTitle?: string,
+  stepConcept?: string
+): Geo2DShapeId {
+  const stepText = normText(`${stepTitle || ''} ${stepConcept || ''}`);
+  const fullText = normText(`${lesson.id} ${lesson.title} ${lesson.category || ''} ${stepTitle || ''} ${stepConcept || ''}`);
+
+  const pick = (text: string): Geo2DShapeId | null => {
+    if (/truc doi xung|tam doi xung|doi xung trong tu nhien|hinh co truc/.test(text)) return 'symmetry_figure';
+    if (/khai trien|hinh hop|lap phuong|lang tru|hinh chop/.test(text)) return 'solid_net_2d';
+    if (/thales|tal[eé]t|dong dang|duong trung binh/.test(text)) return 'thales_similarity';
+    if (/so le trong|dong vi|tien de euclid|song song.*cat tuyen|duong thang song song.*vuong goc/.test(text)) return 'parallel_transversal';
+    if (/tia phan giac|goc nhon|goc vuong|goc tu|goc bet|thuoc do goc|so do goc|cong so do goc|nua mat phang/.test(text)) return 'angle_bisector';
+    if (/trung diem|doan thang|diem.*duong thang.*tia|ba diem thang hang/.test(text)) return 'segment_midpoint';
+    if (/luc giac|da giac deu/.test(text)) return 'regular_hexagon';
+    if (/hinh thang can|hinh thang/.test(text)) return 'isosceles_trapezoid';
+    if (/hinh thoi/.test(text)) return 'rhombus';
+    if (/binh hanh/.test(text)) return 'parallelogram';
+    if (/hinh chu nhat/.test(text)) return 'rectangle';
+    if (/hinh vuong/.test(text)) return 'square';
+    if (/trung tuyen|trong tam|truc tam|trung truc|duong dong quy|bat dang thuc tam giac|quan he goc.*canh/.test(text)) return 'triangle_concurrency';
+    if (/tam giac can|hai tam giac bang nhau/.test(text)) return 'isosceles_triangle';
+    if (/tam giac deu/.test(text)) return 'equilateral_triangle';
+    if (/pytago|pythagore|he thuc luong/.test(text)) return 'right_triangle';
+    if (/duong tron/.test(text)) return 'circle_basic';
+    return null;
+  };
+
+  return (
+    pick(stepText) ||
+    pick(fullText) ||
+    (lesson.sim2dPreset === 'quadrilaterals_sym'
+      ? 'rhombus'
+      : lesson.sim2dPreset === 'angles_parallel'
+      ? 'parallel_transversal'
+      : lesson.sim2dPreset === 'thales_similarity'
+      ? 'thales_similarity'
+      : lesson.sim2dPreset === 'spatial_pyramid'
+      ? 'solid_net_2d'
+      : lesson.sim2dPreset === 'triangle_explorer'
+      ? 'triangle_concurrency'
+      : 'equilateral_triangle')
+  );
 }
 
 function normText(s: string): string {
@@ -184,9 +233,9 @@ export function resolveMathStepSim(
   } else if (/xac suat|to hop|chinh hop|hoan vi|trung binh|phuong sai|do lech/.test(combined)) {
     sim2dKind = 'probability_normal_2d';
   } else if (/duong tron|goc noi tiep|tu giac noi tiep|tiep tuyen.*duong tron|cung tron/.test(combined)) {
-    sim2dKind = 'circle_theorems_2d';
-  } else if (/pythagoras|pytago|pythagore|tam giac|tu giac|thales|tal[eé]t|hinh thang|binh hanh|hinh thoi|trung diem|he thuc luong|duong cao|duong trung tuyen|hinh chop|lang tru|hinh hop|mat cau/.test(combined)) {
-    sim2dKind = 'triangle_pythagoras_2d';
+    sim2dKind = /math-(6|7|8)|math-2006-(6|7|8)/.test(combined) ? 'geometry_interactive_2d' : 'circle_theorems_2d';
+  } else if (/pythagoras|pytago|pythagore|tam giac|tu giac|thales|tal[eé]t|hinh thang|binh hanh|hinh thoi|hinh vuong|hinh chu nhat|luc giac|da giac|trung diem|doan thang|so do goc|tia phan giac|song song|so le trong|dong vi|doi xung|he thuc luong|duong cao|duong trung tuyen|hinh chop|lang tru|hinh hop|mat cau/.test(combined)) {
+    sim2dKind = 'geometry_interactive_2d';
   } else if (/vecto|toa do|oxyz|so phuc|bieu dien hinh hoc|tich vo huong|tich co huong/.test(combined)) {
     sim2dKind = 'vectors_2d';
   } else if (lesson.sim2dMode === 'geometry') {
@@ -197,11 +246,16 @@ export function resolveMathStepSim(
     } else if (lesson.sim2dPreset === 'vector_parallelogram' || lesson.sim2dPreset === 'complex_plane') {
       sim2dKind = 'vectors_2d';
     } else {
-      sim2dKind = 'triangle_pythagoras_2d';
+      sim2dKind = 'geometry_interactive_2d';
     }
   } else {
     sim2dKind = 'quadratic_parabola_2d';
   }
+
+  const initialGeoShape =
+    sim2dKind === 'geometry_interactive_2d'
+      ? resolveGeoShapeFromContext(lesson, stepTitle, stepConcept)
+      : undefined;
 
   switch (sim2dKind) {
     case 'cubic_extrema_2d':
@@ -342,12 +396,13 @@ export function resolveMathStepSim(
         subtitle3d: m3.subtitle
       };
 
-    case 'triangle_pythagoras_2d':
+    case 'geometry_interactive_2d':
       return {
         sim2dKind,
-        title2d: 'Tam Giác Vuông · Đường Cao & Hệ Thức Lượng',
-        subtitle2d: 'Điều chỉnh hai cạnh góc vuông b, c để kiểm chứng định lí Pythagoras a² = b² + c² và h² = b’c’.',
-        formula2d: 'a^2 = b^2 + c^2,\\quad h^2 = b\'\\cdot c\',\\quad a\\cdot h = b\\cdot c',
+        initialGeoShape: initialGeoShape || 'right_triangle',
+        title2d: 'Bảng Vẽ Hình Học Trực Quan 2D · Kéo Thả & 1-Click',
+        subtitle2d: 'Vẽ sẵn hình theo bài học, bấm 1-click để đổi/ghim hình và kéo thả độ dài trực tiếp trên bảng.',
+        formula2d: 'C,\\; S,\\; \\widehat{A},\\; AB \\text{ (cm)}',
         defaultParams: { sideB: 3.0, sideC: 4.0 },
         paramDefs: [
           { key: 'sideB', label: 'Cạnh góc vuông AB (c)', unit: 'cm', min: 2.0, max: 6.0, step: 0.5 },

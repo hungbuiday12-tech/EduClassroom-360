@@ -12,7 +12,9 @@ import {
   Infinity as InfinityIcon,
   Keyboard,
   Layers,
+  Navigation2,
   Orbit,
+  Radar,
   Sliders,
   Smartphone,
   Sparkles,
@@ -440,6 +442,44 @@ export const BoxKhvtWorkspace: React.FC<BoxKhvtWorkspaceProps> = ({ onBack, onEa
               onClick={() =>
                 navigate({
                   subject: 'khvt_box',
+                  khvtZone: 'cs_sims',
+                  csSimTab: 'labs3d',
+                  futureTab: 'autonomous_lidar_3d'
+                })
+              }
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border font-bold cursor-pointer whitespace-nowrap ${
+                isUltra
+                  ? 'bg-cyan-500/25 hover:bg-cyan-500/40 border-cyan-300/60 text-cyan-100'
+                  : 'bg-cyan-50 dark:bg-cyan-950/70 hover:bg-cyan-100 border-cyan-400/60 text-cyan-700 dark:text-cyan-200'
+              }`}
+            >
+              <Radar className="w-3.5 h-3.5" />
+              <span>Xe Tự Hành LiDAR 3D</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  subject: 'khvt_box',
+                  khvtZone: 'cs_sims',
+                  csSimTab: 'labs3d',
+                  futureTab: 'swarm_evolution_3d'
+                })
+              }
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border font-bold cursor-pointer whitespace-nowrap ${
+                isUltra
+                  ? 'bg-purple-500/25 hover:bg-purple-500/40 border-purple-300/60 text-purple-100'
+                  : 'bg-purple-50 dark:bg-purple-950/70 hover:bg-purple-100 border-purple-400/60 text-purple-700 dark:text-purple-200'
+              }`}
+            >
+              <Navigation2 className="w-3.5 h-3.5" />
+              <span>Bầy Đàn &amp; Tiến Hóa AI 3D</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  subject: 'khvt_box',
                   khvtZone: 'math_sims',
                   mathTab: 'labs4d',
                   futureTab: 'four_d_lectures'
@@ -595,7 +635,7 @@ export const BoxKhvtWorkspace: React.FC<BoxKhvtWorkspaceProps> = ({ onBack, onEa
               ))}
             </div>
 
-            {aiSubTab === 'canvas' && <InfiniteStemCanvas language={language} />}
+            {aiSubTab === 'canvas' && <InfiniteStemCanvas language={language} variant="khvt" />}
             {aiSubTab === 'text_to_sim' && <TextToSimStudio language={language} />}
             {aiSubTab === 'galaxy3d' && <NeuralGalaxyTwin3D language={language} />}
             {aiSubTab === 'audio_fft' && <AudioFFT3DLab language={language} />}

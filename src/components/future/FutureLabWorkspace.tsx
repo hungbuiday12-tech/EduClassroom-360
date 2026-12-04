@@ -98,6 +98,30 @@ const HumanAnatomyAtlasStudio = lazy(() =>
 const AnimalAnatomyAtlasStudio = lazy(() =>
   import('../biology/AnimalAnatomyAtlasStudio').then((m) => ({ default: m.AnimalAnatomyAtlasStudio }))
 );
+const CircuitOscilloscopeSandbox = lazy(() =>
+  import('../physics/CircuitOscilloscopeSandbox').then((m) => ({ default: m.CircuitOscilloscopeSandbox }))
+);
+const WindTunnelFluidSandbox = lazy(() =>
+  import('../physics/WindTunnelFluidSandbox').then((m) => ({ default: m.WindTunnelFluidSandbox }))
+);
+const TectonicsEarthSandbox = lazy(() =>
+  import('../physics/TectonicsEarthSandbox').then((m) => ({ default: m.TectonicsEarthSandbox }))
+);
+const AcousticsRoomSandbox = lazy(() =>
+  import('../physics/AcousticsRoomSandbox').then((m) => ({ default: m.AcousticsRoomSandbox }))
+);
+const OrganicSynthesisSandbox = lazy(() =>
+  import('../chemistry/OrganicSynthesisSandbox').then((m) => ({ default: m.OrganicSynthesisSandbox }))
+);
+const ImmunePathogenSandbox = lazy(() =>
+  import('../biology/ImmunePathogenSandbox').then((m) => ({ default: m.ImmunePathogenSandbox }))
+);
+const AutonomousLidar3DLab = lazy(() =>
+  import('./AutonomousLidar3DLab').then((m) => ({ default: m.AutonomousLidar3DLab }))
+);
+const SwarmEvolution3DLab = lazy(() =>
+  import('./SwarmEvolution3DLab').then((m) => ({ default: m.SwarmEvolution3DLab }))
+);
 
 interface FutureLabWorkspaceProps {
   onBack?: () => void;
@@ -990,6 +1014,46 @@ export const FutureLabWorkspace: React.FC<FutureLabWorkspaceProps> = ({
             }
           >
             <AnimalAnatomyAtlasStudio isEn={isEn} heightClass="h-[680px]" onEarnXP={onEarnXP} />
+          </Suspense>
+        )}
+        {activeView === 'circuit_oscilloscope_sandbox' && (
+          <Suspense fallback={<div className="w-full h-[520px] rounded-2xl border border-sky-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-sky-300">Loading Circuit &amp; Oscilloscope Sandbox...</div>}>
+            <CircuitOscilloscopeSandbox />
+          </Suspense>
+        )}
+        {activeView === 'wind_tunnel_fluid_sandbox' && (
+          <Suspense fallback={<div className="w-full h-[520px] rounded-2xl border border-cyan-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-cyan-300">Loading Wind Tunnel &amp; Archimedes Lab...</div>}>
+            <WindTunnelFluidSandbox />
+          </Suspense>
+        )}
+        {activeView === 'tectonics_earth_sandbox' && (
+          <Suspense fallback={<div className="w-full h-[520px] rounded-2xl border border-orange-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-orange-300">Loading Plate Tectonics &amp; Seismograph...</div>}>
+            <TectonicsEarthSandbox />
+          </Suspense>
+        )}
+        {activeView === 'acoustics_room_sandbox' && (
+          <Suspense fallback={<div className="w-full h-[520px] rounded-2xl border border-violet-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-violet-300">Loading Architectural Acoustics Sandbox...</div>}>
+            <AcousticsRoomSandbox />
+          </Suspense>
+        )}
+        {activeView === 'organic_synthesis_sandbox' && (
+          <Suspense fallback={<div className="w-full h-[520px] rounded-2xl border border-emerald-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-emerald-300">Loading Organic Synthesis Lab...</div>}>
+            <OrganicSynthesisSandbox />
+          </Suspense>
+        )}
+        {activeView === 'immune_pathogen_sandbox' && (
+          <Suspense fallback={<div className="w-full h-[520px] rounded-2xl border border-teal-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-teal-300">Loading Immune &amp; Pathogen Sandbox...</div>}>
+            <ImmunePathogenSandbox />
+          </Suspense>
+        )}
+        {activeView === 'autonomous_lidar_3d' && (
+          <Suspense fallback={<div className="w-full h-[540px] rounded-2xl border border-cyan-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-cyan-300">Loading Autonomous LiDAR 3D Sandbox...</div>}>
+            <AutonomousLidar3DLab onEarnXP={onEarnXP} />
+          </Suspense>
+        )}
+        {activeView === 'swarm_evolution_3d' && (
+          <Suspense fallback={<div className="w-full h-[540px] rounded-2xl border border-purple-500/35 bg-slate-950/90 flex items-center justify-center text-xs font-mono text-purple-300">Loading Swarm &amp; Evolution AI 3D...</div>}>
+            <SwarmEvolution3DLab onEarnXP={onEarnXP} />
           </Suspense>
         )}
       </div>

@@ -234,134 +234,152 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Sync auth state from Firebase
   useEffect(() => {
+    let active = true;
+    const safetyTimer = window.setTimeout(() => {
+      if (active) {
+        setLoading(false);
+      }
+    }, 1500);
+
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      if (!active) return;
+      window.clearTimeout(safetyTimer);
       setFirebaseUser(fbUser);
-      if (fbUser) {
-        try {
-          const userDocRef = doc(db, 'users', fbUser.uid);
-          const snap = await getDoc(userDocRef);
-          const isSynapseAdmin =
-            (fbUser.email || '').trim().toLowerCase() === SYNAPSE_ADMIN_EMAIL;
-          if (snap.exists()) {
-            const data = snap.data();
-            const profile: UserProfile = {
-              uid: fbUser.uid,
-              username: isSynapseAdmin
-                ? 'Synapse'
-                : data.username || fbUser.email?.split('@')[0] || 'hocsinh',
-              displayName: isSynapseAdmin
-                ? 'Synapse'
-                : data.displayName || fbUser.displayName || 'Học viên Chuyên',
-              email: fbUser.email || '',
-              avatarUrl: isSynapseAdmin
-                ? SYNAPSE_LOGO_AVATAR
-                : fbUser.photoURL || data.avatarUrl || undefined,
-              role: isSynapseAdmin ? 'admin' : data.role || 'student',
-              xp: data.xp || 150,
-              createdAt: data.createdAt || new Date().toISOString(),
-            };
-            setUser(profile);
-            localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(profile));
-          } else {
-            const rawPrefix = (fbUser.email?.split('@')[0] || 'student_' + fbUser.uid.slice(0, 6))
-              .replace(/[^a-zA-Z0-9_]/g, '_')
-              .slice(0, 30);
-            const initialUsername = isSynapseAdmin
-              ? 'Synapse'
-              : rawPrefix.length >= 3
-              ? rawPrefix
-              : `u_${rawPrefix}`.padEnd(3, '0').slice(0, 30);
-            const newProfile: UserProfile = {
-              uid: fbUser.uid,
-              username: initialUsername,
-              displayName: isSynapseAdmin
-                ? 'Synapse'
-                : (fbUser.displayName || 'Học sinh Chuyên').slice(0, 100),
-              email: (fbUser.email || '').slice(0, 128),
-              avatarUrl: isSynapseAdmin
-                ? SYNAPSE_LOGO_AVATAR
-                : fbUser.photoURL
-                ? fbUser.photoURL.slice(0, 512)
-                : undefined,
-              role: isSynapseAdmin ? 'admin' : 'student',
-              xp: 150,
-              createdAt: new Date().toISOString(),
-            };
-            try {
-              await setDoc(userDocRef, {
-                username: newProfile.username,
-                displayName: newProfile.displayName,
-                email: newProfile.email,
-                avatarUrl: newProfile.avatarUrl || '',
-                role: 'student',
-                xp: 150,
-                createdAt: newProfile.createdAt,
-              });
-            } catch {}
-            setUser(newProfile);
-            localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(newProfile));
-          }
-        } catch {
-          if (fbUser.email) {
-            const isSynapseAdmin = fbUser.email.trim().toLowerCase() === SYNAPSE_ADMIN_EMAIL;
-            const rawPrefix = fbUser.email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 30);
-            const fallbackUsername = isSynapseAdmin
-              ? 'Synapse'
-              : rawPrefix.length >= 3
-              ? rawPrefix
-              : `u_${rawPrefix}`.padEnd(3, '0').slice(0, 30);
-            const fallback: UserProfile = {
-              uid: fbUser.uid,
-              username: fallbackUsername,
-              displayName: isSynapseAdmin
-                ? 'Synapse'
-                : (fbUser.displayName || 'Học sinh Chuyên').slice(0, 100),
-              email: fbUser.email.slice(0, 128),
-              avatarUrl: isSynapseAdmin
-                ? SYNAPSE_LOGO_AVATAR
-                : fbUser.photoURL
-                ? fbUser.photoURL.slice(0, 512)
-                : undefined,
-              role: isSynapseAdmin ? 'admin' : 'student',
-              xp: 150,
-              createdAt: new Date().toISOString(),
-            };
-            setUser((prev) => {
-              if (prev) return prev;
-              try {
-                localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(fallback));
-              } catch {}
-              return fallback;
-            });
-          }
-        }
-      } else {
-        // If not logged into Firebase, keep local storage cached user if exists
-        const cached = localStorage.getItem(LOCAL_USER_KEY);
-        if (cached) {
+      try {
+        if (fbUser) {
           try {
-            const parsed: UserProfile = JSON.parse(cached);
-            if (
-              parsed?.email?.toLowerCase() === 'hungbuiday12@gmail.com' &&
-              parsed.role === 'admin'
-            ) {
-              const restored = { ...parsed, role: 'student' as const };
-              localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(restored));
-              setUser(restored);
+            const userDocRef = doc(db, 'users', fbUser.uid);
+            const snap = await getDoc(userDocRef);
+            const isSynapseAdmin =
+              (fbUser.email || '').trim().toLowerCase() === SYNAPSE_ADMIN_EMAIL;
+            if (snap.exists()) {
+              const data = snap.data();
+              const profile: UserProfile = {
+                uid: fbUser.uid,
+                username: isSynapseAdmin
+                  ? 'Synapse'
+                  : data.username || fbUser.email?.split('@')[0] || 'hocsinh',
+                displayName: isSynapseAdmin
+                  ? 'Synapse'
+                  : data.displayName || fbUser.displayName || 'Học viên Chuyên',
+                email: fbUser.email || '',
+                avatarUrl: isSynapseAdmin
+                  ? SYNAPSE_LOGO_AVATAR
+                  : fbUser.photoURL || data.avatarUrl || undefined,
+                role: isSynapseAdmin ? 'admin' : data.role || 'student',
+                xp: data.xp || 150,
+                createdAt: data.createdAt || new Date().toISOString(),
+              };
+              setUser(profile);
+              localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(profile));
             } else {
-              setUser(parsed);
+              const rawPrefix = (fbUser.email?.split('@')[0] || 'student_' + fbUser.uid.slice(0, 6))
+                .replace(/[^a-zA-Z0-9_]/g, '_')
+                .slice(0, 30);
+              const initialUsername = isSynapseAdmin
+                ? 'Synapse'
+                : rawPrefix.length >= 3
+                ? rawPrefix
+                : `u_${rawPrefix}`.padEnd(3, '0').slice(0, 30);
+              const newProfile: UserProfile = {
+                uid: fbUser.uid,
+                username: initialUsername,
+                displayName: isSynapseAdmin
+                  ? 'Synapse'
+                  : (fbUser.displayName || 'Học sinh Chuyên').slice(0, 100),
+                email: (fbUser.email || '').slice(0, 128),
+                avatarUrl: isSynapseAdmin
+                  ? SYNAPSE_LOGO_AVATAR
+                  : fbUser.photoURL
+                  ? fbUser.photoURL.slice(0, 512)
+                  : undefined,
+                role: isSynapseAdmin ? 'admin' : 'student',
+                xp: 150,
+                createdAt: new Date().toISOString(),
+              };
+              try {
+                await setDoc(userDocRef, {
+                  username: newProfile.username,
+                  displayName: newProfile.displayName,
+                  email: newProfile.email,
+                  avatarUrl: newProfile.avatarUrl || '',
+                  role: 'student',
+                  xp: 150,
+                  createdAt: newProfile.createdAt,
+                });
+              } catch {}
+              setUser(newProfile);
+              localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(newProfile));
             }
           } catch {
-            setUser(null);
+            if (fbUser.email) {
+              const isSynapseAdmin = fbUser.email.trim().toLowerCase() === SYNAPSE_ADMIN_EMAIL;
+              const rawPrefix = fbUser.email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 30);
+              const fallbackUsername = isSynapseAdmin
+                ? 'Synapse'
+                : rawPrefix.length >= 3
+                ? rawPrefix
+                : `u_${rawPrefix}`.padEnd(3, '0').slice(0, 30);
+              const fallback: UserProfile = {
+                uid: fbUser.uid,
+                username: fallbackUsername,
+                displayName: isSynapseAdmin
+                  ? 'Synapse'
+                  : (fbUser.displayName || 'Học sinh Chuyên').slice(0, 100),
+                email: fbUser.email.slice(0, 128),
+                avatarUrl: isSynapseAdmin
+                  ? SYNAPSE_LOGO_AVATAR
+                  : fbUser.photoURL
+                  ? fbUser.photoURL.slice(0, 512)
+                  : undefined,
+                role: isSynapseAdmin ? 'admin' : 'student',
+                xp: 150,
+                createdAt: new Date().toISOString(),
+              };
+              setUser((prev) => {
+                if (prev) return prev;
+                try {
+                  localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(fallback));
+                } catch {}
+                return fallback;
+              });
+            }
           }
         } else {
-          setUser(null);
+          // If not logged into Firebase, keep local storage cached user if exists
+          const cached = localStorage.getItem(LOCAL_USER_KEY);
+          if (cached) {
+            try {
+              const parsed: UserProfile = JSON.parse(cached);
+              if (
+                parsed?.email?.toLowerCase() === 'hungbuiday12@gmail.com' &&
+                parsed.role === 'admin'
+              ) {
+                const restored = { ...parsed, role: 'student' as const };
+                localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(restored));
+                setUser(restored);
+              } else {
+                setUser(parsed);
+              }
+            } catch {
+              setUser(null);
+            }
+          } else {
+            setUser(null);
+          }
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
         }
       }
-      setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      window.clearTimeout(safetyTimer);
+      unsubscribe();
+    };
   }, []);
 
   const openAuthModal = (mode: 'login' | 'register' | 'forgot' = 'login') => {

@@ -45,6 +45,9 @@ const HumanAnatomyAtlasStudio = lazy(() =>
 const AnimalAnatomyAtlasStudio = lazy(() =>
   import('./AnimalAnatomyAtlasStudio').then((m) => ({ default: m.AnimalAnatomyAtlasStudio }))
 );
+const ImmunePathogenSandbox = lazy(() =>
+  import('./ImmunePathogenSandbox').then((m) => ({ default: m.ImmunePathogenSandbox }))
+);
 
 export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp: number) => void }> = ({
   onBack,
@@ -74,7 +77,7 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
     'classic3d' | 'bio_cell_atlas_3d' | 'bio_dna_crispr_3d' | 'nanobot_bioswarm_4d'
   >(location.biologySimSubTab || 'classic3d');
   const [sandboxSuiteMode, setSandboxSuiteMode] = useState<
-    'open' | 'bio_anatomy_explorer_3d' | 'bio_animal_anatomy_3d' | 'classic'
+    'open' | 'bio_anatomy_explorer_3d' | 'bio_animal_anatomy_3d' | 'immune_pathogen_sandbox' | 'classic'
   >(location.biologySandboxTab || 'open');
 
   useEffect(() => {
@@ -662,6 +665,7 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
                   { id: 'open', label: 'Sandbox Kiến tạo Sự sống (Hệ sinh thái · Gen · Tế bào)' },
                   { id: 'bio_anatomy_explorer_3d', label: 'Giải Phẫu Cơ Thể Người 3D (12 Lớp)' },
                   { id: 'bio_animal_anatomy_3d', label: 'Mô Phỏng Cơ Thể Động Vật 3D (5 Lớp · 12 Tầng)' },
+                  { id: 'immune_pathogen_sandbox', label: 'Phòng Miễn Dịch, Vaccine & Kháng Sinh' },
                   { id: 'classic', label: '6 Phòng Sinh học Chuyên đề' }
                 ] as const
               ).map((tab) => (
@@ -689,6 +693,8 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
                 ? 'Khám phá giải phẫu 3D 11 hệ cơ quan người với tách lớp & cắt X/Y/Z'
                 : sandboxSuiteMode === 'bio_animal_anatomy_3d'
                 ? 'Giải phẫu so sánh 5 lớp Động vật (Thú, Chim, Bò sát, Lưỡng cư, Cá) 12 tầng & cắt X/Y/Z'
+                : sandboxSuiteMode === 'immune_pathogen_sandbox'
+                ? 'Đại thực bào, Tế bào T/B, Kháng thể Y, Vaccine & Đột biến kháng thuốc'
                 : 'Kính hiển vi ảo, Lai Mendel, Giải phẫu lớp & Lưới thức ăn'}
             </span>
           </div>
@@ -702,6 +708,11 @@ export const BiologySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?: 
           {sandboxSuiteMode === 'bio_animal_anatomy_3d' && (
             <Suspense fallback={<div className="h-[680px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Đang khởi tạo Animal Anatomy Atlas 3D...</div>}>
               <AnimalAnatomyAtlasStudio isEn={isEn} heightClass="h-[680px]" onEarnXP={onEarnXP} />
+            </Suspense>
+          )}
+          {sandboxSuiteMode === 'immune_pathogen_sandbox' && (
+            <Suspense fallback={<div className="h-[540px] rounded-xl bg-slate-950 flex items-center justify-center text-xs text-teal-300 font-mono">Loading Immune &amp; Pathogen Sandbox...</div>}>
+              <ImmunePathogenSandbox />
             </Suspense>
           )}
           {sandboxSuiteMode === 'classic' && <BiologySandboxes isEn={isEn} />}

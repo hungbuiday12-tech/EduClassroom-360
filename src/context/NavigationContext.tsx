@@ -42,7 +42,12 @@ export interface NavLocation {
   physicsTab: 'theory' | 'simulation' | 'sim3d' | 'practice';
   chemistryView: 'catalog' | 'lecture' | 'sim2d_hub' | 'sim3d_hub' | 'sandbox';
   chemistrySimSubTab?: 'classic3d' | 'chem_reaction_3d' | 'chem_orbital_vsepr_3d';
-  chemistrySandboxTab?: 'open' | 'classic' | 'chem_free_research_3d' | 'chem_future_periodic_sandbox';
+  chemistrySandboxTab?:
+    | 'open'
+    | 'classic'
+    | 'chem_free_research_3d'
+    | 'chem_future_periodic_sandbox'
+    | 'organic_synthesis_sandbox';
   chemistryDomain: ChemistryDomainId;
   chemistrySim2D: ChemistrySimType;
   chemistrySim3D: Chemistry3DMode;
@@ -50,7 +55,12 @@ export interface NavLocation {
   chemistryTab: 'theory' | 'simulation' | 'sim3d' | 'practice';
   biologyView: 'catalog' | 'lecture' | 'sim2d_hub' | 'sim3d_hub' | 'sandbox';
   biologySimSubTab?: 'classic3d' | 'bio_cell_atlas_3d' | 'bio_dna_crispr_3d' | 'nanobot_bioswarm_4d';
-  biologySandboxTab?: 'open' | 'classic' | 'bio_anatomy_explorer_3d' | 'bio_animal_anatomy_3d';
+  biologySandboxTab?:
+    | 'open'
+    | 'classic'
+    | 'bio_anatomy_explorer_3d'
+    | 'bio_animal_anatomy_3d'
+    | 'immune_pathogen_sandbox';
   biologyDomain: BiologyDomainId;
   biologySim2D: BiologySimType;
   biologySim3D: Biology3DMode;
@@ -167,7 +177,11 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
       futureTab: safeTab
     };
   }
-  if (safeTab === 'chem_free_research_3d' || safeTab === 'chem_future_periodic_sandbox') {
+  if (
+    safeTab === 'chem_free_research_3d' ||
+    safeTab === 'chem_future_periodic_sandbox' ||
+    safeTab === 'organic_synthesis_sandbox'
+  ) {
     return {
       subject: 'khtn_box',
       khtnSubject: 'chemistry',
@@ -192,7 +206,11 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
       futureTab: safeTab
     };
   }
-  if (safeTab === 'bio_anatomy_explorer_3d' || safeTab === 'bio_animal_anatomy_3d') {
+  if (
+    safeTab === 'bio_anatomy_explorer_3d' ||
+    safeTab === 'bio_animal_anatomy_3d' ||
+    safeTab === 'immune_pathogen_sandbox'
+  ) {
     return {
       subject: 'khtn_box',
       khtnSubject: 'biology',
@@ -218,7 +236,9 @@ export function mapFutureTabToNavPatch(tab?: FutureLabTabId | 'hub'): Partial<Na
     safeTab === 'tech_teardown_3d' ||
     safeTab === 'robotics_ik_3d' ||
     safeTab === 'silicon_neural' ||
-    safeTab === 'typing_parroto_sandbox'
+    safeTab === 'typing_parroto_sandbox' ||
+    safeTab === 'autonomous_lidar_3d' ||
+    safeTab === 'swarm_evolution_3d'
   ) {
     return { subject: 'khvt_box', khvtZone: 'cs_sims', csSimTab: 'labs3d', futureTab: safeTab };
   }
@@ -290,7 +310,15 @@ function getInitialLocation(): NavLocation {
           'bio_anatomy_explorer_3d',
           'bio_animal_anatomy_3d',
           'bio_sandbox_suite',
-          'math_sandbox_suite'
+          'math_sandbox_suite',
+          'circuit_oscilloscope_sandbox',
+          'wind_tunnel_fluid_sandbox',
+          'tectonics_earth_sandbox',
+          'acoustics_room_sandbox',
+          'organic_synthesis_sandbox',
+          'immune_pathogen_sandbox',
+          'autonomous_lidar_3d',
+          'swarm_evolution_3d'
         ].includes(rawFutureTab)
       ) {
         return {

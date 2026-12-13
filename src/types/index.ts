@@ -651,6 +651,11 @@ export type Physics3DMode =
   | 'power_plant_3d'
   // Middle school (Lớp 6-8) 3D physics sims
   | 'measurement_bench_3d'
+  | 'ruler_measure_3d'
+  | 'cylinder_volume_3d'
+  | 'mass_balance_3d'
+  | 'stopwatch_3d'
+  | 'thermometer_3d'
   | 'thermal_expansion_3d'
   | 'plane_mirror_3d'
   | 'lever_pulley_3d'

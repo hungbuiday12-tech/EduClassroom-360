@@ -6,6 +6,8 @@ import {
   FastForward,
   Magnet,
   Navigation2,
+  PanelRightClose,
+  PanelRightOpen,
   Pause,
   Play,
   RotateCcw,
@@ -118,6 +120,7 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
   const [gradeMode, setGradeMode] = useState<GradeMode>('cap2');
   const [running, setRunning] = useState(true);
   const [clickTool, setClickTool] = useState<ClickTool>('attractor');
+  const [showInspector, setShowInspector] = useState(true);
 
   // Boids Params
   const [boidCount, setBoidCount] = useState(140);
@@ -762,18 +765,20 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-purple-500/15 border border-purple-500/40 text-purple-700 dark:text-purple-300 text-xs font-extrabold whitespace-nowrap shrink-0">
-            <Navigation2 className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 text-xs font-bold whitespace-nowrap shrink-0">
+            <Navigation2 className="w-3.5 h-3.5 text-sky-500" />
             <span>{isEn ? 'Swarm & Evolution AI 3D' : 'Bầy Đàn & Tiến Hóa AI 3D'}</span>
           </div>
 
           {/* Mode Toggle: Boids vs Genetic Evolution */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-0.5">
+          <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-0.5">
             <button
               type="button"
               onClick={() => setMode('boids')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer whitespace-nowrap ${
-                mode === 'boids' ? 'bg-cyan-500 text-slate-950' : 'text-slate-600 dark:text-slate-300'
+              className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                mode === 'boids'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Bầy Đàn Boids 3D
@@ -781,10 +786,10 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
             <button
               type="button"
               onClick={() => setMode('evolution')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                 mode === 'evolution'
-                  ? 'bg-purple-500 text-white'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Dna className="w-3 h-3" />
@@ -792,12 +797,12 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
             </button>
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-0.5">
+          <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-0.5">
             <button
               type="button"
               onClick={() => setGradeMode('cap2')}
-              className={`px-2 py-1 rounded text-[10.5px] font-bold cursor-pointer whitespace-nowrap ${
-                gradeMode === 'cap2' ? 'bg-emerald-500 text-slate-950' : 'text-slate-500 dark:text-slate-400'
+              className={`px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                gradeMode === 'cap2' ? 'bg-sky-600 text-white' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               Cấp 2
@@ -805,8 +810,8 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
             <button
               type="button"
               onClick={() => setGradeMode('cap3')}
-              className={`px-2 py-1 rounded text-[10.5px] font-bold cursor-pointer whitespace-nowrap ${
-                gradeMode === 'cap3' ? 'bg-indigo-500 text-white' : 'text-slate-500 dark:text-slate-400'
+              className={`px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                gradeMode === 'cap3' ? 'bg-sky-600 text-white' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
               Cấp 3 (Thông số AI)
@@ -819,16 +824,16 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
             <button
               type="button"
               onClick={() => setEvoSpeedMult((v) => (v === 1 ? 2 : v === 2 ? 4 : 1))}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-amber-400/50 bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-mono font-bold cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-mono font-semibold cursor-pointer whitespace-nowrap"
             >
-              <FastForward className="w-3.5 h-3.5" />
+              <FastForward className="w-3.5 h-3.5 text-sky-500" />
               <span>{evoSpeedMult}x</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setRunning((r) => !r)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors"
           >
             {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{running ? 'Tạm dừng' : 'Tiếp tục'}</span>
@@ -837,12 +842,25 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
             <button
               type="button"
               onClick={resetEvolution}
-              className="p-1.5 rounded border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-purple-400 cursor-pointer"
+              className="p-1.5 rounded border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               title="Reset về Thế hệ 1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setShowInspector((v) => !v)}
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+              showInspector
+                ? 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+            }`}
+            title={showInspector ? 'Thu gọn bảng điều khiển để mở rộng 3D' : 'Hiện bảng điều khiển'}
+          >
+            {showInspector ? <PanelRightClose className="w-3.5 h-3.5" /> : <PanelRightOpen className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{showInspector ? 'Thu gọn bảng' : 'Mở bảng'}</span>
+          </button>
           <SimFullscreenButton
             isFullscreen={fullscreen}
             onToggle={() => setFullscreen((f) => !f)}
@@ -854,31 +872,37 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
       {/* Main Content */}
       <div className={`grid grid-cols-1 lg:grid-cols-12 gap-3 ${fullscreen ? 'flex-1 min-h-0' : ''}`}>
         {/* 3D Swarm Viewport */}
-        <div className="lg:col-span-8 relative rounded-lg overflow-hidden border border-slate-800 bg-[#040814]">
+        <div
+          className={`${
+            showInspector ? 'lg:col-span-8' : 'lg:col-span-12'
+          } relative rounded-lg overflow-hidden border border-slate-800 bg-[#040814]`}
+        >
           <div
             ref={stageMountRef}
             className={`w-full ${fullscreen ? 'h-[72vh]' : 'h-[430px] sm:h-[470px]'}`}
           />
 
-          {/* Top-Left Live HUD */}
-          <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+          {/* Top-Left Unified Translucent HUD */}
+          <div className="pointer-events-none absolute top-2.5 left-2.5 inline-flex flex-wrap items-center gap-3 px-3 py-1.5 rounded bg-slate-950/75 backdrop-blur-md border border-white/10 text-[11px] font-mono tabular-nums text-slate-200">
             {mode === 'boids' ? (
               <>
-                <div className="px-2.5 py-1 rounded bg-slate-950/85 border border-cyan-500/35 text-[11px] font-mono tabular-nums text-cyan-200">
-                  Drone Boids: <strong>{boidCount}</strong>
-                </div>
-                <div className="px-2.5 py-1 rounded bg-slate-950/85 border border-purple-500/35 text-[11px] font-mono tabular-nums text-purple-200">
-                  Độ đồng hướng: <strong>{Math.round(stats.orderMetric * 100)}%</strong>
-                </div>
+                <span>
+                  Drone: <strong className="text-sky-300">{boidCount}</strong>
+                </span>
+                <span className="text-slate-600">|</span>
+                <span>
+                  Đồng hướng: <strong className="text-emerald-300">{Math.round(stats.orderMetric * 100)}%</strong>
+                </span>
               </>
             ) : (
               <>
-                <div className="px-2.5 py-1 rounded bg-slate-950/85 border border-purple-500/35 text-[11px] font-mono tabular-nums text-purple-200">
-                  Thế hệ (Gen): <strong>{stats.generation}</strong> · Bước {stats.step}/{EVO_STEPS}
-                </div>
-                <div className="px-2.5 py-1 rounded bg-slate-950/85 border border-amber-500/35 text-[11px] font-mono tabular-nums text-amber-300">
-                  Chạm Đích: <strong>{stats.reachedCount}/{EVO_POP}</strong>
-                </div>
+                <span>
+                  Gen <strong className="text-sky-300">{stats.generation}</strong> · Bước {stats.step}/{EVO_STEPS}
+                </span>
+                <span className="text-slate-600">|</span>
+                <span>
+                  Đích: <strong className="text-amber-300">{stats.reachedCount}/{EVO_POP}</strong>
+                </span>
               </>
             )}
           </div>
@@ -886,14 +910,14 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
           {/* Bottom Interactive Tool Strip (Boids) */}
           {mode === 'boids' && (
             <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5 bg-slate-950/90 border border-slate-800 rounded p-1">
+              <div className="flex flex-wrap items-center gap-0.5 bg-slate-950/80 backdrop-blur-md border border-white/10 rounded p-0.5">
                 <button
                   type="button"
                   onClick={() => setClickTool('attractor')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                     clickTool === 'attractor'
-                      ? 'bg-cyan-500 text-slate-950'
-                      : 'text-slate-300 hover:bg-slate-800'
+                      ? 'bg-sky-600 text-white'
+                      : 'text-slate-300 hover:bg-slate-800/80'
                   }`}
                 >
                   <Magnet className="w-3 h-3" />
@@ -902,10 +926,10 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
                 <button
                   type="button"
                   onClick={() => setClickTool('repulsor')}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                     clickTool === 'repulsor'
-                      ? 'bg-rose-500 text-white'
-                      : 'text-slate-300 hover:bg-slate-800'
+                      ? 'bg-rose-600 text-white'
+                      : 'text-slate-300 hover:bg-slate-800/80'
                   }`}
                 >
                   <ShieldAlert className="w-3 h-3" />
@@ -914,10 +938,10 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
                 <button
                   type="button"
                   onClick={() => setClickTool('none')}
-                  className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer ${
+                  className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                     clickTool === 'none'
                       ? 'bg-slate-700 text-white'
-                      : 'text-slate-400 hover:bg-slate-800'
+                      : 'text-slate-400 hover:bg-slate-800/80'
                   }`}
                 >
                   Chỉ xoay 3D
@@ -931,181 +955,182 @@ export const SwarmEvolution3DLab: React.FC<SwarmEvolution3DLabProps> = ({ onEarn
                   syncBeaconsMeshRef.current?.();
                   setStats((prev) => ({ ...prev, beaconsCount: 0 }));
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-slate-950/90 border border-slate-700 text-xs font-bold text-slate-300 hover:text-rose-400 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-950/80 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-slate-300 hover:text-rose-400 cursor-pointer whitespace-nowrap"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Xóa hết điểm ({stats.beaconsCount})</span>
+                <span>Xóa điểm ({stats.beaconsCount})</span>
               </button>
             </div>
           )}
         </div>
 
-        {/* Right Controls & Evolution Graph */}
-        <div className="lg:col-span-4 space-y-3">
-          {mode === 'boids' ? (
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 p-3 space-y-2.5 text-xs">
-              <div className="flex items-center gap-1.5 font-extrabold text-slate-800 dark:text-white pb-1.5 border-b border-slate-200 dark:border-slate-800">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                <span>3 Định Luật Bầy Đàn (Boids AI)</span>
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                  <span>Số lượng Drone</span>
-                  <span className="font-bold text-cyan-500">{boidCount}</span>
-                </div>
-                <input
-                  type="range"
-                  min={25}
-                  max={MAX_BOIDS}
-                  step={5}
-                  value={boidCount}
-                  onChange={(e) => setBoidCount(Number(e.target.value))}
-                  className="w-full accent-cyan-500"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                  <span>Tốc độ bay</span>
-                  <span className="font-bold text-cyan-500">{(boidSpeed * 35).toFixed(0)} km/h</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.12}
-                  max={0.48}
-                  step={0.02}
-                  value={boidSpeed}
-                  onChange={(e) => setBoidSpeed(Number(e.target.value))}
-                  className="w-full accent-cyan-500"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                  <span>1. Tách rời chống va chạm (Separation)</span>
-                  <span className="font-bold text-rose-400">{separationW.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={3}
-                  step={0.1}
-                  value={separationW}
-                  onChange={(e) => setSeparationW(Number(e.target.value))}
-                  className="w-full accent-rose-500"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                  <span>2. Bay cùng hướng (Alignment)</span>
-                  <span className="font-bold text-sky-400">{alignmentW.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={2.5}
-                  step={0.1}
-                  value={alignmentW}
-                  onChange={(e) => setAlignmentW(Number(e.target.value))}
-                  className="w-full accent-sky-500"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                  <span>3. Tụ về tâm đàn (Cohesion)</span>
-                  <span className="font-bold text-emerald-400">{cohesionW.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={2.5}
-                  step={0.1}
-                  value={cohesionW}
-                  onChange={(e) => setCohesionW(Number(e.target.value))}
-                  className="w-full accent-emerald-500"
-                />
-              </div>
-
-              {gradeMode === 'cap3' && (
-                <div className="space-y-1 pt-1 border-t border-slate-200 dark:border-slate-800">
-                  <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                    <span>Bán kính cảm biến lân cận (R)</span>
-                    <span className="font-bold text-purple-400">{perceptionR.toFixed(1)} m</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={1.4}
-                    max={6.5}
-                    step={0.2}
-                    value={perceptionR}
-                    onChange={(e) => setPerceptionR(Number(e.target.value))}
-                    className="w-full accent-purple-500"
-                  />
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 p-3 space-y-2 text-xs">
-                <div className="flex items-center justify-between font-extrabold text-slate-800 dark:text-white">
-                  <span className="flex items-center gap-1.5">
-                    <Dna className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Đồ Thị Thích Nghi (Fitness)</span>
-                  </span>
-                  <span className="font-mono text-[10px] text-amber-400 tabular-nums">
-                    Max: {stats.bestFitness}
-                  </span>
-                </div>
-                <canvas
-                  ref={fitnessChartRef}
-                  width={280}
-                  height={118}
-                  className="w-full h-[118px] rounded border border-slate-700/80 block"
-                />
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                  <span className="text-amber-400">━ Cá thể tốt nhất</span>
-                  <span className="text-sky-400">━ Trung bình đàn</span>
-                </div>
-              </div>
-
+        {/* Right Collapsible Controls & Evolution Graph */}
+        {showInspector && (
+          <div className="lg:col-span-4">
+            {mode === 'boids' ? (
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 p-3 space-y-2.5 text-xs">
+                <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-white pb-1.5 border-b border-slate-200 dark:border-slate-800">
+                  <Sparkles className="w-3.5 h-3.5 text-sky-500" />
+                  <span>3 Định Luật Bầy Đàn (Boids AI)</span>
+                </div>
+
                 <div className="space-y-1">
                   <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                    <span>Tỉ lệ Đột biến Gen (Mutation)</span>
-                    <span className="font-bold text-purple-400">{Math.round(mutationRate * 100)}%</span>
+                    <span>Số lượng Drone</span>
+                    <span className="font-bold text-sky-500">{boidCount}</span>
                   </div>
                   <input
                     type="range"
-                    min={0.01}
-                    max={0.35}
-                    step={0.01}
-                    value={mutationRate}
-                    onChange={(e) => setMutationRate(Number(e.target.value))}
-                    className="w-full accent-purple-500"
+                    min={25}
+                    max={MAX_BOIDS}
+                    step={5}
+                    value={boidCount}
+                    onChange={(e) => setBoidCount(Number(e.target.value))}
+                    className="w-full accent-sky-500"
                   />
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="space-y-1">
+                  <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                    <span>Tốc độ bay</span>
+                    <span className="font-bold text-sky-500">{(boidSpeed * 35).toFixed(0)} km/h</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.12}
+                    max={0.48}
+                    step={0.02}
+                    value={boidSpeed}
+                    onChange={(e) => setBoidSpeed(Number(e.target.value))}
+                    className="w-full accent-sky-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                    <span>1. Tách rời (Separation)</span>
+                    <span className="font-bold text-rose-400">{separationW.toFixed(2)}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={3}
+                    step={0.1}
+                    value={separationW}
+                    onChange={(e) => setSeparationW(Number(e.target.value))}
+                    className="w-full accent-rose-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                    <span>2. Đồng hướng (Alignment)</span>
+                    <span className="font-bold text-sky-400">{alignmentW.toFixed(2)}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={2.5}
+                    step={0.1}
+                    value={alignmentW}
+                    onChange={(e) => setAlignmentW(Number(e.target.value))}
+                    className="w-full accent-sky-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                    <span>3. Tụ tâm đàn (Cohesion)</span>
+                    <span className="font-bold text-emerald-400">{cohesionW.toFixed(2)}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={2.5}
+                    step={0.1}
+                    value={cohesionW}
+                    onChange={(e) => setCohesionW(Number(e.target.value))}
+                    className="w-full accent-emerald-500"
+                  />
+                </div>
+
+                {gradeMode === 'cap3' && (
+                  <div className="space-y-1 pt-1.5 border-t border-slate-200 dark:border-slate-800">
+                    <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                      <span>Bán kính cảm biến (R)</span>
+                      <span className="font-bold text-sky-500">{perceptionR.toFixed(1)} m</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={1.4}
+                      max={6.5}
+                      step={0.2}
+                      value={perceptionR}
+                      onChange={(e) => setPerceptionR(Number(e.target.value))}
+                      className="w-full accent-sky-500"
+                    />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 p-3 space-y-3 text-xs">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between font-bold text-slate-800 dark:text-white">
+                    <span className="flex items-center gap-1.5">
+                      <Dna className="w-3.5 h-3.5 text-sky-500" />
+                      <span>Đồ Thị Thích Nghi (Fitness)</span>
+                    </span>
+                    <span className="font-mono text-[10px] text-amber-400 tabular-nums">
+                      Max: {stats.bestFitness}
+                    </span>
+                  </div>
+                  <canvas
+                    ref={fitnessChartRef}
+                    width={280}
+                    height={124}
+                    className="w-full h-[124px] rounded border border-slate-700/80 block"
+                  />
+                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                    <span className="text-amber-400">━ Cá thể tốt nhất</span>
+                    <span className="text-sky-400">━ Trung bình đàn</span>
+                  </div>
+                </div>
+
+                <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <div className="space-y-1">
+                    <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                      <span>Tỉ lệ Đột biến Gen</span>
+                      <span className="font-bold text-sky-500">{Math.round(mutationRate * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.01}
+                      max={0.35}
+                      step={0.01}
+                      value={mutationRate}
+                      onChange={(e) => setMutationRate(Number(e.target.value))}
+                      className="w-full accent-sky-500"
+                    />
+                  </div>
+
                   <button
                     type="button"
                     onClick={breedNextGeneration}
-                    className="flex-1 py-1.5 px-2.5 rounded bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold cursor-pointer"
+                    className="w-full py-1.5 px-2.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Lai tạo Thế hệ kế tiếp →
                   </button>
-                </div>
 
-                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-                  Các cá thể <strong className="text-rose-400">đỏ</strong> là bị va tường; cá thể{' '}
-                  <strong className="text-amber-400">vàng</strong> là chạm cổng Đích. Đời sau kế thừa gen của 4 cá thể <strong className="text-emerald-400">tốt nhất</strong>.
-                </p>
+                  <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                    Cá thể <strong className="text-rose-400">đỏ</strong> va tường;{' '}
+                    <strong className="text-amber-400">vàng</strong> chạm Đích. Đời sau kế thừa gen 4 cá thể{' '}
+                    <strong className="text-emerald-400">tốt nhất</strong>.
+                  </p>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

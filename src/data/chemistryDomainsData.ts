@@ -914,7 +914,7 @@ export const CHEMISTRY_2D_SIMS: Chemistry2DSimSpec[] = [
     title: 'Dung Dịch Bão Hòa, Độ Tan S(t°C) & Nồng Độ C%, C_M',
     subtitle: 'Điều chỉnh lượng chất tan, nước và nhiệt độ để quan sát điểm bão hòa trên đồ thị độ tan và tinh thể kết tinh dư',
     formula: 'S = \\frac{m_{\\text{ct max}}}{m_{\\text{H}_2\\text{O}}}\\cdot 100 \\quad|\\quad C\\% = \\frac{m_{\\text{ct}}}{m_{\\text{dd}}}\\cdot 100\\%',
-    linkedLessonId: 'chem-2006-8-11',
+    linkedLessonId: 'chem-2006-8-6',
     defaultParams: { soluteMassG: 36, waterMassG: 100, solutionTempC: 25 },
     paramBounds: {
       soluteMassG: { min: 5, max: 95, step: 5, unit: 'g', label: 'Khối lượng chất tan cho vào' },
@@ -1310,7 +1310,7 @@ export const CHEMISTRY_3D_SIMS: Chemistry3DSimSpec[] = [
     title: 'Cốc Khuấy Từ Pha Dung Dịch, Độ Tan S & Kết Tinh 3D',
     subtitle: 'Khuấy tan tinh thể muối/CuSO₄ và quan sát ngưỡng bão hòa kết tinh khi giảm nhiệt độ',
     formula: 'C\\% = \\frac{m_{\\text{ct}}}{m_{\\text{dd}}}\\cdot 100\\% \\quad|\\quad C_M = \\frac{n}{V}',
-    linkedLessonId: 'chem-2006-8-11',
+    linkedLessonId: 'chem-2006-8-6',
     presets: [
       { label: 'Dung dịch bão hòa có kết tinh', description: 'Tinh thể dư lắng đáy cốc khi vượt độ tan S', settings: { speed: 1, showLabels: true } }
     ]

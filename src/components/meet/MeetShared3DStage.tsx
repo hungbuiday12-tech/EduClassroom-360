@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   MEET_3D_MODELS,
+  MEET_BLACK_HOLE_META,
   Meet3DModelId,
   MeetCameraPreset,
   MeetGraphicsQuality,
@@ -387,6 +388,51 @@ function buildMeetModel(modelId: Meet3DModelId, tier: MeetGraphicsQuality): {
     claw.name = 'Kẹp gắp End-Effector';
     claw.position.set(1.18, 2.38, 0);
     addPart(claw, [1.45, 1.15, 0]);
+  } else if (modelId === 'black_hole') {
+    const horizonMat = makeMat({
+      color: 0x020617,
+      emissive: 0x000000,
+      metalness: 0.9,
+      roughness: 0.05,
+      clearcoat: 1.0,
+    });
+    const horizon = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.68, 36, 36)), horizonMat);
+    horizon.name = 'Chân trời sự kiện (Schwarzschild)';
+    horizon.position.y = 1.6;
+    addPart(horizon, [0, 0, 0]);
+
+    const photonHalo = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.84, 0.045, 16, 64)),
+      amberMat
+    );
+    photonHalo.name = 'Vòng cầu Photon (Gravitational Lensing)';
+    photonHalo.position.y = 1.6;
+    addPart(photonHalo, [0, 0.85, 0]);
+
+    const diskGroup = new THREE.Group();
+    diskGroup.position.y = 1.6;
+    diskGroup.rotation.x = 1.28;
+    const innerDisk = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.18, 0.14, 14, 64)), amberMat);
+    innerDisk.name = 'Đĩa bồi tụ Plasma trong';
+    innerDisk.scale.z = 0.22;
+    const outerDisk = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.78, 0.11, 14, 64)), cyanMat);
+    outerDisk.name = 'Đĩa bồi tụ Vành ngoài';
+    outerDisk.scale.z = 0.18;
+    diskGroup.add(innerDisk, outerDisk);
+    spinners.push(diskGroup);
+    addPart(diskGroup, [0, -0.45, 0.9]);
+
+    const jetGeo = trackGeo(new THREE.ConeGeometry(0.14, 1.75, 20));
+    const topJet = new THREE.Mesh(jetGeo, violetMat);
+    topJet.name = 'Luồng tia Tương đối tính Bắc';
+    topJet.position.y = 2.65;
+    addPart(topJet, [0, 1.35, 0]);
+
+    const botJet = new THREE.Mesh(jetGeo, violetMat);
+    botJet.name = 'Luồng tia Tương đối tính Nam';
+    botJet.rotation.x = Math.PI;
+    botJet.position.y = 0.55;
+    addPart(botJet, [0, -1.25, 0]);
   } else {
     const tower = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.11, 0.26, 2.5, 20)), metalMat);
     tower.name = 'Tháp trụ đỡ Tuabin';
@@ -448,6 +494,19 @@ export const MeetShared3DStage: React.FC<MeetShared3DStageProps> = ({
   const energyLineRef = useRef<THREE.Object3D | null>(null);
   const rimOrbitLightRef = useRef<THREE.PointLight | null>(null);
   const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const [blackholeUnlocked, setBlackholeUnlocked] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && localStorage.getItem('synapse_secret_blackhole_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const onUnlock = () => setBlackholeUnlocked(true);
+    window.addEventListener('synapse:blackhole-unlocked', onUnlock);
+    return () => window.removeEventListener('synapse:blackhole-unlocked', onUnlock);
+  }, []);
   const stageDiscRef = useRef<THREE.Mesh | null>(null);
   const particlePoolRef = useRef<GPUParticlePool | null>(null);
   const troikaLabelRef = useRef<any>(null);
@@ -629,7 +688,11 @@ export const MeetShared3DStage: React.FC<MeetShared3DStageProps> = ({
       troikaLabelRef.current = null;
     }
 
-    const activeBuiltIn = MEET_3D_MODELS.find((m) => m.id === sharedState.modelId);
+    const availableModels =
+      blackholeUnlocked || sharedState.modelId === 'black_hole'
+        ? [...MEET_3D_MODELS, MEET_BLACK_HOLE_META]
+        : MEET_3D_MODELS;
+    const activeBuiltIn = availableModels.find((m) => m.id === sharedState.modelId);
     const activeCustom = sharedState.modelId.startsWith('custom:')
       ? interactiveModels.find((m) => `custom:${m.id}` === sharedState.modelId)
       : undefined;
@@ -816,7 +879,9 @@ export const MeetShared3DStage: React.FC<MeetShared3DStageProps> = ({
     }
 
     const builtId = (
-      MEET_3D_MODELS.some((m) => m.id === sharedState.modelId) ? sharedState.modelId : 'turbofan'
+      MEET_3D_MODELS.some((m) => m.id === sharedState.modelId) || sharedState.modelId === 'black_hole'
+        ? sharedState.modelId
+        : 'turbofan'
     ) as Meet3DModelId;
     mountBuilt(buildMeetModel(builtId, graphicsQuality));
 
@@ -1286,7 +1351,11 @@ export const MeetShared3DStage: React.FC<MeetShared3DStageProps> = ({
     }
   };
 
-  const activeBuiltIn = MEET_3D_MODELS.find((m) => m.id === sharedState.modelId);
+  const allAvailableModels =
+    blackholeUnlocked || sharedState.modelId === 'black_hole'
+      ? [...MEET_3D_MODELS, MEET_BLACK_HOLE_META]
+      : MEET_3D_MODELS;
+  const activeBuiltIn = allAvailableModels.find((m) => m.id === sharedState.modelId);
   const activeCustom = sharedState.modelId.startsWith('custom:')
     ? interactiveModels.find((m) => `custom:${m.id}` === sharedState.modelId)
     : undefined;
@@ -1409,7 +1478,7 @@ export const MeetShared3DStage: React.FC<MeetShared3DStageProps> = ({
           className="max-w-[185px] px-2 py-1 rounded-md bg-slate-900 border border-slate-700 text-[11px] font-bold text-white cursor-pointer"
         >
           <optgroup label="Mô hình STEM có sẵn">
-            {MEET_3D_MODELS.map((m) => (
+            {allAvailableModels.map((m) => (
               <option key={m.id} value={m.id}>
                 {isEn ? m.titleEn : m.titleVi}
               </option>

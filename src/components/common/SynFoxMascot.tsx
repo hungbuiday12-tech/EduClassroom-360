@@ -34,6 +34,8 @@ export const SynFoxMascot: React.FC<SynFoxMascotProps> = ({
   title,
 }) => {
   const [burstBoost, setBurstBoost] = useState(false);
+  const clickCountRef = React.useRef(0);
+  const clickResetTimerRef = React.useRef<number | null>(null);
 
   const furPrimary =
     mood === 'fever'
@@ -73,10 +75,26 @@ export const SynFoxMascot: React.FC<SynFoxMascotProps> = ({
         : 'synfox-mascot-bob'
       : '';
 
-  const triggerJoy = () => {
-    if (!interactive) return;
-    setBurstBoost(true);
-    window.setTimeout(() => setBurstBoost(false), 750);
+  const triggerJoy = (e: React.MouseEvent) => {
+    if (interactive) {
+      setBurstBoost(true);
+      window.setTimeout(() => setBurstBoost(false), 750);
+    }
+    clickCountRef.current += 1;
+    if (clickResetTimerRef.current) {
+      window.clearTimeout(clickResetTimerRef.current);
+    }
+    if (clickCountRef.current >= 7) {
+      e.stopPropagation();
+      clickCountRef.current = 0;
+      setBurstBoost(true);
+      window.setTimeout(() => setBurstBoost(false), 900);
+      window.dispatchEvent(new CustomEvent('synapse:open-fox-vault'));
+    } else {
+      clickResetTimerRef.current = window.setTimeout(() => {
+        clickCountRef.current = 0;
+      }, 2400);
+    }
   };
 
   return (

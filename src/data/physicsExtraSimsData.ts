@@ -359,7 +359,7 @@ export const EXTRA_PHYSICS_2D_SIMS: Record<ExtraPhysicsSim2DId, Physics2DSimSpec
     title: 'Mạch Dao Động Điện Từ Tự Do LC',
     subtitle: 'Quan sát sự chuyển hóa nhịp nhàng giữa năng lượng điện trường tụ C và từ trường cuộn L',
     formula: 'ω = 1/√(LC) · W = ½CU₀² = ½LI₀²',
-    linkedLessonId: 'phys-ext-6',
+    linkedLessonId: 'phys-2006-12-15',
     defaultParams: { lMh: 40, cUf: 25, u0: 10 },
     paramBounds: {
       lMh: { min: 10, max: 120, step: 5, unit: 'mH', label: 'Độ tự cảm cuộn dây L' },
@@ -383,7 +383,7 @@ export const EXTRA_PHYSICS_2D_SIMS: Record<ExtraPhysicsSim2DId, Physics2DSimSpec
     title: 'Tán Sắc Ánh Sáng Trắng Qua Lăng Kính',
     subtitle: 'Tách chùm sáng trắng thành dải quang phổ liên tục Đỏ → Tím do chiết suất n(λ) khác nhau',
     formula: 'sin(i₁) = n·sin(r₁) · D = i₁ + i₂ - A',
-    linkedLessonId: 'phys-9-energy-refract',
+    linkedLessonId: 'phys-9-b10',
     defaultParams: { apexAngle: 60, incidenceDeg: 45, glassDisp: 1.0 },
     paramBounds: {
       apexAngle: { min: 30, max: 75, step: 5, unit: '°', label: 'Góc chiết quang lăng kính A' },
@@ -403,7 +403,7 @@ export const EXTRA_PHYSICS_2D_SIMS: Record<ExtraPhysicsSim2DId, Physics2DSimSpec
     title: 'Gương Cầu Lõm & Gương Cầu Lồi Tạo Ảnh',
     subtitle: 'Vẽ đường đi tia phản xạ hội tụ qua tiêu điểm gương cầu và xác định ảnh thật/ảo',
     formula: '1/f = 1/d + 1/d\' · f = ±R/2',
-    linkedLessonId: 'phys-9-optics',
+    linkedLessonId: 'phys-2006-7-3',
     defaultParams: { dObj: 180, focal: 80, convexMode: 0 },
     paramBounds: {
       dObj: { min: 40, max: 300, step: 10, unit: 'cm', label: 'Khoảng cách vật d' },
@@ -423,7 +423,7 @@ export const EXTRA_PHYSICS_2D_SIMS: Record<ExtraPhysicsSim2DId, Physics2DSimSpec
     title: 'Phân Cực Ánh Sáng & Định Luật Malus',
     subtitle: 'Cường độ sáng truyền qua 2 kính phân cực thay đổi theo cos²θ',
     formula: 'I = I₀ · cos²(θ)',
-    linkedLessonId: 'phys-ext-10',
+    linkedLessonId: 'phys-11-b11',
     defaultParams: { i0: 100, angleDeg: 45 },
     paramBounds: {
       i0: { min: 20, max: 200, step: 10, unit: 'W/m²', label: 'Cường độ sau kính 1 (I₀)' },
@@ -486,7 +486,7 @@ export const EXTRA_PHYSICS_2D_SIMS: Record<ExtraPhysicsSim2DId, Physics2DSimSpec
     title: 'Cân Bằng Nhiệt & Nhiệt Lượng Kế Trao Đổi Nhiệt',
     subtitle: 'Trộn hai khối chất lỏng ở nhiệt độ khác nhau theo phương trình Q_tỏa = Q_thu',
     formula: 'm₁c₁(t₁ - t_cb) = m₂c₂(t_cb - t₂)',
-    linkedLessonId: 'phys-9-mech-heat',
+    linkedLessonId: 'phys-12-b4',
     defaultParams: { mHot: 2.0, tHot: 85, mCold: 3.0, tCold: 20 },
     paramBounds: {
       mHot: { min: 0.5, max: 5.0, step: 0.5, unit: 'kg', label: 'Khối lượng nước nóng m₁' },
@@ -507,7 +507,7 @@ export const EXTRA_PHYSICS_2D_SIMS: Record<ExtraPhysicsSim2DId, Physics2DSimSpec
     title: 'Ống Venturi & Định Luật Bernoulli Chất Lưu',
     subtitle: 'Chỗ ống thắt hẹp vận tốc dòng chảy tăng vọt khiến áp suất tĩnh giảm mạnh',
     formula: 'A₁v₁ = A₂v₂ · p₁ + ½ρv₁² = p₂ + ½ρv₂²',
-    linkedLessonId: 'phys-ext-3',
+    linkedLessonId: 'phys-10-b34',
     defaultParams: { v1: 2.0, d1Cm: 10, d2Cm: 5 },
     paramBounds: {
       v1: { min: 0.5, max: 5.0, step: 0.5, unit: 'm/s', label: 'Vận tốc vào ống rộng v₁' },
@@ -672,7 +672,7 @@ export const EXTRA_PHYSICS_3D_SIMS: Record<ExtraPhysics3DModeId, Physics3DSimSpe
     title: 'Động Cơ Điện 1 Chiều & Cổ Góp Đổi Chiều 3D',
     subtitle: 'Ngẫu lực từ F = BIl tác dụng lên khung dây và vành bán khuyên giữ khung quay 1 chiều',
     formula: 'M = B·I·S·sinα',
-    linkedLessonId: 'phys-9-induction-ac',
+    linkedLessonId: 'phys-2006-9-8',
     presets: [
       { label: 'Quay ổn định', description: 'Quan sát lực từ đổi chiều qua mặt phẳng trung hòa', settings: { speed: 1, amplitude: 1, frequency: 1 } },
       { label: 'Tăng dòng điện phần ứng', description: 'Tốc độ quay rotor tăng nhanh', settings: { speed: 2.0, amplitude: 1.4, frequency: 1.5 } }
@@ -700,7 +700,7 @@ export const EXTRA_PHYSICS_3D_SIMS: Record<ExtraPhysics3DModeId, Physics3DSimSpe
     title: 'Lăng Kính Thủy Tinh & Dải Tán Sắc 3D',
     subtitle: 'Chùm tia trắng chiếu qua khối lăng trụ tam giác 3D tách thành 7 tia màu trên màn hứng',
     formula: 'n_tím > n_lam > ... > n_đỏ ⇒ D_tím > D_đỏ',
-    linkedLessonId: 'phys-9-energy-refract',
+    linkedLessonId: 'phys-9-b10',
     presets: [
       { label: 'Góc chiết quang 60°', description: 'Hiện rõ quạt quang phổ 7 màu', settings: { speed: 1, amplitude: 1, frequency: 1 } },
       { label: 'Tăng độ tán sắc', description: 'Dải màu trải rộng hơn', settings: { speed: 1, amplitude: 1.6, frequency: 1 } }
@@ -713,7 +713,7 @@ export const EXTRA_PHYSICS_3D_SIMS: Record<ExtraPhysics3DModeId, Physics3DSimSpe
     title: 'Gương Cầu Parabol Hội Tụ Tia Sáng 3D',
     subtitle: 'Chùm tia song song chiếu tới lòng gương cầu lõm phản xạ hội tụ chính xác tại tiêu điểm F',
     formula: 'f = R / 2',
-    linkedLessonId: 'phys-9-optics',
+    linkedLessonId: 'phys-2006-7-3',
     presets: [
       { label: 'Hội tụ tiêu chuẩn', description: 'Tất cả tia cắt nhau tại đúng điểm F', settings: { speed: 1, amplitude: 1, frequency: 1 } },
       { label: 'Gương độ cong lớn', description: 'Tiêu cự rút ngắn lại', settings: { speed: 1, amplitude: 1.5, frequency: 1 } }
@@ -754,7 +754,7 @@ export const EXTRA_PHYSICS_3D_SIMS: Record<ExtraPhysics3DModeId, Physics3DSimSpe
     title: 'Động Cơ Nhiệt Piston Chu Trình Carnot 3D',
     subtitle: 'Piston lên xuống trong xilanh trong suốt kết hợp chuyển động hạt khí theo chu kì nén – nổ',
     formula: 'H_max = 1 - T₂ / T₁',
-    linkedLessonId: 'phys-ext-8',
+    linkedLessonId: 'phys-extra-8',
     presets: [
       { label: 'Chu kì nhiệt chuẩn', description: 'Tần số nén xả cân bằng', settings: { speed: 1, amplitude: 1, frequency: 1 } },
       { label: 'Công suất lớn', description: 'Tăng tốc độ chu trình và biên độ piston', settings: { speed: 1.8, amplitude: 1.3, frequency: 1.5 } }

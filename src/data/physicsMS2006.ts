@@ -37,6 +37,7 @@ export const PHYSICS_MS_2006_LESSONS: PhysicsLesson[] = [
       '1\\text{ lít} = 1\\text{ dm}^3 = 1000\\text{ ml}; \\quad 1\\text{ tấn} = 10\\text{ tạ} = 1000\\text{ kg}'
     ],
     ...SIM_PRESETS.measurement_tools,
+    sim3dType: 'ruler_measure_3d',
     practiceExercises: [
       {
         source: SRC_2006_6,

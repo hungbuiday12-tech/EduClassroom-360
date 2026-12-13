@@ -35,7 +35,7 @@ const STEP_2D_TO_3D_MAP: Partial<Record<AnyStepSimId, Physics3DMode>> = {
   inclined_plane: 'inclined_plane_3d',
   atwood_pulley: 'atwood_pulley_3d',
   momentum_collision: 'collision_spheres_3d',
-  torque_lever: 'gyroscope_precession_3d',
+  torque_lever: 'lever_pulley_3d',
   kepler_orbit: 'kepler_orbit_3d',
   planetary_escape_velocity: 'kepler_orbit_3d',
   archimedes_buoyancy: 'archimedes_buoyancy_3d',
@@ -97,7 +97,7 @@ const STEP_2D_TO_3D_MAP: Partial<Record<AnyStepSimId, Physics3DMode>> = {
   nuclear_decay: 'nuclear_fission_3d',
   nuclear_fission: 'nuclear_fission_3d',
   binding_energy_curve: 'tokamak_fusion_3d',
-  measurement_tools_2d: 'measurement_bench_3d',
+  measurement_tools_2d: 'ruler_measure_3d',
   thermal_expansion_2d: 'thermal_expansion_3d',
   plane_mirror_2d: 'plane_mirror_3d',
   simple_machines_2d: 'lever_pulley_3d',
@@ -108,13 +108,29 @@ const STEP_2D_TO_3D_MAP: Partial<Record<AnyStepSimId, Physics3DMode>> = {
   heat_transfer_2d: 'heat_transfer_3d'
 };
 
+const MEASUREMENT_TOOL_TO_3D: Record<number, Physics3DMode> = {
+  1: 'ruler_measure_3d',
+  2: 'cylinder_volume_3d',
+  3: 'hooke_forces_3d',
+  4: 'thermometer_3d',
+  5: 'mass_balance_3d',
+  6: 'stopwatch_3d'
+};
+
 export function resolveStep3DMode(
   lesson: PhysicsLesson,
   stepIndex: number,
   stepTitle?: string,
   stepConcept?: string
 ): Physics3DMode {
+  if (lesson.id === 'phys-12-b21' && stepIndex === 0) {
+    return 'rutherford_scattering_3d';
+  }
   const resolved2D = resolveStepSimulation(lesson, stepIndex, stepTitle, stepConcept);
+  if (resolved2D.simId === 'measurement_tools_2d') {
+    const tMode = Math.round(resolved2D.defaultParams?.toolMode ?? 1);
+    return MEASUREMENT_TOOL_TO_3D[tMode] ?? 'ruler_measure_3d';
+  }
   if (
     resolved2D.simId === lesson.simulationType ||
     resolved2D.simId === 'measurement_error_lab'
@@ -134,21 +150,64 @@ export const PhysicsInline3DSim: React.FC<PhysicsInline3DSimProps> = ({
   onActivateWebGL,
   onOpenSim3D
 }) => {
-  const step3DMode = useMemo(
-    () => resolveStep3DMode(lesson, stepIndex, stepTitle, stepConcept),
-    [lesson, stepIndex, stepTitle, stepConcept]
-  );
+  const step3DConfig = useMemo(() => {
+    const resolved2D = resolveStepSimulation(lesson, stepIndex, stepTitle, stepConcept);
+    const mode = resolveStep3DMode(lesson, stepIndex, stepTitle, stepConcept);
+    const sample = resolved2D.defaultParams?.sampleVal;
+    let initialExtraParams: { p1?: number; p2?: number } | undefined;
+    let scopedAllowed: Physics3DMode[] | null = null;
 
+    if (lesson.id === 'phys-6-b1') {
+      scopedAllowed = stepIndex === 0 ? ['ruler_measure_3d'] : ['cylinder_volume_3d'];
+    } else if (lesson.id === 'phys-6-b2') {
+      scopedAllowed = stepIndex === 0 ? ['mass_balance_3d', 'stopwatch_3d'] : ['thermometer_3d'];
+    } else if (lesson.id === 'phys-2006-6-1') {
+      scopedAllowed = stepIndex === 0 ? ['ruler_measure_3d', 'cylinder_volume_3d'] : ['mass_balance_3d'];
+    } else if (lesson.id === 'phys-6-b4') {
+      scopedAllowed = ['hooke_forces_3d'];
+    } else if (resolved2D.simId === 'measurement_tools_2d') {
+      scopedAllowed = [mode];
+    }
+
+    if (mode === 'ruler_measure_3d') {
+      initialExtraParams = {
+        p1: typeof sample === 'number' ? sample : 14.5,
+        p2: resolved2D.defaultParams?.eyeTiltDeg ?? 0
+      };
+    } else if (mode === 'cylinder_volume_3d') {
+      initialExtraParams = {
+        p1: typeof sample === 'number' ? Math.min(35, Math.max(5, sample)) : 20,
+        p2: 1
+      };
+    } else if (mode === 'mass_balance_3d') {
+      initialExtraParams = {
+        p1: typeof sample === 'number' ? Math.min(5, Math.max(0.5, sample)) : 3.5,
+        p2: lesson.id === 'phys-2006-6-1' ? 2 : 1
+      };
+    } else if (mode === 'thermometer_3d') {
+      initialExtraParams = {
+        p1: typeof sample === 'number' ? Math.min(100, Math.max(0, sample)) : 37,
+        p2: 0
+      };
+    }
+
+    return { mode, scopedAllowed, initialExtraParams };
+  }, [lesson, stepIndex, stepTitle, stepConcept]);
+
+  const step3DMode = step3DConfig.mode;
   const spec = PHYSICS_3D_SIMS[step3DMode] || PHYSICS_3D_SIMS[lesson.sim3dType];
   const domainId = getDomainFor3DSim(step3DMode);
   const domainMeta = PHYSICS_DOMAINS.find((d) => d.id === domainId);
 
   const allowedModes = useMemo(() => {
+    if (step3DConfig.scopedAllowed && step3DConfig.scopedAllowed.length > 0) {
+      return step3DConfig.scopedAllowed;
+    }
     const primaryDomainModes = get3DSimsByDomain(domainId).map((s) => s.id);
     const lessonDomainModes = get3DSimsByDomain(getDomainFor3DSim(lesson.sim3dType)).map((s) => s.id);
     const merged = [step3DMode, lesson.sim3dType, ...primaryDomainModes, ...lessonDomainModes];
     return Array.from(new Set(merged)).slice(0, 8);
-  }, [domainId, lesson.sim3dType, step3DMode]);
+  }, [domainId, lesson.sim3dType, step3DConfig.scopedAllowed, step3DMode]);
 
   if (!isWebGLActive) {
     return (
@@ -231,6 +290,7 @@ export const PhysicsInline3DSim: React.FC<PhysicsInline3DSimProps> = ({
         embedded
         embeddedBadge={`3D · PHẦN ${stepIndex + 1}/${totalSteps}`}
         initialMode={step3DMode}
+        initialExtraParams={step3DConfig.initialExtraParams}
         allowedModes={allowedModes}
         domainTitle={domainMeta?.shortName}
         onOpenFull3D={onOpenSim3D}

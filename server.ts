@@ -7808,7 +7808,7 @@ function attachSpatialCoopWebSocket(httpServer: http.Server): void {
     }
   };
 
-  const serializeMeetPeer = (p: MeetPeerRecord) => ({
+  const serializeMeetPeer = (p: MeetPeerRecord, room: MeetRoomState) => ({
     peerId: p.peerId,
     name: p.name,
     colorHex: p.avatarColor,
@@ -7816,6 +7816,7 @@ function attachSpatialCoopWebSocket(httpServer: http.Server): void {
     camOn: p.camOn,
     screenSharing: p.screenSharing,
     handRaised: p.handRaised,
+    isHost: p.peerId === room.hostPeerId,
     joinedAt: new Date(p.joinedAt).toISOString(),
   });
 
@@ -7829,6 +7830,17 @@ function attachSpatialCoopWebSocket(httpServer: http.Server): void {
       if (room) {
         room.peers.delete(currentPeerId);
         broadcastMeet(room, { type: 'peer:left', peerId: currentPeerId });
+        if (room.hostPeerId === currentPeerId) {
+          const nextHost = Array.from(room.peers.values())[0] || null;
+          room.hostPeerId = nextHost ? nextHost.peerId : null;
+          if (nextHost) {
+            broadcastMeet(room, {
+              type: 'peers:sync',
+              hostPeerId: room.hostPeerId,
+              peers: Array.from(room.peers.values()).map((p) => serializeMeetPeer(p, room)),
+            });
+          }
+        }
         if (room.peers.size === 0) {
           room.emptySince = Date.now();
         }
@@ -7857,13 +7869,26 @@ function attachSpatialCoopWebSocket(httpServer: http.Server): void {
         }
         let room = meetRooms.get(code);
         if (!room) {
-          room = createMeetRoomState(code, String(msg.title || 'Phòng học trực tuyến').slice(0, 60));
+          const initialStage: 'grid' | '3d' | 'board' =
+            msg.stageMode === 'grid' || msg.stageMode === 'board' ? msg.stageMode : '3d';
+          const initialModelId = typeof msg.modelId === 'string' && msg.modelId.trim()
+            ? msg.modelId.trim().slice(0, 80)
+            : 'turbofan';
+          room = createMeetRoomState(
+            code,
+            String(msg.title || 'Phòng học trực tuyến').slice(0, 60),
+            initialStage,
+            initialModelId
+          );
           meetRooms.set(code, room);
         }
         room.emptySince = null;
 
         const peerId = `mp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
         const color = MEET_AVATAR_COLORS[room.peers.size % MEET_AVATAR_COLORS.length];
+        if (!room.hostPeerId || !room.peers.has(room.hostPeerId)) {
+          room.hostPeerId = peerId;
+        }
         const peer: MeetPeerRecord = {
           peerId,
           ws,
@@ -7885,14 +7910,20 @@ function attachSpatialCoopWebSocket(httpServer: http.Server): void {
             roomCode: room.roomCode,
             title: room.title,
             selfPeerId: peerId,
+            hostPeerId: room.hostPeerId,
             stageMode: room.stageMode,
             shared3D: room.shared3D,
-            peers: Array.from(room.peers.values()).map(serializeMeetPeer),
+            whiteboardStrokes: room.whiteboardStrokes,
+            whiteboardBackground: room.whiteboardBackground,
+            activePoll: room.activePoll,
+            timerState: room.timerState,
+            pinnedNote: room.pinnedNote,
+            peers: Array.from(room.peers.values()).map((p) => serializeMeetPeer(p, room)),
             messages: room.messages,
           })
         );
 
-        broadcastMeet(room, { type: 'peer:joined', peer: serializeMeetPeer(peer) }, peerId);
+        broadcastMeet(room, { type: 'peer:joined', peer: serializeMeetPeer(peer, room) }, peerId);
         return;
       }
 
@@ -7912,12 +7943,12 @@ function attachSpatialCoopWebSocket(httpServer: http.Server): void {
         if (typeof msg.camOn === 'boolean') sender.camOn = msg.camOn;
         if (typeof msg.screenSharing === 'boolean') sender.screenSharing = msg.screenSharing;
         if (typeof msg.handRaised === 'boolean') sender.handRaised = msg.handRaised;
-        broadcastMeet(room, { type: 'peer:updated', peer: serializeMeetPeer(sender) });
+        broadcastMeet(room, { type: 'peer:updated', peer: serializeMeetPeer(sender, room) });
         return;
       }
 
       if (msg.type === 'stage:mode') {
-        if (msg.stageMode === 'grid' || msg.stageMode === '3d') {
+        if (msg.stageMode === 'grid' || msg.stageMode === '3d' || msg.stageMode === 'board') {
           room.stageMode = msg.stageMode;
           broadcastMeet(room, { type: 'stage:mode', stageMode: room.stageMode }, currentPeerId);
         }
@@ -7946,6 +7977,186 @@ function attachSpatialCoopWebSocket(httpServer: http.Server): void {
         room.shared3D.updatedBy = sender.name;
         room.shared3D.updatedAt = Date.now();
         broadcastMeet(room, { type: 'shared3d:state', shared3D: room.shared3D }, currentPeerId);
+        return;
+      }
+
+      if (msg.type === 'whiteboard:stroke' && msg.stroke && typeof msg.stroke === 'object') {
+        const raw = msg.stroke;
+        const strokeId = String(raw.id || '').slice(0, 64);
+        if (!strokeId || room.whiteboardStrokes.some((s) => s.id === strokeId)) return;
+        const allowedTools = new Set(['pen', 'highlighter', 'eraser', 'line', 'arrow', 'rect', 'circle']);
+        const tool = allowedTools.has(raw.tool) ? raw.tool : 'pen';
+        const pts: [number, number][] = Array.isArray(raw.points)
+          ? raw.points
+              .slice(0, 400)
+              .filter(
+                (pt: any) =>
+                  Array.isArray(pt) &&
+                  pt.length >= 2 &&
+                  Number.isFinite(pt[0]) &&
+                  Number.isFinite(pt[1])
+              )
+              .map((pt: any) => [
+                Math.max(0, Math.min(1, Number(pt[0]))),
+                Math.max(0, Math.min(1, Number(pt[1]))),
+              ])
+          : [];
+        if (pts.length === 0) return;
+        const stroke: MeetWhiteboardStrokeRecord = {
+          id: strokeId,
+          peerId: sender.peerId,
+          senderName: sender.name,
+          tool,
+          color: String(raw.color || '#38bdf8').slice(0, 24),
+          width: Math.max(1, Math.min(28, Number(raw.width) || 3)),
+          points: pts,
+        };
+        room.whiteboardStrokes.push(stroke);
+        if (room.whiteboardStrokes.length > 450) {
+          room.whiteboardStrokes.splice(0, room.whiteboardStrokes.length - 450);
+        }
+        broadcastMeet(room, { type: 'whiteboard:stroke', stroke }, currentPeerId);
+        return;
+      }
+
+      if (msg.type === 'whiteboard:undo') {
+        if (sender.peerId === room.hostPeerId) {
+          if (room.whiteboardStrokes.length > 0) {
+            room.whiteboardStrokes.pop();
+          }
+        } else {
+          for (let i = room.whiteboardStrokes.length - 1; i >= 0; i--) {
+            if (room.whiteboardStrokes[i].peerId === sender.peerId) {
+              room.whiteboardStrokes.splice(i, 1);
+              break;
+            }
+          }
+        }
+        broadcastMeet(room, { type: 'whiteboard:sync', strokes: room.whiteboardStrokes });
+        return;
+      }
+
+      if (msg.type === 'whiteboard:clear') {
+        room.whiteboardStrokes = [];
+        broadcastMeet(room, { type: 'whiteboard:sync', strokes: [] });
+        return;
+      }
+
+      if (msg.type === 'whiteboard:bg') {
+        if (
+          msg.background === 'dark' ||
+          msg.background === 'grid' ||
+          msg.background === 'axes' ||
+          msg.background === 'paper'
+        ) {
+          room.whiteboardBackground = msg.background;
+          broadcastMeet(room, { type: 'whiteboard:bg', background: room.whiteboardBackground }, currentPeerId);
+        }
+        return;
+      }
+
+      if (msg.type === 'poll:create') {
+        const question = String(msg.question || '').trim().slice(0, 160);
+        const rawOptions = Array.isArray(msg.options) ? msg.options : [];
+        const cleanOptions = rawOptions
+          .map((o: any) => String(o || '').trim().slice(0, 80))
+          .filter(Boolean)
+          .slice(0, 5);
+        if (!question || cleanOptions.length < 2) return;
+        room.activePoll = {
+          id: `poll_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+          question,
+          options: cleanOptions.map((text: string, idx: number) => ({
+            id: `opt_${idx + 1}`,
+            text,
+            voterIds: [],
+          })),
+          createdBy: sender.name,
+          createdByPeerId: sender.peerId,
+          createdAt: new Date().toISOString(),
+          closed: false,
+        };
+        broadcastMeet(room, { type: 'poll:state', poll: room.activePoll });
+        return;
+      }
+
+      if (msg.type === 'poll:vote') {
+        const poll = room.activePoll;
+        if (!poll || poll.closed || String(msg.pollId || '') !== poll.id) return;
+        const optId = String(msg.optionId || '');
+        const target = poll.options.find((o) => o.id === optId);
+        if (!target) return;
+        for (const opt of poll.options) {
+          opt.voterIds = opt.voterIds.filter((id) => id !== sender.peerId);
+        }
+        target.voterIds.push(sender.peerId);
+        broadcastMeet(room, { type: 'poll:state', poll });
+        return;
+      }
+
+      if (msg.type === 'poll:close') {
+        if (room.activePoll) {
+          room.activePoll.closed = true;
+          broadcastMeet(room, { type: 'poll:state', poll: room.activePoll });
+        }
+        return;
+      }
+
+      if (msg.type === 'timer:update' && msg.timer && typeof msg.timer === 'object') {
+        const t = msg.timer;
+        const allowedModes = new Set(['focus', 'quick', 'break']);
+        const mode = allowedModes.has(t.mode) ? t.mode : room.timerState.mode;
+        const durationSec = Math.max(60, Math.min(3600, Number(t.durationSec) || room.timerState.durationSec));
+        const remainingSec = Math.max(0, Math.min(durationSec, Number(t.remainingSec) ?? room.timerState.remainingSec));
+        room.timerState = {
+          mode,
+          durationSec,
+          remainingSec,
+          running: Boolean(t.running),
+          updatedAt: Date.now(),
+          updatedBy: sender.name,
+        };
+        broadcastMeet(room, { type: 'timer:state', timer: room.timerState });
+        return;
+      }
+
+      if (msg.type === 'pinned:set') {
+        const text = String(msg.text || '').trim().slice(0, 200);
+        room.pinnedNote = text
+          ? { text, updatedBy: sender.name, updatedAt: new Date().toISOString() }
+          : null;
+        broadcastMeet(room, { type: 'pinned:state', pinnedNote: room.pinnedNote });
+        return;
+      }
+
+      if (msg.type === 'host:lower_hands') {
+        if (sender.peerId !== room.hostPeerId) return;
+        for (const p of room.peers.values()) {
+          p.handRaised = false;
+        }
+        broadcastMeet(room, {
+          type: 'peers:sync',
+          hostPeerId: room.hostPeerId,
+          peers: Array.from(room.peers.values()).map((p) => serializeMeetPeer(p, room)),
+        });
+        return;
+      }
+
+      if (msg.type === 'host:mute_all') {
+        if (sender.peerId !== room.hostPeerId) return;
+        for (const p of room.peers.values()) {
+          if (p.peerId !== room.hostPeerId) {
+            p.micOn = false;
+            if (p.ws.readyState === WebSocket.OPEN) {
+              p.ws.send(JSON.stringify({ type: 'host:force_mute', byName: sender.name }));
+            }
+          }
+        }
+        broadcastMeet(room, {
+          type: 'peers:sync',
+          hostPeerId: room.hostPeerId,
+          peers: Array.from(room.peers.values()).map((p) => serializeMeetPeer(p, room)),
+        });
         return;
       }
 
@@ -8013,10 +8224,40 @@ interface MeetPeerRecord {
   joinedAt: number;
 }
 
+interface MeetWhiteboardStrokeRecord {
+  id: string;
+  peerId: string;
+  senderName: string;
+  tool: 'pen' | 'highlighter' | 'eraser' | 'line' | 'arrow' | 'rect' | 'circle';
+  color: string;
+  width: number;
+  points: [number, number][];
+}
+
+interface MeetPollRecord {
+  id: string;
+  question: string;
+  options: Array<{ id: string; text: string; voterIds: string[] }>;
+  createdBy: string;
+  createdByPeerId: string;
+  createdAt: string;
+  closed: boolean;
+}
+
+interface MeetTimerRecord {
+  mode: 'focus' | 'quick' | 'break';
+  durationSec: number;
+  remainingSec: number;
+  running: boolean;
+  updatedAt: number;
+  updatedBy?: string;
+}
+
 interface MeetRoomState {
   roomCode: string;
   title: string;
-  stageMode: 'grid' | '3d';
+  hostPeerId: string | null;
+  stageMode: 'grid' | '3d' | 'board';
   shared3D: {
     modelId: string;
     rotX: number;
@@ -8032,6 +8273,11 @@ interface MeetRoomState {
     updatedBy?: string;
     updatedAt?: number;
   };
+  whiteboardStrokes: MeetWhiteboardStrokeRecord[];
+  whiteboardBackground: 'dark' | 'grid' | 'axes' | 'paper';
+  activePoll: MeetPollRecord | null;
+  timerState: MeetTimerRecord;
+  pinnedNote: { text: string; updatedBy: string; updatedAt: string } | null;
   peers: Map<string, MeetPeerRecord>;
   messages: Array<{
     id: string;
@@ -8047,19 +8293,36 @@ interface MeetRoomState {
 
 const meetRooms = new Map<string, MeetRoomState>();
 
-function createMeetRoomState(roomCode: string, title: string): MeetRoomState {
+function createMeetRoomState(
+  roomCode: string,
+  title: string,
+  stageMode: 'grid' | '3d' | 'board' = '3d',
+  modelId = 'turbofan'
+): MeetRoomState {
   return {
     roomCode,
     title,
-    stageMode: '3d',
+    hostPeerId: null,
+    stageMode,
     shared3D: {
-      modelId: 'turbofan',
+      modelId,
       rotX: 0.28,
       rotY: 0.65,
       zoom: 1,
       explode: 0,
       autoSpin: true,
     },
+    whiteboardStrokes: [],
+    whiteboardBackground: stageMode === 'board' ? 'axes' : 'grid',
+    activePoll: null,
+    timerState: {
+      mode: 'focus',
+      durationSec: 25 * 60,
+      remainingSec: 25 * 60,
+      running: false,
+      updatedAt: Date.now(),
+    },
+    pinnedNote: null,
     peers: new Map(),
     messages: [],
     createdAt: Date.now(),
@@ -8097,7 +8360,10 @@ app.get('/api/meet/rooms', (_req: Request, res: Response) => {
     .map((r) => ({
       roomId: r.roomCode,
       title: r.title,
-      hostName: Array.from(r.peers.values())[0]?.name || 'Host',
+      hostName:
+        (r.hostPeerId && r.peers.get(r.hostPeerId)?.name) ||
+        Array.from(r.peers.values())[0]?.name ||
+        'Host',
       memberCount: r.peers.size,
       maxMembers: 16,
       isPublic: true,
@@ -8110,13 +8376,20 @@ app.get('/api/meet/rooms', (_req: Request, res: Response) => {
 
 app.post('/api/meet/rooms', (req: Request, res: Response) => {
   const title = String(req.body?.title || 'Phòng học STEM 3D').trim().slice(0, 60) || 'Phòng học STEM 3D';
+  const stageMode: 'grid' | '3d' | 'board' =
+    req.body?.stageMode === 'grid' || req.body?.stageMode === 'board' ? req.body.stageMode : '3d';
+  const modelId =
+    typeof req.body?.modelId === 'string' && req.body.modelId.trim()
+      ? req.body.modelId.trim().slice(0, 80)
+      : 'turbofan';
   const roomCode = generateMeetRoomCode();
-  const room = createMeetRoomState(roomCode, title);
+  const room = createMeetRoomState(roomCode, title, stageMode, modelId);
   meetRooms.set(roomCode, room);
   res.status(201).json({
     roomCode: room.roomCode,
     title: room.title,
     stageMode: room.stageMode,
+    modelId: room.shared3D.modelId,
   });
 });
 

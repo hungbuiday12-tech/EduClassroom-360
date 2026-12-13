@@ -106,10 +106,19 @@ export function attachThreeFloorDrag(opts: ThreeFloorDragOptions): ThreeFloorDra
     return null;
   };
 
+  const hasInteractiveFlag = (obj: THREE.Object3D): boolean => {
+    let cur: THREE.Object3D | null = obj;
+    while (cur && cur !== modelGroup) {
+      if (cur.userData?.interactiveControl) return true;
+      cur = cur.parent;
+    }
+    return Boolean(obj.userData?.interactiveControl);
+  };
+
   const pickTarget = (
     clientX: number,
     clientY: number
-  ): { target: THREE.Object3D; hitObj: THREE.Object3D; apparatusUid: string | null; label: string } | null => {
+  ): { target: THREE.Object3D; hitObj: THREE.Object3D; apparatusUid: string | null; label: string; isInteractive: boolean } | null => {
     if (!updatePointerNdc(clientX, clientY)) return null;
     raycaster.setFromCamera(pointer, camera);
 
@@ -122,7 +131,8 @@ export function attachThreeFloorDrag(opts: ThreeFloorDragOptions): ThreeFloorDra
             target: found.root,
             hitObj: appHits[0].object,
             apparatusUid: found.uid,
-            label: (found.root.userData?.partLabel as string) || 'Dụng cụ đo 3D'
+            label: (found.root.userData?.partLabel as string) || 'Dụng cụ đo 3D',
+            isInteractive: false
           };
         }
       }
@@ -130,7 +140,17 @@ export function attachThreeFloorDrag(opts: ThreeFloorDragOptions): ThreeFloorDra
 
     const modelHits = raycaster.intersectObjects(modelGroup.children, true);
     if (modelHits.length > 0) {
-      let cur: THREE.Object3D | null = modelHits[0].object;
+      const hitObj = modelHits[0].object;
+      if (hasInteractiveFlag(hitObj)) {
+        return {
+          target: modelGroup,
+          hitObj,
+          apparatusUid: null,
+          label: 'Tương tác dụng cụ 3D',
+          isInteractive: true
+        };
+      }
+      let cur: THREE.Object3D | null = hitObj;
       let label = '';
       while (cur && !label) {
         if (cur.userData?.partLabel) label = String(cur.userData.partLabel);
@@ -138,9 +158,10 @@ export function attachThreeFloorDrag(opts: ThreeFloorDragOptions): ThreeFloorDra
       }
       return {
         target: modelGroup,
-        hitObj: modelHits[0].object,
+        hitObj,
         apparatusUid: null,
-        label: label || 'Mô hình thí nghiệm 3D'
+        label: label || 'Mô hình thí nghiệm 3D',
+        isInteractive: false
       };
     }
 
@@ -152,7 +173,7 @@ export function attachThreeFloorDrag(opts: ThreeFloorDragOptions): ThreeFloorDra
     if (ev.shiftKey || ev.altKey) return;
 
     const picked = pickTarget(ev.clientX, ev.clientY);
-    if (!picked) return;
+    if (!picked || picked.isInteractive) return;
 
     if (!raycaster.ray.intersectPlane(dragPlane, hitPoint)) return;
 
@@ -194,7 +215,7 @@ export function attachThreeFloorDrag(opts: ThreeFloorDragOptions): ThreeFloorDra
       // Passive hover cursor feedback
       if (ev.buttons === 0) {
         const hovered = pickTarget(ev.clientX, ev.clientY);
-        domElement.style.cursor = hovered ? 'grab' : '';
+        domElement.style.cursor = hovered ? (hovered.isInteractive ? 'pointer' : 'grab') : '';
       }
       return;
     }

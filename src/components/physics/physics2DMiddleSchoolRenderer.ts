@@ -52,9 +52,9 @@ export function renderMiddleSchool2DPhysicsSim(
   const mut = isDark ? '#94a3b8' : '#475569';
 
   switch (simType) {
-    // 1. MEASUREMENT TOOLS 2D (Thước, Bình chia độ, Lực kế, Nhiệt kế)
+    // 1. MEASUREMENT TOOLS 2D (Thước, Bình chia độ, Lực kế, Nhiệt kế, Cân khối lượng, Đồng hồ bấm giây)
     case 'measurement_tools_2d': {
-      const toolMode = Math.max(1, Math.min(4, Math.round(p.toolMode ?? 1)));
+      const toolMode = Math.max(1, Math.min(6, Math.round(p.toolMode ?? 1)));
       const val = p.sampleVal ?? 12.5;
       const eyeTilt = p.eyeTiltDeg ?? 0;
       const parallaxErr = Math.sin((eyeTilt * Math.PI) / 180) * 1.4;
@@ -288,7 +288,7 @@ export function renderMiddleSchool2DPhysicsSim(
         ctx.font = 'bold 11px monospace';
         ctx.textAlign = 'center';
         ctx.fillText(`${massKg.toFixed(1)}kg`, cx, hookY + boxS / 2 + 4);
-      } else {
+      } else if (toolMode === 4) {
         // Liquid Thermometer (°C <-> °F)
         const cDeg = Math.min(100, Math.max(0, val));
         const fDeg = 1.8 * cDeg + 32;
@@ -333,6 +333,323 @@ export function renderMiddleSchool2DPhysicsSim(
           ctx.textAlign = 'left';
           ctx.fillText(`${d}°C (${(1.8 * d + 32).toFixed(0)}°F)`, cx + 28, y + 4);
         }
+      } else if (toolMode === 5) {
+        // 5. MASS BALANCE: Cân Đồng Hồ (0–20 kg) & Cân Rô-béc-van
+        const maxDialKg = 20;
+        const trueMassKg = Math.min(maxDialKg, Math.max(0.5, val <= maxDialKg ? val : val * 0.4));
+        const zeroErrKg = (eyeTilt / 25) * 0.8;
+        const readKg = Math.max(0, trueMassKg + zeroErrKg);
+        const massG = trueMassKg * 1000;
+
+        pushTelemetry({
+          metric1Label: 'Khối lượng thực của vật m',
+          metric1Val: `${trueMassKg.toFixed(2)} kg (${massG.toFixed(0)} g)`,
+          metric2Label: 'Số chỉ Cân đồng hồ',
+          metric2Val: `${readKg.toFixed(2)} kg`,
+          metric3Label: 'Trọng lượng P = 10·m',
+          metric3Val: `${(trueMassKg * 10).toFixed(1)} N`,
+          note:
+            Math.abs(eyeTilt) < 2
+              ? 'Kim cân đã chỉnh đúng vạch 0 trước khi cân · Khối lượng chỉ lượng chất chứa trong vật (không đổi dù lên Mặt Trăng).'
+              : `Cân chưa chỉnh về vạch 0! Sai số điểm 0 làm số đọc lệch ${zeroErrKg > 0 ? '+' : ''}${zeroErrKg.toFixed(2)} kg.`
+        });
+
+        // Left: Dial Spring Scale (Cân đồng hồ)
+        const dialCx = w * 0.3;
+        const dialCy = h * 0.58;
+        const dialR = Math.min(72, h * 0.27);
+        const panDrop = (readKg / maxDialKg) * 9;
+
+        // Scale housing & pan
+        ctx.fillStyle = isDark ? '#1e293b' : '#e2e8f0';
+        ctx.strokeStyle = '#0ea5e9';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(dialCx - dialR * 0.92, dialCy - dialR * 0.92, dialR * 1.84, dialR * 2.02, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Weighing platter + object
+        const panY = dialCy - dialR - 14 + panDrop;
+        ctx.strokeStyle = mut;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(dialCx, dialCy - dialR + 6);
+        ctx.lineTo(dialCx, panY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(dialCx - 54, panY - 6, 108, 7);
+
+        const boxW = 36 + trueMassKg * 1.6;
+        const boxH = 24 + trueMassKg * 1.1;
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(dialCx - boxW / 2, panY - 6 - boxH, boxW, boxH);
+        ctx.strokeRect(dialCx - boxW / 2, panY - 6 - boxH, boxW, boxH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${trueMassKg.toFixed(1)} kg`, dialCx, panY - 6 - boxH / 2 + 4);
+
+        // Dial face
+        ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(dialCx, dialCy, dialR * 0.74, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        for (let k = 0; k < maxDialKg; k += 1) {
+          const ang = -Math.PI / 2 + (k / maxDialKg) * Math.PI * 2;
+          const isMajor = k % 5 === 0;
+          const r1 = dialR * (isMajor ? 0.52 : 0.62);
+          const r2 = dialR * 0.7;
+          ctx.strokeStyle = k === 0 ? '#10b981' : txt;
+          ctx.lineWidth = isMajor ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(dialCx + Math.cos(ang) * r1, dialCy + Math.sin(ang) * r1);
+          ctx.lineTo(dialCx + Math.cos(ang) * r2, dialCy + Math.sin(ang) * r2);
+          ctx.stroke();
+          if (isMajor) {
+            ctx.fillStyle = k === 0 ? '#10b981' : txt;
+            ctx.font = 'bold 9.5px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+              String(k),
+              dialCx + Math.cos(ang) * dialR * 0.4,
+              dialCy + Math.sin(ang) * dialR * 0.4 + 3
+            );
+          }
+        }
+
+        // Needle
+        const needleAng = -Math.PI / 2 + (readKg / maxDialKg) * Math.PI * 2;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(dialCx, dialCy);
+        ctx.lineTo(
+          dialCx + Math.cos(needleAng) * dialR * 0.6,
+          dialCy + Math.sin(needleAng) * dialR * 0.6
+        );
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(dialCx, dialCy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = txt;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Cân đồng hồ (GHĐ 20 kg)', dialCx, dialCy + dialR + 22);
+
+        // Right: Roberval Two-Pan Balance (Cân Rô-béc-van)
+        const robCx = w * 0.72;
+        const robBaseY = h * 0.82;
+        const pivotY = h * 0.48;
+        const beamHalf = Math.min(92, w * 0.16);
+        const tiltRad = Math.max(-0.18, Math.min(0.18, zeroErrKg * 0.22));
+
+        // Stand
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(robCx - 48, robBaseY - 12, 96, 12);
+        ctx.fillRect(robCx - 5, pivotY, 10, robBaseY - pivotY - 12);
+
+        const lx = robCx - Math.cos(tiltRad) * beamHalf;
+        const ly = pivotY - Math.sin(tiltRad) * beamHalf;
+        const rx2 = robCx + Math.cos(tiltRad) * beamHalf;
+        const ry2 = pivotY + Math.sin(tiltRad) * beamHalf;
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(rx2, ry2);
+        ctx.stroke();
+
+        // Pointer needle at center
+        ctx.strokeStyle = Math.abs(tiltRad) < 0.03 ? '#10b981' : '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(robCx, pivotY);
+        ctx.lineTo(robCx + Math.sin(tiltRad) * 26, pivotY - 28);
+        ctx.stroke();
+
+        // Left pan (sample block)
+        ctx.strokeStyle = mut;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx - 22, ly + 36);
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + 22, ly + 36);
+        ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(lx - 26, ly + 36, 52, 6);
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(lx - 15, ly + 14, 30, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9.5px monospace';
+        ctx.fillText(`${trueMassKg.toFixed(1)}kg`, lx, ly + 29);
+
+        // Right pan (standard brass weights)
+        ctx.strokeStyle = mut;
+        ctx.beginPath();
+        ctx.moveTo(rx2, ry2);
+        ctx.lineTo(rx2 - 22, ry2 + 36);
+        ctx.moveTo(rx2, ry2);
+        ctx.lineTo(rx2 + 22, ry2 + 36);
+        ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(rx2 - 26, ry2 + 36, 52, 6);
+
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(rx2 - 14, ry2 + 16, 28, 20);
+        ctx.fillRect(rx2 - 6, ry2 + 11, 12, 5);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 9.5px monospace';
+        ctx.fillText('Quả cân', rx2, ry2 + 30);
+
+        ctx.fillStyle = txt;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(
+          Math.abs(tiltRad) < 0.03 ? 'Cân Rô-béc-van: Thăng bằng!' : 'Cân Rô-béc-van (Chưa cân bằng)',
+          robCx,
+          robBaseY + 20
+        );
+      } else {
+        // 6. STOPWATCH: Đồng Hồ Bấm Giây (Đo Thời Gian)
+        const targetSec = Math.min(50, Math.max(2, val));
+        const cycleDur = targetSec + 1.5;
+        const cycleTime = t % cycleDur;
+        const activeTime = Math.min(targetSec, cycleTime);
+        const humanReactErr = (eyeTilt / 25) * 0.28;
+        const readSec = Math.max(0, activeTime + humanReactErr);
+        const isFinished = cycleTime >= targetSec;
+
+        pushTelemetry({
+          metric1Label: 'Thời gian chuyển động thực t',
+          metric1Val: `${activeTime.toFixed(2)} s / ${targetSec.toFixed(1)} s`,
+          metric2Label: 'Số đọc Đồng hồ bấm giây',
+          metric2Val: `${readSec.toFixed(2)} s`,
+          metric3Label: 'ĐCNN · Quy đổi phút',
+          metric3Val: `0.01 s · ${(targetSec / 60).toFixed(2)} phút`,
+          note:
+            Math.abs(eyeTilt) < 2
+              ? `Nhấn Reset về 00:00.00 trước khi bấm giờ. Tốc độ trung bình quãng 100 m = ${(100 / targetSec).toFixed(2)} m/s.`
+              : `Phản xạ tay bấm lệch làm kết quả lệch ${humanReactErr > 0 ? '+' : ''}${humanReactErr.toFixed(2)} s!`
+        });
+
+        // Left: Analog + Digital Stopwatch
+        const cx = w * 0.3;
+        const cy = h * 0.5;
+        const r = Math.min(72, h * 0.31);
+
+        // Top crown button
+        ctx.fillStyle = isFinished ? '#10b981' : '#f59e0b';
+        ctx.fillRect(cx - 8, cy - r - 16, 16, 12);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(cx - 12, cy - r - 20, 24, 6);
+
+        // Bezel
+        ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 60-second ticks
+        for (let s = 0; s < 60; s += 1) {
+          const ang = -Math.PI / 2 + (s / 60) * Math.PI * 2;
+          const isFive = s % 5 === 0;
+          const r1 = r * (isFive ? 0.72 : 0.84);
+          const r2 = r * 0.94;
+          ctx.strokeStyle = isFive ? txt : mut;
+          ctx.lineWidth = isFive ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+          ctx.stroke();
+          if (isFive && s % 10 === 0) {
+            ctx.fillStyle = txt;
+            ctx.font = 'bold 9.5px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+              String(s),
+              cx + Math.cos(ang) * r * 0.58,
+              cy + Math.sin(ang) * r * 0.58 + 3
+            );
+          }
+        }
+
+        // Sweep hand
+        const handAng = -Math.PI / 2 + (activeTime / 60) * Math.PI * 2;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(handAng) * r * 0.8, cy + Math.sin(handAng) * r * 0.8);
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Digital LCD readout below dial
+        ctx.fillStyle = isDark ? '#020617' : '#0f172a';
+        ctx.strokeStyle = '#0ea5e9';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(cx - 56, cy + r + 10, 112, 26);
+        ctx.strokeRect(cx - 56, cy + r + 10, 112, 26);
+        ctx.fillStyle = isFinished ? '#34d399' : '#38bdf8';
+        ctx.font = 'bold 13px monospace';
+        ctx.textAlign = 'center';
+        const secStr = readSec.toFixed(2).padStart(5, '0');
+        ctx.fillText(`00:${secStr} s`, cx, cy + r + 28);
+
+        // Right: 100m Timing Track (Xuất phát -> Đích)
+        const tx1 = w * 0.52;
+        const tx2 = w * 0.92;
+        const ty = h * 0.58;
+        ctx.strokeStyle = mut;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(tx1, ty);
+        ctx.lineTo(tx2, ty);
+        ctx.stroke();
+
+        // Start & finish flags
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(tx1 - 2, ty - 42, 4, 42);
+        ctx.fillText('Xuất phát (0m)', tx1 + 20, ty + 20);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(tx2 - 2, ty - 42, 4, 42);
+        ctx.fillText('Đích (100m)', tx2 - 12, ty + 20);
+
+        const prog = activeTime / targetSec;
+        const cartX = tx1 + prog * (tx2 - tx1);
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.roundRect(cartX - 18, ty - 24, 36, 18, 5);
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(cartX - 10, ty - 4, 5, 0, Math.PI * 2);
+        ctx.arc(cartX + 10, ty - 4, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = txt;
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(
+          isFinished ? `Hoàn thành t = ${targetSec.toFixed(1)} s` : `Đang đo thời gian: ${activeTime.toFixed(2)} s`,
+          (tx1 + tx2) * 0.5,
+          ty - 58
+        );
       }
       return true;
     }

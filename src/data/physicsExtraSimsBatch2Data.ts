@@ -67,6 +67,11 @@ export type Batch2Physics3DModeId =
   | 'em_wave_3d'
   | 'power_plant_3d'
   | 'measurement_bench_3d'
+  | 'ruler_measure_3d'
+  | 'cylinder_volume_3d'
+  | 'mass_balance_3d'
+  | 'stopwatch_3d'
+  | 'thermometer_3d'
   | 'thermal_expansion_3d'
   | 'plane_mirror_3d'
   | 'lever_pulley_3d'
@@ -106,7 +111,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Con Lắc Lò Xo Nằm Ngang Có Ma Sát',
     subtitle: 'Dao động con lắc lò xo trên mặt bàn có hệ số ma sát trượt μ làm giảm biên độ theo từng nửa chu kì',
     formula: 'ΔA = 2μmg / k · T = 2π√(m/k)',
-    linkedLessonId: 'phys-ext-1',
+    linkedLessonId: 'phys-extra-1',
     defaultParams: { kSpring: 40, mass: 1.0, mu: 0.08 },
     paramBounds: {
       kSpring: { min: 15, max: 100, step: 5, unit: 'N/m', label: 'Độ cứng k' },
@@ -168,7 +173,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Nhiễu Xạ Ánh Sáng Qua Một Khe Hẹp',
     subtitle: 'Biểu đồ phân bố cường độ sáng I(θ) = I₀·(sinβ/β)² với vân trung tâm rộng gấp đôi vân phụ',
     formula: 'a·sinθ_k = k·λ · Δy_TT = 2λD / a',
-    linkedLessonId: 'phys-ext-4',
+    linkedLessonId: 'phys-2006-12-18',
     defaultParams: { slitWidthUm: 40, wavelengthNm: 550, screenDistM: 1.5 },
     paramBounds: {
       slitWidthUm: { min: 15, max: 100, step: 5, unit: 'μm', label: 'Bề rộng khe a' },
@@ -230,7 +235,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Hiệu Ứng Hall & Cảm Biến Từ Trường',
     subtitle: 'Hạt tải điện bị lực Lorentz dạt sang hai mép bản dẫn tạo hiệu điện thế Hall U_H = I·B/(n·q·d)',
     formula: 'U_H = (I · B) / (n · e · d)',
-    linkedLessonId: 'phys-ext-7',
+    linkedLessonId: 'phys-extra-5',
     defaultParams: { currentI: 4.0, magneticB: 1.2, thicknessMm: 2.0 },
     paramBounds: {
       currentI: { min: 1.0, max: 10.0, step: 0.5, unit: 'A', label: 'Dòng điện I' },
@@ -249,7 +254,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Máy Gia Tốc Hạt Cyclotron 2 Hộp Chữ D',
     subtitle: 'Proton tăng tốc mỗi lần băng qua khe điện trường xoay chiều và uốn cong trong từ trường B',
     formula: 'f_c = qB / (2πm) · R_max = √(2mE_max) / (qB)',
-    linkedLessonId: 'phys-ext-7',
+    linkedLessonId: 'phys-extra-5',
     defaultParams: { magneticB: 1.5, gapVoltageKv: 40, chargeQ: 1 },
     paramBounds: {
       magneticB: { min: 0.6, max: 2.6, step: 0.1, unit: 'T', label: 'Cảm ứng từ B' },
@@ -327,7 +332,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Giao Thoa Bản Mỏng Xà Phòng & Phủ Chống Phản Xạ',
     subtitle: 'Hai tia phản xạ mặt trước và mặt sau màng mỏng giao thoa tăng cường hoặc triệt tiêu theo độ dày d',
     formula: '2n·d·cosr = (k + ½)λ (Cực đại phản xạ)',
-    linkedLessonId: 'phys-ext-4',
+    linkedLessonId: 'phys-2006-12-18',
     defaultParams: { thicknessNm: 260, filmIndexN: 1.38, wavelengthNm: 550 },
     paramBounds: {
       thicknessNm: { min: 60, max: 700, step: 10, unit: 'nm', label: 'Độ dày màng d' },
@@ -346,7 +351,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Tán Xạ Lượng Tử Compton (Photon – Electron)',
     subtitle: 'Photon tia X va chạm đàn hồi vào electron tự do làm bước sóng tăng thêm Δλ = λ_C(1 − cosθ)',
     formula: 'Δλ = (h / m_ec)·(1 − cosθ) = 2.426 pm · (1 − cosθ)',
-    linkedLessonId: 'phys-ext-5',
+    linkedLessonId: 'phys-extra-7',
     defaultParams: { scatterAngleDeg: 90, incidentPm: 40 },
     paramBounds: {
       scatterAngleDeg: { min: 10, max: 175, step: 5, unit: '°', label: 'Góc tán xạ photon θ' },
@@ -364,7 +369,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Cáp Quang & Phản Xạ Toàn Phần Dẫn Tín Hiệu',
     subtitle: 'Tia sáng truyền trong lõi chiết suất n₁ lớn hơn vỏ n₂ liên tục phản xạ toàn phần với mọi góc i ≥ i_gh',
     formula: 'sin(i_gh) = n₂ / n₁ · NA = √(n₁² - n₂²)',
-    linkedLessonId: 'phys-ext-10',
+    linkedLessonId: 'phys-9-b6',
     defaultParams: { nCore: 1.52, nClad: 1.36, launchAngleDeg: 22 },
     paramBounds: {
       nCore: { min: 1.4, max: 1.8, step: 0.02, unit: '', label: 'Chiết suất lõi n₁' },
@@ -385,7 +390,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Chu Trình Nhiệt Carnot 4 Quá Trình (p–V)',
     subtitle: 'Khảo sát đẳng nhiệt nóng, đoạn nhiệt giãn, đẳng nhiệt lạnh và đoạn nhiệt nén trên giản đồ p–V',
     formula: 'H_Carnot = 1 − T₂ / T₁ = A / Q₁',
-    linkedLessonId: 'phys-ext-8',
+    linkedLessonId: 'phys-extra-8',
     defaultParams: { tempHotK: 800, tempColdK: 300, compressionRatio: 3.0 },
     paramBounds: {
       tempHotK: { min: 450, max: 1200, step: 25, unit: 'K', label: 'Nhiệt độ nguồn nóng T₁' },
@@ -619,21 +624,23 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     id: 'measurement_tools_2d',
     domainId: 'mechanics',
     grades: ['Lớp 6', 'Lớp 7', 'Lớp 8'],
-    title: 'Dụng Cụ Đo Thực Hành: Thước Kẻ, Bình Chia Độ, Lực Kế & Nhiệt Kế',
-    subtitle: 'Chọn dụng cụ đo thật, điều chỉnh vật mẫu, kiểm tra sai số nhìn lệch (Parallax) và đọc đúng GHĐ – ĐCNN',
-    formula: 'V_{\\text{vật}} = V_2 - V_1 \\quad|\\quad P = 10 \\cdot m \\quad|\\quad t(^\\circ\\text{F}) = 1{,}8\\,t(^\\circ\\text{C}) + 32',
+    title: 'Dụng Cụ Đo Thực Hành: Thước, Bình Chia Độ, Cân, Đồng Hồ, Lực Kế & Nhiệt Kế',
+    subtitle: 'Chọn 1 trong 6 dụng cụ đo thật, điều chỉnh mẫu đo, kiểm tra sai số điểm 0 / nhìn lệch và đọc đúng GHĐ – ĐCNN',
+    formula: 'm\\text{ (kg)} \\;\\mid\\; t\\text{ (s)} \\;\\mid\\; V = V_2 - V_1 \\;\\mid\\; P = 10m \\;\\mid\\; t(^\\circ\\text{F}) = 1{,}8\\,t(^\\circ\\text{C}) + 32',
     linkedLessonId: 'phys-6-b1',
     defaultParams: { toolMode: 1, sampleVal: 12.5, eyeTiltDeg: 0 },
     paramBounds: {
-      toolMode: { min: 1, max: 4, step: 1, unit: '', label: 'Dụng cụ (1:Thước 2:Bình chia độ 3:Lực kế 4:Nhiệt kế)' },
-      sampleVal: { min: 2, max: 50, step: 0.5, unit: 'đơn vị', label: 'Giá trị vật cần đo' },
-      eyeTiltDeg: { min: -25, max: 25, step: 5, unit: '°', label: 'Góc đặt mắt nhìn lệch' }
+      toolMode: { min: 1, max: 6, step: 1, unit: '', label: 'Dụng cụ (1:Thước 2:Bình 3:Lực kế 4:Nhiệt kế 5:Cân 6:Đồng hồ)' },
+      sampleVal: { min: 0.5, max: 50, step: 0.5, unit: 'đơn vị', label: 'Giá trị vật cần đo' },
+      eyeTiltDeg: { min: -25, max: 25, step: 5, unit: '°', label: 'Sai số góc nhìn / điểm 0' }
     },
     presets: [
-      { label: 'Đo độ dài (Nhìn vuông góc 0°)', description: 'Đọc chuẩn xác không mắc sai số thị sai', params: { toolMode: 1, sampleVal: 14.5, eyeTiltDeg: 0 } },
-      { label: 'Bình chia độ đo đá (V₂ − V₁)', description: 'Thả chìm hòn sỏi vào bình nước đang ở 25 mL', params: { toolMode: 2, sampleVal: 18, eyeTiltDeg: 0 } },
-      { label: 'Lực kế lò xo đo trọng lượng', description: 'Treo vật 2.5 kg chịu lực hút Trái Đất 25 N', params: { toolMode: 3, sampleVal: 25, eyeTiltDeg: 0 } },
-      { label: 'Nhiệt kế chất lỏng (°C ↔ °F)', description: 'Theo dõi mực rượu dâng theo nhiệt độ', params: { toolMode: 4, sampleVal: 37, eyeTiltDeg: 0 } }
+      { label: 'Cân khối lượng (kg)', description: 'Đo khối lượng bằng Cân đồng hồ & Cân Rô-béc-van', params: { toolMode: 5, sampleVal: 3.5, eyeTiltDeg: 0 } },
+      { label: 'Đồng hồ bấm giây (s)', description: 'Đo thời gian chuyển động bằng đồng hồ bấm giây 0.01 s', params: { toolMode: 6, sampleVal: 12, eyeTiltDeg: 0 } },
+      { label: 'Nhiệt kế (°C ↔ °F)', description: 'Theo dõi cột thủy ngân/rượu và đổi thang °C ↔ °F ↔ K', params: { toolMode: 4, sampleVal: 37, eyeTiltDeg: 0 } },
+      { label: 'Đo độ dài (Thước)', description: 'Đọc chuẩn xác vuông góc vạch chia 0° không sai số thị sai', params: { toolMode: 1, sampleVal: 14.5, eyeTiltDeg: 0 } },
+      { label: 'Bình chia độ (V₂ − V₁)', description: 'Thả chìm hòn sỏi vào bình nước đang ở 25 mL', params: { toolMode: 2, sampleVal: 18, eyeTiltDeg: 0 } },
+      { label: 'Lực kế lò xo (P = 10m)', description: 'Treo vật 2.5 kg chịu lực hút Trái Đất 25 N', params: { toolMode: 3, sampleVal: 25, eyeTiltDeg: 0 } }
     ]
   },
   thermal_expansion_2d: {
@@ -643,7 +650,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Sự Nở Vì Nhiệt Của Rắn – Lỏng – Khí, Băng Kép & Khe Hở Đường Ray',
     subtitle: 'So sánh tốc độ nở nhiệt Rắn < Lỏng < Khí, băng kép uốn cong đóng ngắt bàn là và nhiệt kế hoạt động nhờ sự nở nhiệt',
     formula: '\\Delta l = l_0 \\cdot \\alpha \\cdot \\Delta t \\quad|\\quad \\text{Nở nhiều: Khí > Lỏng > Rắn}',
-    linkedLessonId: 'phys-2006-6-4',
+    linkedLessonId: 'phys-6-b5',
     defaultParams: { tempC: 65, matterMode: 1, bimetallic: 1 },
     paramBounds: {
       tempC: { min: 0, max: 140, step: 5, unit: '°C', label: 'Nhiệt độ đun nóng' },
@@ -681,7 +688,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Ba Máy Cơ Đơn Giản & Moment Lực: Đòn Bẩy – Ròng Rọc – Mặt Phẳng Nghiêng',
     subtitle: 'Thí nghiệm trực tiếp quy tắc đòn bẩy F₁·d₁ = F₂·d₂, ròng rọc động lợi 2 lần lực và mặt phẳng nghiêng lợi lực không lợi công',
     formula: 'F_1 \\cdot d_1 = F_2 \\cdot d_2 \\quad|\\quad F_{\\text{RR động}} = \\frac{P}{2} \\quad|\\quad F_{\\text{MPN}} = P \\cdot \\frac{h}{l}',
-    linkedLessonId: 'phys-8-b2',
+    linkedLessonId: 'phys-8-b3',
     defaultParams: { machineType: 1, loadWeightN: 60, armRatio: 2.0 },
     paramBounds: {
       machineType: { min: 1, max: 3, step: 1, unit: '', label: 'Máy cơ (1:Đòn bẩy 2:Ròng rọc động 3:Mặt phẳng nghiêng)' },
@@ -759,7 +766,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Nam Châm Vĩnh Cửu, Đường Sức Từ & Kim La Bàn Định Hướng',
     subtitle: 'Quan sát quy ước đường sức từ ra cực Bắc (N) vào cực Nam (S) và sự xoay đồng bộ của 4 kim la bàn thử nghiệm',
     formula: '\\text{Đường sức từ: Ra Bắc (N)} \\longrightarrow \\text{Vào Nam (S)}',
-    linkedLessonId: 'phys-7-b6',
+    linkedLessonId: 'phys-7-b4',
     defaultParams: { polarityFlip: 1, compassTiltDeg: 0, fieldStrength: 1.0 },
     paramBounds: {
       polarityFlip: { min: -1, max: 1, step: 2, unit: '', label: 'Đảo cực nam châm (1:N–S / -1:S–N)' },
@@ -778,7 +785,7 @@ export const BATCH2_PHYSICS_2D_SIMS: Record<Batch2PhysicsSim2DId, Physics2DSimSp
     title: 'Ba Hình Thức Truyền Nhiệt: Dẫn Nhiệt – Đối Lưu – Bức Xạ Nhiệt',
     subtitle: 'So sánh tốc độ rơi đinh sáp khi dẫn nhiệt kim loại, dòng đối lưu nóng-lạnh trong bình nước và hấp thụ tia nhiệt của vật đen/bóng',
     formula: '\\text{Dẫn nhiệt (Rắn)} \\mid \\text{Đối lưu (Lỏng/Khí)} \\mid \\text{Bức xạ (Cả chân không)}',
-    linkedLessonId: 'phys-2006-8-14',
+    linkedLessonId: 'phys-8-b4',
     defaultParams: { transferMode: 2, heaterPower: 75, materialCoeff: 1.0 },
     paramBounds: {
       transferMode: { min: 1, max: 3, step: 1, unit: '', label: 'Hình thức (1:Dẫn nhiệt 2:Đối lưu 3:Bức xạ)' },
@@ -828,7 +835,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Con Lắc Foucault & Tiến Động Mặt Phẳng Quay 3D',
     subtitle: 'Quan sát vệt dao động con lắc dài quay chậm trên mặt sàn chứng minh sự tự quay của Trái Đất',
     formula: 'Ω_quay = ω_TĐ · sinφ',
-    linkedLessonId: 'phys-ext-2',
+    linkedLessonId: 'phys-extra-2',
     presets: [
       { label: 'Vĩ độ trung bình (45°)', description: 'Mặt phẳng dao động xoay đều', settings: { speed: 1, amplitude: 1 } },
       { label: 'Tại Cực Bắc (90°)', description: 'Tốc độ tiến động nhanh nhất', settings: { speed: 1.5, amplitude: 1.4 } }
@@ -884,7 +891,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Máy Gia Tốc Hạt Cyclotron 3D',
     subtitle: 'Hai bán hộp chữ D kim loại đặt trong từ trường dọc gia tốc proton xoắn ốc ra ngoài',
     formula: 'R = mv / (qB) · E_max = (qBR)² / (2m)',
-    linkedLessonId: 'phys-ext-7',
+    linkedLessonId: 'phys-extra-5',
     presets: [
       { label: 'Gia tốc xoắn ốc', description: 'Từ trường 1.5T, góc nghiêng rõ', settings: { speed: 1, amplitude: 1 } },
       { label: 'Chùm năng lượng cao', description: 'Tốc độ tăng tốc nhanh', settings: { speed: 1.6, amplitude: 1.3 } }
@@ -938,7 +945,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Lõi Cáp Quang Phản Xạ Toàn Phần 3D',
     subtitle: 'Chùm tia laser phản xạ zigzag bên trong ống trụ thủy tinh chiết suất cao n₁ trong không gian 3D',
     formula: 'n₁·sin(i) > n₂ → Phản xạ 100%',
-    linkedLessonId: 'phys-ext-10',
+    linkedLessonId: 'phys-9-b6',
     presets: [
       { label: 'Phản xạ zigzag đẹp', description: 'Góc phóng 25° qua 5 lần phản xạ', settings: { speed: 1, amplitude: 1 } },
       { label: 'Mật độ bước dích dắc cao', description: 'Tăng góc nghiêng tia phóng', settings: { speed: 1.2, amplitude: 1.5 } }
@@ -951,7 +958,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Va Chạm Lượng Tử Photon – Electron Compton 3D',
     subtitle: 'Photon bước sóng ngắn va chạm electron làm đổi bước sóng và bắn electron giật lùi trong 3D',
     formula: 'Δλ = λ_C(1 − cosθ) · p_ph + p_e = const',
-    linkedLessonId: 'phys-ext-5',
+    linkedLessonId: 'phys-extra-7',
     presets: [
       { label: 'Va chạm góc 90°', description: 'Quan sát hai hạt tách góc vuông', settings: { speed: 1, amplitude: 1 } },
       { label: 'Chế độ Slow-motion', description: 'Theo dõi rõ xung sóng photon đổi màu', settings: { speed: 0.6, amplitude: 1.2 } }
@@ -1005,7 +1012,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Lò Phản Ứng Nhiệt Hạch Từ Trường Tokamak 3D',
     subtitle: 'Dòng Plasma Deuterium–Tritium nhiệt độ hàng trăm triệu Kelvin được giam giữ trong xuyến từ trường',
     formula: '²H + ³H → ⁴He + n + 17.6 MeV',
-    linkedLessonId: 'phys-ext-9',
+    linkedLessonId: 'phys-extra-9',
     presets: [
       { label: 'Plasma ổn định', description: 'Từ trường xuyến giữ plasma không chạm thành', settings: { speed: 1, amplitude: 1 } },
       { label: 'Đốt nóng nhiệt hạch tối đa', description: 'Tốc độ tổng hợp & phát tia X cao', settings: { speed: 1.6, amplitude: 1.4 } }
@@ -1147,13 +1154,78 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     id: 'measurement_bench_3d',
     domainId: 'mechanics',
     grades: ['Lớp 6', 'Lớp 7', 'Lớp 8'],
-    title: 'Bàn Dụng Cụ Đo Thực Hành 3D (Thước – Bình Chia Độ – Lực Kế – Nhiệt Kế)',
-    subtitle: 'Quan sát mô hình 3D dụng cụ thật đặt trên bàn thí nghiệm: cân bằng thước, mực nước dâng khi thả vật và độ dãn lực kế lò xo',
-    formula: 'V_{\\text{vật}} = V_2 - V_1 \\quad|\\quad P = 10\\,m \\quad|\\quad \\Delta l \\propto F',
+    title: 'Dụng Cụ Đo Thực Hành 3D (Chọn Riêng Từng Dụng Cụ)',
+    subtitle: 'Hiển thị từng dụng cụ đo độc lập cỡ lớn trên bàn thí nghiệm và tương tác kéo thả trực tiếp trong 3D',
+    formula: 'm\\text{ (kg)} \\;\\mid\\; t\\text{ (s)} \\;\\mid\\; V = V_2 - V_1 \\;\\mid\\; P = 10\\,m',
     linkedLessonId: 'phys-6-b1',
     presets: [
-      { label: 'Bàn đo chuẩn 15 cm · 18 mL', description: 'Đo đồng thời kích thước, thể tích và trọng lượng vật', settings: { speed: 1, amplitude: 1 } },
-      { label: 'Vật nặng & thể tích lớn', description: 'Lò xo dãn sâu và mực nước dâng cao rõ nét', settings: { speed: 1, amplitude: 1.5 } }
+      { label: 'Thước đo (cm)', description: 'Kéo thả bút chì & mắt nhìn vuông góc 0°', settings: { speed: 1, p1: 1, p2: 14.5 } },
+      { label: 'Cân khối lượng (kg)', description: 'Thêm/bớt quả cân đồng thau trên cân đồng hồ & Rô-béc-van', settings: { speed: 1, p1: 5, p2: 12 } }
+    ]
+  },
+  ruler_measure_3d: {
+    id: 'ruler_measure_3d',
+    domainId: 'mechanics',
+    grades: ['Lớp 6'],
+    title: 'Thước Đo Chiều Dài & Mắt Nhìn Vuông Góc 3D',
+    subtitle: 'Kéo đầu bút chì dọc theo thước 30 cm (ĐCNN 0.5 cm) và di chuyển vị trí mắt để kiểm tra sai số thị sai',
+    formula: 'L = x_{\\text{cuối}} - x_{\\text{đầu}} \\quad|\\quad \\text{Sai số thị sai } \\Delta L \\propto \\sin\\theta',
+    linkedLessonId: 'phys-6-b1',
+    presets: [
+      { label: 'Đặt chuẩn (14.5 cm · 0°)', description: 'Mắt nhìn vuông góc 0° cho số đọc chính xác tuyệt đối', settings: { speed: 1, p1: 14.5, p2: 0 } },
+      { label: 'Lệch mắt +25° (Thị sai)', description: 'Nhìn nghiêng làm số đọc sai lệch khỏi vạch chia thật', settings: { speed: 1, p1: 20, p2: 25 } }
+    ]
+  },
+  cylinder_volume_3d: {
+    id: 'cylinder_volume_3d',
+    domainId: 'mechanics',
+    grades: ['Lớp 6'],
+    title: 'Bình Chia Độ Đo Thể Tích Vật Rắn 3D',
+    subtitle: 'Kéo hoặc nhấn thả hòn sỏi chìm hoàn toàn vào bình chia độ để đo mực nước dâng lên V_vật = V₂ − V₁',
+    formula: 'V_{\\text{vật}} = V_2 - V_1 \\quad (1\\text{ mL} = 1\\text{ cm}^3)',
+    linkedLessonId: 'phys-6-b1',
+    presets: [
+      { label: 'Chưa thả sỏi (V₁ = 40 mL)', description: 'Treo sỏi phía trên mặt thoáng để đọc V₁ chính xác', settings: { speed: 1, p1: 20, p2: 0 } },
+      { label: 'Thả chìm sỏi (+20 mL)', description: 'Nhấn thả sỏi xuống đáy bình: mực nước dâng lên V₂ = 60 mL', settings: { speed: 1, p1: 20, p2: 1 } }
+    ]
+  },
+  mass_balance_3d: {
+    id: 'mass_balance_3d',
+    domainId: 'mechanics',
+    grades: ['Lớp 6'],
+    title: 'Cân Đồng Hồ & Cân Rô-béc-van Đo Khối Lượng 3D',
+    subtitle: 'Nhấn trực tiếp lên quả cân mẫu hoặc đĩa cân 3D để đặt/bỏ khối lượng, đối chiếu kim chỉ thị và đòn cân hai đĩa',
+    formula: 'm = m_{\\text{quả cân}} \\;(\\text{kg}) \\quad|\\quad 1\\text{ kg} = 1000\\text{ g}',
+    linkedLessonId: 'phys-6-b2',
+    presets: [
+      { label: 'Cân đồng hồ (2.0 kg)', description: 'Đo trực tiếp trên cân lò xo mặt đồng hồ chia độ 0–5 kg', settings: { speed: 1, p1: 2.0, p2: 1 } },
+      { label: 'Cân Rô-béc-van (3.5 kg)', description: 'Cân thăng bằng hai đĩa dùng bộ quả cân chuẩn đồng thau', settings: { speed: 1, p1: 3.5, p2: 2 } }
+    ]
+  },
+  stopwatch_3d: {
+    id: 'stopwatch_3d',
+    domainId: 'mechanics',
+    grades: ['Lớp 6'],
+    title: 'Đồng Hồ Bấm Giây Cơ Học – Điện Tử 3D',
+    subtitle: 'Nhấn trực tiếp nút Bắt đầu / Tạm dừng (đỏ-xanh) hoặc nút Reset về 0 (vàng) trên thân đồng hồ 3D để đo thời gian',
+    formula: '\\Delta t = t_2 - t_1 \\;(\\text{s}) \\quad|\\quad 1\\text{ phút} = 60\\text{ giây}',
+    linkedLessonId: 'phys-6-b2',
+    presets: [
+      { label: 'Đang bấm giờ (Chạy)', description: 'Kim giây quét liên tục và màn hình LCD đếm từng 0.01 s', settings: { speed: 1, p1: 1, p2: 0 } },
+      { label: 'Tạm dừng đọc kết quả', description: 'Đóng băng kim giây tại thời điểm cần ghi số liệu', settings: { speed: 1, p1: 0, p2: 0 } }
+    ]
+  },
+  thermometer_3d: {
+    id: 'thermometer_3d',
+    domainId: 'thermal_nuclear',
+    grades: ['Lớp 6', 'Lớp 8'],
+    title: 'Nhiệt Kế Chất Lỏng & Nguồn Nhiệt 3D',
+    subtitle: 'Nhấn Đèn cồn để đun nóng hoặc Khối nước đá để làm lạnh, quan sát cột chất lỏng dãn nở theo thang °C và °F',
+    formula: 't(^\\circ\\text{F}) = 1{,}8\\,t(^\\circ\\text{C}) + 32 \\quad|\\quad T(\\text{K}) = t(^\\circ\\text{C}) + 273',
+    linkedLessonId: 'phys-6-b2',
+    presets: [
+      { label: 'Nước đá đang tan (0°C)', description: 'Cột chất lỏng hạ thấp về mốc 0°C = 32°F', settings: { speed: 1, p1: 0, p2: -1 } },
+      { label: 'Nước sôi (100°C)', description: 'Đun nóng bằng đèn cồn đến 100°C = 212°F (vượt 42°C nhiệt kế y tế)', settings: { speed: 1.2, p1: 100, p2: 1 } }
     ]
   },
   thermal_expansion_3d: {
@@ -1163,10 +1235,10 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Thí Nghiệm Quả Cầu – Vòng Kim Loại & Băng Kép Nở Vì Nhiệt 3D',
     subtitle: 'Đun nóng quả cầu đồng trên ngọn lửa đèn cồn khiến quả cầu nở to không lọt qua vòng kim loại, băng kép uốn cong đóng mạch chuông',
     formula: 'V = V_0(1 + \\beta\\Delta t) \\quad|\\quad \\alpha_{\\text{Đồng}} > \\alpha_{\\text{Thép}}',
-    linkedLessonId: 'phys-2006-6-4',
+    linkedLessonId: 'phys-6-b5',
     presets: [
-      { label: 'Chưa nung (Quả cầu lọt qua vòng)', description: 'Nhiệt độ phòng 25°C, cầu đi qua dễ dàng', settings: { speed: 1, amplitude: 0.7 } },
-      { label: 'Nung nóng 120°C (Bị kẹt lại)', description: 'Quả cầu dãn nở mắc kẹt trên vòng và băng kép uốn cong', settings: { speed: 1.3, amplitude: 1.5 } }
+      { label: 'Chưa nung (Quả cầu lọt qua vòng)', description: 'Nhiệt độ phòng 25°C, cầu đi qua dễ dàng', settings: { speed: 1, amplitude: 0.7 } } as any,
+      { label: 'Nung nóng 120°C (Bị kẹt lại)', description: 'Quả cầu dãn nở mắc kẹt trên vòng và băng kép uốn cong', settings: { speed: 1.3, amplitude: 1.5 } } as any
     ]
   },
   plane_mirror_3d: {
@@ -1178,8 +1250,8 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     formula: 'i\' = i \\quad|\\quad d_{\\text{ảnh}} = d_{\\text{vật}}',
     linkedLessonId: 'phys-7-b3',
     presets: [
-      { label: 'Góc tới chuẩn 40°', description: 'Quan sát rõ góc tới bằng góc phản xạ trên mặt phẳng tới', settings: { speed: 1, amplitude: 1 } },
-      { label: 'Góc tới nghiêng lớn 65°', description: 'Tia phản xạ vươn rộng đối xứng qua pháp tuyến', settings: { speed: 1, amplitude: 1.5 } }
+      { label: 'Góc tới chuẩn 40°', description: 'Quan sát rõ góc tới bằng góc phản xạ trên mặt phẳng tới', settings: { speed: 1, amplitude: 1 } } as any,
+      { label: 'Góc tới nghiêng lớn 65°', description: 'Tia phản xạ vươn rộng đối xứng qua pháp tuyến', settings: { speed: 1, amplitude: 1.5 } } as any
     ]
   },
   lever_pulley_3d: {
@@ -1189,10 +1261,10 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Đòn Bẩy Moment Lực & Hệ Ròng Rọc Động – Cố Định 3D',
     subtitle: 'Thanh đòn bẩy quay quanh điểm tựa O theo quy tắc F₁·d₁ = F₂·d₂ đặt cạnh hệ ròng rọc động giúp nâng vật nhẹ đi 2 lần',
     formula: 'M = F \\cdot d \\quad|\\quad F_1 d_1 = F_2 d_2 \\quad|\\quad F_{\\text{RR động}} = P/2',
-    linkedLessonId: 'phys-8-b2',
+    linkedLessonId: 'phys-8-b3',
     presets: [
-      { label: 'Cân bằng Moment lực', description: 'Quả nặng bên cánh tay ngắn cân với lực nhẹ bên cánh tay dài', settings: { speed: 1, amplitude: 1 } },
-      { label: 'Nâng hạ đòn bẩy & ròng rọc', description: 'Quan sát trực tiếp độ lệch tay đòn và vòng quay ròng rọc', settings: { speed: 1.2, amplitude: 1.4 } }
+      { label: 'Cân bằng Moment lực', description: 'Quả nặng bên cánh tay ngắn cân với lực nhẹ bên cánh tay dài', settings: { speed: 1, amplitude: 1 } } as any,
+      { label: 'Nâng hạ đòn bẩy & ròng rọc', description: 'Quan sát trực tiếp độ lệch tay đòn và vòng quay ròng rọc', settings: { speed: 1.2, amplitude: 1.4 } } as any
     ]
   },
   hydraulic_press_3d: {
@@ -1202,7 +1274,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Bình Thông Nhau & Máy Ép Thủy Lực Pascal 3D',
     subtitle: 'Hai xilanh nối thông đáy chứa dầu thủy lực: nhấn lực nhỏ f xuống pít-tông hẹp s làm pít-tông lớn S nâng khối nặng F',
     formula: '\\frac{F}{f} = \\frac{S}{s} \\quad|\\quad p = d \\cdot h',
-    linkedLessonId: 'phys-2006-8-1',
+    linkedLessonId: 'phys-2006-8-3',
     presets: [
       { label: 'Ép nhẹ nâng khối lớn (tỉ lệ 6×)', description: 'Pít-tông nhỏ hạ nhiều, pít-tông lớn nâng chậm nhưng lực cực đại', settings: { speed: 1, amplitude: 1.2 } },
       { label: 'Tăng lực nhấn tối đa', description: 'Áp suất chất lỏng truyền nguyên vẹn mọi hướng nâng vật lên cao', settings: { speed: 1.3, amplitude: 1.6 } }
@@ -1239,7 +1311,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Nam Châm Vĩnh Cửu, Đường Sức Từ 3D & Kim La Bàn',
     subtitle: 'Đường sức từ không gian 3 chiều quanh thanh nam châm thẳng và 4 kim la bàn xoay theo cực Bắc–Nam',
     formula: '\\text{Từ trường Trái Đất} \\mid \\text{Ra Bắc (N) – Vào Nam (S)}',
-    linkedLessonId: 'phys-7-b6',
+    linkedLessonId: 'phys-7-b4',
     presets: [
       { label: 'Đường sức từ chuẩn', description: 'Quan sát kim la bàn chỉ hướng từ phổ', settings: { speed: 1, showVectors: true } }
     ]
@@ -1251,7 +1323,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Nam Châm Điện Cuộn Dây Lõi Sắt & Chuông Điện 3D',
     subtitle: 'Dòng điện chạy qua ống dây biến lõi sắt thành nam châm hút búa gõ chuông rung liên hồi',
     formula: 'B \\propto n \\cdot I',
-    linkedLessonId: 'phys-7-b7',
+    linkedLessonId: 'phys-7-b5',
     presets: [
       { label: 'Đóng mạch chuông điện reo', description: 'Lõi sắt hút cần rung đập chuông liên tục', settings: { speed: 1.2, amplitude: 1.3 } }
     ]
@@ -1263,7 +1335,7 @@ export const BATCH2_PHYSICS_3D_SIMS: Record<Batch2Physics3DModeId, Physics3DSimS
     title: 'Dẫn Nhiệt Thanh Kim Loại & Đối Lưu Chất Lỏng 3D',
     subtitle: 'Đặt cạnh nhau thanh đồng dẫn nhiệt trên ngọn lửa và bình thủy tinh đối lưu dòng nóng đi lên – lạnh chìm xuống',
     formula: '\\text{Dẫn nhiệt (Rắn)} \\mid \\text{Đối lưu (Lỏng/Khí)}',
-    linkedLessonId: 'phys-2006-8-14',
+    linkedLessonId: 'phys-8-b4',
     presets: [
       { label: 'Gia nhiệt đối lưu mạnh', description: 'Các hạt nhiệt tuần hoàn nhanh trong bình nước', settings: { speed: 1.2, amplitude: 1.3 } }
     ]
@@ -1575,13 +1647,93 @@ export const BATCH2_3D_SCENE_CONFIGS: Record<Batch2Physics3DModeId, Extra3DScene
   },
   measurement_bench_3d: {
     mode: 'measurement_bench_3d',
-    shortLabel: 'Bàn Dụng Cụ Đo 3D',
-    hudTitle: 'Bàn Dụng Cụ Đo: Thước – Bình Chia Độ – Lực Kế – Nhiệt Kế 3D',
+    shortLabel: 'Chọn Dụng Cụ Đo 3D',
+    hudTitle: 'Trạm Từng Dụng Cụ Đo Thực Hành 3D Tách Rời',
     params: [
-      { key: 'p1', label: 'Thể tích / Độ dài mẫu', unit: 'cm/mL', min: 4, max: 30, step: 2, defaultVal: 14, accent: 'accent-sky-500' },
-      { key: 'p2', label: 'Khối lượng treo lực kế', unit: 'kg', min: 0.5, max: 5.0, step: 0.5, defaultVal: 2.0, accent: 'accent-amber-500' }
+      { key: 'p1', label: 'Chọn dụng cụ (1:Thước 2:Bình 3:Lực kế 4:Nhiệt kế 5:Cân 6:Đồng hồ)', unit: '', min: 1, max: 6, step: 1, defaultVal: 1, accent: 'accent-sky-500' },
+      { key: 'p2', label: 'Giá trị mẫu đo', unit: '', min: 1, max: 30, step: 1, defaultVal: 14, accent: 'accent-amber-500' }
     ],
-    computeReadout: (v) => `Thước: ${v.p1} cm · Bình chia độ dâng +${v.p1} mL · Trọng lượng P = 10m = ${(v.p2 * 10).toFixed(1)} N.`
+    computeReadout: (v) => {
+      const m = Math.max(1, Math.min(6, Math.round(v.p1)));
+      const names = ['', 'Thước 30 cm', 'Bình chia độ mL', 'Lực kế lò xo', 'Nhiệt kế °C/°F', 'Cân đồng hồ', 'Đồng hồ bấm giây'];
+      return `Đang mở riêng: ${names[m]} · Giá trị mẫu: ${v.p2} (tương tác trực tiếp trên mô hình 3D hoặc thanh trượt).`;
+    }
+  },
+  ruler_measure_3d: {
+    mode: 'ruler_measure_3d',
+    shortLabel: 'Thước Đo 3D',
+    hudTitle: 'Thước Đo Chiều Dài 30 cm & Kiểm Tra Thị Sai 3D',
+    params: [
+      { key: 'p1', label: 'Chiều dài vật L', unit: 'cm', min: 4, max: 30, step: 0.5, defaultVal: 14.5, accent: 'accent-sky-500' },
+      { key: 'p2', label: 'Góc nhìn mắt (thị sai)', unit: '°', min: -30, max: 30, step: 5, defaultVal: 0, accent: 'accent-amber-500' }
+    ],
+    computeReadout: (v) => {
+      const err = Math.sin((v.p2 * Math.PI) / 180) * 1.4;
+      const apparent = Math.max(0, v.p1 + err);
+      return Math.abs(v.p2) < 2
+        ? `Mắt nhìn vuông góc 0°: Chiều dài thực = Số đọc = ${v.p1.toFixed(1)} cm (ĐCNN 0.5 cm).`
+        : `Mắt nhìn nghiêng ${v.p2}°: Số đọc sai lệch thành ${apparent.toFixed(1)} cm (sai số ${err >= 0 ? '+' : ''}${err.toFixed(1)} cm so với thực ${v.p1.toFixed(1)} cm)!`;
+    }
+  },
+  cylinder_volume_3d: {
+    mode: 'cylinder_volume_3d',
+    shortLabel: 'Bình Chia Độ 3D',
+    hudTitle: 'Bình Chia Độ Đo Thể Tích Chất Lỏng & Vật Rắn 3D',
+    params: [
+      { key: 'p1', label: 'Thể tích vật rắn V_vật', unit: 'mL', min: 5, max: 35, step: 2.5, defaultVal: 20, accent: 'accent-sky-500' },
+      { key: 'p2', label: 'Nhúng vật (0:Trên cạn · 1:Thả chìm)', unit: '', min: 0, max: 1, step: 0.1, defaultVal: 1, accent: 'accent-emerald-500' }
+    ],
+    computeReadout: (v) => {
+      const v1 = 40;
+      const submerged = Math.max(0, Math.min(1, v.p2));
+      const v2 = v1 + v.p1 * submerged;
+      return submerged > 0.85
+        ? `V₁ = ${v1} mL · V₂ = ${v2.toFixed(1)} mL ⇒ Thể tích vật rắn V = V₂ − V₁ = ${v.p1.toFixed(1)} cm³! (Kéo/nhấn hòn sỏi để nhấc lên/thả xuống)`
+        : `Mực nước ban đầu V₁ = ${v1} mL · Nhấn hoặc kéo hòn sỏi chìm xuống đáy để đọc V₂!`;
+    }
+  },
+  mass_balance_3d: {
+    mode: 'mass_balance_3d',
+    shortLabel: 'Cân Khối Lượng 3D',
+    hudTitle: 'Cân Đồng Hồ & Cân Rô-béc-van Đo Khối Lượng 3D',
+    params: [
+      { key: 'p1', label: 'Khối lượng mẫu m', unit: 'kg', min: 0.5, max: 5.0, step: 0.5, defaultVal: 2.0, accent: 'accent-amber-500' },
+      { key: 'p2', label: 'Loại cân (1:Đồng hồ · 2:Rô-béc-van)', unit: '', min: 1, max: 2, step: 1, defaultVal: 1, accent: 'accent-emerald-500' }
+    ],
+    computeReadout: (v) => {
+      const isRob = v.p2 >= 1.5;
+      return isRob
+        ? `Cân Rô-béc-van: Đĩa trái m = ${v.p1.toFixed(1)} kg (${(v.p1 * 1000).toFixed(0)} g) ↔ Quả cân chuẩn bên đĩa phải cân bằng kim ở vạch 0.`
+        : `Cân đồng hồ (GHĐ 5 kg): Kim chỉ ${v.p1.toFixed(1)} kg = ${(v.p1 * 1000).toFixed(0)} g · Nhấn trực tiếp quả cân trên khay để thêm/bớt 0.5 kg!`;
+    }
+  },
+  stopwatch_3d: {
+    mode: 'stopwatch_3d',
+    shortLabel: 'Đồng Hồ Bấm Giây 3D',
+    hudTitle: 'Đồng Hồ Bấm Giây Cơ Học – Điện Tử 3D',
+    params: [
+      { key: 'p1', label: 'Trạng thái (1:Chạy · 0:Dừng)', unit: '', min: 0, max: 1, step: 1, defaultVal: 1, accent: 'accent-emerald-500' },
+      { key: 'p2', label: 'Lệnh Reset (tăng/đổi để về 0)', unit: '', min: 0, max: 10, step: 1, defaultVal: 0, accent: 'accent-amber-500' }
+    ],
+    computeReadout: (v) =>
+      v.p1 >= 0.5
+        ? 'Đồng hồ ĐANG CHẠY · Nhấn nút Xanh/Đỏ trên đỉnh đồng hồ 3D để Tạm dừng, hoặc nút Vàng bên phải để Reset 0.00 s.'
+        : 'Đồng hồ ĐANG TẠM DỪNG · Đọc số giây trên mặt đồng hồ & màn hình LCD, nhấn nút trên đỉnh 3D để chạy tiếp hoặc Reset!'
+  },
+  thermometer_3d: {
+    mode: 'thermometer_3d',
+    shortLabel: 'Nhiệt Kế 3D',
+    hudTitle: 'Nhiệt Kế Chất Lỏng & Đèn Cồn Gia Nhiệt 3D',
+    params: [
+      { key: 'p1', label: 'Nhiệt độ đo T', unit: '°C', min: 0, max: 100, step: 2, defaultVal: 37, accent: 'accent-rose-500' },
+      { key: 'p2', label: 'Nguồn (-1:Nước đá · 0:Tắt · 1:Đèn cồn)', unit: '', min: -1, max: 1, step: 1, defaultVal: 0, accent: 'accent-amber-500' }
+    ],
+    computeReadout: (v) => {
+      const f = (v.p1 * 1.8 + 32).toFixed(1);
+      const k = (v.p1 + 273).toFixed(0);
+      const warn = v.p1 > 42 ? ' · ⚠️ Vượt 42°C (không dùng nhiệt kế y tế!)' : '';
+      return `T = ${v.p1.toFixed(0)}°C = ${f}°F = ${k} K${warn} (Nhấn Đèn cồn hoặc Khối nước đá trong 3D để đổi nhiệt độ!)`;
+    }
   },
   thermal_expansion_3d: {
     mode: 'thermal_expansion_3d',

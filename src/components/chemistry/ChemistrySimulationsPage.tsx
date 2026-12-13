@@ -211,48 +211,52 @@ export const ChemistrySimulationsPage: React.FC<{ onBack?: () => void; onEarnXP?
     return () => cancelAnimationFrame(raf);
   }, [zone, active2DSpec.id]);
 
+  const isEmbedded = location.subject === 'khtn_box' || location.subject === 'khvt_box';
+
   return (
-    <div className="space-y-6 pb-12">
+    <div className={isEmbedded ? 'space-y-3 pb-6' : 'space-y-6 pb-12'}>
       {/* Subject-Separated Command Header */}
-      <section className="chem-zone-frame sci-frame rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4 relative overflow-hidden">
-        <span className="chem-energy-sweep" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs text-slate-500">
+      <section className={`chem-zone-frame sci-frame rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 relative overflow-hidden ${isEmbedded ? 'p-3 space-y-2.5' : 'p-5 sm:p-6 space-y-4'}`}>
+        {!isEmbedded && (
+          <>
+            <span className="chem-energy-sweep" aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <button
+                    type="button"
+                    data-ripple="true"
+                    onClick={onBack || goBack}
+                    className="sim-btn-chem inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>{isEn ? 'Back' : 'Quay lại'}</span>
+                  </button>
+                  <span className="px-2 py-0.5 rounded-sm bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                    Khu Tách Riêng · Hóa học (Lớp 6 – 12)
+                  </span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                  <FlaskConical className="w-6 h-6 text-emerald-600 dark:text-emerald-400 icon-anim-flask shrink-0" />
+                  <span>Khu Mô Phỏng 2D, Phòng Lab 3D &amp; Sandbox Hóa Học</span>
+                </h1>
+              </div>
+
               <button
                 type="button"
                 data-ripple="true"
-                onClick={onBack || goBack}
-                className="sim-btn-chem inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+                onClick={() => navigate({ subject: 'chemistry', chemistryView: 'catalog' })}
+                className="sim-btn-chem inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{isEn ? 'Back' : 'Quay lại'}</span>
+                <BookOpen className="w-4 h-4 text-emerald-600" />
+                <span>Mở Kho Bài Giảng Hóa Học</span>
               </button>
-              <span className="px-2 py-0.5 rounded-sm bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
-                Khu Tách Riêng · Hóa học (Lớp 6 – 12)
-              </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <FlaskConical className="w-6 h-6 text-emerald-600 dark:text-emerald-400 icon-anim-flask shrink-0" />
-              <span>Khu Mô Phỏng 2D, Phòng Lab 3D &amp; Sandbox Hóa Học</span>
-            </h1>
-          </div>
-
-          {location.subject !== 'khtn_box' && location.subject !== 'khvt_box' && (
-            <button
-              type="button"
-              data-ripple="true"
-              onClick={() => navigate({ subject: 'chemistry', chemistryView: 'catalog' })}
-              className="sim-btn-chem inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <BookOpen className="w-4 h-4 text-emerald-600" />
-              <span>Mở Kho Bài Giảng Hóa Học</span>
-            </button>
-          )}
-        </div>
+          </>
+        )}
 
         {/* Dedicated 3-Zone Chemistry Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div className={`flex flex-wrap items-center justify-between gap-2.5 ${isEmbedded ? '' : 'pt-3 border-t border-slate-200 dark:border-slate-800'}`}>
           <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
             <button
               type="button"

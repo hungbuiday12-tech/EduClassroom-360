@@ -31,6 +31,75 @@ interface StepOverrideRule {
 }
 
 const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
+  // ---------------- LỚP 6–8 KHTN & SGK 2006 ----------------
+  'phys-6-b1:0': {
+    simId: 'measurement_tools_2d',
+    regimeLabel: 'Đo Chiều dài bằng Thước · Giới hạn đo (GHĐ) & Độ chia nhỏ nhất (ĐCNN)',
+    observationGoal: 'Đặt mắt nhìn vuông góc (0°) với vạch chia ở đầu vật và đọc giá trị đúng theo ĐCNN của thước.',
+    paramOverrides: { toolMode: 1, sampleVal: 14.5 }
+  },
+  'phys-6-b1:1': {
+    simId: 'measurement_tools_2d',
+    regimeLabel: 'Đo Thể tích Chất lỏng & Vật rắn Không thấm nước bằng Bình chia độ',
+    observationGoal: 'Đọc mực chất lỏng V₁ trước khi thả vật và V₂ sau khi thả chìm vật để tính V_vật = V₂ − V₁.',
+    paramOverrides: { toolMode: 2, sampleVal: 18 }
+  },
+  'phys-6-b2:0': {
+    simId: 'measurement_tools_2d',
+    regimeLabel: 'Đo Khối lượng bằng Cân Đồng hồ / Cân Rô-béc-van & Đo Thời gian bằng Đồng hồ Bấm giây',
+    observationGoal: 'Điều chỉnh khối lượng vật trên cân (toolMode 5) hoặc chuyển sang preset Đồng hồ bấm giây (toolMode 6) để đo thời gian chuyển động.',
+    paramOverrides: { toolMode: 5, sampleVal: 3.5 }
+  },
+  'phys-6-b2:1': {
+    simId: 'measurement_tools_2d',
+    regimeLabel: 'Đo Nhiệt độ bằng Nhiệt kế & Quy đổi Ba thang Nhiệt độ (°C – °F – K)',
+    observationGoal: 'Kéo thanh nhiệt độ để xem cột thủy ngân/rượu dãn nở trong nhiệt kế và đối chiếu giá trị trên thang Celsius, Fahrenheit và Kelvin.',
+    paramOverrides: { toolMode: 4, sampleVal: 37 }
+  },
+  'phys-6-b4:0': {
+    simId: 'hooke_forces_2d',
+    regimeLabel: 'Trọng lực P = 10·m & Lực không tiếp xúc của Trái Đất',
+    observationGoal: 'Thay đổi khối lượng m của quả nặng treo trên lực kế để kiểm nghiệm trọng lượng P tỉ lệ thuận với khối lượng m.'
+  },
+  'phys-7-b5:0': {
+    simId: 'magnet_compass_2d',
+    regimeLabel: 'Nam châm Điện · Đóng/Ngắt Dòng điện Điều khiển Từ trường',
+    observationGoal: 'Quan sát cuộn dây lõi sắt trở thành nam châm khi có dòng điện chạy qua và so sánh với nam châm vĩnh cửu.'
+  },
+  'phys-7-b5:1': {
+    simId: 'light_refraction',
+    regimeLabel: 'Hiện tượng Tia sáng Gãy khúc Qua Mặt nước (Khúc xạ Ánh sáng)',
+    observationGoal: 'Chiếu tia sáng từ không khí vào nước (n₂ = 1,33) để thấy tia sáng gãy khúc tại mặt phân cách.',
+    paramOverrides: { angleI: 45, n1: 1.0, n2: 1.33 }
+  },
+  'phys-7-b6:0': {
+    simId: 'kinematics_graphs',
+    regimeLabel: 'Khoảng cách An toàn Giao thông & Quy tắc 3 Giây',
+    observationGoal: 'Thay đổi tốc độ xe v₀ để thấy quãng đường phản xạ và quãng đường phanh tăng nhanh theo tốc độ.'
+  },
+  'phys-8-b4:0': {
+    simId: 'heat_transfer_2d',
+    regimeLabel: 'Năng lượng Nhiệt, Chuyển động Phân tử & Truyền nhiệt',
+    observationGoal: 'Tăng nhiệt độ nguồn nhiệt để quan sát tốc độ chuyển động phân tử và quá trình truyền nhiệt năng.'
+  },
+  'phys-2006-6-1:0': {
+    simId: 'measurement_tools_2d',
+    regimeLabel: 'Đo Độ dài bằng Thước & Đo Thể tích Chất lỏng – Vật rắn bằng Bình chia độ',
+    observationGoal: 'Kéo thanh đo để đọc độ dài bằng thước thẳng hoặc chuyển preset sang bình chia độ V₂ − V₁.',
+    paramOverrides: { toolMode: 1, sampleVal: 14.5 }
+  },
+  'phys-2006-6-1:1': {
+    simId: 'measurement_tools_2d',
+    regimeLabel: 'Đo Khối lượng bằng Cân Rô-béc-van Hai Đĩa & Cân Đồng hồ',
+    observationGoal: 'Thay đổi khối lượng vật m (kg) để quan sát kim cân đồng hồ quay theo vạch chia và trạng thái cân bằng đòn cân Rô-béc-van.',
+    paramOverrides: { toolMode: 5, sampleVal: 3.5 }
+  },
+  'phys-2006-8-2:0': {
+    simId: 'vector_addition_2d',
+    regimeLabel: 'Biểu diễn Vectơ Lực (Điểm đặt, Phương, Chiều, Độ lớn) & Quán tính',
+    observationGoal: 'Điều chỉnh độ lớn và hướng các lực tác dụng lên vật để quan sát hợp lực và cân bằng lực.'
+  },
+
   // ---------------- LỚP 9 KHTN (GDPT 2018: BÀI 1 - BÀI 17) ----------------
   'phys-9-b1:0': {
     simId: 'ohm_circuit',
@@ -182,24 +251,16 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
   },
 
   'phys-9-b10:0': {
-    simId: 'lens_optics',
-    regimeLabel: 'Nguyên lý Kính lúp · Đặt vật d < f cho Ảnh ảo Phóng đại',
+    simId: 'prism_dispersion',
+    regimeLabel: 'Tán sắc Ánh sáng Trắng qua Lăng kính Thủy tinh',
     observationGoal:
-      'Kéo vật vào trong tiêu cự (d < f) để quan sát ảnh ảo cùng chiều lớn hơn vật qua kính lúp.',
-    paramOverrides: { f: 18, d: 10, objH: 8 }
+      'Chiếu chùm sáng trắng qua lăng kính để tách thành dải quang phổ liên tục từ Đỏ (lệch ít nhất) đến Tím (lệch nhiều nhất).'
   },
   'phys-9-b10:1': {
-    simId: 'telescope_microscope',
-    regimeLabel: 'Kính lúp & Hệ quang học Phóng đại G = 25/f',
+    simId: 'prism_dispersion',
+    regimeLabel: 'Ánh sáng Đơn sắc & Màu sắc Các vật dưới Ánh sáng Màu',
     observationGoal:
-      'Điều chỉnh tiêu cự vật kính và thị kính để khảo sát số bội giác góc và đường truyền tia sáng.'
-  },
-  'phys-9-b10:2': {
-    simId: 'lens_optics',
-    regimeLabel: 'Phương pháp Tam giác Đồng dạng Giải Bài tập Thấu kính',
-    observationGoal:
-      'Thay đổi d và f để đối chiếu tỉ lệ A\'B\'/AB = |d\'|/d giữa ảnh thật và ảnh ảo.',
-    paramOverrides: { f: 15, d: 22, objH: 9 }
+      'Thay đổi góc chiết quang và chiết suất để quan sát độ tán sắc từng bước sóng đơn sắc và cơ chế phản xạ màu của vật.'
   },
 
   'phys-9-b11:0': {
@@ -266,10 +327,10 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
   },
 
   'phys-9-optics:0': {
-    simId: 'light_refraction',
-    regimeLabel: 'Khúc xạ Ánh sáng qua Mặt phân cách Hai môi trường',
+    simId: 'lens_optics',
+    regimeLabel: 'Thấu kính Hội tụ & Ba Tia sáng Đặc biệt Qua Thấu kính',
     observationGoal:
-      'Kéo góc tới i và chiết suất n₂ để thấy tia khúc xạ lệch lại gần pháp tuyến (n₁ < n₂) hay xa pháp tuyến.'
+      'Quan sát tia qua quang tâm O truyền thẳng, tia song song trục chính qua tiêu điểm ảnh F\' và tia qua tiêu điểm vật F.'
   },
   'phys-9-optics:1': {
     simId: 'lens_optics',
@@ -306,85 +367,57 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
   },
 
   'phys-9-energy-refract:0': {
-    simId: 'prism_dispersion',
-    regimeLabel: 'Tán sắc Ánh sáng Trắng qua Lăng kính Thủy tinh',
+    simId: 'power_plant_generator',
+    regimeLabel: 'Chu trình Năng lượng từ Mặt Trời & Chuyển hóa Điện năng',
     observationGoal:
-      'Ánh sáng trắng tách thành dải cầu vồng Đỏ → Tím vì chiết suất n_tím > n_đỏ nên tia tím bị lệch nhiều nhất.'
+      'Theo dõi dòng năng lượng Mặt Trời, gió, thủy năng làm quay tuabin phát điện và hiệu suất chuyển hóa.'
   },
   'phys-9-energy-refract:1': {
-    simId: 'light_refraction',
-    regimeLabel: 'Định luật Khúc xạ & Ánh sáng Đơn sắc qua Mặt phẳng',
+    simId: 'power_plant_generator',
+    regimeLabel: 'Năng lượng Hóa thạch vs Năng lượng Tái tạo Bền vững',
     observationGoal:
-      'Thay đổi chiết suất môi trường và góc tới i để khảo sát n₁·sin(i) = n₂·sin(r).'
-  },
-  'phys-9-energy-refract:2': {
-    simId: 'prism_dispersion',
-    regimeLabel: 'Phổ Màu & Vật Hấp thụ – Tán xạ Ánh sáng',
-    observationGoal:
-      'Điều chỉnh góc chiết quang và chiết suất lăng kính để quan sát độ rộng dải quang phổ.'
+      'So sánh công suất phát, hiệu suất và mức độ phát thải giữa nhiệt điện hóa thạch và năng lượng tái tạo.'
   },
 
   'phys-9-induction-ac:0': {
-    simId: 'magnetic_induction',
-    regimeLabel: 'Hiện tượng Cảm ứng Điện từ khi Từ thông Biến thiên',
+    simId: 'transformer_2d',
+    regimeLabel: 'Nguyên lí Máy Biến áp U₁ / U₂ = N₁ / N₂',
     observationGoal:
-      'Chỉ khi nam châm chuyển động tương đối làm số đường sức xuyên qua cuộn dây biến thiên thì kim điện kế mới lệch.',
-    paramOverrides: { magnetSpeed: 4.5, turns: 20, bField: 1.4 }
+      'Thay đổi số vòng cuộn sơ cấp N₁ và thứ cấp N₂ để chuyển đổi giữa máy tăng áp và máy hạ áp.'
   },
   'phys-9-induction-ac:1': {
-    simId: 'magnetic_induction',
-    regimeLabel: 'Tạo Dòng điện Xoay chiều & Quy tắc Đảo chiều Dòng cảm ứng',
-    observationGoal:
-      'Đảo cực nam châm hoặc đổi tốc độ dao động để quan sát chiều dòng điện cảm ứng đổi dấu tuần hoàn.',
-    paramOverrides: { magnetSpeed: 6, turns: 20, bField: 1.8 },
-    flagOverrides: { flipMagnet: true }
-  },
-  'phys-9-induction-ac:2': {
-    simId: 'magnetic_induction',
-    regimeLabel: 'Nguyên lý Máy phát Điện Xoay chiều (Stato & Rôto)',
-    observationGoal:
-      'Thay đổi số vòng dây N và cảm ứng từ B để thấy biên độ suất điện động xoay chiều tăng tỉ lệ.',
-    paramOverrides: { magnetSpeed: 8, turns: 24, bField: 2.2 }
-  },
-
-  'phys-9-b15:0': {
-    simId: 'joule_lenz_heat',
-    regimeLabel: 'Tác dụng Nhiệt, Phát sáng & Từ của Dòng Xoay chiều',
-    observationGoal:
-      'Quan sát tác dụng tỏa nhiệt và chuyển hóa điện năng trong các thiết bị gia dụng dùng dòng xoay chiều.'
-  },
-  'phys-9-b15:1': {
     simId: 'transformer_2d',
-    regimeLabel: 'Máy Biến áp & Giảm Hao phí Truyền tải ΔP = P²R / U²',
+    regimeLabel: 'Truyền tải Điện năng đi xa & Giảm Hao phí ΔP = P²R / U²',
     observationGoal:
-      'Tăng tỉ số vòng N₂/N₁ để nâng điện áp truyền tải, giảm mạnh hao phí tỏa nhiệt trên đường dây.'
-  },
-  'phys-9-b15:2': {
-    simId: 'transformer_2d',
-    regimeLabel: 'Tối ưu Lưới điện Cao thế 500 kV & Hạ áp Dân dụng 220V',
-    observationGoal:
-      'So sánh phần trăm công suất hao phí khi tăng N₂/N₁ gấp 5 lần so với lưới hạ áp trực tiếp.',
+      'Tăng điện áp truyền tải gấp n lần để thấy công suất hao phí tỏa nhiệt trên đường dây giảm đi n² lần.',
     paramOverrides: { u1: 220, n1: 400, n2: 2000, rLine: 25 }
   },
 
-  'phys-9-b16:0': {
-    simId: 'thermal_gas',
-    regimeLabel: 'Vòng Năng lượng Mặt Trời & Đối lưu Khí quyển',
+  'phys-9-b15:0': {
+    simId: 'magnetic_induction',
+    regimeLabel: 'Hiện tượng Cảm ứng Điện từ & Điều kiện Xuất hiện Dòng cảm ứng',
     observationGoal:
-      'Quan sát sự chuyển động nhiệt của phân tử khí khi nhiệt độ tăng — động lực tạo gió và vòng tuần hoàn nước.'
+      'Di chuyển nam châm qua cuộn dây kín để tạo biến thiên số đường sức từ và quan sát kim điện kế lệch.'
+  },
+  'phys-9-b15:1': {
+    simId: 'magnetic_induction',
+    regimeLabel: 'Đổi chiều Từ thông & Quy tắc Tạo Dòng cảm ứng',
+    observationGoal:
+      'Đảo cực nam châm hoặc đổi tốc độ di chuyển để quan sát chiều và độ lớn dòng điện cảm ứng.',
+    flagOverrides: { flipMagnet: true }
+  },
+
+  'phys-9-b16:0': {
+    simId: 'ac_rlc_circuit',
+    regimeLabel: 'Dòng điện Xoay chiều 50 Hz & Đồ thị Dao động Hình sin',
+    observationGoal:
+      'Quan sát dòng điện xoay chiều đổi chiều tuần hoàn 100 lần/giây và giá trị hiệu dụng.'
   },
   'phys-9-b16:1': {
-    simId: 'free_fall_energy',
-    regimeLabel: 'Thủy năng & Hiệu suất Năng lượng Tái tạo',
+    simId: 'electric_power_meter',
+    regimeLabel: 'Bốn Tác dụng của Dòng Xoay chiều & Công suất Tiêu thụ',
     observationGoal:
-      'Khảo sát thế năng cột nước chuyển hóa thành động năng quay tuabin và phần năng lượng hao phí.'
-  },
-  'phys-9-b16:2': {
-    simId: 'work_power_joule',
-    regimeLabel: 'So sánh Hiệu suất & Công suất Phát Điện Năng lượng Xanh',
-    observationGoal:
-      'Điều chỉnh lực dẫn động và ma sát để theo dõi phần năng lượng có ích so với năng lượng đầu vào.',
-    paramOverrides: { force: 110, angle: 15, mu: 0.1 }
+      'Khảo sát tác dụng nhiệt, quang, từ và đo điện năng tiêu thụ qua công tơ điện.'
   },
 
   // ---------------- LỚP 10 ----------------
@@ -409,23 +442,23 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
   },
 
   'phys-10-uniform:0': {
+    simId: 'average_velocity_stages',
+    regimeLabel: 'Tốc độ Trung bình & Tốc độ Tức thời theo Chặng',
+    observationGoal:
+      'Điều chỉnh vận tốc và quãng đường ở từng chặng để kiểm nghiệm công thức v_tb = (s₁ + s₂) / (t₁ + t₂).'
+  },
+  'phys-10-uniform:1': {
     simId: 'distance_displacement_rel',
-    regimeLabel: 'Phân biệt Quãng đường (s) vs Độ dịch chuyển (d) 1D',
+    regimeLabel: 'Vận tốc Trung bình (Vector) vs Tốc độ Trung bình',
     observationGoal:
       'Vật đi thẳng rồi quay đầu: quãng đường s tiếp tục tăng nhưng độ lớn độ dịch chuyển |d| giảm lại.',
     flagOverrides: { airDrag: true }
   },
-  'phys-10-uniform:1': {
+  'phys-10-uniform:2': {
     simId: 'distance_displacement_rel',
-    regimeLabel: 'Tổng hợp Độ dịch chuyển & Cộng Vận tốc Qua sông v₁₃ = v₁₂ + v₂₃',
+    regimeLabel: 'Công thức Cộng Vận tốc v₁₃ = v₁₂ + v₂₃ (Qua sông / Tàu chạy)',
     observationGoal:
       'Ca nô chạy ngang sông kết hợp dòng nước đẩy xuôi tạo quỹ đạo xiên và vận tốc tổng hợp theo định lí Pitago.'
-  },
-  'phys-10-uniform:2': {
-    simId: 'average_velocity_stages',
-    regimeLabel: 'Phân tích Đồ thị Độ dịch chuyển – Thời gian (d – t)',
-    observationGoal:
-      'Độ dốc của đồ thị chính là vận tốc ở từng chặng; đoạn nằm ngang chứng tỏ vật đứng yên.'
   },
 
   'phys-10-accel:0': {
@@ -508,10 +541,10 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
   },
 
   'phys-10-momentum:0': {
-    simId: 'work_power_joule',
-    regimeLabel: 'Xung lượng của Lực Δp = F·Δt & Giảm chấn Động',
+    simId: 'momentum_collision',
+    regimeLabel: 'Động lượng p = mv & Xung lượng của Lực Δp = F·Δt',
     observationGoal:
-      'Kéo dài thời gian tương tác làm giảm lực va đập cực đại lên vật.'
+      'Điều chỉnh khối lượng và vận tốc hai xe để theo dõi biến thiên động lượng khi tương tác.'
   },
   'phys-10-momentum:1': {
     simId: 'momentum_collision',
@@ -606,10 +639,10 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
   },
 
   'phys-11-sound-standing:0': {
-    simId: 'sound_intensity',
-    regimeLabel: 'Cường độ Âm I & Mức Cường độ Âm (dB)',
+    simId: 'standing_wave',
+    regimeLabel: 'Chuỗi Tần số Riêng & Điều kiện Sóng dừng Họa âm',
     observationGoal:
-      'Tăng khoảng cách r so với nguồn âm điểm làm cường độ âm giảm theo quy luật 1/r².'
+      'Điều chỉnh bậc họa âm k để quan sát tần số f_k = k·f₁ tạo ra số bó sóng nguyên trên dây.'
   },
   'phys-11-sound-standing:1': {
     simId: 'standing_wave',
@@ -625,10 +658,10 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
   },
 
   'phys-11-capacitor:0': {
-    simId: 'electric_field',
-    regimeLabel: 'Điện thế & Trường Điện thế giữa Các Điện tích',
+    simId: 'rc_capacitor',
+    regimeLabel: 'Tụ điện & Điện dung C = Q / U',
     observationGoal:
-      'Khảo sát đường sức và mật độ đường sức quanh các bản tích điện.'
+      'Điều chỉnh hiệu điện thế U và điện dung C để theo dõi điện tích tích trữ trên hai bản tụ.'
   },
   'phys-11-capacitor:1': {
     simId: 'rc_capacitor',
@@ -789,10 +822,10 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
       'Từ thông biến thiên điều hòa tạo ra dòng điện đổi chiều hình sin liên tục.'
   },
   'phys-12-ac-gen:1': {
-    simId: 'transformer_2d',
-    regimeLabel: 'Máy Biến áp Lý tưởng (U₁/U₂ = N₁/N₂)',
+    simId: 'ac_rlc_circuit',
+    regimeLabel: 'Giá trị Cực đại I₀, U₀ & Giá trị Hiệu dụng I = I₀/√2',
     observationGoal:
-      'Tăng số vòng cuộn thứ cấp N₂ để tăng áp và kiểm tra bảo toàn công suất.'
+      'Quan sát đồ thị hình sin u(t), i(t) và đối chiếu biên độ cực đại với giá trị hiệu dụng.'
   },
   'phys-12-ac-gen:2': {
     simId: 'transformer_2d',
@@ -800,6 +833,18 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
     observationGoal:
       'Khi tăng điện áp lên k lần trước khi truyền tải, công suất hao phí trên đường dây giảm k² lần!',
     paramOverrides: { n1: 200, n2: 1000 }
+  },
+  'phys-12-b12:0': {
+    simId: 'thermal_gas',
+    regimeLabel: 'Áp suất Chất khí theo Mô hình Động học Phân tử p = (1/3)μmv²',
+    observationGoal:
+      'Thay đổi nhiệt độ T và thể tích V để quan sát tần suất va chạm phân tử tạo áp suất lên thành bình.'
+  },
+  'phys-12-b18:0': {
+    simId: 'transformer_2d',
+    regimeLabel: 'Máy Biến áp & Truyền tải Điện năng đi xa',
+    observationGoal:
+      'Điều chỉnh tỉ số vòng dây N₂/N₁ để khảo sát tăng áp truyền tải và giảm hao phí ΔP.'
   },
 
   'phys-12-young:0': {
@@ -906,10 +951,10 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
       'Ảnh thật tạo bởi thấu kính thứ nhất đóng vai trò vật cho thấu kính thứ hai phóng đại tiếp.'
   },
   'phys-pro-4:1': {
-    simId: 'spherical_mirror',
-    regimeLabel: 'Quang hệ Gương cầu & Phản xạ Tạo ảnh',
+    simId: 'lens_optics',
+    regimeLabel: 'Cực trị Khoảng cách Vật – Màn L_min = 4f & Dịch chuyển Thấu kính',
     observationGoal:
-      'Theo dõi đường đi tia sáng phản xạ qua gương cầu lõm / gương cầu lồi.'
+      'Dịch chuyển vật để khảo sát điều kiện L ≥ 4f cho hai vị trí thấu kính tạo ảnh rõ nét trên màn.'
   },
   'phys-pro-4:2': {
     simId: 'lens_optics',
@@ -968,9 +1013,9 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
     observationGoal: 'Thực hành lặp phép đo để giảm sai số ngẫu nhiên và phân biệt sai số hệ thống.'
   },
   'phys-10-b1:2': {
-    simId: 'free_fall_energy',
+    simId: 'power_plant_generator',
     regimeLabel: 'Ứng dụng Vật lí trong Đời sống & Công nghệ',
-    observationGoal: 'Liên hệ chuyển hóa năng lượng và các định luật cơ học với thiết bị kỹ thuật hiện đại.'
+    observationGoal: 'Liên hệ chuyển hóa năng lượng và nguyên lý phát điện với thiết bị kỹ thuật hiện đại.'
   },
   'phys-10-b6:0': {
     simId: 'kinematics_graphs',
@@ -1304,6 +1349,11 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
     regimeLabel: 'Công thức Cộng Vận tốc v₁₃ = v₁₂ + v₂₃ (Xuôi / Ngược / Ngang sông)',
     observationGoal: 'Điều chỉnh vận tốc thuyền v₁₂ và dòng nước v₂₃ để quan sát tổng hợp vectơ vận tốc v₁₃ so với bờ.'
   },
+  'phys-2006-10-6:1': {
+    simId: 'vector_addition_2d',
+    regimeLabel: 'Điều kiện Cân bằng Chất điểm (ΣF = 0)',
+    observationGoal: 'Điều chỉnh góc và độ lớn lực thành phần để hợp lực tổng cộng triệt tiêu.'
+  },
   'phys-2006-10-7:0': {
     simId: 'atwood_pulley',
     regimeLabel: 'Định luật I (Quán tính) & Định luật II Newton F = ma',
@@ -1313,6 +1363,11 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
     simId: 'momentum_collision',
     regimeLabel: 'Định luật III Newton · Cặp Lực Trực đối F_AB = −F_BA',
     observationGoal: 'Quan sát hai vật va chạm chịu hai lực tương tác cùng độ lớn, ngược chiều nhưng đặt vào hai vật khác nhau.'
+  },
+  'phys-2006-10-8:1': {
+    simId: 'free_fall_energy',
+    regimeLabel: 'Trọng lực & Gia tốc Rơi tự do g theo Độ cao',
+    observationGoal: 'Thay đổi gia tốc trọng trường g để thấy ảnh hưởng lên tốc độ rơi tự do và thế năng trọng trường.'
   },
   'phys-2006-10-18:0': {
     simId: 'thermal_gas',
@@ -1344,6 +1399,11 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
     regimeLabel: 'Công suất Nguồn điện P_ng = EI & Hiệu suất Nguồn H = U_N / E',
     observationGoal: 'Đối chiếu công suất toàn phần nguồn điện với phần tỏa nhiệt và hiệu suất cấp cho mạch ngoài.'
   },
+  'phys-2006-11-7:1': {
+    simId: 'ohm_circuit',
+    regimeLabel: 'Hiện tượng Đoản mạch & Công suất Mạch ngoài Cực đại',
+    observationGoal: 'Giảm điện trở mạch ngoài R tiến sát 0 để thấy dòng điện tăng vọt khi đoản mạch.'
+  },
   'phys-2006-11-10:0': {
     simId: 'electrolysis_faraday',
     regimeLabel: 'Dòng điện trong Chất điện phân & Hiện tượng Dương cực tan',
@@ -1364,6 +1424,16 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
     regimeLabel: 'Mômen Ngẫu lực từ Tác dụng lên Khung dây & Động cơ DC',
     observationGoal: 'Theo dõi mômen ngẫu lực từ M = IBS sinθ làm quay khung dây đặt trong từ trường đều.'
   },
+  'phys-2006-11-15:1': {
+    simId: 'magnetic_induction',
+    regimeLabel: 'Định luật Fa-ra-đây về Suất điện động Cảm ứng e_c = −ΔΦ/Δt',
+    observationGoal: 'Tăng tốc độ biến thiên từ thông và số vòng dây để quan sát độ lớn suất điện động cảm ứng.'
+  },
+  'phys-2006-11-16:0': {
+    simId: 'magnetic_induction',
+    regimeLabel: 'Hiện tượng Tự cảm & Suất điện động Tự cảm e_tc = −L·Δi/Δt',
+    observationGoal: 'Quan sát từ thông riêng và suất điện động chống lại sự biến thiên dòng điện trong ống dây.'
+  },
   'phys-2006-11-18:0': {
     simId: 'prism_dispersion',
     regimeLabel: 'Lăng kính Thủy tinh · Góc Khúc xạ & Góc Lệch Tia sáng',
@@ -1383,6 +1453,31 @@ const EXPLICIT_STEP_SIM_MAP: Record<string, StepOverrideRule> = {
     simId: 'eye_optics_2d',
     regimeLabel: 'Kính Cận (Phân kì f = −OC_V) & Kính Viễn / Lão (Hội tụ)',
     observationGoal: 'Chuyển giữa Mắt cận và Mắt viễn/lão để quan sát tác dụng điều chỉnh tiêu điểm của kính đeo sửa tật.'
+  },
+  'phys-2006-12-1:0': {
+    simId: 'spring_pendulum',
+    regimeLabel: 'Phương trình Li độ x, Vận tốc v & Gia tốc a trong Dao động Điều hòa',
+    observationGoal: 'Quan sát đồ thị x(t), v(t), a(t) và độ lệch pha π/2, π giữa chúng.'
+  },
+  'phys-2006-12-2:0': {
+    simId: 'spring_pendulum',
+    regimeLabel: 'Chu kì T = 2π√(m/k) & Lực kéo về F = −kx của Con lắc Lò xo',
+    observationGoal: 'Thay đổi độ cứng k và khối lượng m để theo dõi chu kì dao động và lực phục hồi luôn hướng về VTCB.'
+  },
+  'phys-2006-12-11:1': {
+    simId: 'ac_rlc_circuit',
+    regimeLabel: 'Mạch Xoay chiều chỉ có Cuộn cảm thuần L & Tụ điện C',
+    observationGoal: 'Quan sát u_L sớm pha π/2 so với i và u_C trễ pha π/2 so với i trên giản đồ Fresnel.'
+  },
+  'phys-2006-12-13:0': {
+    simId: 'ac_rlc_circuit',
+    regimeLabel: 'Công suất Tiêu thụ AC (P = UI cosφ) & Hệ số Công suất cosφ',
+    observationGoal: 'Điều chỉnh R, L, C để tối ưu hệ số công suất cosφ = R/Z.'
+  },
+  'phys-2006-12-13:1': {
+    simId: 'ac_rlc_circuit',
+    regimeLabel: 'Hiện tượng Cộng hưởng Điện trong Mạch RLC (Z_L = Z_C)',
+    observationGoal: 'Điều chỉnh tần số f đến khi Z_L = Z_C để đạt tổng trở cực tiểu Z = R và dòng I cực đại.'
   },
   'phys-2006-12-5:0': {
     simId: 'fresnel_phasor_2d',
@@ -1456,13 +1551,13 @@ function resolveByStepContent(
   if (has('no vi nhiet', true) || has('bang kep', true) || has('nhiet giai', true)) {
     return { simId: 'thermal_expansion_2d', reason: 'Sự nở vì nhiệt của Rắn – Lỏng – Khí & Băng kép' };
   }
-  if (has('guong phang', true) || has('guong cau', true) || has('phan xa anh sang', true) || has('anh ao qua guong', true) || has('tia toi', true)) {
+  if (has('guong phang', true) || has('phan xa anh sang', true) || has('anh ao qua guong', true) || has('tia toi', true)) {
     return { simId: 'plane_mirror_2d', reason: 'Phản xạ ánh sáng trên gương (i\' = i) & Ảnh qua gương' };
   }
   if (has('may co don gian', true) || has('rong roc dong', true) || (has('don bay', true) && has('rong roc'))) {
     return { simId: 'simple_machines_2d', reason: 'Máy cơ đơn giản: Đòn bẩy, Ròng rọc động & Mặt phẳng nghiêng' };
   }
-  if (has('binh thong nhau', true) || has('may ep thuy luc', true) || has('ap suat khi quyen', true) || has('ap suat chat ran', true) || (has('ap suat', true) && !has('archimedes', true) && !has('khi li tuong', true))) {
+  if (has('binh thong nhau', true) || has('may ep thuy luc', true) || has('ap suat khi quyen', true) || has('ap suat chat ran', true) || (has('ap suat', true) && !has('archimedes', true) && !has('khi li tuong', true) && !has('dong hoc phan tu', true) && !has('chat khi', true))) {
     return { simId: 'fluid_pressure_2d', reason: 'Áp suất p = F/S, p = d·h & Máy ép thủy lực Pascal' };
   }
 
@@ -1532,12 +1627,14 @@ function resolveByStepContent(
     return { simId: 'hall_effect', reason: 'Hiệu ứng Hall & lực từ lên hạt tải điện' };
   }
   if (
-    has('nhanh dan', true) ||
-    has('cham dan', true) ||
-    has('gia toc', true) ||
-    has('bien doi deu', true) ||
-    has('do thi (v', true) ||
-    has('do thi do dich', true)
+    (has('nhanh dan', true) ||
+      has('cham dan', true) ||
+      has('gia toc', true) ||
+      has('bien doi deu', true) ||
+      has('do thi (v', true) ||
+      has('do thi do dich', true)) &&
+    !has('dao dong', true) &&
+    !has('con lac', true)
   ) {
     return { simId: 'kinematics_graphs', reason: 'Động học đồ thị chuyển động v–t & x–t' };
   }
@@ -1649,7 +1746,7 @@ function resolveByStepContent(
   if (has('tu dien', true) || has('dien dung', true)) {
     return { simId: 'rc_capacitor', reason: 'Nạp – xả tụ điện & năng lượng điện trường' };
   }
-  if (has('dien truong', true) || has('duong suc dien', true) || has('cong cua luc dien', true) || has('dien the', true)) {
+  if (has('dien truong', true) || has('duong suc dien', true) || has('cong cua luc dien', true) || (has('dien the', true) && !has('hieu dien the', true) && !has('mach', true))) {
     return { simId: 'electric_field', reason: 'Đường sức điện trường & lực điện qE' };
   }
   if (has('mach cau', true) || has('kirchhoff', true) || has('cam bien', true) || has('phan ap', true)) {
@@ -1690,7 +1787,7 @@ function resolveByStepContent(
   if (has('guong phang', true)) {
     return { simId: 'plane_mirror_2d', reason: 'Phản xạ ánh sáng & ảnh ảo gương phẳng' };
   }
-  if (has('guong', true)) {
+  if (/\bguong\b/.test(titleNorm)) {
     return { simId: 'spherical_mirror', reason: 'Tạo ảnh qua gương cầu' };
   }
   if (has('tat cua mat', true) || has('mat can', true) || has('mat lao', true) || has('mat vien', true) || has('thuy tinh the', true) || has('cuc can', true) || has('cuc vien', true) || (has('mat', true) && has('kinh lup', true))) {

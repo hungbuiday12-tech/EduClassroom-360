@@ -1457,6 +1457,17 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
             <Physics3DView
               initialMode={lesson.sim3dType}
               initialDiverging={lesson.id === 'phys-2006-9-13' || lesson.title.toLowerCase().includes('phân kì')}
+              allowedModes={
+                lesson.id === 'phys-6-b1'
+                  ? ['ruler_measure_3d', 'cylinder_volume_3d']
+                  : lesson.id === 'phys-6-b2'
+                  ? ['mass_balance_3d', 'stopwatch_3d', 'thermometer_3d']
+                  : lesson.id === 'phys-2006-6-1'
+                  ? ['ruler_measure_3d', 'cylinder_volume_3d', 'mass_balance_3d']
+                  : lesson.id === 'phys-6-b4'
+                  ? ['hooke_forces_3d', 'inclined_plane_3d']
+                  : undefined
+              }
               domainTitle={PHYSICS_DOMAINS.find((d) => d.id === getDomainFor3DSim(lesson.sim3dType))?.shortName}
               onBack={goBack}
             />
@@ -2311,7 +2322,13 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
                     </div>
                     <div className="text-xs font-extrabold leading-snug"><FormattedText text={spec.title} /></div>
                     <div className={`text-[10px] font-mono truncate ${isActiveSim ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}>
-                      <FormattedText text={spec.formula} />
+                      {spec.formula.includes('$') ? (
+                        <FormattedText text={spec.formula} />
+                      ) : /[\\_{}^]/.test(spec.formula) ? (
+                        <MathFormula formula={spec.formula} />
+                      ) : (
+                        <FormattedText text={spec.formula} />
+                      )}
                     </div>
                   </button>
                 );
@@ -2332,7 +2349,15 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
               <div className="flex flex-wrap items-center justify-between gap-3 bg-white/95 dark:bg-slate-900/95 p-3 rounded-[4px] border border-slate-200/80 dark:border-slate-800/80 shadow-xs shrink-0">
                 <div className="space-y-0.5 min-w-0">
                   <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                    <FormattedText text={active2DSpec.title} /> · <span className="font-mono text-blue-600 dark:text-blue-400"><FormattedText text={active2DSpec.formula} /></span>
+                    <FormattedText text={active2DSpec.title} /> · <span className="font-mono text-blue-600 dark:text-blue-400">
+                      {active2DSpec.formula.includes('$') ? (
+                        <FormattedText text={active2DSpec.formula} />
+                      ) : /[\\_{}^]/.test(active2DSpec.formula) ? (
+                        <MathFormula formula={active2DSpec.formula} />
+                      ) : (
+                        <FormattedText text={active2DSpec.formula} />
+                      )}
+                    </span>
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     <FormattedText text={active2DSpec.subtitle} />
@@ -2976,7 +3001,13 @@ export const PhysicsLab: React.FC<PhysicsLabProps> = ({ onScoreEarned, onBack })
                     </div>
                     <div className="text-xs font-extrabold leading-snug"><FormattedText text={spec.title} /></div>
                     <div className={`text-[10px] font-mono truncate ${isActive3D ? 'text-slate-800' : 'text-slate-500 dark:text-slate-400'}`}>
-                      <FormattedText text={spec.formula} />
+                      {spec.formula.includes('$') ? (
+                        <FormattedText text={spec.formula} />
+                      ) : /[\\_{}^]/.test(spec.formula) ? (
+                        <MathFormula formula={spec.formula} />
+                      ) : (
+                        <FormattedText text={spec.formula} />
+                      )}
                     </div>
                   </button>
                 );

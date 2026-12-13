@@ -54,6 +54,8 @@ export interface Physics3DSimSpec {
       speed?: number;
       amplitude?: number;
       frequency?: number;
+      p1?: number;
+      p2?: number;
       showVectors?: boolean;
       showTrail?: boolean;
       showGrid?: boolean;
@@ -401,7 +403,7 @@ export const PHYSICS_2D_SIMS: Record<PhysicsSimType, Physics2DSimSpec> = {
     title: 'Khúc Xạ Ánh Sáng & Phản Xạ Toàn Phần',
     subtitle: 'Định luật Snell n₁sin(i) = n₂sin(r) và góc giới hạn phản xạ toàn phần',
     formula: 'n₁·sin(i) = n₂·sin(r) · sin(i_gh) = n₂/n₁',
-    linkedLessonId: 'phys-9-energy-refract',
+    linkedLessonId: 'phys-9-b5',
     defaultParams: { angleI: 40, n1: 1.0, n2: 1.5 },
     paramBounds: {
       angleI: { min: 0, max: 85, step: 1, unit: '°', label: 'Góc tới i' },

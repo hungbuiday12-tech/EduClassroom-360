@@ -6,7 +6,8 @@ export type Meet3DModelId =
   | 'oxyz_pyramid'
   | 'sphere_slice'
   | 'robot_arm'
-  | 'wind_turbine';
+  | 'wind_turbine'
+  | 'black_hole';
 
 export interface Meet3DModelMeta {
   id: Meet3DModelId;
@@ -18,6 +19,16 @@ export interface Meet3DModelMeta {
   accentHex: string;
 }
 
+export const MEET_BLACK_HOLE_META: Meet3DModelMeta = {
+  id: 'black_hole',
+  titleVi: 'Hố Đen · Chân Trời Sự Kiện (Ẩn)',
+  titleEn: 'Event Horizon Black Hole (Secret)',
+  subjectVi: 'Vật lí · Thuyết Tương đối',
+  subjectEn: 'Physics · General Relativity',
+  formula: 'R_s = 2GM / c²',
+  accentHex: '#f59e0b',
+};
+
 export const MEET_3D_MODELS: Meet3DModelMeta[] = [
   {
     id: 'turbofan',
@@ -26,7 +37,7 @@ export const MEET_3D_MODELS: Meet3DModelMeta[] = [
     subjectVi: 'Vật lí · Cơ học',
     subjectEn: 'Physics · Mechanics',
     formula: 'F = ṁ(v_e - v_0)',
-    accentHex: '#38bdf8'
+    accentHex: '#38bdf8',
   },
   {
     id: 'solar_system',
@@ -35,7 +46,7 @@ export const MEET_3D_MODELS: Meet3DModelMeta[] = [
     subjectVi: 'Vật lí · Thiên văn',
     subjectEn: 'Physics · Astronomy',
     formula: 'T² / a³ = 4π² / (GM)',
-    accentHex: '#f59e0b'
+    accentHex: '#f59e0b',
   },
   {
     id: 'bohr_atom',
@@ -44,7 +55,7 @@ export const MEET_3D_MODELS: Meet3DModelMeta[] = [
     subjectVi: 'Vật lí · Lượng tử',
     subjectEn: 'Physics · Quantum',
     formula: 'E_n = -13.6 / n² (eV)',
-    accentHex: '#a855f7'
+    accentHex: '#a855f7',
   },
   {
     id: 'dna_helix',
@@ -53,7 +64,7 @@ export const MEET_3D_MODELS: Meet3DModelMeta[] = [
     subjectVi: 'Sinh · Hóa STEM',
     subjectEn: 'STEM · Bio-Chem',
     formula: 'A = T, G = C · 34 Å/vòng',
-    accentHex: '#10b981'
+    accentHex: '#10b981',
   },
   {
     id: 'oxyz_pyramid',
@@ -62,7 +73,7 @@ export const MEET_3D_MODELS: Meet3DModelMeta[] = [
     subjectVi: 'Toán 12 · Oxyz',
     subjectEn: 'Math · 3D Geometry',
     formula: 'V = (1/3) · S_đáy · h',
-    accentHex: '#3b82f6'
+    accentHex: '#3b82f6',
   },
   {
     id: 'sphere_slice',
@@ -71,7 +82,7 @@ export const MEET_3D_MODELS: Meet3DModelMeta[] = [
     subjectVi: 'Toán 12 · Mặt cầu',
     subjectEn: 'Math · Sphere',
     formula: 'r² = R² - d²(I, (P))',
-    accentHex: '#ec4899'
+    accentHex: '#ec4899',
   },
   {
     id: 'robot_arm',
@@ -80,7 +91,7 @@ export const MEET_3D_MODELS: Meet3DModelMeta[] = [
     subjectVi: 'Tin học · Robotics',
     subjectEn: 'CS · Robotics',
     formula: 'T = R_z(θ₁) · R_x(θ₂) · L',
-    accentHex: '#f97316'
+    accentHex: '#f97316',
   },
   {
     id: 'wind_turbine',
@@ -89,13 +100,109 @@ export const MEET_3D_MODELS: Meet3DModelMeta[] = [
     subjectVi: 'Vật lí · Năng lượng',
     subjectEn: 'Physics · Energy',
     formula: 'P = ½ ρ A v³ C_p',
-    accentHex: '#14b8a6'
-  }
+    accentHex: '#14b8a6',
+  },
 ];
 
-export type MeetStageMode = 'grid' | '3d';
+export type MeetStageMode = 'grid' | '3d' | 'board';
 export type MeetGraphicsQuality = 'low' | 'medium' | 'high';
 export type MeetCameraPreset = 'perspective' | 'front' | 'top' | 'closeup';
+
+export type MeetWhiteboardTool =
+  | 'pen'
+  | 'highlighter'
+  | 'eraser'
+  | 'line'
+  | 'arrow'
+  | 'rect'
+  | 'circle';
+
+export type MeetWhiteboardBackground = 'dark' | 'grid' | 'axes' | 'paper';
+
+export interface MeetWhiteboardStroke {
+  id: string;
+  peerId: string;
+  senderName: string;
+  tool: MeetWhiteboardTool;
+  color: string;
+  width: number;
+  points: [number, number][];
+}
+
+export interface MeetPollOption {
+  id: string;
+  text: string;
+  voterIds: string[];
+}
+
+export interface MeetPoll {
+  id: string;
+  question: string;
+  options: MeetPollOption[];
+  createdBy: string;
+  createdByPeerId: string;
+  createdAt: string;
+  closed: boolean;
+}
+
+export interface MeetTimerState {
+  mode: 'focus' | 'quick' | 'break';
+  durationSec: number;
+  remainingSec: number;
+  running: boolean;
+  updatedAt: number;
+  updatedBy?: string;
+}
+
+export interface MeetPinnedNote {
+  text: string;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface MeetRoomTemplate {
+  id: string;
+  title: string;
+  tag: string;
+  stageMode: MeetStageMode;
+  modelId: Meet3DModelId;
+  description: string;
+}
+
+export const MEET_ROOM_TEMPLATES: MeetRoomTemplate[] = [
+  {
+    id: 'math_oxyz',
+    title: 'Ôn Toán 12 · Hình không gian Oxyz',
+    tag: 'Toán THPT',
+    stageMode: '3d',
+    modelId: 'oxyz_pyramid',
+    description: 'Mở sẵn hình chóp Oxyz 3D & bảng giải nhanh.',
+  },
+  {
+    id: 'physics_lab',
+    title: 'Phòng Lab Vật lí · Động cơ & Năng lượng',
+    tag: 'Vật lí 3D',
+    stageMode: '3d',
+    modelId: 'turbofan',
+    description: 'Quan sát tách lớp mô hình kỹ thuật trực tiếp.',
+  },
+  {
+    id: 'board_tutoring',
+    title: 'Bảng trắng Giải bài tập & Đề thi',
+    tag: 'Bảng trắng',
+    stageMode: 'board',
+    modelId: 'sphere_slice',
+    description: 'Bắt đầu ngay trên bảng viết tay hệ trục tọa độ.',
+  },
+  {
+    id: 'bio_stem',
+    title: 'Nhóm Sinh - Hóa · Cấu trúc DNA',
+    tag: 'KHTN',
+    stageMode: '3d',
+    modelId: 'dna_helix',
+    description: 'Xoắn kép DNA 3D đồng bộ cùng thẻ ghi chú.',
+  },
+];
 
 export interface MeetShared3DState {
   modelId: string;

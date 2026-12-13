@@ -176,6 +176,7 @@ export type Physics3DMode = SharedPhysics3DMode;
 interface Physics3DViewProps {
   initialMode?: Physics3DMode;
   initialDiverging?: boolean;
+  initialExtraParams?: { p1?: number; p2?: number };
   allowedModes?: Physics3DMode[];
   domainTitle?: string;
   onSelectMode?: (mode: Physics3DMode) => void;
@@ -188,6 +189,7 @@ interface Physics3DViewProps {
 export const Physics3DView: React.FC<Physics3DViewProps> = ({
   initialMode = 'pendulum_spring',
   initialDiverging = false,
+  initialExtraParams,
   allowedModes,
   domainTitle,
   onSelectMode,
@@ -222,7 +224,7 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
   const [isControlsExpanded, setIsControlsExpanded] = useState(true);
   const [showGrid3D, setShowGrid3D] = useState(true);
   const [showCutaway3D, setShowCutaway3D] = useState(false);
-  const [quality3D, setQuality3D] = useState<'light' | 'high'>('light');
+  const [quality3D, setQuality3D] = useState<'light' | 'high'>('high');
   const [hologramMode, setHologramMode] = useState<HologramDisplayMode>('normal');
   const hologramModeRef = useRef<HologramDisplayMode>('normal');
   hologramModeRef.current = hologramMode;
@@ -291,20 +293,23 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
   const [photoLambdaNm, setPhotoLambdaNm] = useState(280);
   const [photoWorkEv, setPhotoWorkEv] = useState(2.14);
 
-  // 15..32. Extra 18 3D Physics Scenes live parameters
+  // 15..52. Extra 3D Physics Scenes live parameters
   const [extraParams, setExtraParams] = useState<{ p1: number; p2: number }>({ p1: 1, p2: 1 });
   const extraParamsRef = useRef<{ p1: number; p2: number }>({ p1: 1, p2: 1 });
+  const initExtraP1 = initialExtraParams?.p1;
+  const initExtraP2 = initialExtraParams?.p2;
   useEffect(() => {
     const cfg = EXTRA_3D_SCENE_CONFIGS[mode as ExtraPhysics3DModeId];
     if (cfg) {
+      const applyInit = mode === initialMode;
       const next = {
-        p1: cfg.params[0]?.defaultVal ?? 1,
-        p2: cfg.params[1]?.defaultVal ?? 1
+        p1: applyInit && typeof initExtraP1 === 'number' ? initExtraP1 : (cfg.params[0]?.defaultVal ?? 1),
+        p2: applyInit && typeof initExtraP2 === 'number' ? initExtraP2 : (cfg.params[1]?.defaultVal ?? 1)
       };
       setExtraParams(next);
       extraParamsRef.current = next;
     }
-  }, [mode]);
+  }, [mode, initialMode, initExtraP1, initExtraP2]);
   useEffect(() => {
     extraParamsRef.current = extraParams;
   }, [extraParams]);
@@ -366,18 +371,28 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
     if (gridRef.current) gridRef.current.visible = showGrid3D;
   }, [showGrid3D]);
   useEffect(() => {
-    if (rendererRef.current && !isSoftwareGlRef.current) {
-      const cap = quality3D === 'high' ? (perfMode === 'ultra' ? 2.0 : 1.5) : 1.05;
+    if (rendererRef.current) {
+      const cap = isSoftwareGlRef.current
+        ? 1.5
+        : quality3D === 'high'
+        ? perfMode === 'ultra'
+          ? 2.5
+          : perfMode === 'balanced'
+          ? 2.0
+          : 1.5
+        : 1.35;
       rendererRef.current.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
-      rendererRef.current.toneMappingExposure = perfMode === 'ultra' ? 1.28 : perfMode === 'balanced' ? 1.2 : 1.12;
-      const enableShadows = quality3D === 'high' && perfMode !== 'smooth';
-      if (rendererRef.current.shadowMap.enabled !== enableShadows) {
-        rendererRef.current.shadowMap.enabled = enableShadows;
-        rendererRef.current.shadowMap.needsUpdate = true;
-      }
-      if (sceneRef.current && 'environmentIntensity' in sceneRef.current) {
-        (sceneRef.current as unknown as { environmentIntensity: number }).environmentIntensity =
-          perfMode === 'ultra' ? 1.15 : perfMode === 'balanced' ? 0.95 : 0.72;
+      if (!isSoftwareGlRef.current) {
+        rendererRef.current.toneMappingExposure = perfMode === 'ultra' ? 1.2 : perfMode === 'balanced' ? 1.14 : 1.08;
+        const enableShadows = quality3D === 'high' && perfMode !== 'smooth';
+        if (rendererRef.current.shadowMap.enabled !== enableShadows) {
+          rendererRef.current.shadowMap.enabled = enableShadows;
+          rendererRef.current.shadowMap.needsUpdate = true;
+        }
+        if (sceneRef.current && 'environmentIntensity' in sceneRef.current) {
+          (sceneRef.current as unknown as { environmentIntensity: number }).environmentIntensity =
+            perfMode === 'ultra' ? 1.05 : perfMode === 'balanced' ? 0.9 : 0.72;
+        }
       }
     }
   }, [quality3D, perfMode]);
@@ -464,10 +479,12 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
     });
     rendererRef.current = renderer;
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(
+      isSoftwareGl ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2.0)
+    );
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.14;
     renderer.localClippingEnabled = true;
     if (!isSoftwareGl) {
       renderer.shadowMap.enabled = true;
@@ -595,8 +612,8 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
     if (!isSoftwareGl) {
       try {
         pipeline = createPostProcessingPipeline(renderer, scene, camera, {
-          bloomIntensity: 0.48,
-          luminanceThreshold: 0.78,
+          bloomIntensity: 0.16,
+          luminanceThreshold: 0.98,
           enableSmaa: true,
         });
         pipeline.setSize(container.clientWidth, Math.max(container.clientHeight, 300));
@@ -2743,13 +2760,26 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
     }
 
     // -------------------------------------------------------------
-    // SCENES 15..48: +34 EXTRA 3D PHYSICS SIMULATIONS
+    // SCENES 15..52: EXTRA 3D PHYSICS SIMULATIONS (+ INTERACTIVE TOOLS)
     // -------------------------------------------------------------
+    const extraCleanups: Array<() => void> = [];
     const extraCtx: Extra3DSceneContext = {
       particlePool: particlePoolRef.current,
       trail: trailRef.current,
       cutawayPlanes: clipPlanes,
       camera: cameraRef.current,
+      domElement: rendererRef.current?.domElement ?? null,
+      controls: controlsRef.current,
+      onUpdateParams: (updater) => {
+        setExtraParams((prev) => {
+          const next = updater(prev);
+          extraParamsRef.current = next;
+          return next;
+        });
+      },
+      registerCleanup: (fn) => {
+        extraCleanups.push(fn);
+      },
     };
     const extraTick = buildExtra3DScene(
       mode,
@@ -2758,6 +2788,22 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
       () => simStateRef.current.time,
       extraCtx
     );
+    if (cameraRef.current && controlsRef.current) {
+      const benchCameraFrames: Record<string, { pos: [number, number, number]; target: [number, number, number] }> = {
+        mass_balance_3d: { pos: [0, 3.85, 7.6], target: [0, 0.42, 0.35] },
+        ruler_measure_3d: { pos: [0, 4.05, 7.4], target: [0, 0.35, 0.2] },
+        cylinder_volume_3d: { pos: [0.25, 3.6, 7.3], target: [0, 1.15, 0.15] },
+        stopwatch_3d: { pos: [0, 3.3, 6.9], target: [0, 1.1, 0.15] },
+        thermometer_3d: { pos: [0, 3.4, 7.3], target: [0, 1.15, 0.15] },
+        hooke_forces_3d: { pos: [0, 3.4, 7.4], target: [0, 1.15, 0.1] },
+      };
+      const frame = benchCameraFrames[mode];
+      if (frame) {
+        cameraRef.current.position.set(...frame.pos);
+        controlsRef.current.target.set(...frame.target);
+        controlsRef.current.update();
+      }
+    }
     if (mountRef.current) {
       syncLine2Resolution(group, mountRef.current.clientWidth || 760, mountRef.current.clientHeight || 420);
     }
@@ -2766,10 +2812,16 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
       extraTick(0);
       return () => {
         sceneTickRef.current = null;
+        extraCleanups.forEach((fn) => fn());
       };
     }
     if (mountRef.current) {
       syncLine2Resolution(group, mountRef.current.clientWidth || 760, mountRef.current.clientHeight || 420);
+    }
+    if (extraCleanups.length > 0) {
+      return () => {
+        extraCleanups.forEach((fn) => fn());
+      };
     }
   }, [
     mode,
@@ -2812,6 +2864,8 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
     speed?: number;
     amplitude?: number;
     frequency?: number;
+    p1?: number;
+    p2?: number;
     showGrid?: boolean;
   }) => {
     if (typeof settings.speed === 'number') setSimSpeed(settings.speed);
@@ -2867,13 +2921,12 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
           const pDef2 = cfg.params[1];
           const mid1 = pDef1 ? pDef1.defaultVal : 1;
           const mid2 = pDef2 ? pDef2.defaultVal : 1;
-          const nextP1 = pDef1
-            ? Math.min(pDef1.max, Math.max(pDef1.min, Number((mid1 * amp).toFixed(2))))
-            : mid1;
-          const nextP2 = pDef2
-            ? Math.min(pDef2.max, Math.max(pDef2.min, Number((mid2 * freq).toFixed(2))))
-            : mid2;
+          const rawP1 = typeof settings.p1 === 'number' ? settings.p1 : Number((mid1 * amp).toFixed(2));
+          const rawP2 = typeof settings.p2 === 'number' ? settings.p2 : Number((mid2 * freq).toFixed(2));
+          const nextP1 = pDef1 ? Math.min(pDef1.max, Math.max(pDef1.min, rawP1)) : rawP1;
+          const nextP2 = pDef2 ? Math.min(pDef2.max, Math.max(pDef2.min, rawP2)) : rawP2;
           setExtraParams({ p1: nextP1, p2: nextP2 });
+          extraParamsRef.current = { p1: nextP1, p2: nextP2 };
         }
         break;
       }
@@ -3232,8 +3285,8 @@ export const Physics3DView: React.FC<Physics3DViewProps> = ({
             isFullscreen
               ? 'flex-1 min-h-0'
               : embedded
-              ? 'h-[310px] sm:h-[360px]'
-              : 'h-[280px] sm:h-[360px] lg:h-full'
+              ? 'h-[340px] sm:h-[405px]'
+              : 'h-[300px] sm:h-[380px] lg:h-full'
           }`}
         >
           <div

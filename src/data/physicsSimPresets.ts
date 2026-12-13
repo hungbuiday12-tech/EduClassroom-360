@@ -87,7 +87,7 @@ export const SIM_PRESETS: Record<string, SimBinding> = {
   measurement_tools: makePreset('measurement_tools_2d', 'measurement_bench_3d'),
   thermal_expansion: makePreset('thermal_expansion_2d', 'thermal_expansion_3d'),
   plane_mirror: makePreset('plane_mirror_2d', 'plane_mirror_3d'),
-  spherical_mirror: makePreset('plane_mirror_2d', 'curved_mirror_3d'),
+  spherical_mirror: makePreset('spherical_mirror', 'curved_mirror_3d'),
   simple_machines: makePreset('simple_machines_2d', 'lever_pulley_3d'),
   fluid_pressure: makePreset('fluid_pressure_2d', 'hydraulic_press_3d'),
   hooke_forces: makePreset('hooke_forces_2d', 'hooke_forces_3d'),

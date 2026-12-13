@@ -595,7 +595,7 @@ export const PHYSICS_GDPT_9_LESSONS: PhysicsLesson[] = [
       }
     ],
     keyFormulas: ['H_{\\text{chuyển hóa}} = \\frac{E_{\\text{có ích}}}{E_{\\text{toàn phần}}} \\cdot 100\\%'],
-    ...SIM_PRESETS.pv_thermo,
+    ...SIM_PRESETS.power_plant,
     practiceExercises: [
       {
         source: SRC_9,

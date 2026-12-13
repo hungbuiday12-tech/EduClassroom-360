@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect, useRef, useCallback } from 'react';
-import { Compass, ChevronUp, X, GripVertical, PinOff, Film, Play, Flame, Clock } from 'lucide-react';
+import { Compass, ChevronUp, X, GripVertical, PinOff, Film, Play, Flame, Clock, EyeOff, Calculator, MessageCircle } from 'lucide-react';
 import { SubjectType, TutorContextPayload } from './types';
 import type { SynProDomain, SynProMode } from './components/tutor/SynAIProChat';
 import { Header } from './components/Header';
@@ -53,7 +53,10 @@ import { RemoteControllerProvider } from './context/RemoteControllerContext';
 import { RemoteControllerModal } from './components/common/RemoteControllerModal';
 import { PhoneRemoteControllerScreen } from './components/common/PhoneRemoteControllerScreen';
 import { useDraggableWidget } from './hooks/useDraggableWidget';
-import { CURRICULUM_COUNTS } from './data/curriculumCounts';
+import { CommandPaletteModal } from './components/common/CommandPaletteModal';
+import { HiddenFeaturesHub, SECRET_DOUBLE_XP_KEY } from './components/common/HiddenFeaturesHub';
+import { LiveGuideProvider } from './context/LiveGuideContext';
+import { LiveHoverGuideOverlay } from './components/guide/LiveHoverGuideOverlay';
 import { progressDailyQuest, recordGrowthStat, touchDailyActivity, getStreakState, GROWTH_UPDATED_EVENT } from './lib/learningGrowthStore';
 
 const VisitorLandingPage = lazy(() =>
@@ -146,6 +149,11 @@ const LearnerPortfolioModal = lazy(() =>
 const GraphicsTierModal = lazy(() =>
   import('./components/common/GraphicsTierModal').then((m) => ({ default: m.GraphicsTierModal }))
 );
+const WebcamHandControlOverlay = lazy(() =>
+  import('./components/common/WebcamHandControlOverlay').then((m) => ({
+    default: m.WebcamHandControlOverlay
+  }))
+);
 
 const LazyViewFallback: React.FC<{ isEn?: boolean }> = ({ isEn }) => (
   <div className="min-h-[46vh] flex flex-col items-center justify-center gap-3 py-16 text-center">
@@ -157,7 +165,7 @@ const LazyViewFallback: React.FC<{ isEn?: boolean }> = ({ isEn }) => (
 );
 
 function MainApp() {
-  const { location, navigate, selectSubject, goBack } = useNavigation();
+  const { location, navigate, selectSubject, goBack, canGoBack } = useNavigation();
   const { language } = useLanguage();
   const isEn = language === 'en';
   const currentSubject = location.subject;
@@ -168,6 +176,8 @@ function MainApp() {
     typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1280
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [zenMode, setZenMode] = useState<boolean>(false);
   const [miniForumState, setMiniForumState] = useState<MiniForumDisplayState>(() =>
     getInitialMiniForumState()
   );
@@ -473,6 +483,18 @@ function MainApp() {
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isPortfolioOpen, setIsPortfolioOpen] = useState(false);
   const [isVoiceOSOpen, setIsVoiceOSOpen] = useState(false);
+  const [isWebcamControlOpen, setIsWebcamControlOpen] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && localStorage.getItem('synapse_webcam_hand_active_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('synapse_webcam_hand_active_v1', isWebcamControlOpen ? 'true' : 'false');
+    } catch {}
+  }, [isWebcamControlOpen]);
   const { completedSessions } = useFocusTimer();
   const prevPomodoroRef = useRef<number>(completedSessions);
 
@@ -535,7 +557,7 @@ function MainApp() {
     try {
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
-        if (params.get('coopRoom') || params.get('sensorRoom')) return true;
+        if (params.get('coopRoom') || params.get('sensorRoom') || params.get('meetRoom')) return true;
       }
       return sessionStorage.getItem('educlassroom_guest_exploring') === 'true';
     } catch {
@@ -587,11 +609,17 @@ function MainApp() {
 
   const handleEarnXP = useCallback(
     (earned: number) => {
+      let amount = earned;
+      try {
+        if (localStorage.getItem(SECRET_DOUBLE_XP_KEY) === '1' && earned > 0) {
+          amount = earned * 2;
+        }
+      } catch {}
       if (user) {
-        addXP(earned);
+        addXP(amount);
       } else {
         setGuestXP((prev) => {
-          const updated = prev + earned;
+          const updated = prev + amount;
           try {
             localStorage.setItem('edusim_xp', updated.toString());
           } catch {}
@@ -604,16 +632,27 @@ function MainApp() {
 
   const activeXP = user ? user.xp : guestXP;
 
-  // Voice OS quick shortcut (Alt+Space)
+  // Global shortcuts: Alt+Space (Voice OS), Ctrl/Cmd+K (Quick Jump), Ctrl/Cmd+\ (Focus Mode)
   useEffect(() => {
-    const onVoiceShortcut = (e: KeyboardEvent) => {
+    const onGlobalShortcuts = (e: KeyboardEvent) => {
       if (e.altKey && e.code === 'Space') {
         e.preventDefault();
         setIsVoiceOSOpen((v) => !v);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((v) => !v);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+        e.preventDefault();
+        setZenMode((v) => !v);
       }
     };
-    window.addEventListener('keydown', onVoiceShortcut);
-    return () => window.removeEventListener('keydown', onVoiceShortcut);
+    window.addEventListener('keydown', onGlobalShortcuts);
+    const onToggleWebcamControl = () => setIsWebcamControlOpen((v) => !v);
+    window.addEventListener('synapse:toggle-webcam-control', onToggleWebcamControl);
+    return () => {
+      window.removeEventListener('keydown', onGlobalShortcuts);
+      window.removeEventListener('synapse:toggle-webcam-control', onToggleWebcamControl);
+    };
   }, []);
 
   return (
@@ -651,32 +690,34 @@ function MainApp() {
             }`}
           />
 
-          {/* Left Vertical Navigation Sidebar */}
-          <Sidebar
-            currentSubject={currentSubject}
-            onSelectSubject={selectSubject}
-            collapsed={sidebarCollapsed}
-            onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-            mobileOpen={mobileMenuOpen}
-            onCloseMobile={() => setMobileMenuOpen(false)}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenInstallApp={() => setIsInstallModalOpen(true)}
-            pauseParticles={isHeavy3DActive}
-            miniForumState={miniForumState}
-            onRestoreMiniForum={handleRestoreMiniForum}
-            miniPeriodicState={miniPeriodicState}
-            onRestoreMiniPeriodic={handleRestoreMiniPeriodic}
-            miniUtilitiesState={miniUtilitiesState}
-            onRestoreMiniUtilities={handleRestoreMiniUtilities}
-            activeSubjectMiniZone={activeSubjectMiniZone}
-            miniSubjectToolState={miniSubjectToolState}
-            onRestoreMiniSubjectTool={handleRestoreMiniSubjectTool}
-          />
+          {/* Left Vertical Navigation Sidebar (hidden in Focus / Zen Mode) */}
+          {!zenMode && (
+            <Sidebar
+              currentSubject={currentSubject}
+              onSelectSubject={selectSubject}
+              collapsed={sidebarCollapsed}
+              onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+              mobileOpen={mobileMenuOpen}
+              onCloseMobile={() => setMobileMenuOpen(false)}
+              onOpenSettings={() => setIsSettingsOpen(true)}
+              onOpenInstallApp={() => setIsInstallModalOpen(true)}
+              pauseParticles={isHeavy3DActive}
+              miniForumState={miniForumState}
+              onRestoreMiniForum={handleRestoreMiniForum}
+              miniPeriodicState={miniPeriodicState}
+              onRestoreMiniPeriodic={handleRestoreMiniPeriodic}
+              miniUtilitiesState={miniUtilitiesState}
+              onRestoreMiniUtilities={handleRestoreMiniUtilities}
+              activeSubjectMiniZone={activeSubjectMiniZone}
+              miniSubjectToolState={miniSubjectToolState}
+              onRestoreMiniSubjectTool={handleRestoreMiniSubjectTool}
+            />
+          )}
 
           {/* Right Main Workspace Column */}
           <div
             className={`pre-main-col relative z-10 flex-1 min-w-0 flex flex-col pb-16 lg:pb-0 transition-[padding] duration-200 ${
-              sidebarCollapsed ? 'lg:pl-[78px]' : 'lg:pl-[272px]'
+              zenMode ? '' : sidebarCollapsed ? 'lg:pl-[78px]' : 'lg:pl-[272px]'
             }`}
           >
             {/* Single-Row Top Utility Bar */}
@@ -692,6 +733,11 @@ function MainApp() {
               onOpenInstallApp={() => setIsInstallModalOpen(true)}
               onOpenPortfolio={() => setIsPortfolioOpen(true)}
               onOpenVoiceOS={() => setIsVoiceOSOpen(true)}
+              onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+              isWebcamControlOpen={isWebcamControlOpen}
+              onToggleWebcamControl={() => setIsWebcamControlOpen((v) => !v)}
+              zenMode={zenMode}
+              onToggleZenMode={() => setZenMode((v) => !v)}
               miniForumState={miniForumState}
               onRestoreMiniForum={handleRestoreMiniForum}
               miniPeriodicState={miniPeriodicState}
@@ -705,11 +751,13 @@ function MainApp() {
 
             {/* Main Viewport Container */}
             <main
-              className={`flex-1 w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 ${
-                currentSubject === 'cs' &&
-                (location.csViewMode === 'custom' || location.csViewMode === 'judge')
-                  ? 'max-w-[1720px] xl:px-6'
-                  : 'max-w-[1400px] lg:px-7'
+              className={`flex-1 w-full mx-auto px-3 sm:px-5 ${
+                zenMode
+                  ? 'max-w-[1680px] lg:px-6 py-3 sm:py-4'
+                  : currentSubject === 'cs' &&
+                    (location.csViewMode === 'custom' || location.csViewMode === 'judge')
+                  ? 'max-w-[1720px] xl:px-6 py-5 sm:py-7'
+                  : 'max-w-[1440px] lg:px-7 py-4 sm:py-6'
               }`}
             >
               <div key={currentSubject} className="animate-tab-enter min-w-0">
@@ -818,7 +866,10 @@ function MainApp() {
                     )}
 
                     {currentSubject === 'live_meet' && (
-                      <LiveMeetClassroom currentUserName={user?.displayName || user?.username} />
+                      <LiveMeetClassroom
+                        currentUserName={user?.displayName || user?.username}
+                        initialRoomCode={location.meetRoomCode}
+                      />
                     )}
 
                     {currentSubject === 'forum' && (
@@ -846,114 +897,74 @@ function MainApp() {
             </main>
 
             {/* Clean Editorial Footer */}
-            <footer className="mt-auto border-t border-slate-200/75 dark:border-slate-800/90 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md py-5">
-              <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-                <div className="flex items-center gap-2.5">
-                  <SynFoxMascot
-                    mood="happy"
-                    prop="orb"
-                    sizeClass="w-8 h-8"
-                    interactive={true}
-                    title="SynFox · Linh vật Cáo Synapse"
-                  />
-                  <span className="font-display font-bold text-slate-900 dark:text-white tracking-tight">
-                    Synapse
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {isEn
-                      ? 'Interactive Academic STEM Studio (Grades 6–12 · Math–Physics–CS Core)'
-                      : 'Hệ thống lớp học & mô phỏng STEM (Lớp 6–12 · Mũi nhọn Toán – Lý – Tin)'}
-                  </span>
-                </div>
+            {!zenMode && (
+              <footer className="mt-auto border-t border-slate-200/75 dark:border-slate-800/90 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md py-4">
+                <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-2">
+                    <SynFoxMascot
+                      mood="happy"
+                      prop="orb"
+                      sizeClass="w-7 h-7"
+                      interactive={true}
+                      title="SynFox · Linh vật Cáo Synapse"
+                    />
+                    <span className="font-display font-bold text-slate-900 dark:text-white tracking-tight">
+                      Synapse
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {isEn
+                        ? 'Interactive Academic STEM Studio (Grades 6–12)'
+                        : 'Hệ thống lớp học & mô phỏng STEM (Lớp 6–12)'}
+                    </span>
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    onClick={() => selectSubject('guide')}
-                    className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-semibold cursor-pointer"
-                  >
-                    {isEn ? 'Guide' : 'Hướng dẫn'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('authors')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold cursor-pointer"
-                  >
-                    {isEn ? 'Authors' : 'Tác giả'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('roadmap')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    {isEn ? 'Roadmap' : 'Lộ trình học'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('khtn_box')}
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer"
-                  >
-                    Box KHTN
-                  </button>
-                  <button
-                    onClick={() => selectSubject('khvt_box')}
-                    className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-semibold text-sky-600 dark:text-sky-400 cursor-pointer"
-                  >
-                    Box KHVT
-                  </button>
-                  <button
-                    onClick={() => selectSubject('math')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    {isEn ? 'Mathematics' : 'Toán học'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('chemistry')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    {isEn ? 'Chemistry' : 'Hóa học'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('biology')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    {isEn ? 'Biology' : 'Sinh học'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('cs')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    {isEn ? 'CS & Code' : 'Tin học'}
-                  </button>
-                  <button
-                    onClick={() => selectSubject('exams')}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                  >
-                    {isEn
-                      ? `Exams (${CURRICULUM_COUNTS.totalExams})`
-                      : `Đề Thi (${CURRICULUM_COUNTS.totalExams})`}
-                  </button>
-                  <button
-                    onClick={() => setIsSettingsOpen(true)}
-                    className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-semibold cursor-pointer"
-                  >
-                    {isEn ? 'Settings' : 'Cài đặt'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void import('./utils/productDocxExporter').then((m) =>
-                        m.downloadSynapsePresentationDocx()
-                      )
-                    }
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors font-semibold cursor-pointer"
-                  >
-                    {isEn ? 'Product Spec (.docx)' : 'Thuyết minh (.docx)'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <button
+                      onClick={() => selectSubject('guide')}
+                      className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-medium cursor-pointer"
+                    >
+                      {isEn ? 'Guide' : 'Hướng dẫn'}
+                    </button>
+                    <button
+                      onClick={() => selectSubject('authors')}
+                      className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-medium cursor-pointer"
+                    >
+                      {isEn ? 'Authors' : 'Tác giả'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void import('./utils/productDocxExporter').then((m) =>
+                          m.downloadSynapsePresentationDocx()
+                        )
+                      }
+                      className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors font-medium cursor-pointer"
+                    >
+                      {isEn ? 'Product Spec (.docx)' : 'Thuyết minh (.docx)'}
+                    </button>
+                    <button
+                      onClick={() => setIsSettingsOpen(true)}
+                      className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors font-medium cursor-pointer"
+                    >
+                      {isEn ? 'Settings' : 'Cài đặt'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZenMode(true)}
+                      className="inline-flex items-center gap-1 hover:text-sky-600 dark:hover:text-sky-400 transition-colors font-medium cursor-pointer"
+                    >
+                      <EyeOff className="w-3.5 h-3.5" />
+                      <span>{isEn ? 'Focus Mode' : 'Chế độ Tập trung'}</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </footer>
+              </footer>
+            )}
           </div>
 
           {/* Persistent Bottom-Left Mini Focus Timer, Scratchpad & Streak Dock */}
-          {!isCodingFullscreen && (
+          {!zenMode && !isCodingFullscreen && (
             <FloatingFocusTimer
               xp={activeXP}
               onOpenPortfolio={() => setIsPortfolioOpen(true)}
@@ -961,7 +972,8 @@ function MainApp() {
           )}
 
           {/* Global Unified Syn AI Pro Drawer & Compact Bottom-Right Dock */}
-          {!isTutorOpen &&
+          {!zenMode &&
+            !isTutorOpen &&
             !isCodingFullscreen &&
             !(currentSubject === 'arena' && isArenaMatchActive) && (
             <div
@@ -1133,6 +1145,32 @@ function MainApp() {
                           MAP
                         </span>
                       </button>
+
+                      {/* Consolidated Quick Launchers for Mini Utilities & Mini Forum */}
+                      <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsSynDockOpen(false);
+                            handleRestoreMiniUtilities();
+                          }}
+                          className="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <Calculator className="w-3 h-3 text-amber-400 shrink-0" />
+                          <span>{isEn ? 'STEM Tools' : 'Tiện ích fx'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsSynDockOpen(false);
+                            handleRestoreMiniForum();
+                          }}
+                          className="px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <MessageCircle className="w-3 h-3 text-emerald-400 shrink-0" />
+                          <span>{isEn ? 'Mini Forum' : 'Diễn đàn'}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1161,7 +1199,7 @@ function MainApp() {
                     setIsSynDockOpen((prev) => !prev);
                   }}
                   aria-expanded={isSynDockOpen}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md bg-slate-950 hover:bg-slate-900 border border-amber-400/75 text-amber-200 shadow-[0_16px_44px_-10px_rgba(245,158,11,0.5)] text-xs font-bold transition-colors touch-none ${
+                  className={`flex items-center gap-2 px-3 py-2 rounded-md bg-slate-950/95 hover:bg-slate-900 border border-slate-700/85 text-slate-100 shadow-xl text-xs font-bold transition-colors touch-none ${
                     synWidget.isDragging ? 'cursor-grabbing' : 'cursor-grab'
                   }`}
                   title={
@@ -1170,18 +1208,18 @@ function MainApp() {
                       : 'Bấm mở SynFox · Kéo thả để di chuyển vị trí bất kỳ'
                   }
                 >
-                  <GripVertical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <SynFoxMascot mood="happy" prop="orb" sizeClass="w-6 h-6" />
-                  <span className="font-mono font-extrabold tracking-wider text-amber-200 uppercase">
+                  <GripVertical className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <SynFoxMascot mood="happy" prop="orb" sizeClass="w-5 h-5" />
+                  <span className="font-mono font-bold tracking-wider text-slate-100 uppercase">
                     SynFox
                   </span>
                   <span
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 font-mono text-[10px] font-bold text-amber-300 tabular-nums"
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-[10px] font-semibold text-amber-300 tabular-nums"
                     title={isEn ? 'Daily Study Streak & XP' : 'Chuỗi Streak & Điểm XP'}
                   >
-                    <Flame className="w-3 h-3 text-rose-400 streak-flame-pulse shrink-0" />
+                    <Flame className="w-3 h-3 text-rose-400 shrink-0" />
                     <span>{streakDays}d</span>
-                    <span className="hidden sm:inline text-slate-500">·</span>
+                    <span className="hidden sm:inline text-slate-600">·</span>
                     <span className="hidden sm:inline">{activeXP} XP</span>
                   </span>
                   {proTutorSession.mounted && !proTutorSession.visible && (
@@ -1190,7 +1228,7 @@ function MainApp() {
                     </span>
                   )}
                   <ChevronUp
-                    className={`w-3.5 h-3.5 text-cyan-300 transition-transform duration-200 ${
+                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
                       isSynDockOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -1201,12 +1239,13 @@ function MainApp() {
 
           {/* Default Right-Side Messenger-Style Floating Mini Forum */}
           <FloatingMiniForum
-            hidden={isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
+            hidden={zenMode || isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
           />
 
           {/* Floating Mini Periodic Table (118 Elements - Chemistry Zone only) */}
           <FloatingMiniPeriodicTable
             hidden={
+              zenMode ||
               activeSubjectMiniZone !== 'chemistry' ||
               isTutorOpen ||
               isCodingFullscreen ||
@@ -1216,13 +1255,13 @@ function MainApp() {
 
           {/* Floating STEM Utilities Pack (Calculator, Converter, Solubility, Formulas) */}
           <FloatingStemUtilities
-            hidden={isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
+            hidden={zenMode || isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
           />
 
           {/* Subject-Scoped Mini Drawer (ONLY visible inside Chemistry or Math zones) */}
           <FloatingSubjectMiniTool
             activeZone={activeSubjectMiniZone}
-            hidden={isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
+            hidden={zenMode || isTutorOpen || isCodingFullscreen || (currentSubject === 'arena' && isArenaMatchActive)}
           />
 
           {proTutorSession.mounted && (
@@ -1311,7 +1350,23 @@ function MainApp() {
           <GraphicsTierModal />
         </Suspense>
       )}
-      {(user || isGuestExploring) && !loading && (
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        zenMode={zenMode}
+        onToggleZenMode={() => setZenMode((v) => !v)}
+      />
+      {isWebcamControlOpen && (
+        <Suspense fallback={null}>
+          <WebcamHandControlOverlay
+            isOpen={isWebcamControlOpen}
+            onClose={() => setIsWebcamControlOpen(false)}
+            canGoBack={canGoBack}
+            onGoBack={goBack}
+          />
+        </Suspense>
+      )}
+      {(user || isGuestExploring) && !loading && !zenMode && (
         <MobileBottomNav
           currentSubject={currentSubject}
           onSelectSubject={selectSubject}
@@ -1331,6 +1386,12 @@ function MainApp() {
           }
         />
       )}
+      <HiddenFeaturesHub
+        zenMode={zenMode}
+        setZenMode={setZenMode}
+        onEarnXP={handleEarnXP}
+      />
+      <LiveHoverGuideOverlay />
       <OfflineIndicator />
     </>
   );
@@ -1367,8 +1428,10 @@ export default function App() {
     <AuthProvider>
       <PremiumProvider>
         <RemoteControllerProvider>
-          <MainApp />
-          <RemoteControllerModal />
+          <LiveGuideProvider>
+            <MainApp />
+            <RemoteControllerModal />
+          </LiveGuideProvider>
         </RemoteControllerProvider>
       </PremiumProvider>
     </AuthProvider>

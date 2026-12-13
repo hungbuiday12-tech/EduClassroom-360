@@ -18,9 +18,13 @@ import {
   Sliders,
   StepForward,
   Users,
+  MousePointerClick,
+  Video,
+  Download,
 } from 'lucide-react';
 import { SubjectType } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
+import { useLiveGuide } from '../../context/LiveGuideContext';
 import { ScrollProgressBar, ScrollReveal } from '../common/ScrollReveal';
 import { PRE_STUDIOS } from '../../data/preLabsData';
 
@@ -1623,11 +1627,89 @@ export const GuideTourPage: React.FC<GuideTourPageProps> = ({
   const { language } = useLanguage();
   const isEn = language === 'en';
   const prefersReducedMotion = useReducedMotion();
+  const { isLiveGuideActive, toggleLiveGuide, setLiveGuideActive } = useLiveGuide();
 
   const [sceneIdx, setSceneIdx] = useState(0);
   const [slideDir, setSlideDir] = useState<1 | -1>(1);
   const [autoPlay, setAutoPlay] = useState(false);
   const [viewMode, setViewMode] = useState<GuideViewMode>('split');
+
+  const demoVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoTimeSec, setVideoTimeSec] = useState(0);
+  const [videoRate, setVideoRate] = useState<1 | 1.25 | 1.5>(1);
+
+  const videoChapters = useMemo(
+    () => [
+      {
+        id: 'home',
+        timeSec: 0,
+        stamp: '00:00',
+        titleVi: 'Trang chủ & Thanh điều hướng',
+        titleEn: 'Classroom Home & Sidebar',
+        descVi: 'Chọn môn học, khối lớp 6–12 và công cụ nhanh trên thanh trên.',
+        descEn: 'Switch subjects, grades 6–12, and top utility buttons.',
+      },
+      {
+        id: 'hover-guide',
+        timeSec: 2,
+        stamp: '00:02',
+        titleVi: 'Hướng dẫn trực tiếp (Di chuột)',
+        titleEn: 'Live Hover Guide Mode',
+        descVi: 'Bật nút Hướng dẫn trực tiếp và di chuột qua từng nút để đọc giới thiệu.',
+        descEn: 'Enable Live Guide Mode and hover any button to inspect its feature card.',
+      },
+      {
+        id: 'physics-3d',
+        timeSec: 14,
+        stamp: '00:14',
+        titleVi: 'Vật lí 3D · Cân Đồng Hồ sắc nét',
+        titleEn: 'Physics 3D · Crisp Mass Balance',
+        descVi: 'Tương tác đặt quả cân, đổi Cân Rô-béc-van và xem vạch chia 3D rõ nét.',
+        descEn: 'Click 3D weights, switch Roberval mode, and inspect crisp 3D dials.',
+      },
+      {
+        id: 'khtn-math',
+        timeSec: 28,
+        stamp: '00:28',
+        titleVi: 'Box KHTN · Toán 2D/3D & Hóa học',
+        titleEn: 'STEM Boxes · Math 2D/3D & Chem',
+        descVi: 'Mở khu vực mô phỏng riêng từng môn: Hóa chuẩn độ, Toán đồ thị & Oxyz.',
+        descEn: 'Explore subject-separated simulation sandboxes across Science and Math.',
+      },
+      {
+        id: 'cs-meet',
+        timeSec: 33,
+        stamp: '00:33',
+        titleVi: 'Tin học IDE · Syn Meet & Tiện ích',
+        titleEn: 'Code IDE · Syn Meet & Tools',
+        descVi: 'Chạy code C++/Python từng bước và vào lớp học trực tuyến Syn Meet.',
+        descEn: 'Step-trace C++/Python algorithms and collaborate inside Syn Meet.',
+      },
+    ],
+    []
+  );
+
+  const activeChapterIdx = useMemo(() => {
+    let idx = 0;
+    for (let i = 0; i < videoChapters.length; i++) {
+      if (videoTimeSec >= videoChapters[i].timeSec - 0.25) idx = i;
+    }
+    return idx;
+  }, [videoChapters, videoTimeSec]);
+
+  const jumpVideoTo = (sec: number) => {
+    const v = demoVideoRef.current;
+    if (!v) return;
+    v.currentTime = sec;
+    void v.play().catch(() => {});
+  };
+
+  const applyVideoRate = (rate: 1 | 1.25 | 1.5) => {
+    setVideoRate(rate);
+    if (demoVideoRef.current) {
+      demoVideoRef.current.playbackRate = rate;
+    }
+  };
 
   const activeScene = GUIDE_SCENES[sceneIdx] || GUIDE_SCENES[0];
 
@@ -1683,28 +1765,52 @@ export const GuideTourPage: React.FC<GuideTourPageProps> = ({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onNavigateSubject('authors')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
-        >
-          <Users className="w-4 h-4" />
-          <span>{isEn ? 'Meet the Authors' : 'Giới thiệu Nhóm tác giả'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-guide-id="header-live-guide"
+            onClick={toggleLiveGuide}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap border ${
+              isLiveGuideActive
+                ? 'bg-amber-500 border-amber-400 text-slate-950 shadow-sm'
+                : 'bg-teal-600 hover:bg-teal-500 border-teal-500 text-white shadow-sm'
+            }`}
+          >
+            <MousePointerClick className="w-4 h-4 shrink-0" />
+            <span>
+              {isLiveGuideActive
+                ? isEn
+                  ? 'Exit Live Hover Guide'
+                  : 'Tắt Hướng dẫn trực tiếp'
+                : isEn
+                ? 'Enable Live Hover Guide'
+                : 'Hướng dẫn trực tiếp (Di chuột)'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateSubject('authors')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
+          >
+            <Users className="w-4 h-4" />
+            <span>{isEn ? 'Meet the Authors' : 'Giới thiệu Nhóm tác giả'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Editorial Hero Header */}
       <section className="space-y-4">
         <div className="text-xs font-semibold tracking-wide text-sky-700 dark:text-sky-300">
           {isEn
-            ? 'Interactive Walkthrough · Try Live Controls Before Entering Any Lab'
-            : 'Hướng dẫn sử dụng trực tiếp · Kéo thử thông số và xem cấu trúc từng phân hệ'}
+            ? 'Interactive Walkthrough · Video Demo & Live Hover Feature Guide'
+            : 'Hướng dẫn sử dụng trực quan · Video thao tác thật & Chế độ di chuột xem tính năng'}
         </div>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 dark:text-white leading-[1.14] max-w-3xl text-balance">
             {isEn
-              ? 'How Synapse Works: Interactive Labs, Code Tracing & Pre Engineering'
-              : 'Hướng dẫn sử dụng Synapse: Thao tác mẫu & Cấu trúc hệ thống'}
+              ? 'How Synapse Works: Live Video Tour & Interactive Feature Guide'
+              : 'Hướng dẫn sử dụng Synapse: Video thao tác & Soi tính năng trực tiếp'}
           </h1>
 
           <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 self-start">
@@ -1729,6 +1835,118 @@ export const GuideTourPage: React.FC<GuideTourPageProps> = ({
                 <span>{isEn ? opt.en : opt.vi}</span>
               </button>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* REAL RECORDED FEATURE WALKTHROUGH VIDEO CLIP */}
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-sm overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/75 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Video className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+            <div>
+              <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                {isEn
+                  ? 'Recorded Live Walkthrough Clip (Real Website Operations)'
+                  : 'Video Clip Quay Thao Tác Trực Tiếp Các Tính Năng Trên Web'}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {isEn
+                  ? 'Watch real navigation, Hover Guide Mode, 3D Physics Scales, STEM Boxes, and Code IDE in action.'
+                  : 'Xem trực tiếp thao tác thật trên Synapse: bật Hướng dẫn di chuột, Cân 3D sắc nét, Box KHTN, Toán 2D/3D và Syn Meet.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/75 dark:bg-slate-800 text-[11px] font-mono">
+              {([1, 1.25, 1.5] as const).map((rate) => (
+                <button
+                  key={rate}
+                  type="button"
+                  onClick={() => applyVideoRate(rate)}
+                  className={`px-2 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                    videoRate === rate
+                      ? 'bg-white dark:bg-slate-950 text-sky-700 dark:text-sky-300 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {rate}x
+                </button>
+              ))}
+            </div>
+
+            <a
+              href="/assets/synapse-guide-walkthrough.mp4"
+              download="synapse-huong-dan-su-dung.mp4"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-500 whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Download MP4' : 'Tải Video (.mp4)'}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setLiveGuideActive(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+            >
+              <MousePointerClick className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Try Hover Guide Now' : 'Thử Hướng dẫn trực tiếp ngay'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-8">
+            <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-inner">
+              <video
+                ref={demoVideoRef}
+                src="/assets/synapse-guide-walkthrough.mp4"
+                controls
+                playsInline
+                muted
+                loop
+                preload="metadata"
+                onTimeUpdate={(e) => setVideoTimeSec(e.currentTarget.currentTime)}
+                onLoadedMetadata={(e) => {
+                  e.currentTarget.playbackRate = videoRate;
+                }}
+                className="w-full aspect-video object-contain bg-slate-950 block"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 space-y-2">
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
+              {isEn ? 'Jump to Operation Chapter' : 'Chọn nhanh phân đoạn thao tác'}
+            </div>
+            {videoChapters.map((ch, idx) => {
+              const isCurrent = idx === activeChapterIdx;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => jumpVideoTo(ch.timeSec)}
+                  className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer space-y-1 ${
+                    isCurrent
+                      ? 'bg-sky-50 dark:bg-sky-950/60 border-sky-500 text-slate-900 dark:text-white'
+                      : 'bg-slate-50 dark:bg-slate-950/70 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-xs sm:text-[13px] font-bold">
+                      {isEn ? ch.titleEn : ch.titleVi}
+                    </span>
+                    <span className="font-mono text-[11px] font-bold text-sky-600 dark:text-sky-400 tabular-nums shrink-0">
+                      {ch.stamp}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                    {isEn ? ch.descEn : ch.descVi}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>

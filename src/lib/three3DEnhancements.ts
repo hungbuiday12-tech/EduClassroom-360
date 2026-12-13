@@ -29,11 +29,11 @@ export function createPostProcessingPipeline(
   camera: THREE.Camera,
   options: PostProcessOptions = {}
 ): PostProcessPipeline {
-  const { bloomIntensity = 0.34, luminanceThreshold = 0.9, enableSmaa = true } = options;
+  const { bloomIntensity = 0.18, luminanceThreshold = 0.98, enableSmaa = true } = options;
 
   try {
     const composer = new EffectComposer(renderer, {
-      multisampling: 0,
+      multisampling: renderer.capabilities.isWebGL2 ? 4 : 0,
     });
     const renderPass = new RenderPass(scene, camera);
     composer.addPass(renderPass);
@@ -43,12 +43,12 @@ export function createPostProcessingPipeline(
       new BloomEffect({
         intensity: bloomIntensity,
         luminanceThreshold,
-        luminanceSmoothing: 0.25,
+        luminanceSmoothing: 0.14,
         mipmapBlur: true,
       })
     );
     if (enableSmaa) {
-      effects.push(new SMAAEffect({ preset: SMAAPreset.MEDIUM }));
+      effects.push(new SMAAEffect({ preset: SMAAPreset.HIGH }));
     }
 
     const effectPass = new EffectPass(camera, ...effects);

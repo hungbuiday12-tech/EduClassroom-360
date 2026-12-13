@@ -108,7 +108,17 @@ export const LESSON_TO_ALGO_MAP: Record<string, AlgoId> = {
   'cs-19': 'tree_segtree',
   'cs-20': 'dp_knapsack',
   'cs-21': 'coord_hull',
-  'cs-22': 'matrix_grid'
+  'cs-22': 'matrix_grid',
+  'cs-extra-1': 'tree_segtree',
+  'cs-extra-2': 'tree_segtree',
+  'cs-extra-3': 'graph_algo',
+  'cs-extra-4': 'tree_segtree',
+  'cs-extra-5': 'string_kmp',
+  'cs-extra-6': 'graph_algo',
+  'cs-extra-7': 'matrix_grid',
+  'cs-extra-8': 'dp_knapsack',
+  'cs-extra-9': 'tree_segtree',
+  'cs-extra-10': 'array_two_pointers'
 };
 
 export const LESSON_TO_CS3D_MAP: Record<string, CS3DSimMode> = {
@@ -133,7 +143,17 @@ export const LESSON_TO_CS3D_MAP: Record<string, CS3DSimMode> = {
   'cs-19': 'segtree_3d',
   'cs-20': 'dp_table_3d',
   'cs-21': 'dp_table_3d',
-  'cs-22': 'spatial_octree_3d'
+  'cs-22': 'spatial_octree_3d',
+  'cs-extra-1': 'segtree_3d',
+  'cs-extra-2': 'segtree_3d',
+  'cs-extra-3': 'graph_3d',
+  'cs-extra-4': 'segtree_3d',
+  'cs-extra-5': 'trie_3d',
+  'cs-extra-6': 'flow_network_3d',
+  'cs-extra-7': 'dp_table_3d',
+  'cs-extra-8': 'dp_table_3d',
+  'cs-extra-9': 'segtree_3d',
+  'cs-extra-10': 'sort_3d'
 };
 
 export const ALGO_CATALOG: AlgoCatalogItem[] = [

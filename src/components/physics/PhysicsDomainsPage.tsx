@@ -360,39 +360,39 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
   }, [gradeFilter, dimFilter, searchQuery]);
 
   return (
-    <div className="sim-physics-scope space-y-6 pb-12">
+    <div className={isInBox ? 'sim-physics-scope space-y-4 pb-6' : 'sim-physics-scope space-y-6 pb-12'}>
       {/* Header Command Banner */}
-      <section className="sci-frame rounded-[4px] bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <button
-                type="button"
-                onClick={onBack || goBack}
-                className="group sim-btn-phy flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300/80 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{isEn ? 'Back' : 'Quay lại'}</span>
-              </button>
-              <span className="font-mono font-bold text-blue-700 dark:text-sky-400 uppercase tracking-wider">
-                {isEn ? 'SYNAPSE INTERACTIVE PHYSICS LABS · GRADES 6–12' : 'PHÒNG THÍ NGHIỆM VẬT LÍ TÁCH RIÊNG · LỚP 6–12'}
-              </span>
+      <section className={`sci-frame rounded-[4px] bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 shadow-xs ${isInBox ? 'p-3 sm:px-4 space-y-3' : 'p-5 sm:p-6 space-y-5'}`}>
+        {!isInBox && (
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <button
+                  type="button"
+                  onClick={onBack || goBack}
+                  className="group sim-btn-phy flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300/80 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{isEn ? 'Back' : 'Quay lại'}</span>
+                </button>
+                <span className="font-mono font-bold text-blue-700 dark:text-sky-400 uppercase tracking-wider">
+                  {isEn ? 'SYNAPSE INTERACTIVE PHYSICS LABS · GRADES 6–12' : 'PHÒNG THÍ NGHIỆM VẬT LÍ TÁCH RIÊNG · LỚP 6–12'}
+                </span>
+              </div>
+
+              <h1 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                {isEn
+                  ? `Interactive 2D & 3D Physics Simulations (${PHYSICS_DOMAINS.length} Domains)`
+                  : `Trang Mô Phỏng Vật Lí 2D & 3D Theo ${PHYSICS_DOMAINS.length} Lĩnh Vực`}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
+                {isEn
+                  ? `Explore ${total2DCount} 2D real-time labs and ${total3DCount} interactive 3D WebGL experiments (${totalSimCount} total) across ${PHYSICS_DOMAINS.length} domains, plus Freeform Optical Raytracing & Chladni Resonance Plate.`
+                  : `Tổng hợp ${total2DCount} phòng thí nghiệm 2D và ${total3DCount} mô hình 3D tương tác (tổng ${totalSimCount} mô phỏng) theo ${PHYSICS_DOMAINS.length} lĩnh vực độc lập, tích hợp Quang học Raytracing tự do và Bản cát cộng hưởng Chladni.`}
+              </p>
             </div>
 
-            <h1 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {isEn
-                ? `Interactive 2D & 3D Physics Simulations (${PHYSICS_DOMAINS.length} Domains)`
-                : `Trang Mô Phỏng Vật Lí 2D & 3D Theo ${PHYSICS_DOMAINS.length} Lĩnh Vực`}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
-              {isEn
-                ? `Explore ${total2DCount} 2D real-time labs and ${total3DCount} interactive 3D WebGL experiments (${totalSimCount} total) across ${PHYSICS_DOMAINS.length} domains, plus Freeform Optical Raytracing & Chladni Resonance Plate.`
-                : `Tổng hợp ${total2DCount} phòng thí nghiệm 2D và ${total3DCount} mô hình 3D tương tác (tổng ${totalSimCount} mô phỏng) theo ${PHYSICS_DOMAINS.length} lĩnh vực độc lập, tích hợp Quang học Raytracing tự do và Bản cát cộng hưởng Chladni.`}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {!isInBox && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => navigate({ subject: 'physics', physicsView: 'catalog' })}
@@ -403,67 +403,60 @@ export const PhysicsDomainsPage: React.FC<{ onBack?: () => void; onEarnXP?: (xp:
                 </span>
                 <span>{isEn ? 'Open Physics Lectures' : 'Mở Bài giảng Vật lí'}</span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => openDomain2D('mechanics')}
-              className="group sim-btn-phy sim-btn-hero sim-btn-active flex items-center gap-2 px-4 py-2 rounded-[3px] border border-sky-400/70 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
-            >
-              <span className="sim-led-square text-cyan-200" />
-              <span className="icon-anim-zap">
-                <Zap className="w-4 h-4" />
-              </span>
-              <span>{isEn ? `All 2D (${total2DCount})` : `Phòng 2D (${total2DCount})`}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => openDomain3D('mechanics')}
-              className="group sim-btn-phy sim-btn-hero sim-btn-active flex items-center gap-2 px-4 py-2 rounded-[3px] border border-amber-300/80 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer whitespace-nowrap"
-            >
-              <span className="sim-led-square text-slate-900" />
-              <span className="icon-anim-3d-cube">
-                <Box className="w-4 h-4" />
-              </span>
-              <span>{isEn ? `All 3D (${total3DCount})` : `Phòng 3D (${total3DCount})`}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                location.subject === 'khtn_box'
-                  ? navigate({
-                      khtnSubject: 'physics',
-                      khtnPhysicsMode: isProLabsMode ? 'domains' : 'pro_labs',
-                      physicsView: isProLabsMode ? 'catalog' : 'pro_labs',
-                      futureTab: location.futureTab || 'what_if_physics_3d'
-                    })
-                  : navigate({
-                      subject: 'physics_sims',
-                      physicsView: isProLabsMode ? 'catalog' : 'pro_labs',
-                      futureTab: location.futureTab || 'what_if_physics_3d'
-                    })
-              }
-              className={`group sim-btn-phy sim-btn-hero flex items-center gap-2 px-4 py-2 rounded-[3px] border text-xs font-bold cursor-pointer whitespace-nowrap ${
-                isProLabsMode
-                  ? 'sim-btn-active bg-indigo-600 border-indigo-300 text-white'
-                  : 'border-indigo-400/70 bg-indigo-600/15 hover:bg-indigo-600 hover:text-white text-indigo-700 dark:text-indigo-200'
-              }`}
-            >
-              {isProLabsMode && <span className="sim-led-square text-indigo-200" />}
-              <span className="icon-anim-3d-cube">
-                <Layers className="w-4 h-4" />
-              </span>
-              <span>
-                {isEn
-                  ? `3D Labs, Sandbox & 30 Megastructures (${physicsProStudios.length})`
-                  : `Phòng Lab 3D, Sandbox & 30 Đại Công Trình (${physicsProStudios.length})`}
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={() => openDomain2D('mechanics')}
+                className="group sim-btn-phy sim-btn-hero sim-btn-active flex items-center gap-2 px-4 py-2 rounded-[3px] border border-sky-400/70 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+              >
+                <span className="sim-led-square text-cyan-200" />
+                <span className="icon-anim-zap">
+                  <Zap className="w-4 h-4" />
+                </span>
+                <span>{isEn ? `All 2D (${total2DCount})` : `Phòng 2D (${total2DCount})`}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openDomain3D('mechanics')}
+                className="group sim-btn-phy sim-btn-hero sim-btn-active flex items-center gap-2 px-4 py-2 rounded-[3px] border border-amber-300/80 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer whitespace-nowrap"
+              >
+                <span className="sim-led-square text-slate-900" />
+                <span className="icon-anim-3d-cube">
+                  <Box className="w-4 h-4" />
+                </span>
+                <span>{isEn ? `All 3D (${total3DCount})` : `Phòng 3D (${total3DCount})`}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate({
+                    subject: 'physics_sims',
+                    physicsView: isProLabsMode ? 'catalog' : 'pro_labs',
+                    futureTab: location.futureTab || 'what_if_physics_3d'
+                  })
+                }
+                className={`group sim-btn-phy sim-btn-hero flex items-center gap-2 px-4 py-2 rounded-[3px] border text-xs font-bold cursor-pointer whitespace-nowrap ${
+                  isProLabsMode
+                    ? 'sim-btn-active bg-indigo-600 border-indigo-300 text-white'
+                    : 'border-indigo-400/70 bg-indigo-600/15 hover:bg-indigo-600 hover:text-white text-indigo-700 dark:text-indigo-200'
+                }`}
+              >
+                {isProLabsMode && <span className="sim-led-square text-indigo-200" />}
+                <span className="icon-anim-3d-cube">
+                  <Layers className="w-4 h-4" />
+                </span>
+                <span>
+                  {isEn
+                    ? `3D Labs, Sandbox & 30 Megastructures (${physicsProStudios.length})`
+                    : `Phòng Lab 3D, Sandbox & 30 Đại Công Trình (${physicsProStudios.length})`}
+                </span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Grade, Search & Dimension Filter Bar */}
         {!isProLabsMode && (
-          <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className={`${isInBox ? '' : 'pt-4 border-t border-slate-200/80 dark:border-slate-800'} flex flex-col lg:flex-row lg:items-center justify-between gap-3`}>
             <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1.5 max-w-full scrollbar-none pb-0.5 sm:pb-0">
               <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1 shrink-0">
                 <Sliders className="w-3.5 h-3.5" />

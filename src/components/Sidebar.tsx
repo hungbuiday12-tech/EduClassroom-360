@@ -480,49 +480,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
           id: 'overview',
           labelVi: 'Trang chủ lớp học',
           labelEn: 'Classroom Home',
-          icon: (
-            <span className="icon-anim-grid">
-              <LayoutDashboard className="w-5 h-5 shrink-0" />
-            </span>
-          ),
+          icon: <LayoutDashboard className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-sky-50/85 dark:bg-sky-950/35 border border-sky-300/75 dark:border-sky-500/35 text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/55 hover:border-sky-400',
+            'bg-sky-50/75 dark:bg-sky-950/35 border border-sky-200/80 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 [&_svg]:text-sky-500 hover:bg-sky-100/85 dark:hover:bg-sky-900/50 hover:border-sky-300 dark:hover:border-sky-600/60',
           activeClass:
-            'bg-gradient-to-r from-sky-600 to-blue-600 border border-sky-400 text-white shadow-md shadow-sky-600/25'
+            'bg-sky-600 border border-sky-400 text-white font-semibold shadow-sm [&_svg]:text-white'
         },
         {
           id: 'roadmap',
           labelVi: 'Lộ trình học 6–12',
           labelEn: 'Study Roadmap 6–12',
-          icon: (
-            <span className="icon-anim-branch">
-              <GitBranch className="w-5 h-5 shrink-0" />
-            </span>
-          ),
+          icon: <GitBranch className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-indigo-50/85 dark:bg-indigo-950/35 border border-indigo-300/75 dark:border-indigo-500/35 text-indigo-900 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/55 hover:border-indigo-400',
+            'bg-indigo-50/75 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/60 text-indigo-800 dark:text-indigo-200 [&_svg]:text-indigo-500 hover:bg-indigo-100/85 dark:hover:bg-indigo-900/50 hover:border-indigo-300 dark:hover:border-indigo-600/60',
           activeClass:
-            'bg-gradient-to-r from-indigo-600 to-blue-600 border border-indigo-400 text-white shadow-md shadow-indigo-600/25'
+            'bg-indigo-600 border border-indigo-400 text-white font-semibold shadow-sm [&_svg]:text-white'
         },
         {
           id: 'guide',
           labelVi: 'Hướng dẫn sử dụng',
           labelEn: 'Interactive Guide',
-          icon: <HelpCircle className="w-5 h-5 shrink-0" />,
+          icon: <HelpCircle className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-cyan-50/85 dark:bg-cyan-950/35 border border-cyan-300/75 dark:border-cyan-500/35 text-cyan-900 dark:text-cyan-200 hover:bg-cyan-100 dark:hover:bg-cyan-900/55 hover:border-cyan-400',
+            'bg-teal-50/75 dark:bg-teal-950/35 border border-teal-200/80 dark:border-teal-800/60 text-teal-800 dark:text-teal-200 [&_svg]:text-teal-500 hover:bg-teal-100/85 dark:hover:bg-teal-900/50 hover:border-teal-300 dark:hover:border-teal-600/60',
           activeClass:
-            'bg-gradient-to-r from-cyan-600 to-sky-600 border border-cyan-400 text-white shadow-md shadow-cyan-600/25'
+            'bg-teal-600 border border-teal-400 text-white font-semibold shadow-sm [&_svg]:text-white'
         },
         {
           id: 'authors',
           labelVi: 'Nhóm tác giả',
           labelEn: 'Creators',
-          icon: <Users className="w-5 h-5 shrink-0" />,
+          icon: <Users className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-slate-50/90 dark:bg-slate-900/50 border border-slate-300/80 dark:border-slate-600/45 text-slate-900 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:border-slate-400',
+            'bg-violet-50/75 dark:bg-violet-950/35 border border-violet-200/80 dark:border-violet-800/60 text-violet-800 dark:text-violet-200 [&_svg]:text-violet-500 hover:bg-violet-100/85 dark:hover:bg-violet-900/50 hover:border-violet-300 dark:hover:border-violet-600/60',
           activeClass:
-            'bg-gradient-to-r from-slate-800 to-slate-900 dark:from-slate-700 dark:to-slate-800 border border-slate-500 text-white shadow-md'
+            'bg-violet-600 border border-violet-400 text-white font-semibold shadow-sm [&_svg]:text-white'
         }
       ]
     },
@@ -539,88 +531,64 @@ export const Sidebar: React.FC<SidebarProps> = ({
           id: 'exams',
           labelVi: 'Kho Đề Thi & AI',
           labelEn: 'Exam Bank & AI',
-          icon: (
-            <span className="icon-anim-book">
-              <FileText className="w-5 h-5 shrink-0" />
-            </span>
-          ),
+          icon: <FileText className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-rose-50/85 dark:bg-rose-950/30 border border-rose-300/80 dark:border-rose-500/35 text-rose-900 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/50 hover:border-rose-400',
+            'bg-rose-50/75 dark:bg-rose-950/35 border border-rose-200/80 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 [&_svg]:text-rose-500 hover:bg-rose-100/85 dark:hover:bg-rose-900/50 hover:border-rose-300 dark:hover:border-rose-600/60',
           activeClass:
-            'bg-gradient-to-r from-rose-600 to-pink-600 border border-rose-400 text-white shadow-md shadow-rose-600/25'
+            'bg-rose-600 border border-rose-400 text-white font-semibold shadow-sm [&_svg]:text-white'
         },
         {
           id: 'arena',
           labelVi: 'Thi đấu & BXH',
           labelEn: 'Weekly Arena',
-          icon: (
-            <span className="icon-anim-trophy">
-              <Trophy className="w-5 h-5 shrink-0" />
-            </span>
-          ),
+          icon: <Trophy className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-yellow-50/85 dark:bg-yellow-950/30 border border-yellow-300/80 dark:border-yellow-500/35 text-yellow-900 dark:text-yellow-200 hover:bg-yellow-100 dark:hover:bg-yellow-900/50 hover:border-yellow-400',
+            'bg-amber-50/75 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 [&_svg]:text-amber-500 hover:bg-amber-100/85 dark:hover:bg-amber-900/50 hover:border-amber-300 dark:hover:border-amber-600/60',
           activeClass:
-            'bg-gradient-to-r from-yellow-400 to-amber-500 border border-yellow-300 text-slate-950 font-semibold shadow-md shadow-yellow-500/25'
+            'bg-amber-500 border border-amber-300 text-slate-950 font-bold shadow-sm [&_svg]:text-slate-950'
         },
         {
           id: 'live_meet',
           labelVi: 'Syn Meet',
           labelEn: 'Syn Meet · 3D',
           badge: 'LIVE',
-          icon: (
-            <span className="icon-anim-wave">
-              <Video className="w-5 h-5 shrink-0" />
-            </span>
-          ),
+          icon: <Video className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-sky-50/85 dark:bg-sky-950/30 border border-sky-300/80 dark:border-sky-500/35 text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/50 hover:border-sky-400',
+            'bg-emerald-50/75 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 [&_svg]:text-emerald-500 hover:bg-emerald-100/85 dark:hover:bg-emerald-900/50 hover:border-emerald-300 dark:hover:border-emerald-600/60',
           activeClass:
-            'bg-gradient-to-r from-sky-500 to-cyan-500 border border-sky-300 text-slate-950 font-semibold shadow-md shadow-sky-500/25',
+            'bg-emerald-600 border border-emerald-400 text-white font-semibold shadow-sm [&_svg]:text-white',
           badgeIdleClass:
-            'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-400/30'
+            'bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/35'
         },
         {
           id: 'forum',
           labelVi: 'Diễn đàn học tập',
           labelEn: 'Study Forum',
-          icon: (
-            <span className="icon-anim-wave">
-              <MessageSquare className="w-5 h-5 shrink-0" />
-            </span>
-          ),
+          icon: <MessageSquare className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-violet-50/85 dark:bg-violet-950/30 border border-violet-300/80 dark:border-violet-500/35 text-violet-900 dark:text-violet-200 hover:bg-violet-100 dark:hover:bg-violet-900/50 hover:border-violet-400',
+            'bg-cyan-50/75 dark:bg-cyan-950/35 border border-cyan-200/80 dark:border-cyan-800/60 text-cyan-800 dark:text-cyan-200 [&_svg]:text-cyan-500 hover:bg-cyan-100/85 dark:hover:bg-cyan-900/50 hover:border-cyan-300 dark:hover:border-cyan-600/60',
           activeClass:
-            'bg-gradient-to-r from-violet-600 to-purple-600 border border-violet-400 text-white shadow-md shadow-violet-600/25'
+            'bg-cyan-600 border border-cyan-400 text-white font-semibold shadow-sm [&_svg]:text-white'
         },
         {
           id: 'growth_hub',
           labelVi: 'Sổ Lỗi Sai & SM-2',
           labelEn: 'Error Notebook & SM-2',
-          icon: (
-            <span className="icon-anim-zap">
-              <Flame className="w-5 h-5 shrink-0" />
-            </span>
-          ),
+          icon: <Flame className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-rose-50/85 dark:bg-rose-950/30 border border-rose-300/80 dark:border-rose-500/35 text-rose-900 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/50 hover:border-rose-400',
+            'bg-orange-50/75 dark:bg-orange-950/35 border border-orange-200/80 dark:border-orange-800/60 text-orange-800 dark:text-orange-200 [&_svg]:text-orange-500 hover:bg-orange-100/85 dark:hover:bg-orange-900/50 hover:border-orange-300 dark:hover:border-orange-600/60',
           activeClass:
-            'bg-gradient-to-r from-rose-600 to-amber-500 border border-rose-400 text-white shadow-md shadow-rose-600/25'
+            'bg-orange-600 border border-orange-400 text-white font-semibold shadow-sm [&_svg]:text-white'
         },
         {
           id: 'showcase',
           labelVi: 'Thư viện Sáng tạo',
           labelEn: '2D/3D Showcase',
-          icon: (
-            <span className="icon-anim-cosmos">
-              <Layers className="w-5 h-5 shrink-0" />
-            </span>
-          ),
+          icon: <Layers className="w-4.5 h-4.5 shrink-0" />,
           idleClass:
-            'bg-cyan-50/85 dark:bg-cyan-950/30 border border-cyan-300/80 dark:border-cyan-500/35 text-cyan-900 dark:text-cyan-200 hover:bg-cyan-100 dark:hover:bg-cyan-900/50 hover:border-cyan-400',
+            'bg-fuchsia-50/75 dark:bg-fuchsia-950/35 border border-fuchsia-200/80 dark:border-fuchsia-800/60 text-fuchsia-800 dark:text-fuchsia-200 [&_svg]:text-fuchsia-500 hover:bg-fuchsia-100/85 dark:hover:bg-fuchsia-900/50 hover:border-fuchsia-300 dark:hover:border-fuchsia-600/60',
           activeClass:
-            'bg-gradient-to-r from-cyan-600 to-indigo-600 border border-cyan-400 text-white shadow-md shadow-cyan-600/25'
+            'bg-fuchsia-600 border border-fuchsia-400 text-white font-semibold shadow-sm [&_svg]:text-white'
         }
       ]
     }
@@ -672,6 +640,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   mood="greeting"
                   prop="orb"
                   sizeClass="w-8 h-8"
+                  interactive={true}
                   title="Cáo SynFox"
                 />
               </div>
@@ -722,6 +691,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={item.id}
                     type="button"
                     data-ripple="true"
+                    data-guide-id={`nav-${item.id}`}
                     onClick={() => handleSelect(item)}
                     title={isEn ? item.labelEn : item.labelVi}
                     className={`group cs-deck-btn w-full min-h-[46px] flex items-center ${
@@ -760,56 +730,62 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     type="button"
                     data-ripple="true"
+                    data-guide-id="nav-khtn_box"
                     onClick={() => {
                       navigate({ subject: 'khtn_box', khtnSubject: 'physics', khtnPhysicsMode: 'domains', tutorOpen: false });
                       onCloseMobile();
                       window.scrollTo({ top: 0, behavior: 'auto' });
                     }}
                     title={isEn ? 'Box KHTN (Physics · Chemistry · Biology)' : 'Box KHTN (Vật lí · Hóa học · Sinh học)'}
-                    className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
+                    className={`group cs-deck-btn w-full min-h-[42px] flex items-center ${
                       isRail
-                        ? 'justify-center px-2.5 py-2.5'
+                        ? 'justify-center px-2.5 py-2'
                         : 'justify-between gap-2.5 px-3 py-2'
-                    } rounded text-[13px] font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                    } rounded text-[13px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
                       currentSubject === 'khtn_box'
-                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 border border-emerald-300 text-white shadow-md'
-                        : 'bg-emerald-50/85 dark:bg-emerald-950/35 border border-emerald-300/80 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-200 hover:border-emerald-400'
+                        ? 'bg-emerald-600 border border-emerald-400/70 text-white shadow-sm'
+                        : 'bg-emerald-50/75 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 hover:border-emerald-400/70 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Atom className="w-5 h-5 shrink-0" />
+                      <Atom className={`w-4.5 h-4.5 shrink-0 ${currentSubject === 'khtn_box' ? 'text-white' : 'text-emerald-500'}`} />
                       {!isRail && <span className="truncate">Box KHTN</span>}
                     </span>
                     {!isRail && (
-                      <span className="text-[10px] font-mono opacity-85 shrink-0">Lí·Hóa·Sinh</span>
+                      <span className={`text-[10.5px] font-mono shrink-0 ${currentSubject === 'khtn_box' ? 'text-emerald-100' : 'text-emerald-600/80 dark:text-emerald-300/80'}`}>
+                        Lí·Hóa·Sinh
+                      </span>
                     )}
                   </button>
 
                   <button
                     type="button"
                     data-ripple="true"
+                    data-guide-id="nav-khvt_box"
                     onClick={() => {
                       navigate({ subject: 'khvt_box', khvtZone: 'cs_sims', csSimTab: 'viz3d', tutorOpen: false });
                       onCloseMobile();
                       window.scrollTo({ top: 0, behavior: 'auto' });
                     }}
                     title={isEn ? 'Box KHVT (Math · Computing Science)' : 'Box KHVT (Toán · Khoa học Vi tính)'}
-                    className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
+                    className={`group cs-deck-btn w-full min-h-[42px] flex items-center ${
                       isRail
-                        ? 'justify-center px-2.5 py-2.5'
+                        ? 'justify-center px-2.5 py-2'
                         : 'justify-between gap-2.5 px-3 py-2'
-                    } rounded text-[13px] font-bold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                    } rounded text-[13px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
                       currentSubject === 'khvt_box'
-                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 border border-sky-300 text-white shadow-md'
-                        : 'bg-sky-50/85 dark:bg-sky-950/35 border border-sky-300/80 dark:border-sky-500/35 text-sky-900 dark:text-sky-200 hover:border-sky-400'
+                        ? 'bg-sky-600 border border-sky-400/70 text-white shadow-sm'
+                        : 'bg-sky-50/75 dark:bg-sky-950/35 border border-sky-200/80 dark:border-sky-800/60 text-sky-800 dark:text-sky-200 hover:border-sky-400/70 hover:bg-sky-100/80 dark:hover:bg-sky-900/50'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Cpu className="w-5 h-5 shrink-0" />
+                      <Cpu className={`w-4.5 h-4.5 shrink-0 ${currentSubject === 'khvt_box' ? 'text-white' : 'text-sky-500'}`} />
                       {!isRail && <span className="truncate">Box KHVT</span>}
                     </span>
                     {!isRail && (
-                      <span className="text-[10px] font-mono opacity-85 shrink-0">Toán·Tin</span>
+                      <span className={`text-[10.5px] font-mono shrink-0 ${currentSubject === 'khvt_box' ? 'text-sky-100' : 'text-sky-600/80 dark:text-sky-300/80'}`}>
+                        Toán·Tin
+                      </span>
                     )}
                   </button>
                 </div>
@@ -822,6 +798,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     ref={isMobileDrawer ? gradeBtnMobileRef : gradeBtnDesktopRef}
                     type="button"
                     data-ripple="true"
+                    data-guide-id="nav-grade-select"
                     aria-expanded={isGradeFlyoutOpen}
                     onClick={(e) => {
                       syncFlyoutPos(e.currentTarget);
@@ -833,11 +810,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         ? 'Choose Grade (Grades 6–12) & Subjects'
                         : 'Chọn khối lớp (Khối 6–12) & Môn học'
                     }
-                    className={`group cs-deck-btn w-full min-h-[46px] flex items-center ${
+                    className={`group cs-deck-btn w-full min-h-[42px] flex items-center ${
                       isRail
-                        ? 'justify-center px-2.5 py-3'
-                        : 'justify-between gap-2.5 px-3 py-2.5'
-                    } rounded text-[13.5px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                        ? 'justify-center px-2.5 py-2'
+                        : 'justify-between gap-2.5 px-3 py-2'
+                    } rounded text-[13px] font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
                       isGradeFlyoutOpen ||
                       activeGrade !== 'all' ||
                       currentSubject === 'math' ||
@@ -845,12 +822,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       currentSubject === 'chemistry' ||
                       currentSubject === 'biology' ||
                       currentSubject === 'cs'
-                        ? 'bg-slate-900 dark:bg-sky-600 border border-sky-400 text-white shadow-md'
-                        : 'bg-blue-50/85 dark:bg-slate-900/85 border border-blue-300/80 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-sky-400'
+                        ? 'bg-blue-600 border border-blue-400/70 text-white shadow-sm'
+                        : 'bg-blue-50/75 dark:bg-blue-950/35 border border-blue-200/80 dark:border-blue-800/60 text-blue-800 dark:text-blue-200 hover:border-blue-400/70 hover:bg-blue-100/80 dark:hover:bg-blue-900/50'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <GraduationCap className="w-5 h-5 shrink-0" />
+                      <GraduationCap className={`w-4.5 h-4.5 shrink-0 ${
+                        isGradeFlyoutOpen || activeGrade !== 'all' || ['math', 'physics', 'chemistry', 'biology', 'cs'].includes(currentSubject)
+                          ? 'text-white'
+                          : 'text-blue-500'
+                      }`} />
                       {!isRail && (
                         <span className="truncate">{isEn ? 'Select Grade' : 'Chọn khối'}</span>
                       )}
@@ -860,7 +841,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <span className="text-[11px] font-mono opacity-90">{activeGradeBadge}</span>
                         <ChevronRight
                           className={`w-4 h-4 transition-transform duration-150 ${
-                            isGradeFlyoutOpen ? 'translate-x-0.5 text-sky-300' : ''
+                            isGradeFlyoutOpen ? 'translate-x-0.5 text-sky-200' : ''
                           }`}
                         />
                       </span>
@@ -868,7 +849,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </button>
 
                   {!isRail && isSubjectsOpen && (
-                    <div className="pl-3 space-y-1.5 border-l border-slate-200 dark:border-slate-800 ml-3">
+                    <div className="pl-3 space-y-1 border-l border-slate-200 dark:border-slate-800 ml-3">
                       {(
                         [
                           {
@@ -877,9 +858,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             labelEn: 'Math Lessons',
                             icon: <Compass className="w-4 h-4 shrink-0" />,
                             idleClass:
-                              'bg-blue-50/85 dark:bg-blue-950/35 border border-blue-300/80 dark:border-blue-500/35 text-blue-900 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/55',
+                              'bg-sky-50/65 dark:bg-sky-950/25 border border-sky-200/70 dark:border-sky-800/50 text-sky-800 dark:text-sky-200 [&_svg]:text-sky-500 hover:bg-sky-100/80 dark:hover:bg-sky-900/45',
                             activeClass:
-                              'bg-gradient-to-r from-blue-600 to-sky-500 border border-blue-400 text-white shadow-sm'
+                              'bg-sky-600 border border-sky-400 text-white font-semibold [&_svg]:text-white shadow-xs'
                           },
                           {
                             id: 'physics',
@@ -887,9 +868,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             labelEn: 'Physics Lessons',
                             icon: <Zap className="w-4 h-4 shrink-0" />,
                             idleClass:
-                              'bg-amber-50/85 dark:bg-amber-950/35 border border-amber-300/80 dark:border-amber-500/35 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/55',
+                              'bg-amber-50/65 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-800/50 text-amber-800 dark:text-amber-200 [&_svg]:text-amber-500 hover:bg-amber-100/80 dark:hover:bg-amber-900/45',
                             activeClass:
-                              'bg-gradient-to-r from-amber-500 to-yellow-500 border border-amber-300 text-slate-950 font-bold shadow-sm'
+                              'bg-amber-500 border border-amber-300 text-slate-950 font-bold [&_svg]:text-slate-950 shadow-xs'
                           },
                           {
                             id: 'chemistry',
@@ -897,9 +878,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             labelEn: 'Chemistry Lessons & Lab',
                             icon: <FlaskConical className="w-4 h-4 shrink-0" />,
                             idleClass:
-                              'bg-emerald-50/85 dark:bg-emerald-950/35 border border-emerald-300/80 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/55',
+                              'bg-emerald-50/65 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-200 [&_svg]:text-emerald-500 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/45',
                             activeClass:
-                              'bg-gradient-to-r from-emerald-600 to-green-500 border border-emerald-400 text-white shadow-sm'
+                              'bg-emerald-600 border border-emerald-400 text-white font-semibold [&_svg]:text-white shadow-xs'
                           },
                           {
                             id: 'biology',
@@ -907,9 +888,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             labelEn: 'Biology Lessons & Lab',
                             icon: <Dna className="w-4 h-4 shrink-0" />,
                             idleClass:
-                              'bg-teal-50/85 dark:bg-teal-950/35 border border-teal-300/80 dark:border-teal-500/35 text-teal-900 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/55',
+                              'bg-teal-50/65 dark:bg-teal-950/25 border border-teal-200/70 dark:border-teal-800/50 text-teal-800 dark:text-teal-200 [&_svg]:text-teal-500 hover:bg-teal-100/80 dark:hover:bg-teal-900/45',
                             activeClass:
-                              'bg-gradient-to-r from-teal-600 to-cyan-500 border border-teal-400 text-white shadow-sm'
+                              'bg-teal-600 border border-teal-400 text-white font-semibold [&_svg]:text-white shadow-xs'
                           },
                           {
                             id: 'cs',
@@ -917,9 +898,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             labelEn: 'CS & Code IDE',
                             icon: <Code2 className="w-4 h-4 shrink-0" />,
                             idleClass:
-                              'bg-emerald-50/85 dark:bg-emerald-950/35 border border-emerald-300/80 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/55',
+                              'bg-indigo-50/65 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-800/50 text-indigo-800 dark:text-indigo-200 [&_svg]:text-indigo-500 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/45',
                             activeClass:
-                              'bg-gradient-to-r from-emerald-600 to-teal-500 border border-emerald-400 text-white shadow-sm'
+                              'bg-indigo-600 border border-indigo-400 text-white font-semibold [&_svg]:text-white shadow-xs'
                           }
                         ] as NavItemDef[]
                       ).map((subItem) => {
@@ -929,12 +910,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             key={subItem.id}
                             type="button"
                             data-ripple="true"
+                            data-guide-id={`nav-${subItem.id}`}
                             onClick={() =>
                               openSubjectKeepingGrade(
                                 subItem.id as 'math' | 'physics' | 'chemistry' | 'biology' | 'cs'
                               )
                             }
-                            className={`group cs-deck-btn w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded text-[13px] font-medium transition-all cursor-pointer whitespace-nowrap ${
+                            className={`group cs-deck-btn w-full min-h-[38px] flex items-center gap-2.5 px-3 py-1.5 rounded text-[13px] font-medium transition-all cursor-pointer whitespace-nowrap ${
                               subActive ? subItem.activeClass : subItem.idleClass
                             }`}
                           >
@@ -963,18 +945,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               data-ripple="true"
+              data-guide-id="nav-directory"
               onClick={() => {
                 onCloseMobile();
                 requestScrollToDirectory('all');
               }}
               title={isEn ? 'Table of Contents (All Lectures)' : 'Mục lục bài giảng'}
-              className={`group cs-deck-btn w-full min-h-[46px] flex items-center ${
-                isRail ? 'justify-center px-2.5 py-3' : 'gap-2.5 px-3 py-2.5'
-              } rounded text-[13.5px] font-medium bg-sky-50/85 dark:bg-sky-950/35 border border-sky-300/80 dark:border-sky-500/35 text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/55 hover:border-sky-400 transition-all cursor-pointer whitespace-nowrap`}
+              className={`group cs-deck-btn w-full min-h-[40px] flex items-center ${
+                isRail ? 'justify-center px-2.5 py-2' : 'gap-2.5 px-3 py-2'
+              } rounded text-[13px] font-medium bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/45 transition-all cursor-pointer whitespace-nowrap`}
             >
-              <span className="icon-anim-list">
-                <ListOrdered className="w-5 h-5 shrink-0" />
-              </span>
+              <ListOrdered className="w-4.5 h-4.5 shrink-0 text-indigo-500" />
               {!isRail && (
                 <span className="truncate">{isEn ? 'Lecture Directory' : 'Mục lục bài giảng'}</span>
               )}
@@ -983,18 +964,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               data-ripple="true"
+              data-guide-id="nav-reviews"
               onClick={() => {
                 onCloseMobile();
                 requestScrollToReviews();
               }}
               title={isEn ? 'Ratings & Community Votes' : 'Đánh giá & Bình chọn'}
-              className={`group cs-deck-btn w-full min-h-[46px] flex items-center ${
-                isRail ? 'justify-center px-2.5 py-3' : 'gap-2.5 px-3 py-2.5'
-              } rounded text-[13.5px] font-medium bg-amber-50/85 dark:bg-amber-950/35 border border-amber-300/80 dark:border-amber-500/35 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/55 hover:border-amber-400 transition-all cursor-pointer whitespace-nowrap`}
+              className={`group cs-deck-btn w-full min-h-[40px] flex items-center ${
+                isRail ? 'justify-center px-2.5 py-2' : 'gap-2.5 px-3 py-2'
+              } rounded text-[13px] font-medium bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-amber-800 dark:text-amber-200 hover:bg-amber-100/80 dark:hover:bg-amber-900/45 transition-all cursor-pointer whitespace-nowrap`}
             >
-              <span className="icon-anim-star">
-                <Star className="w-5 h-5 text-amber-500 fill-amber-400 shrink-0" />
-              </span>
+              <Star className="w-4.5 h-4.5 text-amber-500 shrink-0" />
               {!isRail && (
                 <span className="truncate">{isEn ? 'Ratings & Votes' : 'Đánh giá & Bình chọn'}</span>
               )}
@@ -1004,108 +984,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Bottom Utility Actions */}
         <div className="relative z-10 p-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-1.5 shrink-0 bg-white/60 dark:bg-slate-950/55 backdrop-blur-sm">
-          {miniForumState === 'closed' && onRestoreMiniForum && (
-            <button
-              type="button"
-              data-ripple="true"
-              onClick={() => {
-                onCloseMobile();
-                onRestoreMiniForum();
-              }}
-              title={isEn ? 'Open right-side Mini Forum' : 'Mở lại Diễn đàn Mini bên phải'}
-              className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
-                isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
-              } rounded text-[13px] font-bold bg-emerald-50/90 dark:bg-emerald-950/45 border border-emerald-300/80 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer whitespace-nowrap`}
-            >
-              <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              {!isRail && (
-                <span className="truncate">{isEn ? 'Open Mini Forum' : 'Mở lại Diễn đàn Mini'}</span>
-              )}
-            </button>
-          )}
-          {activeSubjectMiniZone === 'chemistry' &&
-            miniPeriodicState === 'closed' &&
-            onRestoreMiniPeriodic && (
-              <button
-                type="button"
-                data-ripple="true"
-                onClick={() => {
-                  onCloseMobile();
-                  onRestoreMiniPeriodic();
-                }}
-                title={isEn ? 'Open Mini Periodic Table' : 'Mở lại Bảng Tuần Hoàn Mini'}
-                className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
-                  isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
-                } rounded text-[13px] font-bold bg-teal-50/90 dark:bg-teal-950/45 border border-teal-300/80 dark:border-teal-500/40 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors cursor-pointer whitespace-nowrap`}
-              >
-                <Atom className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
-                {!isRail && (
-                  <span className="truncate">{isEn ? 'Open Mini Periodic' : 'Mở Bảng Tuần Hoàn Mini'}</span>
-                )}
-              </button>
-            )}
-          {miniUtilitiesState === 'closed' && onRestoreMiniUtilities && (
-            <button
-              type="button"
-              data-ripple="true"
-              onClick={() => {
-                onCloseMobile();
-                onRestoreMiniUtilities();
-              }}
-              title={isEn ? 'Open Floating STEM Utilities' : 'Mở lại Bộ Tiện ích STEM Nổi'}
-              className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
-                isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
-              } rounded text-[13px] font-bold bg-amber-50/90 dark:bg-amber-950/45 border border-amber-300/80 dark:border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer whitespace-nowrap`}
-            >
-              <Calculator className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-              {!isRail && (
-                <span className="truncate">{isEn ? 'Floating STEM Tools' : 'Mở Bộ Tiện ích Nổi'}</span>
-              )}
-            </button>
-          )}
-          {activeSubjectMiniZone && miniSubjectToolState === 'closed' && onRestoreMiniSubjectTool && (
-            <button
-              type="button"
-              data-ripple="true"
-              onClick={() => {
-                onCloseMobile();
-                onRestoreMiniSubjectTool();
-              }}
-              title={
-                activeSubjectMiniZone === 'chemistry'
-                  ? isEn
-                    ? 'Open Chemical Equation Balancer'
-                    : 'Mở Cân bằng PTHH nhanh'
-                  : isEn
-                  ? 'Open Quick Function Grapher'
-                  : 'Mở Đồ thị Hàm số nhanh'
-              }
-              className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
-                isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
-              } rounded text-[13px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                activeSubjectMiniZone === 'chemistry'
-                  ? 'bg-emerald-50/90 dark:bg-emerald-950/45 border-emerald-300/80 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
-                  : 'bg-sky-50/90 dark:bg-sky-950/45 border-sky-300/80 dark:border-sky-500/40 text-sky-800 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60'
-              }`}
-            >
-              {activeSubjectMiniZone === 'chemistry' ? (
-                <FlaskConical className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              ) : (
-                <LineChart className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-              )}
-              {!isRail && (
-                <span className="truncate">
-                  {activeSubjectMiniZone === 'chemistry'
-                    ? isEn
-                      ? 'Chem Eq. Balancer'
-                      : 'Cân bằng PTHH'
-                    : isEn
-                    ? 'Quick Grapher'
-                    : 'Đồ thị f(x)'}
-                </span>
-              )}
-            </button>
-          )}
           {onOpenInstallApp && (
             <button
               type="button"
@@ -1115,11 +993,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onOpenInstallApp();
               }}
               title={isEn ? 'Install App (Laptop / Android / iPhone)' : 'Tải App (Laptop / Android / iPhone)'}
-              className={`group cs-deck-btn w-full min-h-[44px] flex items-center ${
-                isRail ? 'justify-center px-2.5 py-2.5' : 'gap-2.5 px-3 py-2'
-              } rounded text-[13px] font-bold bg-sky-50/90 dark:bg-sky-950/45 border border-sky-300/80 dark:border-sky-500/40 text-sky-800 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-colors cursor-pointer whitespace-nowrap`}
+              className={`group cs-deck-btn w-full min-h-[40px] flex items-center ${
+                isRail ? 'justify-center px-2.5 py-2' : 'gap-2.5 px-3 py-2'
+              } rounded text-[13px] font-medium bg-sky-50/75 dark:bg-sky-950/30 border border-sky-200/75 dark:border-sky-800/50 text-sky-800 dark:text-sky-200 hover:bg-sky-100/85 dark:hover:bg-sky-900/45 transition-colors cursor-pointer whitespace-nowrap`}
             >
-              <Download className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+              <Download className="w-4 h-4 text-sky-500 shrink-0" />
               {!isRail && (
                 <span className="truncate">{isEn ? 'Install App (PC/Mobile)' : 'Tải App (PC / Mobile)'}</span>
               )}
@@ -1134,13 +1012,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onOpenSettings();
             }}
             title={isEn ? 'Settings & PC Background' : 'Cài đặt & Giao diện nền'}
-            className={`group cs-deck-btn w-full min-h-[46px] flex items-center ${
-              isRail ? 'justify-center px-2.5 py-3' : 'gap-2.5 px-3 py-2.5'
-            } rounded text-[13.5px] font-medium bg-slate-100/90 dark:bg-slate-900/80 border border-slate-300/80 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 hover:border-sky-400/60 transition-colors cursor-pointer whitespace-nowrap`}
+            className={`group cs-deck-btn w-full min-h-[40px] flex items-center ${
+              isRail ? 'justify-center px-2.5 py-2' : 'gap-2.5 px-3 py-2'
+            } rounded text-[13px] font-medium bg-cyan-50/75 dark:bg-cyan-950/30 border border-cyan-200/75 dark:border-cyan-800/50 text-cyan-800 dark:text-cyan-200 hover:bg-cyan-100/85 dark:hover:bg-cyan-900/45 transition-colors cursor-pointer whitespace-nowrap`}
           >
-            <span className="icon-anim-gear">
-              <Settings className="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0" />
-            </span>
+            <Settings className="w-4 h-4 text-cyan-500 shrink-0" />
             {!isRail && <span className="truncate">{isEn ? 'Settings' : 'Cài đặt hệ thống'}</span>}
           </button>
 

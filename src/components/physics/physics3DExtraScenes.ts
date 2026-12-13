@@ -8,6 +8,8 @@ import {
   createCrispLine2,
 } from '../../lib/three3DEnhancements';
 
+import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
 export interface Extra3DStateGetter {
   (): { p1: number; p2: number };
 }
@@ -17,6 +19,10 @@ export interface Extra3DSceneContext {
   trail?: OptimizedTrail | null;
   cutawayPlanes?: THREE.Plane[];
   camera?: THREE.Camera | null;
+  domElement?: HTMLElement | null;
+  controls?: OrbitControls | null;
+  onUpdateParams?: (updater: (prev: { p1: number; p2: number }) => { p1: number; p2: number }) => void;
+  registerCleanup?: (fn: () => void) => void;
 }
 
 function orientCylinderBetween(

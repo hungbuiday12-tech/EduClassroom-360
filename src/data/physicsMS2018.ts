@@ -38,6 +38,7 @@ export const PHYSICS_MS_2018_LESSONS: PhysicsLesson[] = [
       'V_{\\text{vật rắn}} = V_2 - V_1'
     ],
     ...SIM_PRESETS.measurement_tools,
+    sim3dType: 'ruler_measure_3d',
     practiceExercises: [
       {
         source: SRC_2018_6,
@@ -101,6 +102,7 @@ export const PHYSICS_MS_2018_LESSONS: PhysicsLesson[] = [
       't(^\\circ\\text{F}) = 1{,}8\\,t(^\\circ\\text{C}) + 32; \\quad T(\\text{K}) = t(^\\circ\\text{C}) + 273'
     ],
     ...SIM_PRESETS.measurement_tools,
+    sim3dType: 'mass_balance_3d',
     practiceExercises: [
       {
         source: SRC_2018_6,

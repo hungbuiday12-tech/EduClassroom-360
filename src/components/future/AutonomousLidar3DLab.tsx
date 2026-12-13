@@ -9,10 +9,13 @@ import {
   Flag,
   Gamepad2,
   Pause,
+  PanelRightClose,
+  PanelRightOpen,
   Play,
   Plus,
   Radar,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Target
 } from 'lucide-react';
@@ -166,6 +169,8 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
   const [running, setRunning] = useState(true);
   const [manualDrive, setManualDrive] = useState(false);
   const [placeMode, setPlaceMode] = useState(false);
+  const [showInspector, setShowInspector] = useState(true);
+  const [inspectorTab, setInspectorTab] = useState<'radar' | 'controls'>('radar');
 
   // Tunable AI & Sensor Parameters
   const [carSpeed, setCarSpeed] = useState(6.2);
@@ -187,13 +192,19 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
   const simRef = useRef({
     carX: -11.5,
     carZ: 9.5,
-    yaw: -Math.PI / 4,
+    yaw: Math.atan2(23, -19),
     speed: 0,
     steer: 0,
     goalX: 11.5,
     goalZ: -9.5,
     goals: 0,
     collisions: 0,
+    lastCollisionAt: -1,
+    lastProgressX: -11.5,
+    lastProgressZ: 9.5,
+    stuckTimer: 0,
+    recoverTimer: 0,
+    recoverDir: 1,
     t: 0,
     obstacles: createPresetObstacles('circuit'),
     keys: { up: false, down: false, left: false, right: false },
@@ -231,10 +242,16 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
     const p = preset ?? trackPreset;
     simRef.current.carX = -11.5;
     simRef.current.carZ = 9.5;
-    simRef.current.yaw = -Math.PI / 4;
+    simRef.current.yaw = Math.atan2(23, -19);
+    simRef.current.steer = 0;
     simRef.current.goalX = 11.5;
     simRef.current.goalZ = -9.5;
     simRef.current.collisions = 0;
+    simRef.current.lastCollisionAt = -1;
+    simRef.current.lastProgressX = -11.5;
+    simRef.current.lastProgressZ = 9.5;
+    simRef.current.stuckTimer = 0;
+    simRef.current.recoverTimer = 0;
     simRef.current.obstacles = createPresetObstacles(p);
     rebuildObstaclesMeshRef.current?.();
   }, [trackPreset]);
@@ -613,12 +630,25 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
         hitGeo.attributes.position.needsUpdate = true;
         hitGeo.attributes.color.needsUpdate = true;
 
-        // Steering Control (Manual vs Autonomous Neural/PID)
+        // Steering Control (Manual vs Autonomous VFH + Neural/PID + Auto-Unstick)
         const nSide = Math.max(1, Math.floor(RAY_COUNT * 0.38));
         const nCenter = Math.max(1, RAY_COUNT - nSide * 2);
         const avgL = leftClear / nSide / cfg.lidarRange;
         const avgR = rightClear / nSide / cfg.lidarRange;
         const avgC = centerClear / nCenter / cfg.lidarRange;
+
+        let minCenter = cfg.lidarRange;
+        for (let i = nSide; i < RAY_COUNT - nSide; i++) {
+          if (s.scanReadings[i] < minCenter) minCenter = s.scanReadings[i];
+        }
+        const normMinCenter = minCenter / cfg.lidarRange;
+
+        const toGoalX = s.goalX - s.carX;
+        const toGoalZ = s.goalZ - s.carZ;
+        const desiredYaw = Math.atan2(toGoalX, toGoalZ);
+        let yawErr = desiredYaw - s.yaw;
+        while (yawErr > Math.PI) yawErr -= Math.PI * 2;
+        while (yawErr < -Math.PI) yawErr += Math.PI * 2;
 
         let targetSteer = 0;
         let throttle = cfg.carSpeed;
@@ -627,48 +657,122 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
           throttle = s.keys.up ? cfg.carSpeed : s.keys.down ? -cfg.carSpeed * 0.6 : 0;
           targetSteer = (s.keys.left ? 1 : 0) - (s.keys.right ? 1 : 0);
         } else {
-          // Autonomous Steering: Obstacle repulsion + Goal attraction
-          const toGoalX = s.goalX - s.carX;
-          const toGoalZ = s.goalZ - s.carZ;
-          const desiredYaw = Math.atan2(toGoalX, toGoalZ);
-          let yawErr = desiredYaw - s.yaw;
-          while (yawErr > Math.PI) yawErr -= Math.PI * 2;
-          while (yawErr < -Math.PI) yawErr += Math.PI * 2;
+          // Track progress to detect cornering stalls / local minima
+          if (Math.hypot(s.carX - s.lastProgressX, s.carZ - s.lastProgressZ) > 0.75) {
+            s.lastProgressX = s.carX;
+            s.lastProgressZ = s.carZ;
+            s.stuckTimer = 0;
+          } else {
+            s.stuckTimer += dt;
+            if (s.stuckTimer > 0.75 && s.recoverTimer <= 0) {
+              s.recoverTimer = 0.85;
+              s.recoverDir = avgL >= avgR ? 1 : -1;
+              s.stuckTimer = 0;
+            }
+          }
 
-          const avoidSteer = (avgL - avgR) * cfg.kpGain * 2.1;
-          const emergencySteer = avgC < 0.38 ? (avgL >= avgR ? 1.45 : -1.45) : 0;
-          const goalSteer = Math.sin(yawErr) * cfg.goalWeight * (avgC > 0.4 ? 1.0 : 0.2);
+          if (s.recoverTimer > 0) {
+            s.recoverTimer -= dt;
+            throttle = -cfg.carSpeed * 0.62;
+            // Counter-steer while reversing so the front rotates toward the open side (s.recoverDir)
+            targetSteer = -s.recoverDir * 3.1;
+          } else {
+            // Evaluate best open LiDAR gap biased toward goal direction
+            let bestScore = -1e9;
+            let bestRelAng = 0;
+            for (let i = 0; i < RAY_COUNT; i++) {
+              const frac = i / (RAY_COUNT - 1);
+              const relAng = -fovRad / 2 + frac * fovRad;
+              const rayClear = s.scanReadings[i] / cfg.lidarRange;
+              let diffGoal = desiredYaw - (s.yaw + relAng);
+              while (diffGoal > Math.PI) diffGoal -= Math.PI * 2;
+              while (diffGoal < -Math.PI) diffGoal += Math.PI * 2;
+              const blockedPenalty = s.scanReadings[i] < 2.6 ? -1.8 : 0;
+              const score = rayClear * 1.65 - Math.abs(diffGoal) * 0.42 * cfg.goalWeight + blockedPenalty;
+              if (score > bestScore) {
+                bestScore = score;
+                bestRelAng = relAng;
+              }
+            }
 
-          targetSteer = Math.max(-2.4, Math.min(2.4, avoidSteer + emergencySteer + goalSteer));
-          throttle = cfg.carSpeed * (0.45 + 0.55 * avgC);
+            const avoidSteer = (avgL - avgR) * cfg.kpGain * 2.2;
+            const gapSteer = Math.sin(bestRelAng) * 2.45;
+            const frontDanger = normMinCenter < 0.42 || avgC < 0.45;
+            const emergencySteer = frontDanger ? (avgL >= avgR ? 1.9 : -1.9) : 0;
+            const goalSteer = Math.sin(yawErr) * cfg.goalWeight * (frontDanger ? 0.15 : 0.9);
+
+            targetSteer = Math.max(-4.0, Math.min(4.0, avoidSteer + gapSteer * 0.8 + emergencySteer + goalSteer));
+            throttle = cfg.carSpeed * Math.max(0.32, Math.min(1, normMinCenter * 1.15));
+          }
         }
 
-        s.steer += (targetSteer - s.steer) * Math.min(1, dt * 8);
+        s.steer += (targetSteer - s.steer) * Math.min(1, dt * 10);
         s.yaw += s.steer * dt * (throttle >= 0 ? 1 : -1);
 
-        const nx = s.carX + Math.sin(s.yaw) * throttle * dt;
-        const nz = s.carZ + Math.cos(s.yaw) * throttle * dt;
+        let nx = s.carX + Math.sin(s.yaw) * throttle * dt;
+        let nz = s.carZ + Math.cos(s.yaw) * throttle * dt;
 
-        // Collision check with arena walls & AABBs
-        let hit = Math.abs(nx) > ARENA_HALF - 1.15 || Math.abs(nz) > ARENA_HALF - 1.15;
-        if (!hit) {
-          for (let i = 0; i < s.obstacles.length; i++) {
-            const b = s.obstacles[i];
-            if (Math.abs(nx - b.x) < b.w / 2 + 0.8 && Math.abs(nz - b.z) < b.d / 2 + 0.8) {
-              hit = true;
-              break;
+        // Smooth Circle-vs-AABB closest-point push-out (prevents getting trapped inside blocks)
+        let hit = false;
+        const bound = ARENA_HALF - 1.05;
+        if (nx > bound) {
+          nx = bound;
+          hit = true;
+        } else if (nx < -bound) {
+          nx = -bound;
+          hit = true;
+        }
+        if (nz > bound) {
+          nz = bound;
+          hit = true;
+        } else if (nz < -bound) {
+          nz = -bound;
+          hit = true;
+        }
+
+        const carRadius = 0.85;
+        for (let i = 0; i < s.obstacles.length; i++) {
+          const b = s.obstacles[i];
+          const minX = b.x - b.w / 2;
+          const maxX = b.x + b.w / 2;
+          const minZ = b.z - b.d / 2;
+          const maxZ = b.z + b.d / 2;
+          const cx = Math.max(minX, Math.min(nx, maxX));
+          const cz = Math.max(minZ, Math.min(nz, maxZ));
+          const dx = nx - cx;
+          const dz = nz - cz;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < carRadius * carRadius) {
+            hit = true;
+            const dist = Math.sqrt(distSq);
+            if (dist > 1e-4) {
+              const push = carRadius + 0.04;
+              nx = cx + (dx / dist) * push;
+              nz = cz + (dz / dist) * push;
+            } else {
+              nx -= Math.sin(s.yaw) * (carRadius + 0.2);
+              nz -= Math.cos(s.yaw) * (carRadius + 0.2);
             }
           }
         }
 
-        if (hit) {
+        s.carX = Math.max(-bound, Math.min(bound, nx));
+        s.carZ = Math.max(-bound, Math.min(bound, nz));
+
+        if (hit && !cfg.manualDrive) {
+          if (s.t - s.lastCollisionAt > 0.55) {
+            s.collisions += 1;
+            s.lastCollisionAt = s.t;
+          }
+          if (s.recoverTimer <= 0) {
+            s.recoverTimer = 0.55;
+            s.recoverDir = avgL >= avgR ? 1 : -1;
+          } else {
+            s.recoverTimer = 0;
+          }
+        } else if (hit && cfg.manualDrive && s.t - s.lastCollisionAt > 0.55) {
           s.collisions += 1;
-          s.yaw += avgL >= avgR ? 0.95 : -0.95;
-          s.carX -= Math.sin(s.yaw) * 0.45;
-          s.carZ -= Math.cos(s.yaw) * 0.45;
-        } else {
-          s.carX = nx;
-          s.carZ = nz;
+          s.lastCollisionAt = s.t;
         }
 
         // Check Goal Reached
@@ -811,20 +915,20 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
       {/* Top Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 text-xs font-extrabold whitespace-nowrap shrink-0">
-            <Radar className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 text-xs font-bold whitespace-nowrap shrink-0">
+            <Radar className="w-3.5 h-3.5 text-sky-500" />
             <span>{isEn ? 'Autonomous LiDAR 3D' : 'Xe Tự Hành & LiDAR 3D'}</span>
           </div>
 
           {/* Grade Level Mode Switcher */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-0.5">
+          <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-0.5">
             <button
               type="button"
               onClick={() => setGradeMode('cap2')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                 gradeMode === 'cap2'
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {isEn ? 'Middle School (Cấp 2)' : 'Cấp 2 · Cơ bản'}
@@ -832,10 +936,10 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
             <button
               type="button"
               onClick={() => setGradeMode('cap3')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                 gradeMode === 'cap3'
-                  ? 'bg-indigo-500 text-white'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {isEn ? 'High School (Neural/PID)' : 'Cấp 3 · Neural / PID'}
@@ -845,25 +949,27 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
 
         {/* Camera & Sim Controls */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {(['orbit', 'chase', 'top'] as const).map((cam) => (
-            <button
-              key={cam}
-              type="button"
-              onClick={() => setCameraPreset(cam)}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0 ${
-                cameraPreset === cam
-                  ? 'bg-sky-500/20 border-sky-400 text-sky-700 dark:text-sky-200'
-                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <Camera className="w-3 h-3" />
-              <span>{cam === 'orbit' ? '3D Tự do' : cam === 'chase' ? 'Theo xe' : 'Radar trên cao'}</span>
-            </button>
-          ))}
+          <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-0.5">
+            {(['orbit', 'chase', 'top'] as const).map((cam) => (
+              <button
+                key={cam}
+                type="button"
+                onClick={() => setCameraPreset(cam)}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                  cameraPreset === cam
+                    ? 'bg-sky-600 text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Camera className="w-3 h-3" />
+                <span>{cam === 'orbit' ? '3D Tự do' : cam === 'chase' ? 'Theo xe' : 'Trên cao'}</span>
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => setRunning((r) => !r)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
           >
             {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{running ? 'Tạm dừng' : 'Chạy xe'}</span>
@@ -871,10 +977,23 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
           <button
             type="button"
             onClick={() => resetVehicle()}
-            className="p-1.5 rounded border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-cyan-400 cursor-pointer"
+            className="p-1.5 rounded border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             title="Đặt lại vị trí xe"
           >
             <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowInspector((v) => !v)}
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+              showInspector
+                ? 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200'
+                : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+            }`}
+            title={showInspector ? 'Thu gọn bảng điều khiển để mở rộng 3D' : 'Hiện bảng điều khiển'}
+          >
+            {showInspector ? <PanelRightClose className="w-3.5 h-3.5" /> : <PanelRightOpen className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{showInspector ? 'Thu gọn bảng' : 'Mở bảng'}</span>
           </button>
           <SimFullscreenButton
             isFullscreen={fullscreen}
@@ -884,32 +1003,41 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
         </div>
       </div>
 
-      {/* Main Layout: 3D Stage + Telemetry/Control Sidebar */}
+      {/* Main Layout: 3D Stage + Collapsible Tabbed Inspector */}
       <div className={`grid grid-cols-1 lg:grid-cols-12 gap-3 ${fullscreen ? 'flex-1 min-h-0' : ''}`}>
         {/* 3D WebGL Arena */}
-        <div className="lg:col-span-8 relative rounded-lg overflow-hidden border border-slate-800 bg-[#040916]">
+        <div
+          className={`${
+            showInspector ? 'lg:col-span-8' : 'lg:col-span-12'
+          } relative rounded-lg overflow-hidden border border-slate-800 bg-[#040916]`}
+        >
           <div
             ref={stageMountRef}
             className={`w-full ${fullscreen ? 'h-[72vh]' : 'h-[430px] sm:h-[470px]'}`}
           />
 
-          {/* Top-Left Live HUD Metrics */}
-          <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-            <div className="px-2.5 py-1 rounded bg-slate-950/85 border border-cyan-500/35 text-[11px] font-mono tabular-nums text-cyan-200">
-              LiDAR Min: <strong className={telemetry.minDist < 2.2 ? 'text-rose-400' : 'text-emerald-400'}>{telemetry.minDist} m</strong>
-            </div>
-            <div className="px-2.5 py-1 rounded bg-slate-950/85 border border-emerald-500/35 text-[11px] font-mono tabular-nums text-emerald-300">
-              <Flag className="w-3 h-3 inline mr-1" />
-              Đích: <strong>{telemetry.goals}</strong>
-            </div>
-            <div className="px-2.5 py-1 rounded bg-slate-950/85 border border-rose-500/35 text-[11px] font-mono tabular-nums text-rose-300">
-              Va chạm: <strong>{telemetry.collisions}</strong>
-            </div>
+          {/* Top-Left Unified Translucent HUD Strip */}
+          <div className="pointer-events-none absolute top-2.5 left-2.5 inline-flex flex-wrap items-center gap-3 px-3 py-1.5 rounded bg-slate-950/75 backdrop-blur-md border border-white/10 text-[11px] font-mono tabular-nums text-slate-200">
+            <span>
+              LiDAR:{' '}
+              <strong className={telemetry.minDist < 2.2 ? 'text-rose-400' : 'text-emerald-400'}>
+                {telemetry.minDist} m
+              </strong>
+            </span>
+            <span className="text-slate-600">|</span>
+            <span>
+              <Flag className="w-3 h-3 inline mr-1 text-emerald-400" />
+              Đích: <strong className="text-emerald-300">{telemetry.goals}</strong>
+            </span>
+            <span className="text-slate-600">|</span>
+            <span>
+              Va chạm: <strong className="text-rose-300">{telemetry.collisions}</strong>
+            </span>
           </div>
 
           {/* Bottom-Left Track Presets + Interactive Block Placer */}
           <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1 bg-slate-950/85 border border-slate-800 rounded p-1">
+            <div className="flex flex-wrap gap-0.5 bg-slate-950/80 backdrop-blur-md border border-white/10 rounded p-0.5">
               {(
                 [
                   { id: 'circuit', label: 'Đường đua Số 8' },
@@ -922,10 +1050,10 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
                   key={p.id}
                   type="button"
                   onClick={() => selectPreset(p.id)}
-                  className={`px-2 py-1 rounded text-[10.5px] font-bold cursor-pointer whitespace-nowrap ${
+                  className={`px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                     trackPreset === p.id
-                      ? 'bg-cyan-500 text-slate-950'
-                      : 'text-slate-300 hover:bg-slate-800'
+                      ? 'bg-sky-600 text-white'
+                      : 'text-slate-300 hover:bg-slate-800/80'
                   }`}
                 >
                   {p.label}
@@ -937,10 +1065,10 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
               <button
                 type="button"
                 onClick={() => setPlaceMode((m) => !m)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded border text-[11px] font-bold cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                   placeMode
-                    ? 'bg-amber-500 border-amber-300 text-slate-950'
-                    : 'bg-slate-950/90 border-slate-700 text-slate-200 hover:border-amber-400'
+                    ? 'bg-amber-500 border-amber-400 text-slate-950'
+                    : 'bg-slate-950/80 backdrop-blur-md border-white/15 text-slate-200 hover:border-slate-400'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -952,7 +1080,7 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
                   simRef.current.obstacles = [];
                   rebuildObstaclesMeshRef.current?.();
                 }}
-                className="p-1.5 rounded bg-slate-950/90 border border-slate-700 text-slate-300 hover:text-rose-400 cursor-pointer"
+                className="p-1.5 rounded bg-slate-950/80 backdrop-blur-md border border-white/15 text-slate-300 hover:text-rose-400 cursor-pointer"
                 title="Xóa toàn bộ chướng ngại vật"
               >
                 <Eraser className="w-3.5 h-3.5" />
@@ -961,222 +1089,266 @@ export const AutonomousLidar3DLab: React.FC<AutonomousLidar3DLabProps> = ({ onEa
           </div>
         </div>
 
-        {/* Right Control & Telemetry Deck */}
-        <div className="lg:col-span-4 space-y-3">
-          {/* Polar Radar Readout */}
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 p-2.5 space-y-2">
-            <div className="flex items-center justify-between text-xs font-extrabold text-slate-800 dark:text-slate-200">
-              <span className="flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 text-cyan-400" />
-                <span>{isEn ? 'Live 2D Polar LiDAR Scan' : 'Bản Đồ Quét Tia LiDAR 2D'}</span>
-              </span>
-              <span className="font-mono text-[10px] text-cyan-500 tabular-nums">
-                Steer: {telemetry.steer > 0 ? '←' : telemetry.steer < 0 ? '→' : '↑'} {Math.abs(telemetry.steer).toFixed(2)}
-              </span>
-            </div>
-            <canvas
-              ref={radarCanvasRef}
-              width={280}
-              height={138}
-              className="w-full h-[138px] rounded border border-slate-700/80 block"
-            />
-          </div>
-
-          {/* Cấp 3: Live Neural / PID Decision Diagram */}
-          {gradeMode === 'cap3' && (
-            <div className="rounded-lg border border-indigo-400/35 bg-indigo-500/5 dark:bg-indigo-950/30 p-2.5 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
-                <span className="flex items-center gap-1.5">
-                  <Cpu className="w-3.5 h-3.5" />
-                  <span>Mạng Cảm Biến → Lái Neural / PID</span>
-                </span>
-                <span className="font-mono text-[10px]">5 Ray → Steer</span>
-              </div>
-              <svg viewBox="0 0 240 82" className="w-full h-20">
-                {telemetry.sectors.map((val, idx) => {
-                  const y1 = 10 + idx * 15;
-                  const outY = telemetry.steer > 0.15 ? 24 : telemetry.steer < -0.15 ? 58 : 41;
-                  return (
-                    <g key={idx}>
-                      <line
-                        x1="28"
-                        y1={y1}
-                        x2="120"
-                        y2={idx < 2 ? 22 : idx > 2 ? 60 : 41}
-                        stroke={val < 0.35 ? '#f43f5e' : '#38bdf8'}
-                        strokeOpacity={0.25 + (1 - val) * 0.7}
-                        strokeWidth={1 + (1 - val) * 1.8}
-                      />
-                      <circle cx="24" cy={y1} r="4.5" fill={val < 0.35 ? '#fb7185' : '#22d3ee'} />
-                      <line x1="120" y1={idx < 2 ? 22 : idx > 2 ? 60 : 41} x2="210" y2={outY} stroke="#a78bfa" strokeOpacity="0.45" strokeWidth="1.2" />
-                    </g>
-                  );
-                })}
-                {[22, 41, 60].map((hy, i) => (
-                  <circle key={i} cx="120" cy={hy} r="6" fill="#1e293b" stroke="#818cf8" strokeWidth="1.8" />
-                ))}
-                {[
-                  { y: 24, label: 'Trái', active: telemetry.steer > 0.15 },
-                  { y: 41, label: 'Thẳng', active: Math.abs(telemetry.steer) <= 0.15 },
-                  { y: 58, label: 'Phải', active: telemetry.steer < -0.15 }
-                ].map((o) => (
-                  <g key={o.label}>
-                    <circle cx="206" cy={o.y} r="6" fill={o.active ? '#34d399' : '#0f172a'} stroke="#34d399" strokeWidth="1.5" />
-                    <text x="216" y={o.y + 3} fill="#cbd5e1" fontSize="8" fontFamily="monospace">{o.label}</text>
-                  </g>
-                ))}
-              </svg>
-            </div>
-          )}
-
-          {/* Sensor & AI Sliders */}
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 p-3 space-y-2.5 text-xs">
-            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200 dark:border-slate-800">
-              <span className="font-extrabold flex items-center gap-1.5 text-slate-800 dark:text-white">
-                <Car className="w-3.5 h-3.5 text-cyan-400" />
-                <span>{manualDrive ? 'Chế độ Lái Tay (WASD)' : 'Tự Hành AI'}</span>
-              </span>
+        {/* Right Collapsible Tabbed Inspector */}
+        {showInspector && (
+          <div className="lg:col-span-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 p-3 flex flex-col gap-3">
+            {/* Compact Inspector Tabs */}
+            <div className="grid grid-cols-2 gap-1 bg-slate-200/70 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded p-0.5">
               <button
                 type="button"
-                onClick={() => setManualDrive((m) => !m)}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[10.5px] font-bold cursor-pointer ${
-                  manualDrive
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'bg-cyan-500/15 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300'
+                onClick={() => setInspectorTab('radar')}
+                className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                  inspectorTab === 'radar'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                <Gamepad2 className="w-3 h-3" />
-                <span>{manualDrive ? 'Bật lại AI' : 'Tự lái WASD'}</span>
+                <Target className="w-3.5 h-3.5 text-sky-500" />
+                <span>{gradeMode === 'cap3' ? 'Radar & Mạng AI' : 'Radar LiDAR 2D'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectorTab('controls')}
+                className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                  inspectorTab === 'controls'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-sky-500" />
+                <span>Thông số & Lái</span>
               </button>
             </div>
 
-            <div className="space-y-1">
-              <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                <span>Tốc độ tối đa</span>
-                <span className="font-bold text-cyan-500">{carSpeed.toFixed(1)} m/s</span>
-              </div>
-              <input
-                type="range"
-                min={2.5}
-                max={11}
-                step={0.5}
-                value={carSpeed}
-                onChange={(e) => setCarSpeed(Number(e.target.value))}
-                className="w-full accent-cyan-500"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                <span>Góc quét LiDAR (FOV)</span>
-                <span className="font-bold text-cyan-500">{lidarFovDeg}°</span>
-              </div>
-              <input
-                type="range"
-                min={90}
-                max={300}
-                step={10}
-                value={lidarFovDeg}
-                onChange={(e) => setLidarFovDeg(Number(e.target.value))}
-                className="w-full accent-cyan-500"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                <span>Tầm xa tia LiDAR</span>
-                <span className="font-bold text-cyan-500">{lidarRange.toFixed(1)} m</span>
-              </div>
-              <input
-                type="range"
-                min={5}
-                max={16}
-                step={0.5}
-                value={lidarRange}
-                onChange={(e) => setLidarRange(Number(e.target.value))}
-                className="w-full accent-cyan-500"
-              />
-            </div>
-
-            {gradeMode === 'cap3' && (
-              <>
-                <div className="space-y-1">
-                  <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                    <span>Độ nhạy né vật cản (Kp)</span>
-                    <span className="font-bold text-indigo-400">{kpGain.toFixed(2)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.5}
-                    max={3.2}
-                    step={0.05}
-                    value={kpGain}
-                    onChange={(e) => setKpGain(Number(e.target.value))}
-                    className="w-full accent-indigo-500"
-                  />
+            {/* Tab 1: Radar + Neural Network */}
+            <div className={inspectorTab === 'radar' ? 'space-y-3' : 'hidden'}>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <span>{isEn ? 'Live 2D Polar LiDAR Scan' : 'Bản Đồ Quét Tia LiDAR 2D'}</span>
+                  <span className="font-mono text-[10px] text-sky-500 tabular-nums">
+                    Steer: {telemetry.steer > 0 ? '←' : telemetry.steer < 0 ? '→' : '↑'} {Math.abs(telemetry.steer).toFixed(2)}
+                  </span>
                 </div>
-                <div className="space-y-1">
-                  <div className="flex justify-between font-mono text-[11px] tabular-nums">
-                    <span>Trọng số bám Đích</span>
-                    <span className="font-bold text-indigo-400">{goalWeight.toFixed(2)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.2}
-                    max={2.0}
-                    step={0.05}
-                    value={goalWeight}
-                    onChange={(e) => setGoalWeight(Number(e.target.value))}
-                    className="w-full accent-indigo-500"
-                  />
-                </div>
-              </>
-            )}
+                <canvas
+                  ref={radarCanvasRef}
+                  width={280}
+                  height={160}
+                  className="w-full h-[160px] rounded border border-slate-700/80 block"
+                />
+              </div>
 
-            {manualDrive && (
-              <div className="pt-1 flex flex-col items-center gap-1">
+              {gradeMode === 'cap3' && (
+                <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                    <span className="flex items-center gap-1.5">
+                      <Cpu className="w-3.5 h-3.5 text-sky-500" />
+                      <span>Mạng Cảm Biến → Lái Neural / PID</span>
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-400">5 Ray → Steer</span>
+                  </div>
+                  <svg viewBox="0 0 240 82" className="w-full h-24 rounded bg-slate-950/60 border border-slate-800/80 p-1">
+                    {telemetry.sectors.map((val, idx) => {
+                      const y1 = 10 + idx * 15;
+                      const outY = telemetry.steer > 0.15 ? 24 : telemetry.steer < -0.15 ? 58 : 41;
+                      return (
+                        <g key={idx}>
+                          <line
+                            x1="28"
+                            y1={y1}
+                            x2="120"
+                            y2={idx < 2 ? 22 : idx > 2 ? 60 : 41}
+                            stroke={val < 0.35 ? '#f43f5e' : '#38bdf8'}
+                            strokeOpacity={0.25 + (1 - val) * 0.7}
+                            strokeWidth={1 + (1 - val) * 1.8}
+                          />
+                          <circle cx="24" cy={y1} r="4.5" fill={val < 0.35 ? '#fb7185' : '#22d3ee'} />
+                          <line x1="120" y1={idx < 2 ? 22 : idx > 2 ? 60 : 41} x2="210" y2={outY} stroke="#a78bfa" strokeOpacity="0.45" strokeWidth="1.2" />
+                        </g>
+                      );
+                    })}
+                    {[22, 41, 60].map((hy, i) => (
+                      <circle key={i} cx="120" cy={hy} r="6" fill="#1e293b" stroke="#818cf8" strokeWidth="1.8" />
+                    ))}
+                    {[
+                      { y: 24, label: 'Trái', active: telemetry.steer > 0.15 },
+                      { y: 41, label: 'Thẳng', active: Math.abs(telemetry.steer) <= 0.15 },
+                      { y: 58, label: 'Phải', active: telemetry.steer < -0.15 }
+                    ].map((o) => (
+                      <g key={o.label}>
+                        <circle cx="206" cy={o.y} r="6" fill={o.active ? '#34d399' : '#0f172a'} stroke="#34d399" strokeWidth="1.5" />
+                        <text x="216" y={o.y + 3} fill="#cbd5e1" fontSize="8" fontFamily="monospace">{o.label}</text>
+                      </g>
+                    ))}
+                  </svg>
+                </div>
+              )}
+
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
+                <span>Chế độ lái: <strong>{manualDrive ? 'Thủ công (WASD)' : 'Tự hành AI'}</strong></span>
                 <button
                   type="button"
-                  onPointerDown={() => (simRef.current.keys.up = true)}
-                  onPointerUp={() => (simRef.current.keys.up = false)}
-                  onPointerLeave={() => (simRef.current.keys.up = false)}
-                  className="px-4 py-1 rounded bg-slate-800 text-white text-xs font-mono cursor-pointer"
+                  onClick={() => setManualDrive((m) => !m)}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer ${
+                    manualDrive
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'
+                  }`}
                 >
-                  W / ↑
+                  <Gamepad2 className="w-3 h-3" />
+                  <span>{manualDrive ? 'Bật lại AI' : 'Tự lái WASD'}</span>
                 </button>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onPointerDown={() => (simRef.current.keys.left = true)}
-                    onPointerUp={() => (simRef.current.keys.left = false)}
-                    onPointerLeave={() => (simRef.current.keys.left = false)}
-                    className="px-3 py-1 rounded bg-slate-800 text-white text-xs font-mono cursor-pointer"
-                  >
-                    A / ←
-                  </button>
-                  <button
-                    type="button"
-                    onPointerDown={() => (simRef.current.keys.down = true)}
-                    onPointerUp={() => (simRef.current.keys.down = false)}
-                    onPointerLeave={() => (simRef.current.keys.down = false)}
-                    className="px-3 py-1 rounded bg-slate-800 text-white text-xs font-mono cursor-pointer"
-                  >
-                    S / ↓
-                  </button>
-                  <button
-                    type="button"
-                    onPointerDown={() => (simRef.current.keys.right = true)}
-                    onPointerUp={() => (simRef.current.keys.right = false)}
-                    onPointerLeave={() => (simRef.current.keys.right = false)}
-                    className="px-3 py-1 rounded bg-slate-800 text-white text-xs font-mono cursor-pointer"
-                  >
-                    D / →
-                  </button>
-                </div>
               </div>
-            )}
+            </div>
+
+            {/* Tab 2: Sensor & AI Sliders */}
+            <div className={inspectorTab === 'controls' ? 'space-y-2.5 text-xs' : 'hidden'}>
+              <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200 dark:border-slate-800">
+                <span className="font-bold flex items-center gap-1.5 text-slate-800 dark:text-white">
+                  <Car className="w-3.5 h-3.5 text-sky-500" />
+                  <span>{manualDrive ? 'Chế độ Lái Tay (WASD)' : 'Tự Hành AI'}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setManualDrive((m) => !m)}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer ${
+                    manualDrive
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  <Gamepad2 className="w-3 h-3" />
+                  <span>{manualDrive ? 'Bật lại AI' : 'Tự lái WASD'}</span>
+                </button>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                  <span>Tốc độ tối đa</span>
+                  <span className="font-bold text-sky-500">{carSpeed.toFixed(1)} m/s</span>
+                </div>
+                <input
+                  type="range"
+                  min={2.5}
+                  max={11}
+                  step={0.5}
+                  value={carSpeed}
+                  onChange={(e) => setCarSpeed(Number(e.target.value))}
+                  className="w-full accent-sky-500"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                  <span>Góc quét LiDAR (FOV)</span>
+                  <span className="font-bold text-sky-500">{lidarFovDeg}°</span>
+                </div>
+                <input
+                  type="range"
+                  min={90}
+                  max={300}
+                  step={10}
+                  value={lidarFovDeg}
+                  onChange={(e) => setLidarFovDeg(Number(e.target.value))}
+                  className="w-full accent-sky-500"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                  <span>Tầm xa tia LiDAR</span>
+                  <span className="font-bold text-sky-500">{lidarRange.toFixed(1)} m</span>
+                </div>
+                <input
+                  type="range"
+                  min={5}
+                  max={16}
+                  step={0.5}
+                  value={lidarRange}
+                  onChange={(e) => setLidarRange(Number(e.target.value))}
+                  className="w-full accent-sky-500"
+                />
+              </div>
+
+              {gradeMode === 'cap3' && (
+                <>
+                  <div className="space-y-1">
+                    <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                      <span>Độ nhạy né vật cản (Kp)</span>
+                      <span className="font-bold text-sky-500">{kpGain.toFixed(2)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.5}
+                      max={3.2}
+                      step={0.05}
+                      value={kpGain}
+                      onChange={(e) => setKpGain(Number(e.target.value))}
+                      className="w-full accent-sky-500"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex justify-between font-mono text-[11px] tabular-nums">
+                      <span>Trọng số bám Đích</span>
+                      <span className="font-bold text-sky-500">{goalWeight.toFixed(2)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.2}
+                      max={2.0}
+                      step={0.05}
+                      value={goalWeight}
+                      onChange={(e) => setGoalWeight(Number(e.target.value))}
+                      className="w-full accent-sky-500"
+                    />
+                  </div>
+                </>
+              )}
+
+              {manualDrive && (
+                <div className="pt-1 flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    onPointerDown={() => (simRef.current.keys.up = true)}
+                    onPointerUp={() => (simRef.current.keys.up = false)}
+                    onPointerLeave={() => (simRef.current.keys.up = false)}
+                    className="px-4 py-1 rounded bg-slate-800 text-white text-xs font-mono cursor-pointer"
+                  >
+                    W / ↑
+                  </button>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onPointerDown={() => (simRef.current.keys.left = true)}
+                      onPointerUp={() => (simRef.current.keys.left = false)}
+                      onPointerLeave={() => (simRef.current.keys.left = false)}
+                      className="px-3 py-1 rounded bg-slate-800 text-white text-xs font-mono cursor-pointer"
+                    >
+                      A / ←
+                    </button>
+                    <button
+                      type="button"
+                      onPointerDown={() => (simRef.current.keys.down = true)}
+                      onPointerUp={() => (simRef.current.keys.down = false)}
+                      onPointerLeave={() => (simRef.current.keys.down = false)}
+                      className="px-3 py-1 rounded bg-slate-800 text-white text-xs font-mono cursor-pointer"
+                    >
+                      S / ↓
+                    </button>
+                    <button
+                      type="button"
+                      onPointerDown={() => (simRef.current.keys.right = true)}
+                      onPointerUp={() => (simRef.current.keys.right = false)}
+                      onPointerLeave={() => (simRef.current.keys.right = false)}
+                      className="px-3 py-1 rounded bg-slate-800 text-white text-xs font-mono cursor-pointer"
+                    >
+                      D / →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

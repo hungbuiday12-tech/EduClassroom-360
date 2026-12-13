@@ -97,6 +97,7 @@ function resolveGeoShapeFromContext(
 function normText(s: string): string {
   return s
     .toLowerCase()
+    .replace(/đ/g, 'd')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 }
@@ -166,37 +167,65 @@ export function resolveMathStepSim(
   stepTitle?: string,
   stepConcept?: string
 ): ResolvedMathStepSim {
-  const combined = normText(
-    `${lesson.id} ${lesson.title} ${lesson.category || ''} ${stepTitle || ''} ${stepConcept || ''}`
-  );
+  const stepOnly = normText(stepTitle || '');
+  const isGenericStep = /^(?:\d+[\.\)]\s*)?(?:noi dung trong tam|cong thuc|tong hop van dung|kien thuc|tinh chat|dinh nghia)/.test(stepOnly);
+  // Primary focus excludes lesson.category (which can leak "Lượng giác & Mũ") and excludes noisy concept prose unless needed
+  const titleContext = normText(`${lesson.id} ${lesson.title} ${isGenericStep ? '' : (stepTitle || '')}`);
+  const combined = normText(`${lesson.id} ${lesson.title} ${stepTitle || ''} ${stepConcept || ''}`);
 
-  // Pick 3D mode (prefer step/context hints, then lesson.sim3dMode fallback)
-  let mode3d: Math3DMode = lesson.sim3dMode || 'oxyz_vector';
-  if (/mat cau|duong tron giao tuyen|khoang cach tam/.test(combined)) {
-    mode3d = 'sphere_plane';
-  } else if (/hinh hop|lang tru|khai trien|trai phang|dien tich xung quanh|hinh chop.*deu|chop tam giac|chop tu giac/.test(combined)) {
-    mode3d = 'solid_prism_nets_3d';
-  } else if (/chop|thiet dien|the tich khoi|hinh hoc khong gian|tu dien/.test(combined)) {
-    mode3d = 'pyramid_section';
-  } else if (/tich phan|nguyen ham|riemann|dien tich hinh phang/.test(combined)) {
-    mode3d = /tron xoay|the tich vat the/.test(combined) ? 'revolution_solid' : 'integral_disks_3d';
-  } else if (/conic|elip|hypebol|parabol trong mat phang/.test(combined) && !/bac 2|tam thuc/.test(combined)) {
-    mode3d = 'conic_sections_3d';
-  } else if (/ucln|bcnn|nguyen to|chia het|tap hop|so nguyen|truc so|phan so|thap phan|ti so|ti le thuc|phan tram|luy thua so tu nhien|so huu ti/.test(combined)) {
-    mode3d = 'arithmetic_prism_3d';
-  } else if (/duong thang.*mat phang|phuong trinh mat phang|oxyz|bac nhat/.test(combined)) {
-    mode3d = /vecto|tich co huong/.test(combined) ? 'oxyz_vector' : 'line_plane_oxyz';
-  } else if (/dao ham|tiep tuyen|cuc tri|don dieu|khao sat|hang dang thuc|da thuc/.test(combined)) {
-    mode3d = 'tangent_surface_3d';
-  } else if (/xac suat|thong ke|bieu do|tung dong xu|xuc xac|to hop|phan phoi|nhi thuc/.test(combined)) {
-    mode3d = 'probability_bell_3d';
-  } else if (/duong tron|goc noi tiep|tu giac noi tiep|cung|day/.test(combined)) {
-    mode3d = 'circle_theorems_3d';
-  } else if (/thales|tal[eé]t|dong dang|song song|so le trong|dong vi|tia phan giac|goc o vi tri dac biet|tong ba goc|hai tam giac bang nhau|hinh thang|binh hanh|hinh thoi|hinh chu nhat|hinh vuong/.test(combined)) {
-    mode3d = 'angle_thales_3d';
-  } else if (/bien hinh|tinh tien|vi tu|phep quay|doi xung|tam giac|tu giac|pytago|pythagore/.test(combined)) {
-    mode3d = 'geometric_transform_3d';
-  }
+  const pick3D = (txt: string): Math3DMode | null => {
+    if (/tron xoay|mat non|mat tru/.test(txt)) {
+      return 'revolution_solid';
+    }
+    if (/oxyz|tich co huong|duong thang trong oxyz|phuong trinh mat phang/.test(txt)) {
+      if (/mat cau/.test(stepOnly)) return 'sphere_plane';
+      return /vecto|tich co huong/.test(txt) ? 'oxyz_vector' : 'line_plane_oxyz';
+    }
+    if (/mat cau|duong tron giao tuyen|khoang cach tam/.test(txt)) {
+      return 'sphere_plane';
+    }
+    if (/hinh hop|lang tru|khai trien|trai phang|hinh chop.*deu|chop tam giac|chop tu giac/.test(txt)) {
+      return 'solid_prism_nets_3d';
+    }
+    if (/hinh chop|thiet dien|the tich khoi|hinh hoc khong gian|tu dien/.test(txt)) {
+      return 'pyramid_section';
+    }
+    if (/tich phan|nguyen ham|riemann|dien tich hinh phang/.test(txt)) {
+      return /tron xoay|the tich vat the/.test(txt) ? 'revolution_solid' : 'integral_disks_3d';
+    }
+    if (/conic|elip|hypebol|parabol trong mat phang/.test(txt) && !/bac 2|tam thuc/.test(txt)) {
+      return 'conic_sections_3d';
+    }
+    if (/\b(ucln|bcnn|nguyen to|chia het|dong du|thang du|fermat|tap hop|so nguyen|truc so|phan so|thap phan|ti le thuc|phan tram|luy thua so tu nhien|so huu ti)\b/.test(txt)) {
+      return 'arithmetic_prism_3d';
+    }
+    if (/ham so bac nhat|duong thang.*mat phang/.test(txt)) {
+      return 'line_plane_oxyz';
+    }
+    if (/xac suat|thong ke|bieu do|tung dong xu|xuc xac|to hop|chinh hop|hoan vi|nhi thuc|phan phoi|phuong sai|do lech chuan|do phan tan/.test(txt)) {
+      return 'probability_bell_3d';
+    }
+    if (/dao ham|cuc tri|don dieu|khao sat|hang dang thuc|da thuc|ham so mu|logarit|luy thua/.test(txt) && !/oxyz|khong gian|to hop/.test(txt)) {
+      return 'tangent_surface_3d';
+    }
+    if (/duong tron|goc noi tiep|tu giac noi tiep|tiep tuyen.*duong tron|phuong tich|truc dang phuong/.test(txt)) {
+      return 'circle_theorems_3d';
+    }
+    if (/thales|tal[eé]t|dong dang|so le trong|dong vi|tia phan giac|goc nhon|goc vuong|thuoc do goc|tong ba goc|hai tam giac bang nhau|hinh thang|binh hanh|hinh thoi|hinh chu nhat|hinh vuong/.test(txt) && !/vecto/.test(txt)) {
+      return 'angle_thales_3d';
+    }
+    if (/bien hinh|tinh tien|vi tu|phep quay|doi xung|tam giac|tu giac|pytago|pythagore/.test(txt) && !/vecto/.test(txt)) {
+      return 'geometric_transform_3d';
+    }
+    return null;
+  };
+
+  let mode3d: Math3DMode =
+    (!isGenericStep && stepOnly ? pick3D(stepOnly) : null) ||
+    pick3D(titleContext) ||
+    lesson.sim3dMode ||
+    pick3D(combined) ||
+    'oxyz_vector';
 
   const allowedSet = new Set<Math3DMode>([mode3d]);
   if (lesson.sim3dMode) allowedSet.add(lesson.sim3dMode);
@@ -209,36 +238,92 @@ export function resolveMathStepSim(
 
   const m3 = MODE_3D_LABELS[mode3d];
 
-  // Determine 2D simulation kind
-  let sim2dKind: Math2DSimKind = 'quadratic_parabola_2d';
+  const lessonTitleNorm = normText(`${lesson.id} ${lesson.title}`);
+  const isCircleOrConicLesson = /duong tron|elip|conic|hypebol/.test(lessonTitleNorm);
+  const isVectorOrOxyzLesson = /\b(vecto|oxyz|oxy|so phuc)\b|mat phang toa do|tich vo huong|tich co huong/.test(lessonTitleNorm) && !/conic|elip|hypebol/.test(lessonTitleNorm);
+  const isAlgebraNonGeoLesson =
+    (/ham so|phuong trinh|bat phuong trinh|vi-et|dao ham|tich phan|gioi han|to hop|xac suat|thong ke|luy thua|logarit/.test(lessonTitleNorm) &&
+      !/hinh hoc|tam giac|tu giac|thales|duong tron|pytago|hinh chop|lang tru|khoi|mat cau|hinh tru|hinh non|tiep tuyen|goc/.test(lessonTitleNorm));
 
-  if (/tich phan|nguyen ham|riemann|dien tich hinh phang|the tich tron xoay/.test(combined)) {
-    sim2dKind = 'integral_riemann_2d';
-  } else if (/dao ham|tiep tuyen/.test(combined) && !/duong tron/.test(combined)) {
-    sim2dKind = 'derivative_tangent_2d';
-  } else if (/bac 3|cuc tri|don dieu|tiem can|khao sat ham|gia tri lon nhat/.test(combined)) {
-    sim2dKind = 'cubic_extrema_2d';
-  } else if (/luong giac|sin|cos|tan|cot|cung luong giac/.test(combined)) {
-    sim2dKind = 'trig_unit_circle_2d';
-  } else if (/ham so mu|logarit|e\^x/.test(combined) && !/so tu nhien|so huu ti/.test(combined)) {
-    sim2dKind = 'exp_log_2d';
-  } else if (/conic|elip|hypebol|tieu diem|tam sai/.test(combined)) {
-    sim2dKind = 'conic_sections_2d';
-  } else if (/ucln|bcnn|nguyen to|chia het|tap hop|so tu nhien|so nguyen|truc so|luy thua voi so mu tu nhien/.test(combined)) {
-    sim2dKind = 'number_arithmetic_2d';
-  } else if (/phan so|thap phan|ti so|ti le thuc|phan tram|so huu ti|ti le thuan|ti le nghich/.test(combined)) {
-    sim2dKind = 'fractions_ratio_2d';
-  } else if (/bieu do|thong ke|tan so|xac suat thuc nghiem|tung dong xu|xuc xac|xac suat co dien/.test(combined)) {
-    sim2dKind = 'statistics_chart_2d';
-  } else if (/xac suat|to hop|chinh hop|hoan vi|trung binh|phuong sai|do lech/.test(combined)) {
-    sim2dKind = 'probability_normal_2d';
-  } else if (/duong tron|goc noi tiep|tu giac noi tiep|tiep tuyen.*duong tron|cung tron/.test(combined)) {
-    sim2dKind = /math-(6|7|8)|math-2006-(6|7|8)/.test(combined) ? 'geometry_interactive_2d' : 'circle_theorems_2d';
-  } else if (/pythagoras|pytago|pythagore|tam giac|tu giac|thales|tal[eé]t|hinh thang|binh hanh|hinh thoi|hinh vuong|hinh chu nhat|luc giac|da giac|trung diem|doan thang|so do goc|tia phan giac|song song|so le trong|dong vi|doi xung|he thuc luong|duong cao|duong trung tuyen|hinh chop|lang tru|hinh hop|mat cau/.test(combined)) {
-    sim2dKind = 'geometry_interactive_2d';
-  } else if (/vecto|toa do|oxyz|so phuc|bieu dien hinh hoc|tich vo huong|tich co huong/.test(combined)) {
+  const pick2D = (txt: string, allowBroadKeywords: boolean): Math2DSimKind | null => {
+    if (/tich phan|nguyen ham|riemann|dien tich hinh phang|the tich.*tron xoay/.test(txt)) {
+      return 'integral_riemann_2d';
+    }
+    if (/conic|elip|hypebol|tieu diem|tam sai|parabol chinh tac|y\^2\s*=\s*2px|chao parabol/.test(txt)) {
+      return 'conic_sections_2d';
+    }
+    if (/ham so mu|phuong trinh mu|bat phuong trinh mu|logarit|\blog\b|\bln\b|e\^x|luy thua.*so mu|ham so luy thua|tinh chat luy thua|y\s*=\s*x\^/.test(txt) && !/so tu nhien|so huu ti/.test(txt)) {
+      return 'exp_log_2d';
+    }
+    if (/(duong tron|goc noi tiep|tu giac noi tiep|tiep tuyen.*duong tron|phuong tich|truc dang phuong|day cung|cung tron)/.test(txt) && !/oxyz/.test(txt)) {
+      return /math-(6|7|8)|math-2006-(6|7|8)/.test(txt) ? 'geometry_interactive_2d' : 'circle_theorems_2d';
+    }
+    if (/(\bvecto\b|\boxyz\b|\boxy\b|mat phang toa do|so phuc|bieu dien hinh hoc|tich vo huong|tich co huong)/.test(txt) && !/conic|elip|hypebol/.test(txt)) {
+      return 'vectors_2d';
+    }
+    if (/dao ham|tiep tuyen/.test(txt) && !/duong tron|conic|oxyz/.test(txt) && !isCircleOrConicLesson) {
+      return 'derivative_tangent_2d';
+    }
+    if (
+      /bac 3|don dieu|tiem can|khao sat ham|cauchy|am-gm/.test(txt) ||
+      (/bat dang thuc/.test(txt) && !/bat dang thuc tam giac/.test(txt)) ||
+      (/cuc tri|gia tri lon nhat/.test(txt) && !/oxyz|khong gian|hinh hoc|khoang cach|to hop/.test(txt))
+    ) {
+      return 'cubic_extrema_2d';
+    }
+    if (/(bieu do|thong ke|tan so|xac suat thuc nghiem|tung dong xu|xuc xac|so gan dung|sai so|tu phan vi|do phan tan|phuong sai|do lech chuan|mau so lieu|khoang bien thien|trung vi)/.test(txt)) {
+      return 'statistics_chart_2d';
+    }
+    const trigSanitized = txt.replace(/\b(phan tan|do phan tan|bieu do cot)\b/g, '');
+    if (
+      (/\b(luong giac|sin|cos)\b|cung luong giac/.test(txt) || /\b(tan|cot)\b/.test(trigSanitized)) &&
+      !/tich vo huong|oxyz|khong gian|hinh non|hinh tru|he so goc|phuong sai|do lech chuan|ham so lien tuc/.test(txt)
+    ) {
+      return 'trig_unit_circle_2d';
+    }
+    if (
+      (/\b(ucln|bcnn|nguyen to|chia het|dong du|thang du|fermat|so tu nhien|so nguyen|truc so|so vo ti|can bac hai|so thuc)\b|luy thua voi so mu tu nhien/.test(txt)) ||
+      (/\btap hop\b/.test(txt) && !/ham so|tap xac dinh|dai cuong/.test(txt))
+    ) {
+      return 'number_arithmetic_2d';
+    }
+    if (
+      /\b(phan so|hon so|so thap phan|ti le thuc|phan tram|so huu ti|ti le thuan|ti le nghich)\b/.test(txt) ||
+      (/\bti so\b/.test(txt) && !/the tich|dong dang|luong giac|vi tu/.test(txt))
+    ) {
+      return 'fractions_ratio_2d';
+    }
+    if (/(xac suat|to hop|chinh hop|hoan vi|nhi thuc newton|bien co)/.test(txt) || (/\btrung binh\b/.test(txt) && !/duong trung binh/.test(txt))) {
+      return 'probability_normal_2d';
+    }
+    if (/ham so bac nhat|ham so bac hai|he phuong trinh|bat phuong trinh bac nhat|phuong trinh bac hai|tam thuc bac hai|da thuc|hang dang thuc|dai cuong ve ham so|ham so lien tuc|he so goc|tap xac dinh/.test(txt) || (/parabol/.test(txt) && !/chinh tac|y\^2\s*=\s*2px|conic/.test(txt))) {
+      return 'quadratic_parabola_2d';
+    }
+    if (
+      allowBroadKeywords &&
+      /pythagoras|pytago|pythagore|tam giac|tu giac|thales|tal[eé]t|dong dang|duong trung binh|hinh thang|binh hanh|hinh thoi|hinh vuong|hinh chu nhat|luc giac|da giac|trung diem|doan thang|so do goc|tia phan giac|goc nhon|goc vuong|goc tu|goc bet|so le trong|dong vi|he thuc luong|duong cao|duong trung tuyen|hinh chop|lang tru|hinh hop|mat cau|hinh tru|hinh non|vi tu|phep quay|tinh tien/.test(txt) ||
+      (allowBroadKeywords && /doi xung/.test(txt) && !/bieu thuc doi xung|bat doi xung/.test(txt))
+    ) {
+      return 'geometry_interactive_2d';
+    }
+    return null;
+  };
+
+  let sim2dKind: Math2DSimKind | null = null;
+  // 1. If stepTitle is specific (not generic wrapper), check stepTitle first (disable broad geometry hijack inside Algebra/Vector/Oxyz lessons)
+  if (!isGenericStep && stepOnly) {
+    sim2dKind = pick2D(stepOnly, !isVectorOrOxyzLesson && !isAlgebraNonGeoLesson);
+  }
+  // 2. Otherwise check lesson.id + lesson.title + stepTitle cleanly (without noisy prose)
+  if (!sim2dKind) {
+    sim2dKind = pick2D(titleContext, !isVectorOrOxyzLesson);
+  }
+  // 2b. Vector/Oxyz lessons that don't mention conic/circle stay vectors_2d even if step mentions "hinh hop" / "hinh binh hanh" / "mat cau"
+  if (!sim2dKind && isVectorOrOxyzLesson) {
     sim2dKind = 'vectors_2d';
-  } else if (lesson.sim2dMode === 'geometry') {
+  }
+  // 3. Respect explicit lesson.sim2dMode/preset before fallback to prose
+  if (!sim2dKind && lesson.sim2dMode === 'geometry') {
     if (lesson.sim2dPreset === 'circle_tangent' || lesson.sim2dPreset === 'circle_chords_angles' || lesson.sim2dPreset === 'inscribed_quad' || lesson.sim2dPreset === 'circle_secant_power' || lesson.sim2dPreset === 'two_circles_relative') {
       sim2dKind = 'circle_theorems_2d';
     } else if (lesson.sim2dPreset === 'conic_ellipse') {
@@ -248,8 +333,10 @@ export function resolveMathStepSim(
     } else {
       sim2dKind = 'geometry_interactive_2d';
     }
-  } else {
-    sim2dKind = 'quadratic_parabola_2d';
+  }
+  if (!sim2dKind) {
+    // Allow broad geometry keywords when checking combined only if not a non-geometry algebra lesson
+    sim2dKind = pick2D(combined, !isAlgebraNonGeoLesson) || 'quadratic_parabola_2d';
   }
 
   const initialGeoShape =

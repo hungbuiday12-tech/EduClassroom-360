@@ -288,9 +288,22 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
   }, [location.futureTab, studios, selectedId]);
 
   const [showIntro, setShowIntro] = useState(false);
+  const [isStudioPickerOpen, setIsStudioPickerOpen] = useState(false);
   const [isPanelFullscreen, setIsPanelFullscreen] = useState(false);
   const [bioSuiteView, setBioSuiteView] = useState<'life' | 'classic'>('life');
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const studioPickerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isStudioPickerOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (studioPickerRef.current && !studioPickerRef.current.contains(e.target as Node)) {
+        setIsStudioPickerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, [isStudioPickerOpen]);
 
   useSimFullscreen(isPanelFullscreen, () => setIsPanelFullscreen(false));
 
@@ -352,53 +365,102 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
           : 'space-y-4'
       }
     >
-      {/* Subject Pro Studio Selector & Actions Bar */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${activeStudio.iconBgClass}`}
-            >
-              <ActiveIcon className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {isEn
-                  ? titleEn || `3D Labs & Sandboxes (${studios.length})`
-                  : titleVi || `Studio Lab 3D/4D & Sandbox (${studios.length})`}
-              </div>
-              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
-                {(location.subject === 'khvt_box' || location.subject === 'khtn_box') &&
-                activeStudio.id === 'four_d_lectures'
-                  ? isEn
-                    ? '4D Space, Hypersphere & Spacetime Studio'
-                    : 'Không Gian 4D Tesseract, Hypersphere & Minkowski'
-                  : isEn
-                  ? activeStudio.titleEn
-                  : activeStudio.titleVi}
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+      {/* Single-Row Slim Studio Selector & Actions Bar */}
+      <section className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 sm:px-3.5 sm:py-2.5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => selectStudio(prevStudio.id)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+              className="h-9 px-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shrink-0"
               title={isEn ? prevStudio.titleEn : prevStudio.titleVi}
+              aria-label={isEn ? 'Previous studio' : 'Studio trước'}
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isEn ? 'Prev' : 'Trước'}</span>
+              <ChevronLeft className="w-4 h-4" />
             </button>
+
+            <div className="relative min-w-0 flex-1 max-w-xl" ref={studioPickerRef}>
+              <button
+                type="button"
+                onClick={() => setIsStudioPickerOpen((v) => !v)}
+                className="w-full h-9 flex items-center justify-between gap-2 px-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 hover:border-sky-400/70 text-left cursor-pointer transition-colors"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <ActiveIcon className={`w-4 h-4 shrink-0 ${activeStudio.accentTextClass}`} />
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                    {(location.subject === 'khvt_box' || location.subject === 'khtn_box') &&
+                    activeStudio.id === 'four_d_lectures'
+                      ? isEn
+                        ? '4D Space, Hypersphere & Spacetime Studio'
+                        : 'Không Gian 4D Tesseract & Minkowski'
+                      : isEn
+                      ? activeStudio.titleEn
+                      : activeStudio.titleVi}
+                  </span>
+                </span>
+                <span className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                    {currentIdx + 1}/{studios.length}
+                  </span>
+                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isStudioPickerOpen ? 'rotate-180' : ''}`} />
+                </span>
+              </button>
+
+              {isStudioPickerOpen && (
+                <div className="absolute left-0 mt-1.5 w-[min(460px,calc(100vw-24px))] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-2 z-50 max-h-[60vh] overflow-y-auto space-y-1">
+                  <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                    {isEn
+                      ? titleEn || `Switch 3D Studio (${studios.length})`
+                      : titleVi || `Chọn Studio 3D (${studios.length})`}
+                  </div>
+                  {studios.map((st, idx) => {
+                    const Icon = st.icon;
+                    const active = st.id === activeStudio.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => {
+                          setIsStudioPickerOpen(false);
+                          selectStudio(st.id);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-sky-50 dark:bg-sky-950/70 text-sky-800 dark:text-sky-200 font-bold'
+                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Icon className={`w-4 h-4 shrink-0 ${st.accentTextClass}`} />
+                          <span className="min-w-0">
+                            <span className="block truncate">{isEn ? st.titleEn : st.titleVi}</span>
+                            <span className="block text-[10px] font-normal text-slate-500 dark:text-slate-400 truncate">
+                              {isEn ? st.metaEn : st.metaVi}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400 shrink-0 tabular-nums">
+                          {idx + 1}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => selectStudio(nextStudio.id)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+              className="h-9 px-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shrink-0"
               title={isEn ? nextStudio.titleEn : nextStudio.titleVi}
+              aria-label={isEn ? 'Next studio' : 'Studio tiếp theo'}
             >
-              <span className="hidden sm:inline">{isEn ? 'Next' : 'Tiếp'}</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <RecordVideoButton
               isRecording={isRecording}
               recordSeconds={recordSeconds}
@@ -410,23 +472,23 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
             <button
               type="button"
               onClick={openRemoteModal}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`h-8 inline-flex items-center gap-1.5 px-2.5 rounded border text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                 controllerCount > 0
                   ? 'border-emerald-400/70 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200'
-                  : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20'
+                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-400/60'
               }`}
               title={isEn ? 'QR 3D Phone Controller' : 'Quét QR dùng Điện thoại điều khiển 3D'}
             >
               <QrCode className="w-3.5 h-3.5 shrink-0" />
-              <span>{isEn ? 'QR 3D' : 'QR 3D'}</span>
+              <span>QR 3D</span>
             </button>
             <button
               type="button"
               onClick={() => setIsPanelFullscreen((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`h-8 inline-flex items-center gap-1.5 px-2.5 rounded border text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
                 isPanelFullscreen
-                  ? 'border-amber-400/70 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                  : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20'
+                  ? 'border-sky-400/70 bg-sky-600 text-white'
+                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-400/60'
               }`}
               title={isPanelFullscreen ? (isEn ? 'Exit Fullscreen (Esc)' : 'Thu nhỏ (Esc)') : isEn ? 'Fullscreen' : 'Toàn màn hình'}
             >
@@ -438,37 +500,17 @@ export const SubjectProLabsPanel: React.FC<SubjectProLabsPanelProps> = ({
             <button
               type="button"
               onClick={() => setShowIntro((v) => !v)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap shrink-0"
+              className={`h-8 inline-flex items-center gap-1 px-2.5 rounded border text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
+                showIntro
+                  ? 'border-sky-400/60 bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-400/60'
+              }`}
             >
               <Info className="w-3.5 h-3.5" />
-              <span>{showIntro ? (isEn ? 'Hide Guide' : 'Ẩn hướng dẫn') : isEn ? 'Guide' : 'Hướng dẫn'}</span>
+              <span className="hidden sm:inline">{isEn ? 'Guide' : 'Hướng dẫn'}</span>
               {showIntro ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
           </div>
-        </div>
-
-        {/* Clean Single-Row/Wrapped Studio Chips */}
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80 dark:border-slate-800">
-          {studios.map((st) => {
-            const Icon = st.icon;
-            const active = st.id === activeStudio.id;
-            return (
-              <button
-                key={st.id}
-                type="button"
-                onClick={() => selectStudio(st.id)}
-                title={isEn ? st.titleEn : st.titleVi}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-slate-900 dark:bg-sky-600 border-sky-400 text-white shadow-xs'
-                    : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-400/70'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-white' : st.accentTextClass}`} />
-                <span>{isEn ? st.shortEn : st.shortVi}</span>
-              </button>
-            );
-          })}
         </div>
 
         {showIntro && (

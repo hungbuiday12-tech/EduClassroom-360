@@ -24,7 +24,7 @@ import {
 } from './physics2DEngine';
 import { CustomStepSimId, renderCustomStepPhysicsSim } from './physicsStepCustomRenderers';
 import { resolveStepSimulation } from './physicsStepSimResolver';
-import { FormattedText } from '../common/MathRenderer';
+import { FormattedText, MathFormula } from '../common/MathRenderer';
 import { useBackgroundTheme } from '../../context/BackgroundContext';
 import { useCanvasModelDrag } from '../../hooks/useCanvasModelDrag';
 import { getStudioDpr } from '../common/studio2DCanvasKit';
@@ -541,8 +541,14 @@ export const PhysicsInline2DSim: React.FC<PhysicsInline2DSimProps> = ({
             <FormattedText text={resolved.title} />
           </h4>
           {resolved.formula && (
-            <span className="hidden xl:inline-block px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px] text-sky-700 dark:text-sky-300 truncate max-w-[300px]">
-              <FormattedText text={resolved.formula} />
+            <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-sky-700 dark:text-sky-300 truncate max-w-[340px]">
+              {resolved.formula.includes('$') ? (
+                <FormattedText text={resolved.formula} />
+              ) : /[\\_{}^]/.test(resolved.formula) ? (
+                <MathFormula formula={resolved.formula} />
+              ) : (
+                <span className="font-mono">{resolved.formula}</span>
+              )}
             </span>
           )}
         </div>
@@ -580,7 +586,7 @@ export const PhysicsInline2DSim: React.FC<PhysicsInline2DSimProps> = ({
           </div>
           {resolved.presets.length > 0 && (
             <div className="flex flex-wrap items-center gap-1">
-              {resolved.presets.slice(0, 3).map((preset) => (
+              {resolved.presets.slice(0, resolved.simId === 'measurement_tools_2d' ? 6 : 3).map((preset) => (
                 <button
                   key={preset.label}
                   type="button"

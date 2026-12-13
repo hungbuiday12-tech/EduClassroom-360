@@ -78,6 +78,7 @@ export interface NavLocation {
   synapseMonumentId: string;
   futureTab?: 'hub' | FutureLabTabId;
   sensorRoomCode?: string | null;
+  meetRoomCode?: string | null;
   coopRoomCode: string | null;
   coopInviteMeta?: {
     roomId?: string;
@@ -137,6 +138,7 @@ const DEFAULT_LOCATION: NavLocation = {
   synapseMonumentId: 'dyson',
   futureTab: 'what_if_physics_3d',
   sensorRoomCode: null,
+  meetRoomCode: null,
   coopRoomCode: null,
   coopInviteMeta: null,
   tutorOpen: false,
@@ -271,6 +273,15 @@ function getInitialLocation(): NavLocation {
           ...DEFAULT_LOCATION,
           ...mapFutureTabToNavPatch('phone_sensor_lab'),
           sensorRoomCode: rawSensorRoom
+        };
+      }
+      const rawMeetRoom = params.get('meetRoom')?.trim().toUpperCase();
+      if (rawMeetRoom && /^[A-Z0-9]{4,12}$/.test(rawMeetRoom)) {
+        return {
+          ...DEFAULT_LOCATION,
+          subject: 'live_meet',
+          meetRoomCode: rawMeetRoom,
+          tutorOpen: false
         };
       }
       if (
@@ -507,6 +518,7 @@ function isSameLocation(a: NavLocation, b: NavLocation): boolean {
     a.synapseMonumentId === b.synapseMonumentId &&
     a.futureTab === b.futureTab &&
     a.coopRoomCode === b.coopRoomCode &&
+    a.meetRoomCode === b.meetRoomCode &&
     a.tutorOpen === b.tutorOpen &&
     a.tutorSubject === b.tutorSubject &&
     a.catalogGrade === b.catalogGrade &&
